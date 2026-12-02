@@ -24,7 +24,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Install Composer dependencies
@@ -54,6 +54,7 @@ jobs:
           path: |
             .
             !node_modules/**
+            !.env
           retention-days: 2
 
   deploy:
@@ -100,7 +101,8 @@ jobs:
             --exclude 'node_modules/' \
             --exclude 'tests/' \
             --exclude '.github/' \
-            --exclude 'storage/logs/*' \
+            --exclude 'storage/' \
+            --exclude 'bootstrap/cache/' \
             release/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
 
       - name: Remote artisan maintenance

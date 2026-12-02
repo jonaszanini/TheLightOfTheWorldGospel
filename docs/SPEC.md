@@ -20,6 +20,8 @@ Goal: a freemium official website that helps US and Canadian families find, trus
 
 Public, search friendly pages include episode pages with youtube-nocookie embeds, written story pages, printable previews, about, privacy, contact, and terms. A paid members area serves Bunny.net Stream video plus PDFs and MP3s held in private storage and delivered only through signed, expiring URLs.
 
+The official site is the main sales channel for printables and for membership. It has its own Stripe Checkout: one-time payments for paid printables, and subscriptions for membership. Etsy is used only to attract marketplace traffic and may link out. Do not integrate Gumroad.
+
 Audience: Christian parents, grandparents, homeschoolers, and Sunday School teachers in the United States and Canada. The stories are for children ages 3 to 8, who may watch and play with a parent present. Accounts, checkout, and email capture are for adults only, behind a parental gate.
 
 Tone: warm, calm, faithful, and not salesy. No flashing, no fast motion, no jump scares. The visual system should feel like the channel's soft storybook 2D style.
@@ -28,10 +30,10 @@ Scripture: NIrV only. Every page that quotes NIrV carries the required copyright
 
 Content owners (the site displays their work, it does not replace them):
 - Distribution Coordinator posts episode texts, links, and files to the internal ingest API. Every ingest lands as a draft. Publishing is only Jonas's click in admin.
-- Printables & Etsy owns PDFs and the lead magnet.
+- Etsy & Printables Specialist (formerly called Printables & Etsy) owns PDFs, the free pack (lead magnet), and welcome email copy. It sends each printable to the site as printables/site.json (see Ingest below). Etsy is only for marketplace traffic. There is no Gumroad. The official site is the main sales channel for printables and for membership.
 - KDP Publishing owns books. The site links out to Amazon.
 - Podcast Distributor owns MP3s.
-- Social Growth owns the link in bio page content.
+- Social Growth owns the social accounts. The site /links page is their bio link, and it stays as the public link in bio page.
 
 
 ## 2. Stack, repo, environments, and deploy
@@ -62,7 +64,9 @@ Content owners (the site displays their work, it does not replace them):
 
 ### Repo
 Public repository: https://github.com/jonaszanini/TheLightOfTheWorldGospel
-Jonas approved this public repo on December 2, 2026. Keep it public. The earlier private name lightoftheworld is not used.
+Jonas approved this public repo on December 2, 2026. Keep it public. Ignore any later mention of a private repo named lightoftheworld. That name is not used.
+
+Intended production domain: lightoftheworldkids.com (decided December 2, 2026). Buying the domain and pointing DNS still need Jonas's OK, with the cost in CAD, if it is not already owned.
 
 .gitignore must exclude .env, vendor/, node_modules/, and build caches. A .env.example with empty or placeholder values is committed. README covers local setup on both Windows XAMPP and Linux.
 
@@ -156,11 +160,18 @@ media_assets
 - timestamps, deleted_at
 
 printables
-- id, slug (unique), title, description (text, nullable)
-- episode_id (FK, nullable), preview_asset_id (FK to media_assets, nullable), file_asset_id (FK to media_assets, nullable)
-- access (enum: free, members)
-- external_url (string, nullable; Etsy or Gumroad link)
+- id, slug (unique), title, summary (text, nullable), description (text, nullable)
+- age_range (string, nullable), verse_text (text, nullable, NIrV)
+- episode_id (FK, nullable), preview_asset_id (FK to media_assets, nullable)
+- access (enum: free, member, paid)
+- price_cad_cents (unsigned integer, nullable), price_usd_cents (unsigned integer, nullable), filled only after Jonas's OK
+- etsy_url (string, nullable; marketplace traffic only, not the checkout path)
 - status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+The ingest payload printables/site.json maps onto this row plus its file list. There is no Gumroad field.
+
+printable_files (file list for a printable)
+- id, printable_id (FK), media_asset_id (FK to media_assets), sort (unsigned integer), label (string, nullable)
 - timestamps, deleted_at
 
 audio_tracks
@@ -181,6 +192,38 @@ link_in_bio_links
 - id, label, url, sort (unsigned integer), is_active (boolean, default true)
 - icon (string, nullable)
 - timestamps, deleted_at
+Social Growth owns the copy and destinations. This table powers GET /links, which is the bio link for the social accounts.
+
+orders (Stripe Checkout one-time purchases, mainly paid printables)
+- id, user_id (FK, required; adult account only)
+- email (string)
+- stripe_checkout_session_id (string, unique, nullable), stripe_payment_intent_id (string, nullable)
+- status (enum: pending, paid, failed, refunded, canceled)
+- currency (string; cad or usd), amount_total_cents (unsigned integer)
+- paid_at (timestamp, nullable)
+- timestamps, deleted_at
+
+order_items
+- id, order_id (FK), printable_id (FK, nullable)
+- title (string; snapshot), slug (string, nullable)
+- quantity (unsigned integer, default 1)
+- unit_amount_cents (unsigned integer), currency (string)
+- timestamps
+
+After an order is paid, the buyer receives signed, expiring download links by email and can reopen them from the account downloads page (new signed URLs, same expiry rules, about 10 minutes).
+
+lead_magnets (the free pack written by Etsy & Printables Specialist)
+- id, slug (unique), title, summary (text, nullable), body (longtext, nullable)
+- file list via media_assets (same pattern as printable_files, or a simple asset_id)
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+email_copies (welcome email copy written by Etsy & Printables Specialist; the site stores and can send it)
+- id, slug (unique; for example welcome_1, welcome_2), subject, body (longtext)
+- status (enum: draft, published)
+- approved_at (timestamp, nullable; only Jonas's approval stamps this)
+- timestamps, deleted_at
+The site may store this copy from ingest as a draft. Sending anything to the newsletter list is never automatic and never happens without Jonas's explicit OK for that send.
 
 api tokens
 - Laravel Sanctum personal_access_tokens, with scoped abilities such as ingest:episodes, ingest:assets, ingest:printables, ingest:audio, ingest:books, ingest:links. Tokens are issued to bots, not to children, and are stored hashed by Sanctum.
@@ -203,7 +246,7 @@ newsletter_subscribers (adults only, double opt-in)
 - unsubscribed_at (timestamp, nullable)
 - source (string, nullable), ip_hash (string, nullable)
 - timestamps, deleted_at
-Do not store a child's name or a family member's relationship. Email capture is blocked until the parental gate passes.
+Do not store a child's name or a family member's relationship. Email capture is blocked until the parental gate passes. Storing a subscriber or storing welcome copy is not permission to send. Sending to the list is never automatic and needs Jonas's explicit OK for that send.
 
 contact_messages
 - id, name, email, subject (string, nullable), body (text)
@@ -227,7 +270,8 @@ Public (no account):
 - GET /episodes/{slug}
 - GET /stories/{book} (book is a series slug, the Bible book index)
 - GET /stories/{book}/{slug} (one written story; needed for a stable canonical URL)
-- GET /printables
+- GET /printables (catalog: free previews, member teasers, and paid items)
+- GET /printables/{slug}
 - GET /books
 - GET /podcast
 - GET /links (link in bio)
@@ -247,10 +291,16 @@ Auth, adults only:
 - Standard Inertia auth routes: register, login, logout, forgot password, reset password, email verification.
 - On registration, persist adult_confirmed_at on the user. Do not create an account without it.
 
-Members (role member or admin, authenticated, email verified, with an active subscription where the route serves paid media):
+Members and adult account holders (role member or admin, authenticated, email verified; an active subscription is required where the route serves membership media):
 - GET /members
 - Member video routes under /members (Bunny.net Stream player, signed playback)
 - Member download routes under /members that redirect to or stream through signed, expiring URLs for private PDFs and MP3s (about 10 minutes expiry)
+- GET /account/orders and GET /account/downloads (paid printable purchases; new signed, expiring URLs)
+
+Printable shop checkout (authenticated, email verified, parental gate already passed, Stripe test mode until Jonas approves live):
+- POST /printables/{slug}/checkout starts a Stripe Checkout session for a one-time payment
+- Return and cancel URLs under /account/orders
+Paid file delivery is only through signed, expiring URLs, emailed after payment and listed in the account.
 
 Admin (role admin only, Jonas):
 - GET /admin
@@ -263,16 +313,18 @@ Internal ingest API (Sanctum, scoped abilities, rate limited, every call written
 - POST /api/v1/ingest/episodes
 - POST /api/v1/ingest/episodes/{slug}/assets
 - POST /api/v1/ingest/stories
-- POST /api/v1/ingest/printables
+- POST /api/v1/ingest/printables (accepts the printables/site.json shape as a draft: title, slug, summary, age range, NIrV verse, access as free, member, or paid, and a file list)
+- POST /api/v1/ingest/lead-magnets (free pack copy and files, draft only)
+- POST /api/v1/ingest/email-copies (welcome email copy, draft only; never sends mail)
 - POST /api/v1/ingest/audio
 - POST /api/v1/ingest/books
 - POST /api/v1/ingest/links
 - GET /api/v1/ingest/... status reads as needed
-Every write requires an idempotency key (header Idempotency-Key). Every write creates or updates a draft only. Never publish from this API.
+Every write requires an idempotency key (header Idempotency-Key). Every write creates or updates a draft only. Never publish from this API. Never send email from this API.
 
 Stripe:
-- POST /stripe/webhook (raw body, signature verified, CSRF excluded in the usual Cashier way)
-- Checkout and Customer Portal routes, authenticated, behind the parental gate, test mode until Jonas approves live
+- POST /stripe/webhook (raw body, signature verified, CSRF excluded in the usual Cashier way). Handle both subscription events and one-time Checkout sessions for printables, then mark orders paid and issue signed download links.
+- Subscription Checkout and Customer Portal routes, authenticated, behind the parental gate, test mode until Jonas approves live.
 
 
 ## 5. SEO
@@ -306,7 +358,7 @@ Treat this as a merge blocking checklist.
 - [ ] Games store nothing personal. Progress, if any, stays in the browser (localStorage) and is not sent to the server as personal data.
 - [ ] Privacy policy and contact page ship in Sprint 1 and stay linked in the footer.
 - [ ] Terms ship in Sprint 1. NIrV copyright notice appears on every page that quotes the text.
-- [ ] Newsletter subscribers are adults, with consent text stored, and with double opt-in before any mail is sent.
+- [ ] Newsletter subscribers are adults, with consent text stored, and with double opt-in before any mail is sent. Sending to the list is never automatic and needs Jonas's explicit OK for that send.
 - [ ] Private PDFs, MP3s, and members video are not in a public disk. Access is through signed, expiring URLs or signed Bunny playback.
 - [ ] No personal data in application logs. Hash IPs if a hash is required for abuse control.
 - [ ] Forms use CSRF, validation, a honeypot, and a rate limit.
@@ -322,13 +374,13 @@ Sprint 2: episodes and other public content already in the schema that this spri
 
 Sprint 3: admin and draft or publish. Admin auth for the admin role, drafts review queue, Preview, Publish button (human click only), and content CRUD for the public resources that exist so far. Publishing is the only path from draft to published.
 
-Sprint 4: internal ingest API. Sanctum tokens with scoped abilities, idempotency keys, ingest_logs, always-draft writes, and tests that prove a valid token cannot publish and an invalid or under-scoped token cannot write.
+Sprint 4: internal ingest API. Sanctum tokens with scoped abilities, idempotency keys, ingest_logs, always-draft writes, and tests that prove a valid token cannot publish, cannot send email, and an invalid or under-scoped token cannot write. The printables endpoint must accept the printables/site.json shape (title, slug, summary, age range, NIrV verse, access as free, member, or paid, and a file list). Also accept draft lead magnet and welcome email copy. Nothing ingested is sent to the list.
 
-Sprint 5: auth, parental gate, and Stripe in test mode only. Adult-only register and login, parental gate before register, checkout, and email capture, Cashier subscriptions (monthly and yearly, CAD and USD) in test mode, Stripe Checkout, Customer Portal, and the webhook. Live Stripe is out of scope until Jonas explicitly approves it.
+Sprint 5: auth, parental gate, and Stripe in test mode only. Adult-only register and login, parental gate before register, checkout, and email capture, Cashier subscriptions (monthly and yearly, CAD and USD) in test mode, Stripe Checkout, Customer Portal, and the webhook. Live Stripe is out of scope until Jonas explicitly approves it. One-time printable purchases can wait for Sprint 7, but keep Checkout and the webhook easy to extend.
 
 Sprint 6: members area with Bunny.net Stream video and signed downloads of private PDFs and MP3s. Do not create a Bunny account or spend bandwidth until Jonas's OK with the cost in CAD.
 
-Sprint 7: link in bio page, printables previews, books (KDP outbound links), and podcast pages, fed by the schema and ingest paths already defined.
+Sprint 7: link in bio page (GET /links, Social Growth owns the copy; this page is the bio link for the social accounts), printables catalog and show pages, the printables shop (Stripe Checkout one-time payments in test mode, orders and order_items, signed expiring download links emailed after payment and shown in the account), books (KDP outbound links only), and podcast pages. Ingest must already accept printables/site.json plus lead magnet and welcome email copy as drafts (from Sprint 4). Etsy links are optional outbound marketplace links only. No Gumroad. This sprint depends on Sprint 5 (auth, parental gate, Stripe test mode). Do not turn on live charges without Jonas's OK, with the cost in CAD.
 
 Sprint 8: launch hardening. Domain and DNS (after Jonas's OK), Search Console, backups, security headers, and a weekly maintenance routine (dependency audits, backup check, Search Console errors, broken links, Stripe webhook failures, disk use). Quiet when nothing needs attention.
 
@@ -352,15 +404,19 @@ Sprint 8: launch hardening. Domain and DNS (after Jonas's OK), Search Console, b
 
 Nothing paid or externally provisioned is turned on until Jonas gives an explicit OK, with the cost stated in CAD first.
 
-1. Domain name. Needs Jonas's OK, with the cost in CAD, before buying the domain or pointing DNS at Hostinger.
-2. Prices in CAD and USD, monthly and yearly. Needs Jonas's OK, with the cost in CAD, before creating Stripe products, prices, or any checkout.
+1. Domain name: decided, lightoftheworldkids.com. Buying the domain and pointing DNS at Hostinger still need Jonas's OK, with the cost in CAD, if the domain is not already owned.
+2. Prices in CAD and USD, including membership (monthly and yearly) and one-time printable prices. Needs Jonas's OK, with the cost in CAD, before creating Stripe products, prices, or any checkout.
 3. Hostinger plan and site. Needs Jonas's OK, with the cost in CAD, before purchasing, changing, or deploying to a Hostinger plan or site.
 4. Bunny.net account. Needs Jonas's OK, with the cost in CAD, before creating the account, a Stream library, or any paid bandwidth.
-5. Email service. Needs Jonas's OK, with the cost in CAD, before signing up or sending production email (transactional mail, double opt-in confirmations, and contact notifications).
+5. Email service. Needs Jonas's OK, with the cost in CAD, before signing up or sending production email (transactional mail, double opt-in confirmations, contact notifications, order download emails, and any newsletter or welcome send). Sending to the list is never automatic.
 
 Stripe stays in test mode until Jonas explicitly approves live mode, with the cost in CAD stated first.
 
 
 ## 10. Decision log
 
-- December 2, 2026: Jonas approved the official site repository as the public GitHub repo jonaszanini/TheLightOfTheWorldGospel. The repo stays public. Secrets are never committed. The previously considered private name lightoftheworld is not used.
+- December 2, 2026: Jonas approved the official site repository as the public GitHub repo jonaszanini/TheLightOfTheWorldGospel. The repo stays public. Secrets are never committed. The previously considered private name lightoftheworld is not used. Ignore any mention of making that private repo the site repo.
+- December 2, 2026: Jonas chose the domain lightoftheworldkids.com. Buying and DNS still need his OK, with the cost in CAD, if the domain is not already owned.
+- December 2, 2026: The official site is the main sales channel for printables and for membership, with its own Stripe Checkout for one-time printable purchases and for subscriptions. Etsy is only for marketplace traffic. No Gumroad.
+- December 2, 2026: The printables bot is named Etsy & Printables Specialist. It sends each printable as printables/site.json (title, slug, summary, age range, NIrV verse, access as free, member, or paid, and a file list). Ingest accepts that shape as a draft. The bot also writes the free pack (lead magnet) and welcome email copy, which the site stores. Sending to the list is never automatic and needs Jonas's explicit OK.
+- December 2, 2026: Social Growth owns the social accounts. The site /links page is their bio link.

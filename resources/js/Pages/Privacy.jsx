@@ -54,8 +54,9 @@ export default function Privacy() {
 
         <h2>Email and accounts</h2>
         <p>
-          Newsletter signup and paid member accounts will be offered to verified adults behind a parental gate in a
-          future update. They are not part of this early site release. We will use double opt-in before sending mail.
+          This site release does not offer public registration, member login, or checkout. Newsletter signup and paid
+          member accounts will be offered to verified adults behind a parental gate in a future update. We will use
+          double opt-in before sending mail.
         </p>
 
         <h2>Retention and security</h2>
