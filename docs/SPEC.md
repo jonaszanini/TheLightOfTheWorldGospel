@@ -66,7 +66,7 @@ Content owners (the site displays their work, it does not replace them):
 Public repository: https://github.com/jonaszanini/TheLightOfTheWorldGospel
 Jonas approved this public repo on December 2, 2026. Keep it public. Ignore any later mention of a private repo named lightoftheworld. That name is not used.
 
-Intended production domain: lightoftheworldkids.com (decided December 2, 2026). Buying the domain and pointing DNS still need Jonas's OK, with the cost in CAD, if it is not already owned.
+Production domain: thelightoftheworldgospel.com (Jonas decision December 2, 2026). Buying the domain and pointing DNS still need Jonas's OK, with the cost in CAD, if it is not already owned.
 
 .gitignore must exclude .env, vendor/, node_modules/, and build caches. A .env.example with empty or placeholder values is committed. README covers local setup on both Windows XAMPP and Linux.
 
@@ -77,16 +77,16 @@ Local Linux: PHP 8.3, Composer, Node, MySQL, and the same Pest suite.
 
 CI: GitHub Actions. PHP 8.3, Composer, Node, a test database (SQLite is acceptable if the suite stays honest, otherwise MySQL service), `php artisan test` (Pest), and `npm run build`.
 
-Production: Hostinger shared hosting. The document root is the app's public/ directory. Artisan and other CLI commands on the server must use the PHP 8.3 binary, for example /opt/alt/php83/usr/bin/php, not the default host PHP. The binary path is configurable through a GitHub secret or variable named PHP_BINARY. The production .env is created on the server and is never committed.
+Production: Hostinger shared hosting. The app deploys to `/home/u372714627/domains/thelightoftheworldgospel.com/laravel` with `public_html` symlinked to `laravel/public`. Artisan and other CLI commands on the server must use `/opt/alt/php83/usr/bin/php`, not the default host PHP. The binary path is configurable through the GitHub secret `PHP_BINARY`. The production .env is created on the server and is never committed.
 
 Cross platform rule: code must run on Windows and Linux. Use DIRECTORY_SEPARATOR or Laravel/PHP path helpers. Never hard code /var/www, C:\\xampp, or similar machine paths in application code.
 
 ### Deploy pipeline
-GitHub Actions runs on push to main only, and only after tests pass.
+GitHub Actions runs on push to main and on manual `workflow_dispatch` (`.github/workflows/deploy.yml`), and only after tests pass.
 
-1. Test job: checkout, setup PHP 8.3 and Node, composer install, npm ci, copy .env.example to .env, generate APP_KEY, migrate the CI database, run Pest, run npm run build. Front end assets are built here, not on the server.
+1. Test job: checkout, setup PHP 8.3 and Node, composer install, npm ci, copy .env.example to .env, generate APP_KEY, migrate the CI database, run Pest, run npm run build, then `composer install --no-dev` for the release artifact. Front end assets are built here, not on the server. The upload artifact step includes hidden files (for example `public/.htaccess`) and excludes `.git/**`.
 
-2. Deploy job: needs the test job to succeed. The workflow file exists from Sprint 1, but the deploy job is gated so it no-ops or is skipped until the deploy secrets below are present. When secrets exist, the job connects over SSH and rsyncs the release to Hostinger (exclude .env, node_modules/, tests, .git, and other non-runtime files). It uploads the already built public/build assets from CI. On the server, using PHP_BINARY, it runs migrations and Laravel caches, for example:
+2. Deploy job: needs the test job to succeed. The deploy job always runs after a successful test job; individual deploy steps run only when all deploy secrets below are set. If secrets are missing, a notice step explains what to configure. When secrets exist, the job connects over SSH and rsyncs the release to Hostinger at `HOSTINGER_DEPLOY_PATH` (exclude `.env`, `node_modules/`, tests, `.git`, and other non-runtime files). It uploads the already built `public/build` assets from CI. On the server, using `PHP_BINARY`, it ensures Laravel storage and cache directories exist, then runs migrations and Laravel caches, for example:
    `$PHP_BINARY artisan migrate --force`
    `$PHP_BINARY artisan config:cache`
    `$PHP_BINARY artisan route:cache`
