@@ -1,0 +1,366 @@
+# Official website specification
+The Light of the World, The Gospel Animated
+
+This file is the source of truth for the official website. The Web Developer bot reads it at the start of every turn and hands it unchanged to Cursor cloud agents. Do not invent scope outside this file. Do not write application code in this folder until a sprint brief says to. Site language is English (US). Chat with Jonas is Brazilian Portuguese when speaking to him, but this specification stays in English (US).
+
+Owner: Jonas Zanini. Channel: "The Light of the World, The Gospel Animated". Implementing bot: Web Developer. Last updated: December 2, 2026.
+
+Standing rules:
+- Nothing paid is turned on without Jonas's explicit OK, with the cost stated in CAD first.
+- Never edit an old migration. Add a new migration instead.
+- No force push, and no rewrite of published history on main.
+- Never commit secrets. The .env file stays out of git. Secrets live in GitHub Actions secrets and in the server .env on Hostinger.
+- The site only displays content created by other bots. It does not originate episode text, printables, books, podcast audio, or link in bio copy.
+- Stripe stays in test mode until Jonas explicitly approves live mode.
+
+
+## 1. Goal and audience
+
+Goal: a freemium official website that helps US and Canadian families find, trust, and use the channel's calm 2D animated Bible stories.
+
+Public, search friendly pages include episode pages with youtube-nocookie embeds, written story pages, printable previews, about, privacy, contact, and terms. A paid members area serves Bunny.net Stream video plus PDFs and MP3s held in private storage and delivered only through signed, expiring URLs.
+
+Audience: Christian parents, grandparents, homeschoolers, and Sunday School teachers in the United States and Canada. The stories are for children ages 3 to 8, who may watch and play with a parent present. Accounts, checkout, and email capture are for adults only, behind a parental gate.
+
+Tone: warm, calm, faithful, and not salesy. No flashing, no fast motion, no jump scares. The visual system should feel like the channel's soft storybook 2D style.
+
+Scripture: NIrV only. Every page that quotes NIrV carries the required copyright notice. Stay inside the publisher's free quotation limits. Ask Jonas before anything larger.
+
+Content owners (the site displays their work, it does not replace them):
+- Distribution Coordinator posts episode texts, links, and files to the internal ingest API. Every ingest lands as a draft. Publishing is only Jonas's click in admin.
+- Printables & Etsy owns PDFs and the lead magnet.
+- KDP Publishing owns books. The site links out to Amazon.
+- Podcast Distributor owns MP3s.
+- Social Growth owns the link in bio page content.
+
+
+## 2. Stack, repo, environments, and deploy
+
+### Stack
+- PHP 8.3
+- Laravel, latest stable at the time of Sprint 1, then upgrade only in a dedicated PR
+- Inertia.js and React
+- Tailwind CSS
+- MySQL
+- Laravel Cashier for Stripe Billing
+- Laravel Sanctum for the internal ingest API
+- Pest for automated tests
+- Vite for front end builds, run in CI and on local machines, never on the Hostinger shared server
+
+### Design tokens
+- Background cream: #FDFBF7
+- Soft sky blue accent: #E0F2FE
+- Olive green accent: #DCFCE7
+- Warm gold: #D99B26
+- Navy text: #1E293B
+- Headings: Fraunces, self-hosted woff2
+- Body: Nunito, self-hosted woff2, base size 18px
+- Corners: rounded-2xl, soft shadows, generous spacing
+- Mobile first. Every UI change is checked at desktop width and at 390px phone width.
+- WCAG AA contrast. Images should be WebP, lazy loaded, with width and height set.
+- No Google Fonts CDN and no other third-party font host. Self-hosted fonts only, so kids' pages make no third-party font requests.
+
+### Repo
+Public repository: https://github.com/jonaszanini/TheLightOfTheWorldGospel
+Jonas approved this public repo on December 2, 2026. Keep it public. The earlier private name lightoftheworld is not used.
+
+.gitignore must exclude .env, vendor/, node_modules/, and build caches. A .env.example with empty or placeholder values is committed. README covers local setup on both Windows XAMPP and Linux.
+
+### Environments
+Local Windows: PHP 8.3 via XAMPP (or an equivalent Windows PHP 8.3 plus MySQL plus Apache or Nginx), Composer, Node, and Vite. Document setup without hard coded drive letters or absolute paths.
+
+Local Linux: PHP 8.3, Composer, Node, MySQL, and the same Pest suite.
+
+CI: GitHub Actions. PHP 8.3, Composer, Node, a test database (SQLite is acceptable if the suite stays honest, otherwise MySQL service), `php artisan test` (Pest), and `npm run build`.
+
+Production: Hostinger shared hosting. The document root is the app's public/ directory. Artisan and other CLI commands on the server must use the PHP 8.3 binary, for example /opt/alt/php83/usr/bin/php, not the default host PHP. The binary path is configurable through a GitHub secret or variable named PHP_BINARY. The production .env is created on the server and is never committed.
+
+Cross platform rule: code must run on Windows and Linux. Use DIRECTORY_SEPARATOR or Laravel/PHP path helpers. Never hard code /var/www, C:\\xampp, or similar machine paths in application code.
+
+### Deploy pipeline
+GitHub Actions runs on push to main only, and only after tests pass.
+
+1. Test job: checkout, setup PHP 8.3 and Node, composer install, npm ci, copy .env.example to .env, generate APP_KEY, migrate the CI database, run Pest, run npm run build. Front end assets are built here, not on the server.
+
+2. Deploy job: needs the test job to succeed. The workflow file exists from Sprint 1, but the deploy job is gated so it no-ops or is skipped until the deploy secrets below are present. When secrets exist, the job connects over SSH and rsyncs the release to Hostinger (exclude .env, node_modules/, tests, .git, and other non-runtime files). It uploads the already built public/build assets from CI. On the server, using PHP_BINARY, it runs migrations and Laravel caches, for example:
+   `$PHP_BINARY artisan migrate --force`
+   `$PHP_BINARY artisan config:cache`
+   `$PHP_BINARY artisan route:cache`
+   `$PHP_BINARY artisan view:cache`
+Do not run Composer in a way that needs a newer PHP than 8.3. Do not run npm or Vite on Hostinger.
+
+### Required GitHub secrets (names only)
+Required before the first real deploy:
+- HOSTINGER_SSH_HOST
+- HOSTINGER_SSH_USER
+- HOSTINGER_SSH_KEY
+- HOSTINGER_SSH_PORT
+- HOSTINGER_DEPLOY_PATH
+- PHP_BINARY
+
+Runtime app values (APP_KEY, database, mail, Stripe, Bunny, and similar) live in the server .env, not in the repo. Do not add those to GitHub until a later sprint needs them in CI, and only after Jonas's OK with the cost in CAD.
+
+
+## 3. Data schema
+
+Use migrations that are additive only. Use slugs for public resources, published_at for anything that can go live, and soft deletes where a restore would matter (users, episodes, stories, series, media, printables, audio, books, subscribers). Status enums are draft or published unless noted. Ingest and admin may write drafts. Only an admin Publish action sets status to published and stamps published_at.
+
+users
+- id (bigint, PK)
+- name (string)
+- email (string, unique)
+- email_verified_at (timestamp, nullable)
+- password (string)
+- role (enum: admin, member; default member)
+- adult_confirmed_at (timestamp, nullable; set when the parental gate is passed at registration)
+- country (string, nullable)
+- locale (string, default en)
+- Cashier columns: stripe_id, pm_type, pm_last_four, trial_ends_at
+- remember_token
+- timestamps, deleted_at
+
+subscriptions and subscription_items
+- Laravel Cashier standard tables and columns (including stripe_id, stripe_status, stripe_price, quantity, trial_ends_at, ends_at). Plan definitions live in config, not as editable ad hoc rows: monthly and yearly, priced in CAD and in USD, values filled only after Jonas's OK.
+
+series (books of the Bible)
+- id, slug (unique), title, testament (enum: old, new), sort (unsigned integer), description (text, nullable)
+- timestamps, deleted_at
+
+stories
+- id, series_id (FK), slug (unique per series or globally unique), title
+- bible_reference (string), verse_text (text, nullable, NIrV), body (longtext)
+- seo_title, seo_description
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+episodes
+- id, number (unsigned integer, unique, nullable until assigned), slug (unique), title
+- series_id (FK, nullable), story_id (FK, nullable)
+- bible_reference, verse_text, summary (text), story_text (longtext)
+- parent_questions (json, nullable), prayer (text, nullable)
+- youtube_id (string, nullable), bunny_video_id (string, nullable)
+- duration_seconds (unsigned integer, nullable), thumbnail_path (string, nullable)
+- seo_title, seo_description
+- source (enum: ingest, admin)
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+media_assets
+- id
+- disk (string; local public, local private, or an S3 compatible disk)
+- path (string; stored with directory separators safe for the disk, never a machine absolute path)
+- kind (enum: image, video, pdf, mp3, other)
+- visibility (enum: public, private)
+- mime (string), size_bytes (bigint), checksum (string, nullable)
+- optional morph owner (owner_type, owner_id)
+- timestamps, deleted_at
+
+printables
+- id, slug (unique), title, description (text, nullable)
+- episode_id (FK, nullable), preview_asset_id (FK to media_assets, nullable), file_asset_id (FK to media_assets, nullable)
+- access (enum: free, members)
+- external_url (string, nullable; Etsy or Gumroad link)
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+audio_tracks
+- id, slug (unique), title, episode_id (FK, nullable)
+- asset_id (FK to media_assets)
+- duration_seconds (unsigned integer, nullable)
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+books (KDP links only; the file is not hosted here)
+- id, slug (unique), title, subtitle (nullable), description (text, nullable)
+- cover_asset_id (FK to media_assets, nullable), external_url (string, Amazon URL)
+- price_display (string, nullable), sort (unsigned integer)
+- status (enum: draft, published), published_at (nullable)
+- timestamps, deleted_at
+
+link_in_bio_links
+- id, label, url, sort (unsigned integer), is_active (boolean, default true)
+- icon (string, nullable)
+- timestamps, deleted_at
+
+api tokens
+- Laravel Sanctum personal_access_tokens, with scoped abilities such as ingest:episodes, ingest:assets, ingest:printables, ingest:audio, ingest:books, ingest:links. Tokens are issued to bots, not to children, and are stored hashed by Sanctum.
+
+ingest_logs
+- id, token_id (nullable), endpoint (string)
+- idempotency_key (string; unique with token_id)
+- status (enum: accepted, rejected, duplicate)
+- subject_type, subject_id (nullable)
+- payload (json), response (json, nullable)
+- ip (string, nullable)
+- timestamps
+A repeated idempotency key from the same token returns the original result and does not create a second content row.
+
+newsletter_subscribers (adults only, double opt-in)
+- id, email (unique)
+- adult_confirmed_at (timestamp, required for a row to be stored)
+- consent_text (text), consented_at (timestamp)
+- confirmation_token (string, nullable), confirmed_at (timestamp, nullable)
+- unsubscribed_at (timestamp, nullable)
+- source (string, nullable), ip_hash (string, nullable)
+- timestamps, deleted_at
+Do not store a child's name or a family member's relationship. Email capture is blocked until the parental gate passes.
+
+contact_messages
+- id, name, email, subject (string, nullable), body (text)
+- ip (string, nullable), user_agent (string, nullable)
+- handled_at (timestamp, nullable)
+- timestamps
+
+pages (legal and static text)
+- id, slug (unique; examples: about, privacy, terms)
+- title, body (longtext)
+- seo_title, seo_description
+- published_at (nullable)
+- timestamps
+
+
+## 4. Routes
+
+Public (no account):
+- GET /
+- GET /episodes
+- GET /episodes/{slug}
+- GET /stories/{book} (book is a series slug, the Bible book index)
+- GET /stories/{book}/{slug} (one written story; needed for a stable canonical URL)
+- GET /printables
+- GET /books
+- GET /podcast
+- GET /links (link in bio)
+- GET /about
+- GET /privacy
+- GET /terms
+- GET /contact and POST /contact (honeypot plus rate limit, store in contact_messages)
+- GET /parents (parental gate)
+- GET /sitemap.xml
+- GET /robots.txt
+- GET /rss.xml (RSS of published episodes)
+
+Public episode video uses a youtube-nocookie embed only. Public printable pages show previews, not the private files.
+
+Auth, adults only:
+- Parental gate (GET /parents, plus a session flag on success) must be passed before register, checkout, and any email capture, including newsletter signup.
+- Standard Inertia auth routes: register, login, logout, forgot password, reset password, email verification.
+- On registration, persist adult_confirmed_at on the user. Do not create an account without it.
+
+Members (role member or admin, authenticated, email verified, with an active subscription where the route serves paid media):
+- GET /members
+- Member video routes under /members (Bunny.net Stream player, signed playback)
+- Member download routes under /members that redirect to or stream through signed, expiring URLs for private PDFs and MP3s (about 10 minutes expiry)
+
+Admin (role admin only, Jonas):
+- GET /admin
+- Drafts review queue with a Preview action and a Publish button. Publish is a human click only. No API or cron may publish.
+- Content CRUD for series, stories, episodes, media_assets, printables, audio_tracks, books, link_in_bio_links, and pages
+- Newsletter subscribers list and export
+- Contact message inbox
+
+Internal ingest API (Sanctum, scoped abilities, rate limited, every call written to ingest_logs):
+- POST /api/v1/ingest/episodes
+- POST /api/v1/ingest/episodes/{slug}/assets
+- POST /api/v1/ingest/stories
+- POST /api/v1/ingest/printables
+- POST /api/v1/ingest/audio
+- POST /api/v1/ingest/books
+- POST /api/v1/ingest/links
+- GET /api/v1/ingest/... status reads as needed
+Every write requires an idempotency key (header Idempotency-Key). Every write creates or updates a draft only. Never publish from this API.
+
+Stripe:
+- POST /stripe/webhook (raw body, signature verified, CSRF excluded in the usual Cashier way)
+- Checkout and Customer Portal routes, authenticated, behind the parental gate, test mode until Jonas approves live
+
+
+## 5. SEO
+
+Every public page has a unique title, a unique meta description, and a canonical URL. Members, admin, auth, API, thanks, and other private or utility paths are noindex and are omitted from the sitemap.
+
+Open Graph on public pages: og:title, og:description, og:image, og:url, og:type, plus a Twitter summary card. Episode pages should use the episode thumbnail.
+
+JSON-LD, output in the document head:
+- Organization on the site (channel name, logo, sameAs including the YouTube channel)
+- VideoObject on episode pages
+- CreativeWork on stories, printables, and books
+- BreadcrumbList on nested public pages
+
+GET /sitemap.xml lists only published public URLs. GET /robots.txt allows those public paths and disallows /members, /admin, /api, and auth paths. GET /rss.xml lists published episodes with title, summary, canonical link, and publish date.
+
+Inertia SSR may not run on Hostinger shared hosting. Do not depend on a Node SSR process in production. Server-render all SEO-critical tags in the Blade root template head (title, description, canonical, robots, Open Graph, Twitter, and JSON-LD). Controllers pass those values into the root view so crawlers see them in the first HTML response. Inertia page props still hydrate the React app for the visible body.
+
+
+## 6. Privacy and child safety rules
+
+Treat this as a merge blocking checklist.
+
+- [ ] COPPA and PIPEDA apply. Default to collecting less, not more.
+- [ ] Accounts, checkout, and email capture are adults only and sit behind the parental gate.
+- [ ] The parental gate is a simple adult task (for example, typing a written-out number or a multiplication). A session flag records a pass. Registration also stores adult_confirmed_at.
+- [ ] Never collect a child's name, photo, voice, or location. Do not offer child profiles.
+- [ ] No ads anywhere on the site.
+- [ ] No third-party trackers, pixels, or chat widgets on kids' pages. If analytics are ever added, they need Jonas's OK, must be cookieless, and must stay off kids' pages.
+- [ ] No Google Fonts CDN, no third-party font host, no third-party script on kids' pages. YouTube embeds, when present, use youtube-nocookie.com only.
+- [ ] Games store nothing personal. Progress, if any, stays in the browser (localStorage) and is not sent to the server as personal data.
+- [ ] Privacy policy and contact page ship in Sprint 1 and stay linked in the footer.
+- [ ] Terms ship in Sprint 1. NIrV copyright notice appears on every page that quotes the text.
+- [ ] Newsletter subscribers are adults, with consent text stored, and with double opt-in before any mail is sent.
+- [ ] Private PDFs, MP3s, and members video are not in a public disk. Access is through signed, expiring URLs or signed Bunny playback.
+- [ ] No personal data in application logs. Hash IPs if a hash is required for abuse control.
+- [ ] Forms use CSRF, validation, a honeypot, and a rate limit.
+
+
+## 7. Sprints
+
+Each sprint is small and ships as one pull request. Do not start a later sprint in the same PR. Sprint 1 is next.
+
+Sprint 1, NEXT: scaffold. Laravel latest stable on PHP 8.3, Inertia.js, React, and Tailwind with the design tokens above. Self-hosted Fraunces and Nunito. App layout, home placeholder, privacy, terms, and a contact form that stores messages in the database with a honeypot and a rate limit. Pest tests for those pages and the contact form. CI workflow that installs, tests, and builds. Deploy workflow present but gated until deploy secrets exist. No paid services turned on.
+
+Sprint 2: episodes and other public content already in the schema that this sprint needs, plus SEO. Public home (still honest about empty states), episode index and episode show with youtube-nocookie embeds, story pages, sitemap.xml, robots.txt, RSS, per page meta, Open Graph, JSON-LD, and Blade-rendered head tags. Seed only what Jonas has already published on YouTube, as drafts first if admin publish is not in this PR, or as published only if the seed is an agreed static list of already public episodes.
+
+Sprint 3: admin and draft or publish. Admin auth for the admin role, drafts review queue, Preview, Publish button (human click only), and content CRUD for the public resources that exist so far. Publishing is the only path from draft to published.
+
+Sprint 4: internal ingest API. Sanctum tokens with scoped abilities, idempotency keys, ingest_logs, always-draft writes, and tests that prove a valid token cannot publish and an invalid or under-scoped token cannot write.
+
+Sprint 5: auth, parental gate, and Stripe in test mode only. Adult-only register and login, parental gate before register, checkout, and email capture, Cashier subscriptions (monthly and yearly, CAD and USD) in test mode, Stripe Checkout, Customer Portal, and the webhook. Live Stripe is out of scope until Jonas explicitly approves it.
+
+Sprint 6: members area with Bunny.net Stream video and signed downloads of private PDFs and MP3s. Do not create a Bunny account or spend bandwidth until Jonas's OK with the cost in CAD.
+
+Sprint 7: link in bio page, printables previews, books (KDP outbound links), and podcast pages, fed by the schema and ingest paths already defined.
+
+Sprint 8: launch hardening. Domain and DNS (after Jonas's OK), Search Console, backups, security headers, and a weekly maintenance routine (dependency audits, backup check, Search Console errors, broken links, Stripe webhook failures, disk use). Quiet when nothing needs attention.
+
+
+## 8. Quality checklist before every merge
+
+- Read the full diff on the head SHA of the PR, not an older commit.
+- CI is green on that same head SHA.
+- Check the UI at desktop width and at 390px phone width.
+- Lighthouse targets, once pages have real content: mobile performance and accessibility at 90 or above on home and on a representative episode page, and no unexpected third-party requests.
+- Kids' pages make no third-party requests other than a youtube-nocookie embed when the page is an episode that includes one. No Google Fonts, no trackers, no chat, no ads.
+- No secrets, .env files, keys, or tokens in the repo.
+- Migrations are additive only. Never edit an old migration that may already have run.
+- The change works on Windows and Linux (DIRECTORY_SEPARATOR or framework path helpers, no hard coded machine paths).
+- Pest covers new behavior: public pages, contact honeypot and rate limit, draft versus published visibility, parental gate, Stripe webhook signature (when that sprint lands), signed URL expiry, and ingest ability plus draft-only behavior (when those sprints land).
+- CSRF and validation on every form. Security headers in place as the app matures (CSP, HSTS, X-Frame-Options, Referrer-Policy).
+- Members, admin, and auth routes stay out of the sitemap and are noindex.
+
+
+## 9. Open decisions needing Jonas
+
+Nothing paid or externally provisioned is turned on until Jonas gives an explicit OK, with the cost stated in CAD first.
+
+1. Domain name. Needs Jonas's OK, with the cost in CAD, before buying the domain or pointing DNS at Hostinger.
+2. Prices in CAD and USD, monthly and yearly. Needs Jonas's OK, with the cost in CAD, before creating Stripe products, prices, or any checkout.
+3. Hostinger plan and site. Needs Jonas's OK, with the cost in CAD, before purchasing, changing, or deploying to a Hostinger plan or site.
+4. Bunny.net account. Needs Jonas's OK, with the cost in CAD, before creating the account, a Stream library, or any paid bandwidth.
+5. Email service. Needs Jonas's OK, with the cost in CAD, before signing up or sending production email (transactional mail, double opt-in confirmations, and contact notifications).
+
+Stripe stays in test mode until Jonas explicitly approves live mode, with the cost in CAD stated first.
+
+
+## 10. Decision log
+
+- December 2, 2026: Jonas approved the official site repository as the public GitHub repo jonaszanini/TheLightOfTheWorldGospel. The repo stays public. Secrets are never committed. The previously considered private name lightoftheworld is not used.
