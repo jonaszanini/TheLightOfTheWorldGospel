@@ -18,13 +18,19 @@ trait RendersInertiaWithSeo
         $title = $seo['title'] ?? config('app.name');
         $description = $seo['description'] ?? (string) config('app.description');
 
+        $defaultOgImage = asset('images/og-default.png');
+
         $og = array_merge([
             'title' => $title,
             'description' => $description,
-            'image' => null,
+            'image' => $defaultOgImage,
             'url' => $canonical,
             'type' => 'website',
         ], is_array($seo['og'] ?? null) ? $seo['og'] : []);
+
+        if (empty($og['image'])) {
+            $og['image'] = $defaultOgImage;
+        }
 
         $jsonLd = $seo['json_ld'] ?? [];
 
