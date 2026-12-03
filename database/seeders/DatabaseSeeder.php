@@ -21,5 +21,9 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+
+        if (app()->environment('testing') || config('site.seed_youtube', false)) {
+            $this->call(YoutubePublishedContentSeeder::class);
+        }
     }
 }
