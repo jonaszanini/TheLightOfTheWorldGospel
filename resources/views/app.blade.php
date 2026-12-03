@@ -16,6 +16,7 @@
         <meta name="description" content="{{ $pageDescription }}">
         <link rel="canonical" href="{{ $canonical }}">
         <meta name="robots" content="{{ $robots }}">
+        <meta name="p:domain_verify" content="70c0ec81d014fecd356be5ce43f2c5d2"/>
 
         @routes
         @viteReactRefresh
