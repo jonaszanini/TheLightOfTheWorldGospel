@@ -12,15 +12,27 @@ export default function AdminAudioTracksEdit({ track, episodeOptions = [] }) {
     slug: track?.slug ?? '',
     duration_seconds: track?.duration_seconds ?? '',
     sort: track?.sort ?? 0,
+    category: track?.category ?? 'bedtime',
     episode_id: track?.episode_id ?? '',
     file: null,
+    background_desktop: null,
+    background_mobile: null,
   });
+
+  const needsMultipart =
+    Boolean(data.file) || Boolean(data.background_desktop) || Boolean(data.background_mobile);
 
   if (isEdit) {
     transform((formData) => {
       const payload = { ...formData, _method: 'put' };
       if (!payload.file) {
         delete payload.file;
+      }
+      if (!payload.background_desktop) {
+        delete payload.background_desktop;
+      }
+      if (!payload.background_mobile) {
+        delete payload.background_mobile;
       }
 
       return payload;
@@ -30,7 +42,7 @@ export default function AdminAudioTracksEdit({ track, episodeOptions = [] }) {
   const submit = (event) => {
     event.preventDefault();
     const url = isEdit ? route('admin.audio-tracks.update', track.id) : route('admin.audio-tracks.store');
-    post(url, { forceFormData: Boolean(data.file) });
+    post(url, { forceFormData: needsMultipart });
   };
 
   return (
@@ -53,9 +65,45 @@ export default function AdminAudioTracksEdit({ track, episodeOptions = [] }) {
           />
           <TextField label="Sort" value={data.sort} onChange={(e) => setData('sort', e.target.value)} error={errors.sort} />
           <label className="block text-sm font-semibold text-ink">
-            MP3 file
+            Category
+            <select
+              className="mt-1 block w-full rounded-lg border-2 border-ink px-3 py-2"
+              value={data.category}
+              onChange={(e) => setData('category', e.target.value)}
+            >
+              <option value="bedtime">Bedtime</option>
+              <option value="morning">Morning</option>
+            </select>
+            {errors.category ? <p className="mt-1 text-sm text-coral">{errors.category}</p> : null}
+          </label>
+          <label className="block text-sm font-semibold text-ink">
+            MP3 file (private disk)
             <input type="file" accept="audio/mpeg,audio/mp3" className="mt-1 block text-sm" onChange={(e) => setData('file', e.target.files?.[0] ?? null)} />
           </label>
+          <label className="block text-sm font-semibold text-ink">
+            Background desktop (16:9 WebP, public)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="mt-1 block text-sm"
+              onChange={(e) => setData('background_desktop', e.target.files?.[0] ?? null)}
+            />
+          </label>
+          {track?.backgroundDesktopUrl ? (
+            <img src={track.backgroundDesktopUrl} alt="" className="max-h-32 rounded-lg border-2 border-ink" />
+          ) : null}
+          <label className="block text-sm font-semibold text-ink">
+            Background phone (9:16 WebP, optional)
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="mt-1 block text-sm"
+              onChange={(e) => setData('background_mobile', e.target.files?.[0] ?? null)}
+            />
+          </label>
+          {track?.backgroundMobileUrl ? (
+            <img src={track.backgroundMobileUrl} alt="" className="max-h-40 rounded-lg border-2 border-ink" />
+          ) : null}
         </StorybookCard>
 
         <StorybookButton type="submit" variant="sky" disabled={processing}>
@@ -78,6 +126,7 @@ function EditHeader({ isEdit, track }) {
       {isEdit ? (
         <div className="mt-4 flex flex-wrap gap-3">
           <span className="storybook-badge bg-linen px-3 py-1 text-sm text-ink">Status: {track.status}</span>
+          <span className="storybook-badge bg-linen px-3 py-1 text-sm text-ink">Category: {track.category}</span>
           {track.hasAsset ? <span className="text-sm font-semibold text-ink/70">MP3 on private disk</span> : null}
           {track.status === 'draft' ? (
             <Link

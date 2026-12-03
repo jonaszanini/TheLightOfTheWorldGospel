@@ -158,7 +158,14 @@ class Sprint6aScreenshotSeeder extends Seeder
     {
         $mp3Body = str_repeat("\0", 512);
 
-        foreach (['screenshot-bedtime-1' => 'A gentle night story', 'screenshot-bedtime-2' => 'Stars over Bethlehem'] as $slug => $title) {
+        $tracks = [
+            ['slug' => 'screenshot-bedtime-1', 'title' => 'A gentle night story', 'category' => 'bedtime', 'sort' => 1],
+            ['slug' => 'screenshot-bedtime-2', 'title' => 'Stars over Bethlehem', 'category' => 'bedtime', 'sort' => 2],
+            ['slug' => 'screenshot-morning-1', 'title' => 'Morning thank-you prayer', 'category' => 'morning', 'sort' => 1],
+        ];
+
+        foreach ($tracks as $track) {
+            $slug = $track['slug'];
             $mp3Path = 'audio/'.$slug.'.mp3';
             Storage::disk('local')->put($mp3Path, $mp3Body);
 
@@ -172,18 +179,69 @@ class Sprint6aScreenshotSeeder extends Seeder
                 ],
             );
 
+            $desktopPath = 'audio/backgrounds/'.$slug.'-desktop.webp';
+            $mobilePath = 'audio/backgrounds/'.$slug.'-mobile.webp';
+            $desktopBytes = $this->audioBackgroundWebp($track['title'], 'desktop', 1280, 720);
+            $mobileBytes = $this->audioBackgroundWebp($track['title'], 'phone', 720, 1280);
+            Storage::disk('public')->put($desktopPath, $desktopBytes);
+            Storage::disk('public')->put($mobilePath, $mobileBytes);
+
+            $desktopAsset = MediaAsset::query()->updateOrCreate(
+                ['path' => $desktopPath, 'disk' => 'public'],
+                [
+                    'kind' => 'image',
+                    'visibility' => 'public',
+                    'mime' => 'image/webp',
+                    'size_bytes' => strlen($desktopBytes),
+                    'checksum' => hash('sha256', $desktopBytes),
+                ],
+            );
+            $mobileAsset = MediaAsset::query()->updateOrCreate(
+                ['path' => $mobilePath, 'disk' => 'public'],
+                [
+                    'kind' => 'image',
+                    'visibility' => 'public',
+                    'mime' => 'image/webp',
+                    'size_bytes' => strlen($mobileBytes),
+                    'checksum' => hash('sha256', $mobileBytes),
+                ],
+            );
+
             AudioTrack::query()->updateOrCreate(
                 ['slug' => $slug],
                 [
-                    'title' => $title,
+                    'title' => $track['title'],
+                    'category' => $track['category'],
                     'asset_id' => $asset->id,
+                    'background_desktop_asset_id' => $desktopAsset->id,
+                    'background_mobile_asset_id' => $mobileAsset->id,
                     'duration_seconds' => 60,
-                    'sort' => str_ends_with($slug, '1') ? 1 : 2,
+                    'sort' => $track['sort'],
                     'status' => 'published',
                     'published_at' => now(),
                 ],
             );
         }
+    }
+
+    private function audioBackgroundWebp(string $title, string $variant, int $width, int $height): string
+    {
+        $image = imagecreatetruecolor($width, $height);
+        $top = imagecolorallocate($image, 30, 58, 95);
+        $bottom = imagecolorallocate($image, 15, 32, 56);
+        for ($y = 0; $y < $height; $y++) {
+            $blend = $y / $height;
+            $r = (int) ((1 - $blend) * 30 + $blend * 15);
+            $g = (int) ((1 - $blend) * 58 + $blend * 32);
+            $b = (int) ((1 - $blend) * 95 + $blend * 56);
+            $color = imagecolorallocate($image, $r, $g, $b);
+            imageline($image, 0, $y, $width, $y, $color);
+        }
+        $text = imagecolorallocate($image, 255, 230, 200);
+        imagestring($image, 5, 32, 32, $variant, $text);
+        imagestring($image, 3, 32, 70, substr($title, 0, 36), $text);
+
+        return $this->encodeWebp($image);
     }
 
     private function seedShorts(): void

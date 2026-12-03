@@ -261,3 +261,117 @@ it('uses configured ttl for signed private media routes', function (): void {
     $signed = app(SignedPrivateMedia::class);
     expect($signed->ttlMinutes())->toBe(10);
 });
+
+it('returns audio tracks with public background urls and keeps mp3 playback signed', function (): void {
+    Storage::disk('local')->put('audio/private.mp3', 'mp3-data');
+    Storage::disk('public')->put('audio/backgrounds/test-desktop.webp', 'webp-data');
+
+    $mp3 = MediaAsset::query()->create([
+        'disk' => 'local',
+        'path' => 'audio/private.mp3',
+        'kind' => 'mp3',
+        'visibility' => 'private',
+        'mime' => 'audio/mpeg',
+        'size_bytes' => 8,
+    ]);
+    $bg = MediaAsset::query()->create([
+        'disk' => 'public',
+        'path' => 'audio/backgrounds/test-desktop.webp',
+        'kind' => 'image',
+        'visibility' => 'public',
+        'mime' => 'image/webp',
+        'size_bytes' => 9,
+    ]);
+
+    AudioTrack::query()->create([
+        'slug' => 'bg-bedtime',
+        'title' => 'Bedtime with art',
+        'category' => 'bedtime',
+        'asset_id' => $mp3->id,
+        'background_desktop_asset_id' => $bg->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    AudioTrack::query()->create([
+        'slug' => 'morning-only',
+        'title' => 'Morning track',
+        'category' => 'morning',
+        'asset_id' => $mp3->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $member = User::factory()->create();
+    $member->subscriptions()->create([
+        'type' => 'default',
+        'stripe_id' => 'sub_bg',
+        'stripe_status' => 'active',
+        'stripe_price' => 'price_month',
+        'quantity' => 1,
+    ]);
+
+    $response = $this->actingAs($member)
+        ->get('/members/bedtime')
+        ->assertSuccessful()
+        ->assertInertia(fn ($inertia) => $inertia
+            ->component('Members/Bedtime')
+            ->has('tracks', 2));
+
+    $tracks = $response->viewData('page')['props']['tracks'];
+    $bedtime = collect($tracks)->firstWhere('slug', 'bg-bedtime');
+
+    expect($bedtime['backgroundDesktopUrl'] ?? '')
+        ->toContain('/storage/audio/backgrounds/test-desktop.webp')
+        ->and($bedtime['backgroundDesktopUrl'] ?? '')->not->toContain('private.mp3');
+
+    $json = $this->actingAs($member)->getJson(route('members.bedtime.playback', 'bg-bedtime'))->assertSuccessful()->json();
+    expect($json['url'] ?? '')->toContain('signature=')
+        ->and($json['url'] ?? '')->toContain('/stream')
+        ->and($json['url'] ?? '')->not->toContain('audio/backgrounds');
+});
+
+it('exposes morning and bedtime categories on member audio tracks', function (): void {
+    Storage::disk('local')->put('audio/x.mp3', 'x');
+    $mp3 = MediaAsset::query()->create([
+        'disk' => 'local',
+        'path' => 'audio/x.mp3',
+        'kind' => 'mp3',
+        'visibility' => 'private',
+        'mime' => 'audio/mpeg',
+        'size_bytes' => 1,
+    ]);
+
+    AudioTrack::query()->create([
+        'slug' => 'cat-bed',
+        'title' => 'Bed',
+        'category' => 'bedtime',
+        'asset_id' => $mp3->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+    AudioTrack::query()->create([
+        'slug' => 'cat-morn',
+        'title' => 'Morn',
+        'category' => 'morning',
+        'asset_id' => $mp3->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $member = User::factory()->create();
+    $member->subscriptions()->create([
+        'type' => 'default',
+        'stripe_id' => 'sub_cat',
+        'stripe_status' => 'active',
+        'stripe_price' => 'price_month',
+        'quantity' => 1,
+    ]);
+
+    $tracks = $this->actingAs($member)
+        ->get('/members/bedtime')
+        ->assertSuccessful()
+        ->viewData('page')['props']['tracks'];
+
+    expect(collect($tracks)->pluck('category')->sort()->values()->all())->toBe(['bedtime', 'morning']);
+});
