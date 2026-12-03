@@ -7,10 +7,10 @@ return [
     | YouTube channel URL
     |--------------------------------------------------------------------------
     |
-    | When empty, the home page hides the "Find us on YouTube" button.
+    | Public header, home CTA, and footer link to the channel.
     |
     */
 
-    'youtube_channel_url' => env('YOUTUBE_CHANNEL_URL', ''),
+    'youtube_channel_url' => env('YOUTUBE_CHANNEL_URL', 'https://www.youtube.com/@TheLightOfTheWorldGospel'),
 
 ];

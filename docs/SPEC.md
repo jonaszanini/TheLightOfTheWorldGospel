@@ -50,23 +50,27 @@ Content owners (the site displays their work, it does not replace them):
 - Vite for front end builds, run in CI and on local machines, never on the Hostinger shared server
 
 ### Design tokens
-- Background cream: #FDFBF7
-- Soft sky blue accent: #E0F2FE
-- Olive green accent: #DCFCE7
-- Warm gold: #D99B26
-- Navy text: #1E293B
-- Headings: Fraunces, self-hosted woff2
-- Body: Nunito, self-hosted woff2, base size 18px
-- Corners: rounded-2xl, soft shadows, generous spacing
-- Mobile first. Every UI change is checked at desktop width and at 390px phone width.
-- WCAG AA contrast. Images should be WebP, lazy loaded, with width and height set.
-- No Google Fonts CDN and no other third-party font host. Self-hosted fonts only, so kids' pages make no third-party font requests.
+
+Jonas chose the storybook look of his HTML layout on December 2, 2026 (reference copy at /workspace/lotw-layout/layout.html on the bot box, analysis in /workspace/lotw-layout/ANALYSIS.md). Template art is never shipped; every image is our own channel art.
+
+- cream #FFFDF6 (page background), linen #FFF7E2 (secondary surface)
+- gold #FFD447 (primary CTA, badges), goldLight #FFEA9F (highlights)
+- sky #2EB5E5, aqua #5CD1F5 (blue buttons and fills)
+- meadow #6CC24A, meadowLight #8ED968 (greens)
+- coral #F26B4E, coralLight #FF8B6B (alerts, accents), ochre #F59E2D (secondary warm)
+- starry #24375E, starryLight #34446A (night panels, footer)
+- ink #2B1D14 (text, borders, hard shadows)
+- Headings: Fredoka 500/600/700, self-hosted woff2 (never Google Fonts)
+- Body: Nunito 500 to 800, self-hosted woff2, base size 18px
+- Cards: rounded-2xl (1.5rem), 3px ink border, hard shadow 0 6px 0 ink. Buttons: rounded-full pills, 2.5px ink border, shadow 0 4px 0 ink, press down on active. Inputs rounded-xl.
+- No Tailwind CDN, no unpkg or other script CDNs; icons are bundled (lucide-react) at build time.
+- Check text contrast (WCAG AA) on gold and sky fills.
 
 ### Repo
 Public repository: https://github.com/jonaszanini/TheLightOfTheWorldGospel
 Jonas approved this public repo on December 2, 2026. Keep it public. Ignore any later mention of a private repo named lightoftheworld. That name is not used.
 
-Production domain: thelightoftheworldgospel.com (Jonas decision December 2, 2026). Buying the domain and pointing DNS still need Jonas's OK, with the cost in CAD, if it is not already owned.
+Production domain: thelightoftheworldgospel.com (Jonas confirmed on December 2, 2026). It is registered in Jonas's Hostinger account and points at the shared plan with Hostinger's free lifetime SSL. lightoftheworldkids.com is not in this Hostinger account and is not used.
 
 .gitignore must exclude .env, vendor/, node_modules/, and build caches. A .env.example with empty or placeholder values is committed. README covers local setup on both Windows XAMPP and Linux.
 
@@ -77,16 +81,16 @@ Local Linux: PHP 8.3, Composer, Node, MySQL, and the same Pest suite.
 
 CI: GitHub Actions. PHP 8.3, Composer, Node, a test database (SQLite is acceptable if the suite stays honest, otherwise MySQL service), `php artisan test` (Pest), and `npm run build`.
 
-Production: Hostinger shared hosting. The app deploys to `/home/u372714627/domains/thelightoftheworldgospel.com/laravel` with `public_html` symlinked to `laravel/public`. Artisan and other CLI commands on the server must use `/opt/alt/php83/usr/bin/php`, not the default host PHP. The binary path is configurable through the GitHub secret `PHP_BINARY`. The production .env is created on the server and is never committed.
+Production: Hostinger shared hosting. The document root is the app's public/ directory. Artisan and other CLI commands on the server must use the PHP 8.3 binary, for example /opt/alt/php83/usr/bin/php, not the default host PHP. The binary path is configurable through a GitHub secret or variable named PHP_BINARY. The production .env is created on the server and is never committed.
 
 Cross platform rule: code must run on Windows and Linux. Use DIRECTORY_SEPARATOR or Laravel/PHP path helpers. Never hard code /var/www, C:\\xampp, or similar machine paths in application code.
 
 ### Deploy pipeline
-GitHub Actions runs on push to main and on manual `workflow_dispatch` (`.github/workflows/deploy.yml`), and only after tests pass.
+GitHub Actions runs on push to main, and only after tests pass. A manual workflow_dispatch run of main is also allowed (added with the deploy fix PR).
 
-1. Test job: checkout, setup PHP 8.3 and Node, composer install, npm ci, copy .env.example to .env, generate APP_KEY, migrate the CI database, run Pest, run npm run build, then `composer install --no-dev` for the release artifact. Front end assets are built here, not on the server. The upload artifact step includes hidden files (for example `public/.htaccess`) and excludes `.git/**`.
+1. Test job: checkout, setup PHP 8.3 and Node, composer install, npm ci, copy .env.example to .env, generate APP_KEY, migrate the CI database, run Pest, run npm run build. Front end assets are built here, not on the server.
 
-2. Deploy job: needs the test job to succeed. The deploy job always runs after a successful test job; individual deploy steps run only when all deploy secrets below are set. If secrets are missing, a notice step explains what to configure. When secrets exist, the job connects over SSH and rsyncs the release to Hostinger at `HOSTINGER_DEPLOY_PATH` (exclude `.env`, `node_modules/`, tests, `.git`, and other non-runtime files). It uploads the already built `public/build` assets from CI. On the server, using `PHP_BINARY`, it ensures Laravel storage and cache directories exist, then runs migrations and Laravel caches, for example:
+2. Deploy job: needs the test job to succeed. The workflow file exists from Sprint 1, but the deploy job is gated so it no-ops or is skipped until the deploy secrets below are present. When secrets exist, the job connects over SSH and rsyncs the release to Hostinger (exclude .env, node_modules/, tests, .git, and other non-runtime files). It uploads the already built public/build assets from CI. On the server, using PHP_BINARY, it runs migrations and Laravel caches, for example:
    `$PHP_BINARY artisan migrate --force`
    `$PHP_BINARY artisan config:cache`
    `$PHP_BINARY artisan route:cache`
@@ -101,6 +105,19 @@ Required before the first real deploy:
 - HOSTINGER_SSH_PORT
 - HOSTINGER_DEPLOY_PATH
 - PHP_BINARY
+
+### Hostinger production (status December 2, 2026)
+- Account: shared hosting order 1005699075, account user u372714627. The website thelightoftheworldgospel.com was created as an addon site on the existing plan (no cost).
+- Hostinger root directory: /home/u372714627/domains/thelightoftheworldgospel.com/public_html.
+- App directory (HOSTINGER_DEPLOY_PATH): /home/u372714627/domains/thelightoftheworldgospel.com/laravel. The server .env lives at laravel/.env and is never in git (rsync excludes .env and storage/).
+- Web root layout: public_html becomes a symlink to laravel/public after the first successful deploy. Hostinger's default page is kept as public_html.hostinger-default-<timestamp>.
+- PHP: the website runs PHP 8.3 (8.3.37). CLI binary for artisan: /opt/alt/php83/usr/bin/php (PHP_BINARY). Confirm with `-v` over SSH on first login.
+- SSH: host 82.112.247.9, port 65002, user u372714627, key based. A dedicated ed25519 deploy key was generated for GitHub Actions; its public key must be authorized in hPanel, Advanced, SSH Access.
+- Database: MySQL u372714627_lotw, user u372714627_lotw, DB_HOST localhost from the server. The password is only in the server .env.
+- SSL: Hostinger lifetime SSL active, HTTPS redirect on, Hostinger CDN on.
+- Workflow: .github/workflows/deploy.yml (name "Deploy"). The six secrets above are set in the repo.
+- Deploy status: ENABLED as of December 2, 2026 (Toronto time). PR #2 (deploy workflow fix) was squash-merged as e7e5a359f03c8784b5abba29570c5fb996c5520e. Deploy run https://github.com/jonaszanini/TheLightOfTheWorldGospel/actions/runs/46934576753 succeeded (test and deploy jobs). Each push to main deploys after tests pass; the workflow also supports manual workflow_dispatch.
+- Live: public_html is a symlink to laravel/public (Hostinger default page kept as public_html.hostinger-default-20261202174819). https://thelightoftheworldgospel.com serves /, /privacy, /contact with 200; /register is 404. Server CLI check: PHP 8.3.37 via /opt/alt/php83/usr/bin/php (the default `php` on the server is 8.2.36, never use it for artisan).
 
 Runtime app values (APP_KEY, database, mail, Stripe, Bunny, and similar) live in the server .env, not in the repo. Do not add those to GitHub until a later sprint needs them in CI, and only after Jonas's OK with the cost in CAD.
 
@@ -368,7 +385,7 @@ Treat this as a merge blocking checklist.
 
 Each sprint is small and ships as one pull request. Do not start a later sprint in the same PR. Sprint 1 is next.
 
-Sprint 1, NEXT: scaffold. Laravel latest stable on PHP 8.3, Inertia.js, React, and Tailwind with the design tokens above. Self-hosted Fraunces and Nunito. App layout, home placeholder, privacy, terms, and a contact form that stores messages in the database with a honeypot and a rate limit. Pest tests for those pages and the contact form. CI workflow that installs, tests, and builds. Deploy workflow present but gated until deploy secrets exist. No paid services turned on.
+Sprint 1, NEXT: scaffold. Laravel latest stable on PHP 8.3, Inertia.js, React, and Tailwind with the design tokens above. Self-hosted Nunito (headings switched to Fredoka on December 2, 2026). App layout, home placeholder, privacy, terms, and a contact form that stores messages in the database with a honeypot and a rate limit. Pest tests for those pages and the contact form. CI workflow that installs, tests, and builds. Deploy workflow present but gated until deploy secrets exist. No paid services turned on.
 
 Sprint 2: episodes and other public content already in the schema that this sprint needs, plus SEO. Public home (still honest about empty states), episode index and episode show with youtube-nocookie embeds, story pages, sitemap.xml, robots.txt, RSS, per page meta, Open Graph, JSON-LD, and Blade-rendered head tags. Seed only what Jonas has already published on YouTube, as drafts first if admin publish is not in this PR, or as published only if the seed is an agreed static list of already public episodes.
 
@@ -404,7 +421,7 @@ Sprint 8: launch hardening. Domain and DNS (after Jonas's OK), Search Console, b
 
 Nothing paid or externally provisioned is turned on until Jonas gives an explicit OK, with the cost stated in CAD first.
 
-1. Domain name: decided, lightoftheworldkids.com. Buying the domain and pointing DNS at Hostinger still need Jonas's OK, with the cost in CAD, if the domain is not already owned.
+1. Domain name: decided, thelightoftheworldgospel.com, already owned in Jonas's Hostinger account. No purchase needed.
 2. Prices in CAD and USD, including membership (monthly and yearly) and one-time printable prices. Needs Jonas's OK, with the cost in CAD, before creating Stripe products, prices, or any checkout.
 3. Hostinger plan and site. Needs Jonas's OK, with the cost in CAD, before purchasing, changing, or deploying to a Hostinger plan or site.
 4. Bunny.net account. Needs Jonas's OK, with the cost in CAD, before creating the account, a Stream library, or any paid bandwidth.
@@ -416,8 +433,12 @@ Stripe stays in test mode until Jonas explicitly approves live mode, with the co
 ## 10. Decision log
 
 - December 2, 2026: Jonas approved the official site repository as the public GitHub repo jonaszanini/TheLightOfTheWorldGospel. The repo stays public. Secrets are never committed. The previously considered private name lightoftheworld is not used. Ignore any mention of making that private repo the site repo.
-- December 2, 2026: Jonas chose the domain lightoftheworldkids.com. Buying and DNS still need his OK, with the cost in CAD, if the domain is not already owned.
+- December 2, 2026: Jonas chose the domain lightoftheworldkids.com. Buying and DNS still need his OK, with the cost in CAD, if the domain is not already owned. Superseded the same day, see below.
 - December 2, 2026: The official site is the main sales channel for printables and for membership, with its own Stripe Checkout for one-time printable purchases and for subscriptions. Etsy is only for marketplace traffic. No Gumroad.
-- December 2, 2026: The printables bot is named Etsy & Printables Specialist. It sends each printable as printables/site.json (title, slug, summary, age range, NIrV verse, access as free, member, or paid, and a file list). Ingest accepts that shape as a draft. The bot also writes the free pack (lead magnet) and welcome email copy, which the site stores. Sending to the list is never automatic and needs Jonas's explicit OK.
+- December 2, 2026: The printables bot is named Etsy & Printables Specialist. It sends each printable to the site as printables/site.json (title, slug, summary, age range, NIrV verse, access as free, member, or paid, and a file list). Ingest accepts that shape as a draft. The bot also writes the free pack (lead magnet) and welcome email copy, which the site stores. Sending to the list is never automatic and needs Jonas's explicit OK.
 - December 2, 2026: Social Growth owns the social accounts. The site /links page is their bio link.
-- December 2, 2026: Pinterest business account @TheLightOfTheWorldGospel claims thelightoftheworldgospel.com; the p:domain_verify meta tag is in the root layout head. Social bio links use thelightoftheworldgospel.com.
+- December 2, 2026: Jonas confirmed on a call that thelightoftheworldgospel.com is the production domain. lightoftheworldkids.com is not in this Hostinger account. The site was created on the existing Hostinger shared plan (order 1005699075), with a MySQL database and free SSL. Nothing paid was turned on.
+- December 2, 2026: Deploy enabled. Workflow fix PR #2 merged as e7e5a35, first deploy succeeded, and the site went live on thelightoftheworldgospel.com. Stripe is still in test mode and no content is published.
+- December 2, 2026: Pinterest business account @TheLightOfTheWorldGospel claims thelightoftheworldgospel.com; the p:domain_verify meta tag is in the root layout head (PR #3, merge a954d79). Social bio links use thelightoftheworldgospel.com.
+- December 2, 2026: Jonas adopted the visual style of his HTML layout (Fredoka, storybook palette, ink borders and hard shadows), replacing Fraunces, navy and soft gold. Its login, signup and members screens are the reference for Sprints 5 and 6, adapted to the privacy rules: no child names, ages or profiles, parental gate before signup, checkout and email capture, youtube-nocookie publicly and Bunny for members, no prices until Jonas approves them. Games, stars and badges are not in scope until he asks. Template art is replaced with our own images.
+- December 2, 2026: YouTube channel URL is https://www.youtube.com/@TheLightOfTheWorldGospel (YOUTUBE_CHANNEL_URL).

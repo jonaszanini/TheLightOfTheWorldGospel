@@ -1,0 +1,6 @@
+Fredoka and Nunito are bundled for this site via @fontsource (SIL Open Font License 1.1).
+
+See node_modules/@fontsource/fredoka/OFL.txt
+See node_modules/@fontsource/nunito/OFL.txt
+
+We self-host these faces through the Vite build. We do not load fonts from Google Fonts or other third-party hosts on public pages.

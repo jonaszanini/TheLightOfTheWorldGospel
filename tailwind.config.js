@@ -13,21 +13,30 @@ export default {
   theme: {
     extend: {
       colors: {
-        cream: '#FDFBF7',
-        sky: '#E0F2FE',
-        olive: '#DCFCE7',
-        gold: '#D99B26',
-        navy: '#1E293B',
+        cream: '#FFFDF6',
+        linen: '#FFF7E2',
+        gold: '#FFD447',
+        goldLight: '#FFEA9F',
+        sky: '#2EB5E5',
+        aqua: '#5CD1F5',
+        meadow: '#6CC24A',
+        meadowLight: '#8ED968',
+        coral: '#F26B4E',
+        coralLight: '#FF8B6B',
+        ochre: '#F59E2D',
+        starry: '#24375E',
+        starryLight: '#34446A',
+        ink: '#2B1D14',
       },
       fontFamily: {
         sans: ['Nunito', ...defaultTheme.fontFamily.sans],
-        display: ['Fraunces', ...defaultTheme.fontFamily.serif],
-      },
-      boxShadow: {
-        soft: '0 8px 30px rgba(30, 41, 59, 0.08)',
+        display: ['Fredoka', ...defaultTheme.fontFamily.sans],
       },
       borderRadius: {
-        '2xl': '1rem',
+        '2xl': '1.5rem',
+      },
+      borderWidth: {
+        3: '3px',
       },
     },
   },

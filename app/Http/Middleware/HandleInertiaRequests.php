@@ -37,6 +37,7 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],
+            'youtubeChannelUrl' => (string) config('site.youtube_channel_url'),
         ];
     }
 }
