@@ -57,9 +57,18 @@ export default function Privacy() {
 
         <h2>Email and accounts</h2>
         <p>
-          This site release does not offer public registration, member login, or checkout. Newsletter signup and paid
-          member accounts will be offered to verified adults behind a parental gate in a future update. We will use
-          double opt-in before sending mail.
+          Adult accounts (registration, login, and profile settings) are for parents, guardians, and teachers only. Before
+          registration, checkout, or any email capture, you must pass a simple parental gate. We store your name, email,
+          country (US or Canada), and password hash. We do not collect information about a child when you create an account.
+        </p>
+        <p>
+          Paid membership uses <strong>Stripe</strong> as the payment processor (hosted checkout in test mode until we approve
+          live billing). Stripe receives billing details you enter on their pages. We do not load Stripe scripts on
+          children&apos;s content pages.
+        </p>
+        <p>
+          Transactional email (verification, password reset, and similar) is built but not sent through a production mail
+          service until Jonas approves one. Newsletter sends use double opt-in and never run automatically.
         </p>
 
         <h2>Retention and security</h2>

@@ -70,6 +70,19 @@ npm run build
 
 CI runs the same steps on every push and pull request. Deploy to Hostinger runs on `main` after tests pass and only when `HOSTINGER_*` and `PHP_BINARY` secrets are configured (see SPEC).
 
+## Stripe (test mode)
+
+Membership billing uses Laravel Cashier with Stripe **test mode only**. The app refuses to boot if `STRIPE_SECRET` starts with `sk_live_`. Set these in `.env` (never commit values):
+
+- `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`
+- `STRIPE_PRICE_MONTHLY_CAD`, `STRIPE_PRICE_YEARLY_CAD`, `STRIPE_PRICE_MONTHLY_USD`, `STRIPE_PRICE_YEARLY_USD`
+
+Until price IDs exist, `/join` shows “Membership opens soon”. Do not create Stripe products in code.
+
+## Hostinger and queues
+
+Shared hosting has `exec()` disabled; run CLI with `/opt/alt/php83/usr/bin/php artisan …`. Default `QUEUE_CONNECTION=sync` so no queue worker is required. Auth notifications and mail use the `log` mailer locally until Jonas approves a production mail provider.
+
 ## Security
 
 Never commit `.env` or secrets. Copy `.env.example` to `.env` locally and configure production values only on the server.

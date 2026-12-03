@@ -1,120 +1,120 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import GuestLayout from '@/Layouts/GuestLayout';
+import StorybookButton from '@/Components/StorybookButton';
+import StorybookCard from '@/Components/StorybookCard';
+import StorybookField from '@/Components/StorybookField';
+import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function Register() {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        name: '',
-        email: '',
-        password: '',
-        password_confirmation: '',
+  const { data, setData, post, processing, errors, reset } = useForm({
+    name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+    country: 'US',
+    adult_acknowledgement: false,
+  });
+
+  const submit = (event) => {
+    event.preventDefault();
+    post(route('register'), {
+      onFinish: () => reset('password', 'password_confirmation'),
     });
+  };
 
-    const submit = (e) => {
-        e.preventDefault();
+  return (
+    <AuthStorybookLayout
+      footer={
+        <p>
+          Already registered?{' '}
+          <Link href={route('login')} className="font-bold text-sky underline">
+            Log in
+          </Link>
+        </p>
+      }
+    >
+      <Head title="Create adult account">
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
 
-        post(route('register'), {
-            onFinish: () => reset('password', 'password_confirmation'),
-        });
-    };
+      <StorybookCard className="mx-auto w-full max-w-md p-8">
+        <h1 className="font-display text-2xl font-bold text-ink">Create your adult account</h1>
+        <p className="mt-2 text-sm font-semibold text-ink/80">
+          For parents, guardians, and teachers in the US and Canada. We never collect information about a child here.
+        </p>
 
-    return (
-        <GuestLayout>
-            <Head title="Register" />
+        <form className="mt-6 space-y-4" onSubmit={submit}>
+          <StorybookField
+            id="name"
+            label="Your name"
+            autoComplete="name"
+            value={data.name}
+            onChange={(event) => setData('name', event.target.value)}
+            error={errors.name}
+          />
 
-            <form onSubmit={submit}>
-                <div>
-                    <InputLabel htmlFor="name" value="Name" />
+          <StorybookField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="username"
+            value={data.email}
+            onChange={(event) => setData('email', event.target.value)}
+            error={errors.email}
+          />
 
-                    <TextInput
-                        id="name"
-                        name="name"
-                        value={data.name}
-                        className="mt-1 block w-full"
-                        autoComplete="name"
-                        isFocused={true}
-                        onChange={(e) => setData('name', e.target.value)}
-                        required
-                    />
+          <div>
+            <label htmlFor="country" className="block font-display text-sm font-semibold text-ink">
+              Country
+            </label>
+            <select
+              id="country"
+              className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold text-ink"
+              value={data.country}
+              onChange={(event) => setData('country', event.target.value)}
+            >
+              <option value="US">United States</option>
+              <option value="CA">Canada</option>
+            </select>
+          </div>
 
-                    <InputError message={errors.name} className="mt-2" />
-                </div>
+          <StorybookField
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="new-password"
+            value={data.password}
+            onChange={(event) => setData('password', event.target.value)}
+            error={errors.password}
+          />
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Email" />
+          <StorybookField
+            id="password_confirmation"
+            label="Confirm password"
+            type="password"
+            autoComplete="new-password"
+            value={data.password_confirmation}
+            onChange={(event) => setData('password_confirmation', event.target.value)}
+            error={errors.password_confirmation}
+          />
 
-                    <TextInput
-                        id="email"
-                        type="email"
-                        name="email"
-                        value={data.email}
-                        className="mt-1 block w-full"
-                        autoComplete="username"
-                        onChange={(e) => setData('email', e.target.value)}
-                        required
-                    />
+          <label className="flex gap-3 rounded-xl border-2 border-ink/20 bg-linen px-3 py-3 text-sm font-semibold text-ink">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={data.adult_acknowledgement}
+              onChange={(event) => setData('adult_acknowledgement', event.target.checked)}
+            />
+            <span>I am 18 or older and I am creating this account for myself as an adult.</span>
+          </label>
+          {errors.adult_acknowledgement ? (
+            <p className="text-sm font-semibold text-coral">{errors.adult_acknowledgement}</p>
+          ) : null}
 
-                    <InputError message={errors.email} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4">
-                    <InputLabel
-                        htmlFor="password_confirmation"
-                        value="Confirm Password"
-                    />
-
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        name="password_confirmation"
-                        value={data.password_confirmation}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) =>
-                            setData('password_confirmation', e.target.value)
-                        }
-                        required
-                    />
-
-                    <InputError
-                        message={errors.password_confirmation}
-                        className="mt-2"
-                    />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <Link
-                        href={route('login')}
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Already registered?
-                    </Link>
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Register
-                    </PrimaryButton>
-                </div>
-            </form>
-        </GuestLayout>
-    );
+          <StorybookButton type="submit" disabled={processing} className="w-full bg-gold px-6 py-3 text-ink">
+            Create account
+          </StorybookButton>
+        </form>
+      </StorybookCard>
+    </AuthStorybookLayout>
+  );
 }

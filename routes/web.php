@@ -4,11 +4,14 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EpisodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\MembersController;
+use App\Http\Controllers\ParentGateController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\RssController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StoryController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Cashier\Http\Controllers\WebhookController;
 
 Route::get('/', HomeController::class)->name('home');
 
@@ -29,3 +32,18 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact.crea
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
+
+Route::get('/parents', [ParentGateController::class, 'show'])
+    ->middleware(['private.noindex', 'throttle:adult-gate'])
+    ->name('parents.show');
+
+Route::post('/parents', [ParentGateController::class, 'store'])
+    ->middleware(['private.noindex', 'throttle:adult-gate'])
+    ->name('parents.store');
+
+Route::get('/members', [MembersController::class, 'index'])
+    ->middleware(['auth', 'verified', 'member', 'private.noindex'])
+    ->name('members.index');
+
+Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])
+    ->name('cashier.webhook');
