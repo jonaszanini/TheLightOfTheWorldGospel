@@ -29,8 +29,8 @@ export default function Contact() {
     <SiteLayout>
       <Head title="" />
 
-      <FormPageSection className="max-w-2xl">
-        <StorybookCard variant="form" className="p-8 pt-10 sm:p-10 sm:pt-12">
+      <FormPageSection className="mx-auto w-full">
+        <StorybookCard variant="form" className="w-full p-8 pt-10 sm:p-10 sm:pt-12">
           <SectionHeading
             title="Contact (adults only)"
             description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
