@@ -1,6 +1,12 @@
 import InputError from '@/Components/InputError';
+import SectionHeading from '@/Components/SectionHeading';
+import StorybookButton from '@/Components/StorybookButton';
+import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, useForm, usePage } from '@inertiajs/react';
+
+const inputClass =
+  'mt-1 w-full rounded-xl border-2 border-ink bg-cream px-4 py-2.5 text-ink shadow-[0_2px_0_#2B1D14] focus:border-sky focus:ring-sky';
 
 export default function Contact() {
   const { flash } = usePage().props;
@@ -24,17 +30,15 @@ export default function Contact() {
     <SiteLayout>
       <Head title="" />
 
-      <div className="rounded-2xl bg-white p-8 shadow-soft sm:p-10">
-        <h1 className="font-display text-3xl font-semibold text-navy">Contact (adults only)</h1>
-        <p className="mt-3 max-w-2xl text-navy/85">
-          This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If
-          you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information
-          from children.
-        </p>
+      <StorybookCard className="bg-white p-8 sm:p-10">
+        <SectionHeading
+          title="Contact (adults only)"
+          description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
+        />
 
         {flash.status === 'contact-sent' && (
           <p
-            className="mt-6 rounded-2xl border border-olive bg-olive/60 px-4 py-3 text-navy"
+            className="mt-6 rounded-xl border-2 border-ink bg-meadowLight px-4 py-3 text-ink shadow-[0_3px_0_#2B1D14]"
             role="status"
             data-testid="contact-success"
           >
@@ -57,7 +61,7 @@ export default function Contact() {
           </div>
 
           <div>
-            <label htmlFor="name" className="block text-sm font-semibold text-navy">
+            <label htmlFor="name" className="block text-sm font-display font-semibold text-ink">
               Your name
             </label>
             <input
@@ -65,7 +69,7 @@ export default function Contact() {
               type="text"
               value={data.name}
               onChange={(event) => setData('name', event.target.value)}
-              className="mt-1 w-full rounded-2xl border-navy/15 shadow-soft focus:border-gold focus:ring-gold"
+              className={inputClass}
               required
               autoComplete="name"
             />
@@ -73,7 +77,7 @@ export default function Contact() {
           </div>
 
           <div>
-            <label htmlFor="email" className="block text-sm font-semibold text-navy">
+            <label htmlFor="email" className="block text-sm font-display font-semibold text-ink">
               Email address
             </label>
             <input
@@ -81,7 +85,7 @@ export default function Contact() {
               type="email"
               value={data.email}
               onChange={(event) => setData('email', event.target.value)}
-              className="mt-1 w-full rounded-2xl border-navy/15 shadow-soft focus:border-gold focus:ring-gold"
+              className={inputClass}
               required
               autoComplete="email"
             />
@@ -89,7 +93,7 @@ export default function Contact() {
           </div>
 
           <div>
-            <label htmlFor="subject" className="block text-sm font-semibold text-navy">
+            <label htmlFor="subject" className="block text-sm font-display font-semibold text-ink">
               Subject (optional)
             </label>
             <input
@@ -97,14 +101,14 @@ export default function Contact() {
               type="text"
               value={data.subject}
               onChange={(event) => setData('subject', event.target.value)}
-              className="mt-1 w-full rounded-2xl border-navy/15 shadow-soft focus:border-gold focus:ring-gold"
+              className={inputClass}
               autoComplete="off"
             />
             <InputError message={errors.subject} className="mt-2" />
           </div>
 
           <div>
-            <label htmlFor="body" className="block text-sm font-semibold text-navy">
+            <label htmlFor="body" className="block text-sm font-display font-semibold text-ink">
               Message
             </label>
             <textarea
@@ -112,21 +116,17 @@ export default function Contact() {
               rows={6}
               value={data.body}
               onChange={(event) => setData('body', event.target.value)}
-              className="mt-1 w-full rounded-2xl border-navy/15 shadow-soft focus:border-gold focus:ring-gold"
+              className={inputClass}
               required
             />
             <InputError message={errors.body} className="mt-2" />
           </div>
 
-          <button
-            type="submit"
-            disabled={processing}
-            className="inline-flex w-full items-center justify-center rounded-2xl bg-gold px-6 py-3 font-semibold text-cream shadow-soft transition hover:bg-gold/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy disabled:opacity-60 sm:w-auto"
-          >
+          <StorybookButton type="submit" variant="gold" disabled={processing} className="w-full sm:w-auto">
             Send message
-          </button>
+          </StorybookButton>
         </form>
-      </div>
+      </StorybookCard>
     </SiteLayout>
   );
 }

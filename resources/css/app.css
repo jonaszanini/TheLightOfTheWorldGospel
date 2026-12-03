@@ -1,12 +1,31 @@
-@import '@fontsource/fraunces/400.css';
-@import '@fontsource/fraunces/600.css';
-@import '@fontsource/nunito/400.css';
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/fredoka/700.css';
+@import '@fontsource/nunito/500.css';
 @import '@fontsource/nunito/600.css';
 @import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 18px;
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink;
+  }
+}
 
 @layer components {
   .hp-field {
@@ -15,5 +34,39 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
+  }
+
+  .storybook-card {
+    @apply rounded-2xl border-[3px] border-ink bg-white;
+    box-shadow: 0 6px 0 #2b1d14;
+  }
+
+  .storybook-btn {
+    @apply inline-flex items-center justify-center rounded-full border-[2.5px] border-ink font-display font-semibold transition;
+    box-shadow: 0 4px 0 #2b1d14;
+  }
+
+  .storybook-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #2b1d14;
+  }
+
+  .storybook-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #2b1d14;
+  }
+
+  .storybook-btn:focus-visible {
+    @apply outline-none ring-2 ring-sky ring-offset-2 ring-offset-cream;
+  }
+
+  .storybook-badge {
+    @apply inline-flex items-center rounded-full border-2 border-ink font-display font-semibold;
+    box-shadow: 0 2px 0 #2b1d14;
+  }
+
+  .hero-sky-bg {
+    background: radial-gradient(circle at 72% 32%, #435b8c 0%, #24375e 58%, #1b2a4a 100%);
   }
 }
