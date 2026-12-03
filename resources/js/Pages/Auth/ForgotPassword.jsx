@@ -24,7 +24,7 @@ export default function ForgotPassword({ status }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard className="mx-auto w-full max-w-md p-8">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
         <h1 className="font-display text-2xl font-bold text-ink">Reset your password</h1>
         <p className="mt-2 text-sm font-semibold text-ink/80">We will email a reset link if this address belongs to an adult account.</p>
         {status ? <p className="mt-4 text-sm font-semibold text-meadow">{status}</p> : null}

@@ -1,12 +1,11 @@
-import InputError from '@/Components/InputError';
+import FormPageSection from '@/Components/FormPageSection';
 import SectionHeading from '@/Components/SectionHeading';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
+import StorybookField from '@/Components/StorybookField';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { formStatusSuccessClass } from '@/lib/formControls';
 import { Head, useForm, usePage } from '@inertiajs/react';
-
-const inputClass =
-  'mt-1 w-full rounded-xl border-2 border-ink bg-cream px-4 py-2.5 text-ink shadow-[0_2px_0_#2B1D14] focus:border-sky focus:ring-sky';
 
 export default function Contact() {
   const { flash } = usePage().props;
@@ -30,103 +29,80 @@ export default function Contact() {
     <SiteLayout>
       <Head title="" />
 
-      <StorybookCard className="bg-white p-8 sm:p-10">
-        <SectionHeading
-          title="Contact (adults only)"
-          description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
-        />
+      <FormPageSection className="mx-auto w-full">
+        <StorybookCard variant="form" className="w-full p-8 pt-10 sm:p-10 sm:pt-12">
+          <SectionHeading
+            title="Contact (adults only)"
+            description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
+          />
 
-        {flash.status === 'contact-sent' && (
-          <p
-            className="mt-6 rounded-xl border-2 border-ink bg-meadowLight px-4 py-3 text-ink shadow-[0_3px_0_#2B1D14]"
-            role="status"
-            data-testid="contact-success"
-          >
-            Thank you. We received your message and will reply by email when we can.
-          </p>
-        )}
+          {flash.status === 'contact-sent' ? (
+            <p className={`mt-6 ${formStatusSuccessClass}`} role="status" data-testid="contact-success">
+              Thank you. We received your message and will reply by email when we can.
+            </p>
+          ) : null}
 
-        <form onSubmit={submit} className="relative mt-8 space-y-6">
-          <div className="hp-field" aria-hidden="true">
-            <label htmlFor="company">Company</label>
-            <input
-              id="company"
-              name="company"
-              type="text"
-              tabIndex={-1}
-              autoComplete="off"
-              value={data.company}
-              onChange={(event) => setData('company', event.target.value)}
-            />
-          </div>
+          <form onSubmit={submit} className="relative mt-8 space-y-6">
+            <div className="hp-field" aria-hidden="true">
+              <label htmlFor="company">Company</label>
+              <input
+                id="company"
+                name="company"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={data.company}
+                onChange={(event) => setData('company', event.target.value)}
+              />
+            </div>
 
-          <div>
-            <label htmlFor="name" className="block text-sm font-display font-semibold text-ink">
-              Your name
-            </label>
-            <input
+            <StorybookField
               id="name"
-              type="text"
+              label="Your name"
               value={data.name}
               onChange={(event) => setData('name', event.target.value)}
-              className={inputClass}
+              error={errors.name}
               required
               autoComplete="name"
             />
-            <InputError message={errors.name} className="mt-2" />
-          </div>
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-display font-semibold text-ink">
-              Email address
-            </label>
-            <input
+            <StorybookField
               id="email"
+              label="Email address"
               type="email"
               value={data.email}
               onChange={(event) => setData('email', event.target.value)}
-              className={inputClass}
+              error={errors.email}
               required
               autoComplete="email"
             />
-            <InputError message={errors.email} className="mt-2" />
-          </div>
 
-          <div>
-            <label htmlFor="subject" className="block text-sm font-display font-semibold text-ink">
-              Subject (optional)
-            </label>
-            <input
+            <StorybookField
               id="subject"
-              type="text"
+              label="Subject (optional)"
               value={data.subject}
               onChange={(event) => setData('subject', event.target.value)}
-              className={inputClass}
+              error={errors.subject}
               autoComplete="off"
             />
-            <InputError message={errors.subject} className="mt-2" />
-          </div>
 
-          <div>
-            <label htmlFor="body" className="block text-sm font-display font-semibold text-ink">
-              Message
-            </label>
-            <textarea
+            <StorybookField
               id="body"
+              label="Message"
+              multiline
               rows={6}
               value={data.body}
               onChange={(event) => setData('body', event.target.value)}
-              className={inputClass}
+              error={errors.body}
               required
             />
-            <InputError message={errors.body} className="mt-2" />
-          </div>
 
-          <StorybookButton type="submit" variant="gold" disabled={processing} className="w-full sm:w-auto">
-            Send message
-          </StorybookButton>
-        </form>
-      </StorybookCard>
+            <StorybookButton type="submit" variant="gold" disabled={processing} className="w-full sm:w-auto">
+              Send message
+            </StorybookButton>
+          </form>
+        </StorybookCard>
+      </FormPageSection>
     </SiteLayout>
   );
 }

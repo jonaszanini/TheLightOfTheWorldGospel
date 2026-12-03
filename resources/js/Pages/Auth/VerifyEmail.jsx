@@ -16,7 +16,7 @@ export default function VerifyEmail({ status }) {
       <Head title="Verify email">
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <StorybookCard className="mx-auto w-full max-w-md p-8">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
         <h1 className="font-display text-2xl font-bold text-ink">Verify your email</h1>
         <p className="mt-2 text-sm font-semibold text-ink/85">
           We sent a link to your inbox. Email is logged locally in development until Jonas approves production mail.

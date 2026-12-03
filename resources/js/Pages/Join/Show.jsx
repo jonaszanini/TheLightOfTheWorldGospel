@@ -1,6 +1,8 @@
 import InputError from '@/Components/InputError';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
+import StorybookField from '@/Components/StorybookField';
+import { formControlClass, formPanelClass } from '@/lib/formControls';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { formatCentsForDisplay, formatMembershipPriceLine } from '@/lib/formatMoney';
 import { Head, Link, router, useForm } from '@inertiajs/react';
@@ -127,7 +129,7 @@ export default function Join({
         ) : null}
 
         {waitlistMode ? (
-          <StorybookCard className="p-8">
+          <StorybookCard variant="form" className="p-8 pt-10">
             <h2 className="font-display text-xl font-bold text-ink">Join the waitlist</h2>
             <p className="mt-2 text-sm font-semibold text-ink/85">
               We will email you the free 5-page coloring pack.
@@ -139,20 +141,15 @@ export default function Join({
             ) : null}
 
             <form className="mt-6 space-y-4" onSubmit={submitWaitlist}>
-              <div>
-                <label htmlFor="waitlist-email" className="block font-display text-sm font-semibold text-ink">
-                  Your email (adults only)
-                </label>
-                <input
-                  id="waitlist-email"
-                  type="email"
-                  className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold text-ink"
-                  value={waitlist.data.email}
-                  onChange={(event) => waitlist.setData('email', event.target.value)}
-                />
-                <InputError message={waitlist.errors.email} className="mt-1" />
-              </div>
-              <label className="flex gap-3 rounded-xl border-2 border-ink/20 bg-linen px-3 py-3 text-sm font-semibold text-ink">
+              <StorybookField
+                id="waitlist-email"
+                label="Your email (adults only)"
+                type="email"
+                value={waitlist.data.email}
+                onChange={(event) => waitlist.setData('email', event.target.value)}
+                error={waitlist.errors.email}
+              />
+              <label className={formPanelClass}>
                 <input
                   type="checkbox"
                   className="mt-1"
@@ -162,7 +159,7 @@ export default function Join({
                 <span>{waitlistConsent}</span>
               </label>
               <InputError message={waitlist.errors.consent} className="mt-1" />
-              <label className="flex gap-3 rounded-xl border-2 border-dashed border-ink/20 bg-white px-3 py-3 text-sm font-semibold text-ink/90">
+              <label className={`${formPanelClass} border-dashed bg-cream/80 text-ink/90`}>
                 <input
                   type="checkbox"
                   className="mt-1"
@@ -177,7 +174,7 @@ export default function Join({
             </form>
           </StorybookCard>
         ) : (
-          <StorybookCard className="p-8">
+          <StorybookCard variant="form" className="p-8 pt-10">
             <h2 className="font-display text-xl font-bold text-ink">Start membership</h2>
             {!checkoutConfigured ? (
               <p className="mt-2 text-sm font-semibold text-ink/85">Checkout is not available on this environment yet.</p>
@@ -201,7 +198,7 @@ export default function Join({
                     </label>
                     <select
                       id="currency"
-                      className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold text-ink"
+                      className={formControlClass}
                       value={selectedCurrency}
                       onChange={(event) => setSelectedCurrency(event.target.value)}
                     >

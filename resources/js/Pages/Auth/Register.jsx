@@ -1,6 +1,7 @@
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
+import { formControlClass, formPanelClass } from '@/lib/formControls';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
@@ -36,7 +37,7 @@ export default function Register() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard className="mx-auto w-full max-w-md p-8">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
         <h1 className="font-display text-2xl font-bold text-ink">Create your adult account</h1>
         <p className="mt-2 text-sm font-semibold text-ink/80">
           For parents, guardians, and teachers in the US and Canada. We never collect information about a child here.
@@ -68,7 +69,7 @@ export default function Register() {
             </label>
             <select
               id="country"
-              className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold text-ink"
+              className={formControlClass}
               value={data.country}
               onChange={(event) => setData('country', event.target.value)}
             >
@@ -97,7 +98,7 @@ export default function Register() {
             error={errors.password_confirmation}
           />
 
-          <label className="flex gap-3 rounded-xl border-2 border-ink/20 bg-linen px-3 py-3 text-sm font-semibold text-ink">
+          <label className={formPanelClass}>
             <input
               type="checkbox"
               className="mt-1"

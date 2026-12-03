@@ -22,7 +22,7 @@ export default function ResetPassword({ token, email }) {
       <Head title="Choose a new password">
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <StorybookCard className="mx-auto w-full max-w-md p-8">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
         <h1 className="font-display text-2xl font-bold text-ink">Choose a new password</h1>
         <form className="mt-6 space-y-4" onSubmit={submit}>
           <StorybookField

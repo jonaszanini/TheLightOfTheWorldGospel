@@ -8,6 +8,7 @@ export default {
     './storage/framework/views/*.php',
     './resources/views/**/*.blade.php',
     './resources/js/**/*.jsx',
+    './resources/js/**/*.js',
   ],
 
   theme: {
@@ -42,4 +43,9 @@ export default {
   },
 
   plugins: [forms],
+  safelist: [
+    'storybook-control',
+    'storybook-form-panel',
+    'storybook-form-status-success',
+  ],
 };
