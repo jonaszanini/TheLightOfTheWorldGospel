@@ -65,8 +65,8 @@ class CreateAdminCommand extends Command
                 'email' => $email,
                 'password' => Hash::make($password),
                 'email_verified_at' => now(),
-                'is_admin' => true,
             ]);
+            $user->forceFill(['is_admin' => true])->save();
             $this->info('Created admin user: '.$email);
         } else {
             $user->forceFill([

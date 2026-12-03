@@ -1,3 +1,4 @@
+import TextField from '@/Components/Admin/TextField';
 import InputError from '@/Components/InputError';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
@@ -97,7 +98,7 @@ export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions
             ['bible_reference', 'Bible reference'],
             ['age_range', 'Age range'],
           ].map(([key, label]) => (
-            <motionField key={key} label={label} id={key} value={data[key]} onChange={(value) => setData(key, value)} error={errors[key]} />
+            <TextField key={key} label={label} id={key} value={data[key]} onChange={(value) => setData(key, value)} error={errors[key]} />
           ))}
 
           <div>
@@ -147,28 +148,11 @@ export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions
             <InputError message={errors.thumbnail} />
           </div>
 
-          <StorybookButton as="button" type="submit" disabled={processing} className="bg-gold px-6 py-3 text-ink">
+          <StorybookButton type="submit" disabled={processing} className="bg-gold px-6 py-3 text-ink">
             Save draft
           </StorybookButton>
         </form>
       </StorybookCard>
     </AdminLayout>
-  );
-}
-
-function motionField({ label, id, value, onChange, error }) {
-  return (
-    <div>
-      <label htmlFor={id} className="font-display text-sm font-semibold text-ink">
-        {label}
-      </label>
-      <input
-        id={id}
-        className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold"
-        value={value ?? ''}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <InputError message={error} />
-    </div>
   );
 }
