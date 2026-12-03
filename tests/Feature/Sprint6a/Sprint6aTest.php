@@ -226,6 +226,6 @@ it('links home cards to printables and bedtime audio routes', function (): void 
 
 it('uses configured ttl for signed private media routes', function (): void {
     config(['site.signed_media_ttl_minutes' => 10]);
-  $signed = app(SignedPrivateMedia::class);
+    $signed = app(SignedPrivateMedia::class);
     expect($signed->ttlMinutes())->toBe(10);
 });

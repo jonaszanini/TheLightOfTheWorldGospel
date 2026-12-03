@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AudioTrack;
 use App\Services\Entitlements\Entitlements;
 use Illuminate\Http\Request;
+
 class MembersBedtimeController extends Controller
 {
     public function __invoke(Request $request)

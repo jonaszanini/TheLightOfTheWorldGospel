@@ -56,5 +56,4 @@ trait BuildsPrintableFixtures
 
         return $printable->fresh(['previews.mediaAsset', 'files.mediaAsset']);
     }
-
 }

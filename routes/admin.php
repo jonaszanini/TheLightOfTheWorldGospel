@@ -2,11 +2,11 @@
 
 use App\Http\Controllers\Admin\AudioTrackAdminController;
 use App\Http\Controllers\Admin\Auth\AdminAuthenticatedSessionController;
-use App\Http\Controllers\Admin\PrintableAdminController;
 use App\Http\Controllers\Admin\ContentRevisionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EpisodeAdminController;
 use App\Http\Controllers\Admin\PreviewController;
+use App\Http\Controllers\Admin\PrintableAdminController;
 use App\Http\Controllers\Admin\PublishController;
 use App\Http\Controllers\Admin\SeriesAdminController;
 use App\Http\Controllers\Admin\StoryAdminController;
