@@ -1,4 +1,5 @@
 import InputError from '@/Components/InputError';
+import PasswordInput from '@/Components/PasswordInput';
 import { formControlClass, formLabelClass } from '@/lib/formControls';
 
 export default function StorybookField({
@@ -35,6 +36,19 @@ export default function StorybookField({
             rows={rows}
             required={required}
             className={controlClass}
+            value={value}
+            onChange={onChange}
+            aria-invalid={invalid || undefined}
+            {...inputProps}
+          />
+        ) : type === 'password' ? (
+          <PasswordInput
+            id={id}
+            name={name ?? id}
+            inputMode={inputMode}
+            autoComplete={autoComplete}
+            required={required}
+            className={className}
             value={value}
             onChange={onChange}
             aria-invalid={invalid || undefined}

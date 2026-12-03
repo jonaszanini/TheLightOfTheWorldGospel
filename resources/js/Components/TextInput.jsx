@@ -1,3 +1,4 @@
+import PasswordInput from '@/Components/PasswordInput';
 import { formControlClass } from '@/lib/formControls';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
@@ -16,6 +17,17 @@ export default forwardRef(function TextInput(
             localRef.current?.focus();
         }
     }, [isFocused]);
+
+    if (type === 'password') {
+        return (
+            <PasswordInput
+                {...props}
+                ref={ref}
+                className={className}
+                isFocused={isFocused}
+            />
+        );
+    }
 
     return (
         <input

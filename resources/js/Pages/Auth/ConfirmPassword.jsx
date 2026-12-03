@@ -35,8 +35,9 @@ export default function ConfirmPassword() {
                         id="password"
                         type="password"
                         name="password"
+                        autoComplete="current-password"
                         value={data.password}
-                        className="mt-1 block w-full"
+                        className="block w-full"
                         isFocused={true}
                         onChange={(e) => setData('password', e.target.value)}
                     />
