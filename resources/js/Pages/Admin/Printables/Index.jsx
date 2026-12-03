@@ -25,7 +25,7 @@ export default function AdminPrintablesIndex({ printables }) {
                 {row.slug} · {row.status} · {row.access}
               </p>
             </div>
-            <Link href={route('admin.printables.edit', row.id)} className="text-sm font-semibold underline">
+            <Link href={route('admin.printables.edit', row.slug)} className="text-sm font-semibold underline">
               Edit
             </Link>
           </li>

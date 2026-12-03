@@ -115,7 +115,14 @@ class PrintableAdminController extends Controller
             'episode_id' => ['nullable', 'integer', 'exists:episodes,id'],
         ]);
 
+        $previousSlug = $printable->slug;
         $printable->update($data);
+
+        if ($printable->slug !== $previousSlug) {
+            return redirect()
+                ->route('admin.printables.edit', $printable)
+                ->with('status', 'Printable saved.');
+        }
 
         return back()->with('status', 'Printable saved.');
     }
