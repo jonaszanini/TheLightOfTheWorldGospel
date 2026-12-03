@@ -1,4 +1,4 @@
-import ArtSlot from '@/Components/ArtSlot';
+import HomeHero from '@/Components/HomeHero';
 import EpisodeCard from '@/Components/EpisodeCard';
 import SectionHeading from '@/Components/SectionHeading';
 import StorybookBadge from '@/Components/StorybookBadge';
@@ -25,7 +25,7 @@ const features = [
   },
 ];
 
-export default function Home({ youtubeChannelUrl = '', latestEpisodes = [] }) {
+export default function Home({ youtubeChannelUrl = '', latestEpisodes = [], hero = null }) {
   const sharedUrl = usePage().props.youtubeChannelUrl;
   const channelUrl =
     typeof youtubeChannelUrl === 'string' && youtubeChannelUrl.trim() !== ''
@@ -71,7 +71,7 @@ export default function Home({ youtubeChannelUrl = '', latestEpisodes = [] }) {
             <p className="text-sm font-semibold text-goldLight">Contact and accounts are for adults only.</p>
           </div>
           <div className="lg:col-span-5">
-            <ArtSlot name="hero" className="bg-linen" />
+            <HomeHero hero={hero} />
           </div>
         </div>
       </section>

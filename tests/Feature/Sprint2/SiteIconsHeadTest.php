@@ -19,7 +19,7 @@ it('links self hosted favicons and web manifest without third party asset hosts'
 })->with(['/', '/episodes', '/privacy']);
 
 it('uses the default open graph image when a page has no custom image', function () {
-    $html = $this->get('/')->assertSuccessful()->getContent();
+    $html = $this->get('/privacy')->assertSuccessful()->getContent();
 
     expect($html)
         ->toContain('property="og:image"')

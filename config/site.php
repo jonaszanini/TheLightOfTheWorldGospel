@@ -27,4 +27,31 @@ return [
 
     'seed_youtube' => env('SITE_SEED_YOUTUBE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Seasonal home hero art
+    |--------------------------------------------------------------------------
+    |
+    | Nativity (christmas) shows Dec 1–25 inclusive in America/Toronto; all
+    | other dates use storytime. Image files live under public/images/hero/.
+    |
+    */
+
+    'seasonal_heroes' => [
+        'christmas' => [
+            'alt' => 'Mary and Joseph kneel beside baby Jesus in the manger on a starry night',
+        ],
+        'storytime' => [
+            'alt' => 'Jesus sits on a rock telling a story to a family with children on a sunny hillside',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Local hero override (screenshots / dev only)
+    |--------------------------------------------------------------------------
+    */
+
+    'seasonal_hero_override' => env('SEASONAL_HERO_OVERRIDE'),
+
 ];

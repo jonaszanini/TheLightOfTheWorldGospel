@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Episode;
 use App\Services\Seo\JsonLdBuilder;
+use App\Services\Site\SeasonalHomeHero;
 
 class HomeController extends Controller
 {
-    public function __invoke(JsonLdBuilder $jsonLdBuilder)
+    public function __invoke(JsonLdBuilder $jsonLdBuilder, SeasonalHomeHero $seasonalHomeHero)
     {
         $latestEpisodes = Episode::query()
             ->published()
@@ -19,9 +20,12 @@ class HomeController extends Controller
 
         $canonical = rtrim((string) config('site.canonical_url'), '/').'/';
 
+        $hero = $seasonalHomeHero->resolve();
+
         return $this->renderInertiaWithSeo('Home', [
             'youtubeChannelUrl' => (string) config('site.youtube_channel_url'),
             'latestEpisodes' => $latestEpisodes,
+            'hero' => $hero,
         ], [
             'title' => 'The Light of the World, The Gospel Animated | Calm Bible Stories for Kids',
             'description' => 'Warm, calm 2D animated Bible stories for children ages 3 to 8. Made for US and Canadian parents, grandparents, homeschoolers, and Sunday School teachers.',
@@ -29,6 +33,7 @@ class HomeController extends Controller
             'og' => [
                 'title' => 'The Light of the World, The Gospel Animated',
                 'description' => 'Warm, calm 2D animated Bible stories for children ages 3 to 8.',
+                'image' => $seasonalHomeHero->ogImageUrl(),
                 'url' => $canonical,
                 'type' => 'website',
             ],
