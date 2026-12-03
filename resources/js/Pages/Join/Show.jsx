@@ -4,6 +4,7 @@ import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
 import { formControlClass, formPanelClass } from '@/lib/formControls';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { formatCentsForDisplay, formatMembershipPriceLine } from '@/lib/formatMoney';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
@@ -16,6 +17,25 @@ const BENEFITS = [
   'Yearly plan bonus: Mega Deck of NIrV Flashcards and a Single-Classroom Print License for one Sunday School class',
 ];
 
+const COUNTRY_PRICING_NOTE =
+  'Families in Canada pay in CAD, families in the US pay in USD, based on the country you choose when you create your parent account.';
+
+function CurrencyPriceCard({ title, accent, monthlyCents, yearlyCents, currency, trialDays }) {
+  return (
+    <div
+      className={`rounded-2xl border-2 px-4 py-4 shadow-sm ${accent ? 'border-gold bg-goldLight/30' : 'border-ink bg-linen'}`}
+    >
+      <p className="font-display text-sm font-bold text-ink">{title}</p>
+      <p className="mt-2 font-display text-lg font-bold leading-snug text-ink sm:text-xl">
+        {formatMembershipPriceLine(monthlyCents, yearlyCents, currency)}
+      </p>
+      <p className="mt-2 text-xs font-semibold text-ink/75">
+        Free for {trialDays} days, cancel anytime.
+      </p>
+    </div>
+  );
+}
+
 export default function Join({
   subscriptionsLive,
   checkoutEnabled,
@@ -23,6 +43,7 @@ export default function Join({
   currency,
   availableCurrencies,
   subscriptionActive,
+  pricing,
   waitlistConsent,
   marketingConsentText,
   status,
@@ -30,6 +51,10 @@ export default function Join({
   const waitlistMode = !subscriptionsLive || !checkoutEnabled;
   const [interval, setInterval] = useState('yearly');
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
+
+  const monthlyCents = selectedCurrency === 'usd' ? pricing.monthlyUsd : pricing.monthlyCad;
+  const yearlyCents = selectedCurrency === 'usd' ? pricing.yearlyUsd : pricing.yearlyCad;
+  const selectedCurrencyLabel = selectedCurrency === 'usd' ? 'USD' : 'CAD';
 
   const waitlist = useForm({
     email: '',
@@ -63,17 +88,24 @@ export default function Join({
           ) : null}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border-2 border-ink bg-linen px-4 py-4">
-              <p className="font-display text-sm font-bold text-ink">Monthly</p>
-              <p className="mt-1 font-display text-2xl font-bold text-ink">CA$7 / month</p>
-              <p className="mt-1 text-xs font-semibold text-ink/75">Free for 7 days, cancel anytime.</p>
-            </div>
-            <div className="rounded-2xl border-2 border-gold bg-goldLight/30 px-4 py-4">
-              <p className="font-display text-sm font-bold text-ink">Yearly</p>
-              <p className="mt-1 font-display text-2xl font-bold text-ink">CA$59 / year</p>
-              <p className="mt-1 text-xs font-semibold text-ink/75">Free for 7 days, cancel anytime.</p>
-            </div>
+            <CurrencyPriceCard
+              title="Canada"
+              accent={false}
+              monthlyCents={pricing.monthlyCad}
+              yearlyCents={pricing.yearlyCad}
+              currency="CAD"
+              trialDays={pricing.trialDays}
+            />
+            <CurrencyPriceCard
+              title="United States"
+              accent
+              monthlyCents={pricing.monthlyUsd}
+              yearlyCents={pricing.yearlyUsd}
+              currency="USD"
+              trialDays={pricing.trialDays}
+            />
           </div>
+          <p className="mt-4 text-sm font-semibold text-ink/85">{COUNTRY_PRICING_NOTE}</p>
         </StorybookCard>
 
         <StorybookCard className="p-8">
@@ -152,11 +184,11 @@ export default function Join({
                   <legend className="font-display text-sm font-bold text-ink">Plan</legend>
                   <label className="flex items-center gap-2 text-sm font-semibold">
                     <input type="radio" name="interval" checked={interval === 'monthly'} onChange={() => setInterval('monthly')} />
-                    Monthly (CA$7 / month)
+                    Monthly ({formatCentsForDisplay(monthlyCents, selectedCurrencyLabel)} / month)
                   </label>
                   <label className="flex items-center gap-2 text-sm font-semibold">
                     <input type="radio" name="interval" checked={interval === 'yearly'} onChange={() => setInterval('yearly')} />
-                    Yearly (CA$59 / year)
+                    Yearly ({formatCentsForDisplay(yearlyCents, selectedCurrencyLabel)} / year)
                   </label>
                 </fieldset>
                 {availableCurrencies.length > 1 ? (

@@ -33,10 +33,32 @@ it('shows join pricing while checkout is not live', function () {
     $this->get(route('join.show'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
+            ->component('Join/Show')
             ->where('checkoutEnabled', false)
             ->where('pricing.monthlyCad', 700)
             ->where('pricing.yearlyCad', 5900)
+            ->where('pricing.monthlyUsd', 600)
+            ->where('pricing.yearlyUsd', 5000)
             ->where('pricing.trialDays', 7));
+});
+
+it('includes usd display amounts on join when subscriptions are live', function () {
+    config([
+        'membership.subscriptions_live' => true,
+        'cashier.key' => 'pk_test',
+        'cashier.secret' => 'sk_test',
+        'billing.prices.monthly.cad' => 'price_m',
+        'billing.prices.yearly.cad' => 'price_y',
+    ]);
+
+    $this->get(route('join.show'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Join/Show')
+            ->where('subscriptionsLive', true)
+            ->where('checkoutEnabled', true)
+            ->where('pricing.monthlyUsd', 600)
+            ->where('pricing.yearlyUsd', 5000));
 });
 
 it('redirects checkout to join when billing is not enabled', function () {
