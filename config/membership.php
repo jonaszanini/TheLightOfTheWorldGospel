@@ -12,6 +12,10 @@ return [
             'monthly_cents' => 700,
             'yearly_cents' => 5900,
         ],
+        'usd' => [
+            'monthly_cents' => 600,
+            'yearly_cents' => 5000,
+        ],
     ],
 
     'trial_days' => 7,
