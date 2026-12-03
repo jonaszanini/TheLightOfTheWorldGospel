@@ -8,7 +8,9 @@ const navLinkClass =
   'rounded-full px-3 py-2 font-display font-semibold text-ink transition hover:bg-linen focus:outline-none focus-visible:ring-2 focus-visible:ring-sky focus-visible:ring-offset-2 focus-visible:ring-offset-cream';
 
 export default function SiteLayout({ children }) {
-  const { youtubeChannelUrl = '' } = usePage().props;
+  const { youtubeChannelUrl = '', siteDomain = 'thelightoftheworldgospel.com' } = usePage().props;
+  const domain =
+    typeof siteDomain === 'string' && siteDomain.trim() !== '' ? siteDomain.trim() : 'thelightoftheworldgospel.com';
   const youtubeUrl = typeof youtubeChannelUrl === 'string' ? youtubeChannelUrl.trim() : '';
   const showYouTube = youtubeUrl !== '';
 
@@ -119,7 +121,7 @@ export default function SiteLayout({ children }) {
               <LampLogo className="h-8 w-8" />
             </div>
             <div>
-              <p className="font-display text-lg font-bold text-white">thelightoftheworldgospel.com</p>
+              <p className="font-display text-lg font-bold text-white">{domain}</p>
               <p className="mt-1 text-sm font-semibold text-goldLight">
                 The Light of the World, The Gospel Animated. Calm Bible stories for families and teachers.
               </p>

@@ -45,17 +45,17 @@ export default function Home({ youtubeChannelUrl = '' }) {
     <SiteLayout>
       <Head title="" />
 
-      <section className="hero-sky-bg storybook-card overflow-hidden p-6 text-white sm:p-10 lg:p-12">
+      <section className="hero-sky-bg storybook-card overflow-hidden p-6 text-cream sm:p-10 lg:p-12">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
-            <motionBadges showYouTube={showYouTube} />
-            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+            <HeroBadges showYouTube={showYouTube} />
+            <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-cream sm:text-4xl lg:text-5xl">
               Warm animated Gospel stories, built for your family
             </h1>
-            <p className="max-w-2xl text-base font-semibold leading-relaxed text-cream/95 sm:text-lg">
-              We are building the official home for <strong className="text-goldLight">The Light of the World, The Gospel
-              Animated</strong>. Episodes, printables, and member resources will appear here soon. For now, enjoy this
-              honest preview and our YouTube channel.
+            <p className="max-w-2xl text-base font-semibold leading-relaxed text-cream sm:text-lg">
+              We are building the official home for{' '}
+              <strong className="text-goldLight">The Light of the World, The Gospel Animated</strong>. Episodes,
+              printables and bedtime audio are on the way. Watch the latest stories on our YouTube channel.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               {showYouTube ? (
@@ -80,14 +80,13 @@ export default function Home({ youtubeChannelUrl = '' }) {
         <SectionHeading
           eyebrow="Coming soon"
           title="What we are preparing for families"
-          description="These areas are in progress. We will not show prices, checkout, or member login until a later sprint."
+          description="More stories, activities, and gentle audio will land here soon."
         />
-        <motionBadges className="mt-6" showYouTube={false} />
 
         <div className="mt-8 grid gap-6 sm:grid-cols-3">
           {features.map(({ key, title, body, icon: Icon, tone }) => (
             <StorybookCard key={key} as="article" hover className="bg-linen p-6">
-              <motionFeatureIcon Icon={Icon} tone={tone} />
+              <FeatureIcon Icon={Icon} tone={tone} />
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
                 <StorybookBadge tone="gold">Coming soon</StorybookBadge>
@@ -102,7 +101,7 @@ export default function Home({ youtubeChannelUrl = '' }) {
         <StorybookCard className="bg-white p-6 sm:p-8">
           <SectionHeading
             title="Built with kids' privacy in mind"
-            description="No ads, no trackers, and no child accounts on this site. Typography is self-hosted. We collect as little as possible."
+            description="No ads, no trackers, and no child accounts. We collect as little as possible."
           />
           <p className="mt-4 text-ink/85">
             Read our{' '}
@@ -121,11 +120,11 @@ export default function Home({ youtubeChannelUrl = '' }) {
   );
 }
 
-function motionBadges({ className = '', showYouTube }) {
+function HeroBadges({ showYouTube }) {
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div className="flex flex-wrap items-center gap-2">
       {showYouTube ? (
-        <StorybookBadge tone="linen" className="bg-starryLight/90 text-goldLight">
+        <StorybookBadge tone="linen" className="border-goldLight bg-starryLight text-goldLight">
           @TheLightOfTheWorldGospel
         </StorybookBadge>
       ) : null}
@@ -134,7 +133,7 @@ function motionBadges({ className = '', showYouTube }) {
   );
 }
 
-function motionFeatureIcon({ Icon, tone }) {
+function FeatureIcon({ Icon, tone }) {
   const tones = {
     sky: 'bg-sky text-ink',
     meadow: 'bg-meadow text-ink',
