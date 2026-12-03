@@ -19,15 +19,15 @@ export default function Edit({ mustVerifyEmail, status }) {
           </Link>
         </div>
 
-        <StorybookCard className="p-6 sm:p-8">
+        <StorybookCard variant="form" className="p-6 pt-8 sm:p-8 sm:pt-10">
           <UpdateProfileInformationForm mustVerifyEmail={mustVerifyEmail} status={status} className="max-w-xl" />
         </StorybookCard>
 
-        <StorybookCard className="p-6 sm:p-8">
+        <StorybookCard variant="form" className="p-6 pt-8 sm:p-8 sm:pt-10">
           <UpdatePasswordForm className="max-w-xl" />
         </StorybookCard>
 
-        <StorybookCard className="p-6 sm:p-8">
+        <StorybookCard variant="form" className="p-6 pt-8 sm:p-8 sm:pt-10">
           <DeleteUserForm className="max-w-xl" />
         </StorybookCard>
       </div>

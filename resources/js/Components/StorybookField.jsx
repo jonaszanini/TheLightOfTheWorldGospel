@@ -1,21 +1,60 @@
 import InputError from '@/Components/InputError';
+import { formControlClass, formLabelClass } from '@/lib/formControls';
 
-export default function StorybookField({ id, label, type = 'text', value, onChange, autoComplete, error, hint, children }) {
+export default function StorybookField({
+  id,
+  label,
+  type = 'text',
+  value,
+  onChange,
+  autoComplete,
+  error,
+  hint,
+  children,
+  multiline = false,
+  rows = 4,
+  required,
+  inputMode,
+  name,
+  className = '',
+  ...inputProps
+}) {
+  const controlClass = `${formControlClass} ${className}`.trim();
+  const invalid = Boolean(error);
+
   return (
     <div>
-      <label htmlFor={id} className="block font-display text-sm font-semibold text-ink">
+      <label htmlFor={id} className={formLabelClass}>
         {label}
       </label>
-      {children ?? (
-        <input
-          id={id}
-          type={type}
-          autoComplete={autoComplete}
-          className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold text-ink"
-          value={value}
-          onChange={onChange}
-        />
-      )}
+      {children ??
+        (multiline ? (
+          <textarea
+            id={id}
+            name={name ?? id}
+            rows={rows}
+            required={required}
+            className={controlClass}
+            value={value}
+            onChange={onChange}
+            aria-invalid={invalid || undefined}
+            {...inputProps}
+          />
+        ) : (
+          <input
+            id={id}
+            name={name ?? id}
+            type={type}
+            inputMode={inputMode}
+            autoComplete={autoComplete}
+            required={required}
+            className={controlClass}
+            value={value}
+            onChange={onChange}
+            aria-invalid={invalid || undefined}
+            {...inputProps}
+          />
+        ))}
       {hint ? <p className="mt-1 text-xs font-semibold text-ink/70">{hint}</p> : null}
       <InputError message={error} className="mt-1" />
     </div>

@@ -32,7 +32,7 @@ export default function Login({ status, canResetPassword }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard className="mx-auto w-full max-w-md p-8">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
         <h1 className="font-display text-2xl font-bold text-ink">Log in</h1>
         <p className="mt-2 text-sm font-semibold text-ink/80">For parents, guardians, and teachers. This is not a child account.</p>
 
