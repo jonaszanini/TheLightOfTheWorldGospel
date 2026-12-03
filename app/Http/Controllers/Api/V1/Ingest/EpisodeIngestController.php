@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Ingest\Concerns\HandlesIngestWrites;
 use App\Http\Controllers\Controller;
 use App\Models\Episode;
 use App\Models\Series;
+use App\Support\QueuesShortThumbnailFetch;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -78,6 +79,8 @@ class EpisodeIngestController extends Controller
 
         $episode->fill($attributes);
         $episode->save();
+
+        QueuesShortThumbnailFetch::dispatchIfNeeded($episode->fresh());
 
         return $this->finish($pending, $episode);
     }

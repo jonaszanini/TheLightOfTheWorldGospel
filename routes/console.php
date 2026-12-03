@@ -12,3 +12,8 @@ Schedule::command('lotw:import-youtube-feed')
     ->everyThreeHours()
     ->withoutOverlapping()
     ->onOneServer();
+
+Schedule::command('shorts:fetch-thumbnails')
+    ->dailyAt('04:15')
+    ->withoutOverlapping()
+    ->onOneServer();
