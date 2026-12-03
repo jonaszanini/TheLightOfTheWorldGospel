@@ -16,7 +16,6 @@ class RobotsController extends Controller
             'Disallow: /register',
             'Disallow: /account',
             'Disallow: /profile',
-            'Disallow: /join',
             'Disallow: /parents',
             'Disallow: /forgot-password',
             'Disallow: /reset-password',

@@ -21,5 +21,5 @@ it('redirects checkout to the parental gate when the gate is not passed', functi
 
     $this->actingAs($user)
         ->post(route('join.checkout'), ['interval' => 'monthly', 'currency' => 'usd'])
-        ->assertRedirect(route('parents.show', ['redirect' => 'join/checkout']));
+        ->assertRedirect(route('parents.show'));
 });

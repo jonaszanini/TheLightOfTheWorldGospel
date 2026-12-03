@@ -23,7 +23,7 @@ class LeadMagnetDownloadController extends Controller
 
         $asset = $leadMagnet->primaryAsset;
 
-        if ($asset === null) {
+        if ($asset === null || $asset->disk !== 'local') {
             abort(404);
         }
 

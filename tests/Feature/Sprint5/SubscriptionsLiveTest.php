@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use App\Services\Security\AdultGate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,7 +36,7 @@ it('blocks checkout when subscriptions are not live', function () {
         ->assertRedirect(route('join.show'));
 });
 
-it('stores waitlist email behind the parental gate and sends the pack notification', function () {
+it('stores waitlist email behind the parental gate with optional marketing consent', function () {
     Notification::fake();
 
     config(['membership.subscriptions_live' => false]);
@@ -44,13 +45,17 @@ it('stores waitlist email behind the parental gate and sends the pack notificati
         ->post(route('join.waitlist'), [
             'email' => 'waitlist@example.com',
             'consent' => true,
+            'marketing_consent' => true,
         ])
-        ->assertRedirect();
+        ->assertRedirect(route('join.show'));
 
     $this->assertDatabaseHas('newsletter_subscribers', [
         'email' => 'waitlist@example.com',
         'source' => 'join_waitlist',
     ]);
+
+    expect(NewsletterSubscriber::query()->where('email', 'waitlist@example.com')->first()?->marketing_consent_at)
+        ->not->toBeNull();
 
     Notification::assertNothingSent();
 });

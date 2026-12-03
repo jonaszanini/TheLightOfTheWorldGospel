@@ -14,6 +14,8 @@ class NewsletterSubscriber extends Model
         'adult_confirmed_at',
         'consent_text',
         'consented_at',
+        'marketing_consent_at',
+        'marketing_consent_text',
         'confirmation_token',
         'confirmed_at',
         'unsubscribed_at',
@@ -29,6 +31,7 @@ class NewsletterSubscriber extends Model
         return [
             'adult_confirmed_at' => 'datetime',
             'consented_at' => 'datetime',
+            'marketing_consent_at' => 'datetime',
             'confirmed_at' => 'datetime',
             'unsubscribed_at' => 'datetime',
         ];

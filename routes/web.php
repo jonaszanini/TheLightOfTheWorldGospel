@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Billing\StripeWebhookController;
+use App\Http\Controllers\Billing\WaitlistUnsubscribeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EpisodeController;
 use App\Http\Controllers\HomeController;
@@ -12,7 +14,6 @@ use App\Http\Controllers\RssController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StoryController;
 use Illuminate\Support\Facades\Route;
-use Laravel\Cashier\Http\Controllers\WebhookController;
 
 Route::get('/', HomeController::class)->name('home');
 
@@ -46,8 +47,12 @@ Route::get('/members', [MembersController::class, 'index'])
     ->middleware(['auth', 'verified', 'member', 'private.noindex'])
     ->name('members.index');
 
-Route::post('/stripe/webhook', [WebhookController::class, 'handleWebhook'])
+Route::post('/stripe/webhook', StripeWebhookController::class)
     ->name('cashier.webhook');
+
+Route::get('/waitlist/unsubscribe', WaitlistUnsubscribeController::class)
+    ->middleware('private.noindex')
+    ->name('waitlist.unsubscribe');
 
 Route::get('/lead-magnet/{slug}/download', LeadMagnetDownloadController::class)
     ->middleware('private.noindex')

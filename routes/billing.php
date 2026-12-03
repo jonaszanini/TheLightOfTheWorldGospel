@@ -6,10 +6,10 @@ use App\Http\Controllers\Billing\JoinController;
 use App\Http\Controllers\Billing\JoinWaitlistController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['private.noindex'])->group(function () {
-    Route::get('join', [JoinController::class, 'show'])
-        ->name('join.show');
+Route::get('join', [JoinController::class, 'show'])
+    ->name('join.show');
 
+Route::middleware(['private.noindex'])->group(function () {
     Route::get('join/coming-soon', [JoinController::class, 'unavailable'])
         ->name('join.unavailable');
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Security\AdultGate;
+use App\Services\Security\SafeRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,11 +16,16 @@ class ParentGateController extends Controller
         $challenge = AdultGate::freshChallenge();
         AdultGate::storeChallenge($request, $challenge);
 
+        $redirect = $request->query('redirect');
+        if (! SafeRedirect::isSafeInternalPath(is_string($redirect) ? $redirect : null)) {
+            $redirect = null;
+        }
+
         return Inertia::render('Parents/Gate', [
             'prompt' => $challenge['prompt'],
             'inputLabel' => $challenge['input_label'],
             'hint' => $challenge['hint'],
-            'redirect' => $request->query('redirect'),
+            'redirect' => $redirect,
             'alreadyPassed' => AdultGate::passed($request),
         ]);
     }
@@ -28,6 +34,7 @@ class ParentGateController extends Controller
     {
         $validated = $request->validate([
             'answer' => ['required', 'string', 'max:64'],
+            'redirect' => ['nullable', 'string', 'max:255'],
         ]);
 
         if (! AdultGate::verifyAnswer($request, $validated['answer'])) {
@@ -38,18 +45,12 @@ class ParentGateController extends Controller
 
         AdultGate::markPassed($request);
 
-        $intended = $request->session()->pull('url.intended');
+        $intended = SafeRedirect::pullIntendedUrl($request);
 
-        if (is_string($intended) && $intended !== '') {
+        if ($intended !== null) {
             return redirect()->to($intended);
         }
 
-        $redirect = $request->input('redirect');
-
-        if (is_string($redirect) && $redirect !== '' && ! str_contains($redirect, '..')) {
-            return redirect('/'.ltrim($redirect, '/'));
-        }
-
-        return redirect()->route('home');
+        return redirect(SafeRedirect::redirectToPath($validated['redirect'] ?? null));
     }
 }

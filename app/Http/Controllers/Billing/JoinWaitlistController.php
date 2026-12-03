@@ -17,32 +17,41 @@ class JoinWaitlistController extends Controller
         $validated = $request->validate([
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255'],
             'consent' => ['accepted'],
+            'marketing_consent' => ['sometimes', 'boolean'],
         ], [
-            'consent.accepted' => 'Please confirm you are an adult and agree to receive the free pack by email.',
+            'consent.accepted' => 'Please confirm you are an adult and want the free coloring pack.',
         ]);
 
         $consentText = (string) config('membership.waitlist.consent_text');
+        $marketingText = (string) config('membership.waitlist.marketing_consent_text');
+
+        $payload = [
+            'adult_confirmed_at' => now(),
+            'consent_text' => $consentText,
+            'consented_at' => now(),
+            'source' => 'join_waitlist',
+            'ip_hash' => $request->ip() !== null ? hash('sha256', $request->ip()) : null,
+            'unsubscribed_at' => null,
+        ];
+
+        if (! empty($validated['marketing_consent'])) {
+            $payload['marketing_consent_at'] = now();
+            $payload['marketing_consent_text'] = $marketingText;
+        }
 
         $subscriber = NewsletterSubscriber::query()->updateOrCreate(
             ['email' => $validated['email']],
-            [
-                'adult_confirmed_at' => now(),
-                'consent_text' => $consentText,
-                'consented_at' => now(),
-                'source' => 'join_waitlist',
-                'ip_hash' => $request->ip() !== null ? hash('sha256', $request->ip()) : null,
-                'unsubscribed_at' => null,
-            ]
+            $payload
         );
 
         $slug = (string) config('membership.waitlist.lead_magnet_slug');
         $leadMagnet = LeadMagnet::query()->where('slug', $slug)->where('status', 'published')->first();
 
-        if ($leadMagnet !== null) {
+        if ($leadMagnet !== null && $subscriber->unsubscribed_at === null) {
             Notification::route('mail', $subscriber->email)
                 ->notify(new FreeColoringPackNotification($leadMagnet, $subscriber));
         }
 
-        return back()->with('status', 'waitlist-pack-sent');
+        return redirect()->route('join.show')->with('status', 'waitlist-pack-sent');
     }
 }

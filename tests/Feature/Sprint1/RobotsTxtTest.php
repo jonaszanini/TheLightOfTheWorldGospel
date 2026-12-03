@@ -8,7 +8,7 @@ it('disallows private and auth paths in robots.txt', function () {
     expect($content)->toContain('Disallow: /login')
         ->and($content)->toContain('Disallow: /register')
         ->and($content)->toContain('Disallow: /account')
-        ->and($content)->toContain('Disallow: /join')
+        ->and($content)->not->toContain('Disallow: /join')
         ->and($content)->toContain('Disallow: /parents')
         ->and($content)->toContain('Disallow: /admin')
         ->and($content)->toContain('Disallow: /members')

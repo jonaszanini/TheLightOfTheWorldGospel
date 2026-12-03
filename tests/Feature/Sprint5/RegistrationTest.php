@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Notifications\WelcomeMemberNotification;
 use App\Services\Security\AdultGate;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 
@@ -25,7 +26,7 @@ it('requires the adult acknowledgement checkbox on registration', function () {
     Notification::assertNothingSent();
 });
 
-it('creates an adult account and stores adult_confirmed_at', function () {
+it('creates an adult account and sends verification email only', function () {
     Notification::fake();
 
     $this->withSession([AdultGate::SESSION_PASSED_AT => now()->toIso8601String()])
@@ -44,5 +45,6 @@ it('creates an adult account and stores adult_confirmed_at', function () {
         ->and($user->adult_confirmed_at)->not->toBeNull()
         ->and($user->country)->toBe('CA');
 
-    Notification::assertSentTo($user, WelcomeMemberNotification::class);
+    Notification::assertSentTo($user, VerifyEmail::class);
+    Notification::assertNotSentTo($user, WelcomeMemberNotification::class);
 });

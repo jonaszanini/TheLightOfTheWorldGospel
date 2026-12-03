@@ -20,7 +20,8 @@ return [
 
     'waitlist' => [
         'lead_magnet_slug' => env('WAITLIST_LEAD_MAGNET_SLUG', 'free-coloring-pack'),
-        'consent_text' => 'I am 18 or older and agree to receive the free 5-page coloring pack by email. This is not a newsletter list.',
+        'consent_text' => 'I am 18 or older and want the free 5-page coloring pack sent to this email.',
+        'marketing_consent_text' => 'Also email me when membership opens and when new stories are added.',
     ],
 
     /*

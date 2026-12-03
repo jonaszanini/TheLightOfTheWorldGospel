@@ -24,16 +24,16 @@ class FreeColoringPackNotification extends Notification
     {
         $url = URL::temporarySignedRoute(
             'lead-magnet.download',
-            now()->addMinutes(30),
+            now()->addDays(7),
             ['slug' => $this->leadMagnet->slug, 'email' => $this->subscriber->email],
         );
 
         return (new MailMessage)
             ->subject('Your free 5-page coloring pack')
             ->greeting('Hello,')
-            ->line('Thank you for joining the waitlist. Here is your free 5-page coloring pack for adults to print for children.')
+            ->line('Here is your free 5-page coloring pack, as you asked for on our website.')
             ->action('Download pack', $url)
-            ->line('This link expires in 30 minutes. You can request a new one from the join page.')
-            ->line('We do not add you to a marketing list.');
+            ->line('This link stays valid for 7 days.')
+            ->line('You asked only for this pack. We will not send anything else unless you separately opt in later.');
     }
 }

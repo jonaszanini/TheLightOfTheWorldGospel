@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Billing;
 
+use App\Http\Controllers\Concerns\RendersInertiaWithSeo;
 use App\Http\Controllers\Controller;
 use App\Services\Billing\StripeBillingConfig;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Inertia\Response;
 
 class JoinController extends Controller
 {
+    use RendersInertiaWithSeo;
+
     public function show(Request $request): Response
     {
         $user = $request->user();
@@ -23,8 +25,9 @@ class JoinController extends Controller
         }
 
         $cad = config('membership.display.cad');
+        $canonical = rtrim((string) config('site.canonical_url'), '/').'/join';
 
-        return Inertia::render('Join/Show', [
+        return $this->renderInertiaWithSeo('Join/Show', [
             'subscriptionsLive' => StripeBillingConfig::subscriptionsAreLive(),
             'checkoutEnabled' => StripeBillingConfig::checkoutIsEnabled(),
             'checkoutConfigured' => StripeBillingConfig::checkoutIsConfigured(),
@@ -38,14 +41,22 @@ class JoinController extends Controller
                 'trialDays' => (int) config('membership.trial_days', 0),
             ],
             'waitlistConsent' => (string) config('membership.waitlist.consent_text'),
+            'marketingConsentText' => (string) config('membership.waitlist.marketing_consent_text'),
             'status' => session('status'),
+        ], [
+            'title' => 'Membership for calm Bible stories | '.config('app.name'),
+            'description' => 'Adult membership and family resources for The Light of the World, The Gospel Animated. CAD plans from $7 per month with a 7-day free trial.',
+            'canonical' => $canonical,
         ]);
     }
 
     public function unavailable(): Response
     {
-        return Inertia::render('Join/Unavailable', [
+        return $this->renderInertiaWithSeo('Join/Unavailable', [
             'message' => 'Membership checkout is not available yet.',
+        ], [
+            'title' => 'Membership | '.config('app.name'),
+            'robots' => 'noindex, nofollow',
         ]);
     }
 }

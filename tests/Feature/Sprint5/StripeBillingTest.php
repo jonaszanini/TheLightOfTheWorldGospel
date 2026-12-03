@@ -57,3 +57,9 @@ it('rejects stripe webhooks with a bad signature', function () {
         'Stripe-Signature' => 't=1,v1=invalid',
     ])->assertClientError();
 });
+
+it('rejects stripe webhooks when the secret is not configured', function () {
+    config(['cashier.webhook.secret' => '']);
+
+    $this->postJson(route('cashier.webhook'), [])->assertForbidden();
+});

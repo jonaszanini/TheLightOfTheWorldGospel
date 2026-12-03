@@ -18,6 +18,7 @@ export default function Join({
   subscriptionActive,
   pricing,
   waitlistConsent,
+  marketingConsentText,
   status,
 }) {
   const [interval, setInterval] = useState('yearly');
@@ -26,6 +27,7 @@ export default function Join({
   const waitlist = useForm({
     email: '',
     consent: false,
+    marketing_consent: false,
   });
 
   const startCheckout = () => {
@@ -42,9 +44,7 @@ export default function Join({
 
   return (
     <AuthStorybookLayout>
-      <Head title="Membership">
-        <meta name="robots" content="noindex, nofollow" />
-      </Head>
+      <Head title="Membership" />
 
       <div className="mx-auto w-full max-w-2xl space-y-6">
         <StorybookCard className="p-8">
@@ -134,6 +134,15 @@ export default function Join({
                 <span>{waitlistConsent}</span>
               </label>
               <InputError message={waitlist.errors.consent} className="mt-1" />
+              <label className="flex gap-3 rounded-xl border-2 border-dashed border-ink/20 bg-white px-3 py-3 text-sm font-semibold text-ink/90">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={waitlist.data.marketing_consent}
+                  onChange={(event) => waitlist.setData('marketing_consent', event.target.checked)}
+                />
+                <span>{marketingConsentText}</span>
+              </label>
               <StorybookButton type="submit" disabled={waitlist.processing} className="w-full bg-gold px-6 py-3 text-ink">
                 Email me the free pack
               </StorybookButton>
