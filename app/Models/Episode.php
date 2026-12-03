@@ -37,6 +37,8 @@ class Episode extends Model
         'source',
         'status',
         'published_at',
+        'published_for_members_at',
+        'published_public_at',
     ];
 
     /**
@@ -47,6 +49,8 @@ class Episode extends Model
         return [
             'parent_questions' => 'array',
             'published_at' => 'datetime',
+            'published_for_members_at' => 'datetime',
+            'published_public_at' => 'datetime',
         ];
     }
 
@@ -56,10 +60,31 @@ class Episode extends Model
      */
     public function scopePublished(Builder $query): Builder
     {
+        return $query->publishedPublic();
+    }
+
+    /**
+     * @param  Builder<Episode>  $query
+     * @return Builder<Episode>
+     */
+    public function scopePublishedPublic(Builder $query): Builder
+    {
         return $query
             ->where('status', 'published')
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now());
+            ->whereNotNull('published_public_at')
+            ->where('published_public_at', '<=', now());
+    }
+
+    /**
+     * @param  Builder<Episode>  $query
+     * @return Builder<Episode>
+     */
+    public function scopePublishedForMembers(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'published')
+            ->whereNotNull('published_for_members_at')
+            ->where('published_for_members_at', '<=', now());
     }
 
     /**

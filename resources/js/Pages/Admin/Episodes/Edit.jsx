@@ -183,6 +183,37 @@ export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions
             <InputError message={errors.summary} />
           </div>
 
+          {isEdit ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="published_for_members_at" className="font-display text-sm font-semibold text-ink">
+                  Visible to members at
+                </label>
+                <input
+                  id="published_for_members_at"
+                  type="datetime-local"
+                  className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold"
+                  value={data.published_for_members_at ?? ''}
+                  onChange={(event) => setData('published_for_members_at', event.target.value)}
+                />
+                <InputError message={errors.published_for_members_at} />
+              </div>
+              <div>
+                <label htmlFor="published_public_at" className="font-display text-sm font-semibold text-ink">
+                  Visible on public site at
+                </label>
+                <input
+                  id="published_public_at"
+                  type="datetime-local"
+                  className="mt-1 w-full rounded-xl border-2 border-ink bg-white px-3 py-2 font-semibold"
+                  value={data.published_public_at ?? ''}
+                  onChange={(event) => setData('published_public_at', event.target.value)}
+                />
+                <InputError message={errors.published_public_at} />
+              </div>
+            </div>
+          ) : null}
+
           <div>
             <label htmlFor="thumbnail" className="font-display text-sm font-semibold text-ink">
               Thumbnail

@@ -70,6 +70,25 @@ npm run build
 
 CI runs the same steps on every push and pull request. Deploy to Hostinger runs on `main` after tests pass and only when `HOSTINGER_*` and `PHP_BINARY` secrets are configured (see SPEC).
 
+## Membership pricing (approved CAD, test mode checkout)
+
+Display amounts live in `config/membership.php` (**CAD $7.00/month**, **CAD $59.00/year**, **7-day trial**). Stripe still uses price IDs from `.env` only. USD price IDs are optional until Jonas sets US pricing.
+
+Set `SUBSCRIPTIONS_LIVE=true` only when checkout should open. While `false`, `/join` shows plans plus a waitlist form (parental gate) that emails the free coloring pack when `RESEND_API_KEY` is set (`MAIL_MAILER=resend`). Default mailer stays `log`.
+
+## Stripe (test mode)
+
+Membership billing uses Laravel Cashier with Stripe **test mode only**. The app refuses to boot if `STRIPE_SECRET` starts with `sk_live_`. Set these in `.env` (never commit values):
+
+- `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`
+- `STRIPE_PRICE_MONTHLY_CAD`, `STRIPE_PRICE_YEARLY_CAD`, `STRIPE_PRICE_MONTHLY_USD`, `STRIPE_PRICE_YEARLY_USD`
+
+Until price IDs exist, checkout stays disabled even if `SUBSCRIPTIONS_LIVE=true`. Do not create Stripe products in code.
+
+## Hostinger and queues
+
+Shared hosting has `exec()` disabled; run CLI with `/opt/alt/php83/usr/bin/php artisan …`. Default `QUEUE_CONNECTION=sync` so no queue worker is required. Auth notifications and mail use the `log` mailer locally until Jonas approves a production mail provider.
+
 ## Security
 
 Never commit `.env` or secrets. Copy `.env.example` to `.env` locally and configure production values only on the server.

@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Billing\StripeBillingConfig;
+use App\Services\Security\AdultGate;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,8 +39,13 @@ class HandleInertiaRequests extends Middleware
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
                     'isAdmin' => $request->user()->isAdmin(),
+                    'country' => $request->user()->country,
+                    'hasVerifiedEmail' => $request->user()->hasVerifiedEmail(),
+                    'subscriptionActive' => $request->user()->hasActiveMembership(),
                 ] : null,
             ],
+            'adultGatePassed' => fn () => AdultGate::passed($request),
+            'checkoutEnabled' => fn () => StripeBillingConfig::checkoutIsEnabled(),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],

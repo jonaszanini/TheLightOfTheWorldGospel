@@ -36,6 +36,8 @@ class UpdateEpisodeRequest extends FormRequest
             'seo_title' => ['nullable', 'string', 'max:255'],
             'seo_description' => ['nullable', 'string'],
             'thumbnail' => ['nullable', 'image', 'max:5120'],
+            'published_public_at' => ['nullable', 'date'],
+            'published_for_members_at' => ['nullable', 'date'],
         ];
     }
 }

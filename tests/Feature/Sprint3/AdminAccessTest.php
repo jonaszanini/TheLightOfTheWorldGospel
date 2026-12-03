@@ -6,11 +6,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class)->group('Sprint3');
 
-function adminUser(): User
-{
-    return User::factory()->admin()->create();
-}
-
 it('returns 403 for guests on admin dashboard', function () {
     $this->get(route('admin.dashboard'))->assertRedirect(route('admin.login'));
 });
@@ -58,6 +53,6 @@ it('forbids non-admins from publishing', function () {
         ->assertForbidden();
 });
 
-it('does not expose public registration routes this sprint', function () {
-    $this->get('/register')->assertNotFound();
+it('requires the parental gate before public registration in sprint 5', function () {
+    $this->get('/register')->assertRedirect(route('parents.show', ['redirect' => 'register']));
 });

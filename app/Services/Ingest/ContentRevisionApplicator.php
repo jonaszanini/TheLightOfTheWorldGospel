@@ -17,8 +17,12 @@ class ContentRevisionApplicator
         $diff = [];
 
         foreach ($fields as $field) {
+            if (! array_key_exists($field, $payload)) {
+                continue;
+            }
+
             $current = $subject->getAttribute($field);
-            $proposed = $payload[$field] ?? null;
+            $proposed = $payload[$field];
 
             if ($current != $proposed) {
                 $diff[] = [

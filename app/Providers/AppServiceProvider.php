@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -15,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        Cashier::ignoreRoutes();
     }
 
     /**
@@ -36,5 +37,17 @@ class AppServiceProvider extends ServiceProvider
                 $request->user()?->currentAccessToken()?->id ?? $request->ip()
             );
         });
+
+        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
+
+        RateLimiter::for('register', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        RateLimiter::for('adult-gate', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(6)->by($request->ip()));
+
+        RateLimiter::for('billing', fn (Request $request) => Limit::perMinute(10)->by(
+            (string) ($request->user()?->id ?? $request->ip())
+        ));
     }
 }

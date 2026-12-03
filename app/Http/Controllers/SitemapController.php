@@ -18,6 +18,7 @@ class SitemapController extends Controller
             ['loc' => $canonical.'/privacy', 'lastmod' => null],
             ['loc' => $canonical.'/terms', 'lastmod' => null],
             ['loc' => $canonical.'/contact', 'lastmod' => null],
+            ['loc' => $canonical.'/join', 'lastmod' => null],
         ];
 
         foreach (Episode::query()->published()->orderBy('slug')->cursor() as $episode) {

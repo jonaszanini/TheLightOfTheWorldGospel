@@ -1,50 +1,38 @@
-import PrimaryButton from '@/Components/PrimaryButton';
-import GuestLayout from '@/Layouts/GuestLayout';
+import StorybookButton from '@/Components/StorybookButton';
+import StorybookCard from '@/Components/StorybookCard';
+import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function VerifyEmail({ status }) {
-    const { post, processing } = useForm({});
+  const { post, processing } = useForm({});
 
-    const submit = (e) => {
-        e.preventDefault();
+  const submit = (event) => {
+    event.preventDefault();
+    post(route('verification.send'));
+  };
 
-        post(route('verification.send'));
-    };
-
-    return (
-        <GuestLayout>
-            <Head title="Email Verification" />
-
-            <div className="mb-4 text-sm text-gray-600">
-                Thanks for signing up! Before getting started, could you verify
-                your email address by clicking on the link we just emailed to
-                you? If you didn't receive the email, we will gladly send you
-                another.
-            </div>
-
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
-            )}
-
-            <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>
-                        Resend Verification Email
-                    </PrimaryButton>
-
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="rounded-md text-sm text-gray-600 underline hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-                    >
-                        Log Out
-                    </Link>
-                </div>
-            </form>
-        </GuestLayout>
-    );
+  return (
+    <AuthStorybookLayout>
+      <Head title="Verify email">
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
+      <StorybookCard className="mx-auto w-full max-w-md p-8">
+        <h1 className="font-display text-2xl font-bold text-ink">Verify your email</h1>
+        <p className="mt-2 text-sm font-semibold text-ink/85">
+          We sent a link to your inbox. Email is logged locally in development until Jonas approves production mail.
+        </p>
+        {status === 'verification-link-sent' ? (
+          <p className="mt-4 text-sm font-semibold text-meadow">A new link is on its way.</p>
+        ) : null}
+        <form className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" onSubmit={submit}>
+          <StorybookButton type="submit" disabled={processing} className="bg-gold px-5 py-2 text-ink">
+            Resend email
+          </StorybookButton>
+          <Link href={route('logout')} method="post" as="button" className="text-sm font-bold text-sky underline">
+            Log out
+          </Link>
+        </form>
+      </StorybookCard>
+    </AuthStorybookLayout>
+  );
 }

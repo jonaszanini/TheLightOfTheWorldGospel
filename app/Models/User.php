@@ -2,31 +2,33 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Services\Entitlements\Entitlements;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'is_ingest_service'])]
+#[Fillable(['name', 'email', 'password', 'is_ingest_service', 'adult_confirmed_at', 'country', 'locale'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use Billable, HasApiTokens, HasFactory, Notifiable, SoftDeletes;
 
     /**
-     * Get the attributes that should be cast.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'email_verified_at' => 'datetime',
+            'adult_confirmed_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_ingest_service' => 'boolean',
@@ -41,5 +43,10 @@ class User extends Authenticatable
     public function isIngestService(): bool
     {
         return (bool) $this->is_ingest_service;
+    }
+
+    public function hasActiveMembership(): bool
+    {
+        return Entitlements::for($this)->hasActiveMembership();
     }
 }

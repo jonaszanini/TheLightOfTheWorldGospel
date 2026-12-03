@@ -1,9 +1,14 @@
 <?php
 
+use App\Http\Controllers\Billing\StripeWebhookController;
+use App\Http\Controllers\Billing\WaitlistUnsubscribeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EpisodeController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LeadMagnetDownloadController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\MembersController;
+use App\Http\Controllers\ParentGateController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\RssController;
 use App\Http\Controllers\SitemapController;
@@ -29,3 +34,26 @@ Route::get('/contact', [ContactController::class, 'create'])->name('contact.crea
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')
     ->name('contact.store');
+
+Route::get('/parents', [ParentGateController::class, 'show'])
+    ->middleware(['private.noindex', 'throttle:adult-gate'])
+    ->name('parents.show');
+
+Route::post('/parents', [ParentGateController::class, 'store'])
+    ->middleware(['private.noindex', 'throttle:adult-gate'])
+    ->name('parents.store');
+
+Route::get('/members', [MembersController::class, 'index'])
+    ->middleware(['auth', 'verified', 'member', 'private.noindex'])
+    ->name('members.index');
+
+Route::post('/stripe/webhook', StripeWebhookController::class)
+    ->name('cashier.webhook');
+
+Route::get('/waitlist/unsubscribe', WaitlistUnsubscribeController::class)
+    ->middleware('private.noindex')
+    ->name('waitlist.unsubscribe');
+
+Route::get('/lead-magnet/{slug}/download', LeadMagnetDownloadController::class)
+    ->middleware('private.noindex')
+    ->name('lead-magnet.download');
