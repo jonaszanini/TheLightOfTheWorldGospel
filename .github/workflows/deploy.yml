@@ -127,7 +127,7 @@ jobs:
             "${SSH_USER}@${SSH_HOST}" \
             "cd '${DEPLOY_PATH}' && \
              mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache && \
-             ( [ -L public/storage ] || ${PHP_BINARY} artisan storage:link ) && \
+             ( [ -L public/storage ] || ln -s ../storage/app/public public/storage ) && \
              ${PHP_BINARY} artisan migrate --force && \
              ${PHP_BINARY} artisan config:cache && \
              ${PHP_BINARY} artisan route:cache && \

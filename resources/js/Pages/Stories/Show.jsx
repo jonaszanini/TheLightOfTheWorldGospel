@@ -1,12 +1,20 @@
+import DraftPreviewBanner from '@/Components/DraftPreviewBanner';
 import NirvCopyrightNotice from '@/Components/NirvCopyrightNotice';
 import SectionHeading from '@/Components/SectionHeading';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, Link } from '@inertiajs/react';
 
-export default function StoriesShow({ series, story }) {
+export default function StoriesShow({ series, story, draftPreview = false }) {
     return (
         <SiteLayout>
-            <Head title={story.title} />
+            <Head title={story.title}>
+                {draftPreview ? <meta name="robots" content="noindex, nofollow" /> : null}
+            </Head>
+            {draftPreview ? (
+                <div className="mx-auto max-w-3xl px-4 pt-6">
+                    <DraftPreviewBanner />
+                </div>
+            ) : null}
             <div className="mx-auto max-w-3xl px-4 pt-8">
                 <Link href={`/stories/${series.slug}`} className="text-sm font-semibold underline">
                     Back to {series.title}

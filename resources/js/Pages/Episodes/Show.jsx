@@ -1,3 +1,4 @@
+import DraftPreviewBanner from '@/Components/DraftPreviewBanner';
 import NirvCopyrightNotice from '@/Components/NirvCopyrightNotice';
 import SectionHeading from '@/Components/SectionHeading';
 import StorybookBadge from '@/Components/StorybookBadge';
@@ -7,15 +8,18 @@ import YouTubeFacade from '@/Components/YouTubeFacade';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, Link } from '@inertiajs/react';
 
-export default function EpisodesShow({ episode }) {
+export default function EpisodesShow({ episode, draftPreview = false }) {
   const quotesScripture = Boolean(episode.bibleReference || episode.verseText);
   const questions = Array.isArray(episode.parentQuestions) ? episode.parentQuestions : [];
 
   return (
     <SiteLayout>
-      <Head title={episode.title} />
+      <Head title={episode.title}>
+        {draftPreview ? <meta name="robots" content="noindex, nofollow" /> : null}
+      </Head>
 
       <div className="mx-auto max-w-4xl space-y-8">
+        {draftPreview ? <DraftPreviewBanner /> : null}
         <SectionHeading eyebrow="Watch calmly" title={episode.title} />
 
         <div className="flex flex-wrap gap-2">
