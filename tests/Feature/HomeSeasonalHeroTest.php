@@ -33,7 +33,7 @@ it('uses the seasonal hero jpeg as og:image on the home page only', function () 
 
     $privacy->assertSuccessful();
     expect($privacy->getContent())
-        ->toContain('/images/og-default.jpg')
+        ->toContain('images/og-default.png')
         ->not->toContain('/images/hero/storytime/');
 
     Carbon::setTestNow();

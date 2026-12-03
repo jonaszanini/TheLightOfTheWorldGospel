@@ -5,7 +5,7 @@ import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
-import { BookOpen, Headphones, PlayCircle } from 'lucide-react';
+import { BookOpen, Headphones, Play, PlayCircle } from 'lucide-react';
 import { Head, Link, usePage } from '@inertiajs/react';
 
 const features = [
@@ -43,7 +43,7 @@ export default function Home({ youtubeChannelUrl = '', latestEpisodes = [], hero
       <section className="hero-sky-bg storybook-card overflow-hidden p-6 text-cream sm:p-10 lg:p-12">
         <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-7">
-            <HeroBadges showYouTube={showYouTube} />
+            <HeroBadges showYouTube={showYouTube} channelUrl={channelUrl} />
             <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-cream sm:text-4xl lg:text-5xl">
               Warm animated Gospel stories, built for your family
             </h1>
@@ -156,13 +156,21 @@ export default function Home({ youtubeChannelUrl = '', latestEpisodes = [], hero
   );
 }
 
-function HeroBadges({ showYouTube }) {
+function HeroBadges({ showYouTube, channelUrl }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
       {showYouTube ? (
-        <StorybookBadge tone="linen" className="border-goldLight bg-starryLight text-goldLight">
-          @TheLightOfTheWorldGospel
-        </StorybookBadge>
+        <a
+          href={channelUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="storybook-badge inline-flex items-center gap-1.5 rounded-full border-3 border-ink bg-gold px-3 py-1 font-display text-xs font-semibold text-ink shadow-[0_2px_0_#2B1D14] transition hover:bg-goldLight focus:outline-none focus-visible:ring-2 focus-visible:ring-sky focus-visible:ring-offset-2 focus-visible:ring-offset-starry sm:gap-2 sm:text-sm"
+          aria-label="Watch on YouTube at TheLightOfTheWorldGospel"
+        >
+          <Play className="h-3.5 w-3.5 shrink-0 fill-ink sm:h-4 sm:w-4" aria-hidden="true" />
+          <span className="max-[390px]:hidden">Watch on YouTube @TheLightOfTheWorldGospel</span>
+          <span className="hidden max-[390px]:inline">@TheLightOfTheWorldGospel</span>
+        </a>
       ) : null}
       <StorybookBadge tone="meadow">Ages 3 to 8</StorybookBadge>
     </div>

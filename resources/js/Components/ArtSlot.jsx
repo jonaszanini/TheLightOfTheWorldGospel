@@ -23,7 +23,7 @@ export default function ArtSlot({ name = 'hero', className = '' }) {
       </svg>
       <div className="flex min-h-[12rem] items-center justify-center p-6 sm:min-h-[14rem]">
         <div className="rounded-2xl border-2 border-ink bg-starry p-3 shadow-[0_3px_0_#2B1D14]">
-          <LampLogo className="h-14 w-14" />
+          <LampLogo className="h-14 w-14" decorative />
         </div>
       </div>
     </div>
