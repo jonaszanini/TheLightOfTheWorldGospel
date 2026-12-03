@@ -37,6 +37,7 @@ export default function ResetPassword({ token, email }) {
             id="password"
             label="New password"
             type="password"
+            autoComplete="new-password"
             value={data.password}
             onChange={(event) => setData('password', event.target.value)}
             error={errors.password}
@@ -45,6 +46,7 @@ export default function ResetPassword({ token, email }) {
             id="password_confirmation"
             label="Confirm password"
             type="password"
+            autoComplete="new-password"
             value={data.password_confirmation}
             onChange={(event) => setData('password_confirmation', event.target.value)}
             error={errors.password_confirmation}
