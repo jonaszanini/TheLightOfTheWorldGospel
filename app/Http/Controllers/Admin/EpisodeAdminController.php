@@ -101,6 +101,8 @@ class EpisodeAdminController extends Controller
                 'seo_title' => $episode->seo_title,
                 'seo_description' => $episode->seo_description,
                 'status' => $episode->status,
+                'published_public_at' => $episode->published_public_at?->format('Y-m-d\TH:i'),
+                'published_for_members_at' => $episode->published_for_members_at?->format('Y-m-d\TH:i'),
                 'thumbnail_url' => $episode->thumbnailUrl(),
             ],
             'seriesOptions' => $this->seriesOptions(),

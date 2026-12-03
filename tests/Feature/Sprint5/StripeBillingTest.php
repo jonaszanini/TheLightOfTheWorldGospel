@@ -13,27 +13,41 @@ it('refuses live stripe secret keys', function () {
     expect(StripeBillingConfig::isLiveSecretForbidden())->toBeTrue();
 });
 
-it('shows membership opens soon when stripe price ids are missing', function () {
+it('can configure checkout with cad price ids only', function () {
     config([
-        'cashier.key' => '',
-        'cashier.secret' => '',
-        'billing.prices.monthly.cad' => null,
+        'cashier.key' => 'pk_test',
+        'cashier.secret' => 'sk_test',
+        'billing.prices.monthly.cad' => 'price_m',
+        'billing.prices.yearly.cad' => 'price_y',
+        'billing.prices.monthly.usd' => null,
+        'billing.prices.yearly.usd' => null,
     ]);
+
+    expect(StripeBillingConfig::checkoutIsConfigured())->toBeTrue()
+        ->and(StripeBillingConfig::resolvePriceId('monthly', 'usd'))->toBe('price_m');
+});
+
+it('shows join pricing while checkout is not live', function () {
+    config(['membership.subscriptions_live' => false]);
 
     $this->get(route('join.show'))
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->where('membershipOpensSoon', true));
+        ->assertInertia(fn ($page) => $page
+            ->where('checkoutEnabled', false)
+            ->where('pricing.monthlyCad', 700)
+            ->where('pricing.yearlyCad', 5900)
+            ->where('pricing.trialDays', 7));
 });
 
-it('returns a friendly page instead of 500 for checkout when billing is not configured', function () {
+it('redirects checkout to join when billing is not enabled', function () {
     $user = User::factory()->create(['email_verified_at' => now()]);
 
-    config(['cashier.key' => '']);
+    config(['membership.subscriptions_live' => false]);
 
     $this->actingAs($user)
         ->withSession([AdultGate::SESSION_PASSED_AT => now()->toIso8601String()])
-        ->post(route('join.checkout'), ['interval' => 'monthly', 'currency' => 'usd'])
-        ->assertRedirect(route('join.unavailable'));
+        ->post(route('join.checkout'), ['interval' => 'monthly', 'currency' => 'cad'])
+        ->assertRedirect(route('join.show'));
 });
 
 it('rejects stripe webhooks with a bad signature', function () {

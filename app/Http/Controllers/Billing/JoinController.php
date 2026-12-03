@@ -16,22 +16,36 @@ class JoinController extends Controller
         $country = $user?->country ?? 'US';
         $currency = strtolower((string) $request->query('currency', StripeBillingConfig::currencyForCountry($country)));
 
-        if (! in_array($currency, ['cad', 'usd'], true)) {
-            $currency = 'usd';
+        $available = StripeBillingConfig::availableCheckoutCurrencies();
+
+        if (! in_array($currency, $available, true)) {
+            $currency = $available[0] ?? 'cad';
         }
 
+        $cad = config('membership.display.cad');
+
         return Inertia::render('Join/Show', [
-            'membershipOpensSoon' => ! StripeBillingConfig::checkoutIsConfigured(),
+            'subscriptionsLive' => StripeBillingConfig::subscriptionsAreLive(),
+            'checkoutEnabled' => StripeBillingConfig::checkoutIsEnabled(),
+            'checkoutConfigured' => StripeBillingConfig::checkoutIsConfigured(),
             'currency' => $currency,
+            'availableCurrencies' => $available,
             'country' => strtoupper((string) $country),
-            'subscriptionActive' => $user?->subscribed() ?? false,
+            'subscriptionActive' => $user?->subscribed('default') ?? false,
+            'pricing' => [
+                'monthlyCad' => (int) ($cad['monthly_cents'] ?? 0),
+                'yearlyCad' => (int) ($cad['yearly_cents'] ?? 0),
+                'trialDays' => (int) config('membership.trial_days', 0),
+            ],
+            'waitlistConsent' => (string) config('membership.waitlist.consent_text'),
+            'status' => session('status'),
         ]);
     }
 
     public function unavailable(): Response
     {
         return Inertia::render('Join/Unavailable', [
-            'message' => 'Membership opens soon. We are setting up billing in test mode.',
+            'message' => 'Membership checkout is not available yet.',
         ]);
     }
 }

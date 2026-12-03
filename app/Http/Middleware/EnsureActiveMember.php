@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Entitlements\Entitlements;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +20,7 @@ class EnsureActiveMember
             return redirect()->route('login');
         }
 
-        if ($user->isAdmin() || $user->subscribed()) {
+        if (Entitlements::for($user)->hasActiveMembership()) {
             return $next($request);
         }
 

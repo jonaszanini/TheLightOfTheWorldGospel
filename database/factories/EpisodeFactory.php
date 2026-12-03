@@ -33,9 +33,13 @@ class EpisodeFactory extends Factory
 
     public function published(): static
     {
+        $when = now()->subDay();
+
         return $this->state(fn (array $attributes) => [
             'status' => 'published',
-            'published_at' => now()->subDay(),
+            'published_at' => $when,
+            'published_public_at' => $when,
+            'published_for_members_at' => $when,
         ]);
     }
 

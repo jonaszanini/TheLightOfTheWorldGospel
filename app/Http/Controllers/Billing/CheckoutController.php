@@ -13,8 +13,8 @@ class CheckoutController extends Controller
 {
     public function store(Request $request): RedirectResponse|Response
     {
-        if (! StripeBillingConfig::checkoutIsConfigured()) {
-            return redirect()->route('join.unavailable');
+        if (! StripeBillingConfig::checkoutIsEnabled()) {
+            return redirect()->route('join.show')->with('status', 'checkout-disabled');
         }
 
         $validated = $request->validate([
@@ -23,13 +23,21 @@ class CheckoutController extends Controller
         ]);
 
         $user = $request->user();
-        $priceId = StripeBillingConfig::priceId($validated['interval'], $validated['currency']);
+        $priceId = StripeBillingConfig::resolvePriceId($validated['interval'], $validated['currency']);
 
         if ($priceId === null) {
-            return redirect()->route('join.unavailable');
+            return redirect()->route('join.show')->with('status', 'checkout-unavailable');
         }
 
-        return $user->newSubscription('default', $priceId)->checkout([
+        $trialDays = (int) config('membership.trial_days', 0);
+
+        $builder = $user->newSubscription('default', $priceId);
+
+        if ($trialDays > 0) {
+            $builder = $builder->trialDays($trialDays);
+        }
+
+        return $builder->checkout([
             'success_url' => route('account.show').'?billing=success',
             'cancel_url' => route('join.show', ['currency' => $validated['currency']]),
         ]);

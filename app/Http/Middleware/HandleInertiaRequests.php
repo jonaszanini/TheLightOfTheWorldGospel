@@ -45,7 +45,7 @@ class HandleInertiaRequests extends Middleware
                 ] : null,
             ],
             'adultGatePassed' => fn () => AdultGate::passed($request),
-            'membershipOpensSoon' => fn () => ! StripeBillingConfig::checkoutIsConfigured(),
+            'checkoutEnabled' => fn () => StripeBillingConfig::checkoutIsEnabled(),
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],

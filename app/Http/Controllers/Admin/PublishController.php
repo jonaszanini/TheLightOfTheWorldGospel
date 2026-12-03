@@ -11,9 +11,12 @@ class PublishController extends Controller
 {
     public function publishEpisode(Episode $episode): RedirectResponse
     {
+        $now = now();
+
         $episode->update([
             'status' => 'published',
-            'published_at' => now(),
+            'published_at' => $episode->published_at ?? $now,
+            'published_public_at' => $episode->published_public_at ?? $now,
         ]);
 
         return back()->with('status', 'Episode published.');
@@ -24,6 +27,8 @@ class PublishController extends Controller
         $episode->update([
             'status' => 'draft',
             'published_at' => null,
+            'published_public_at' => null,
+            'published_for_members_at' => null,
         ]);
 
         return back()->with('status', 'Episode moved back to draft.');

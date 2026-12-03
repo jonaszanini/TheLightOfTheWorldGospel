@@ -3,6 +3,7 @@
 use App\Http\Controllers\Billing\BillingPortalController;
 use App\Http\Controllers\Billing\CheckoutController;
 use App\Http\Controllers\Billing\JoinController;
+use App\Http\Controllers\Billing\JoinWaitlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['private.noindex'])->group(function () {
@@ -11,6 +12,10 @@ Route::middleware(['private.noindex'])->group(function () {
 
     Route::get('join/coming-soon', [JoinController::class, 'unavailable'])
         ->name('join.unavailable');
+
+    Route::post('join/waitlist', [JoinWaitlistController::class, 'store'])
+        ->middleware(['adult.gate', 'throttle:register'])
+        ->name('join.waitlist');
 });
 
 Route::middleware(['auth', 'verified', 'adult.gate', 'private.noindex'])->group(function () {

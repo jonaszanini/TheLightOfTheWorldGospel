@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Entitlements\Entitlements;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -46,6 +47,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasActiveMembership(): bool
     {
-        return $this->isAdmin() || $this->subscribed();
+        return Entitlements::for($this)->hasActiveMembership();
     }
 }
