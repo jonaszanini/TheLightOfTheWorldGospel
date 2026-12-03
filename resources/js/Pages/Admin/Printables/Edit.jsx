@@ -32,7 +32,7 @@ export default function AdminPrintablesEdit({ printable, episodeOptions = [], pr
 
   const submit = (event) => {
     event.preventDefault();
-    const url = isEdit ? route('admin.printables.update', printable.id) : route('admin.printables.store');
+    const url = isEdit ? route('admin.printables.update', printable.slug) : route('admin.printables.store');
     post(url);
   };
 
@@ -42,7 +42,7 @@ export default function AdminPrintablesEdit({ printable, episodeOptions = [], pr
       return;
     }
     router.post(
-      route('admin.printables.previews.store', printable.id),
+      route('admin.printables.previews.store', printable.slug),
       { file: data.preview },
       {
         forceFormData: true,
@@ -67,12 +67,12 @@ export default function AdminPrintablesEdit({ printable, episodeOptions = [], pr
       {isEdit ? (
         <div className="mt-4 flex flex-wrap gap-3">
           <span className="storybook-badge bg-linen px-3 py-1 text-sm text-ink">Status: {printable.status}</span>
-          <a href={route('admin.preview.printables', printable.id)}>
+          <a href={route('admin.preview.printables', printable.slug)}>
             <StorybookButton className="bg-cream px-4 py-2 text-sm text-ink">Preview</StorybookButton>
           </a>
           {printable.status === 'draft' ? (
             <Link
-              href={route('admin.printables.publish', printable.id)}
+              href={route('admin.printables.publish', printable.slug)}
               method="post"
               as="button"
               className="storybook-btn bg-meadow px-4 py-2 text-sm font-display font-semibold text-ink"
@@ -81,7 +81,7 @@ export default function AdminPrintablesEdit({ printable, episodeOptions = [], pr
             </Link>
           ) : (
             <Link
-              href={route('admin.printables.unpublish', printable.id)}
+              href={route('admin.printables.unpublish', printable.slug)}
               method="post"
               as="button"
               className="storybook-btn bg-coral px-4 py-2 text-sm font-display font-semibold text-white"
