@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Printable extends Model
+{
+    use SoftDeletes;
+
+    protected $fillable = [
+        'slug',
+        'title',
+        'summary',
+        'description',
+        'age_range',
+        'verse_text',
+        'verse_reference',
+        'verse_version',
+        'verse_notice',
+        'printable_type',
+        'access_note',
+        'youtube_url',
+        'passage',
+        'episode_id',
+        'preview_asset_id',
+        'access',
+        'price_cad_cents',
+        'price_usd_cents',
+        'etsy_url',
+        'status',
+        'published_at',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'published_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * @return HasMany<PrintableFile, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(PrintableFile::class)->orderBy('sort');
+    }
+
+    /**
+     * @return BelongsTo<Episode, $this>
+     */
+    public function episode(): BelongsTo
+    {
+        return $this->belongsTo(Episode::class);
+    }
+}

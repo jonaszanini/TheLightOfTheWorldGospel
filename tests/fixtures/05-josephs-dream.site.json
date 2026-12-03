@@ -1,0 +1,32 @@
+{
+  "title": "Joseph's Dream",
+  "slug": "05-josephs-dream",
+  "episode": 5,
+  "summary": "Joseph has the hardest choice of his life, until an angel of the Lord comes to him in a dream. Color the story, solve the word search, and learn the special name Immanuel, which means God with us.",
+  "age_range": "3-8",
+  "verse": {
+    "text": "The virgin is going to have a baby. She will give birth to a son. And he will be called Immanuel.",
+    "reference": "Matthew 1:23",
+    "version": "NIrV",
+    "notice": "Scripture taken from the Holy Bible, New International Reader's Version®, NIrV®. Copyright © 1995, 1996, 1998, 2014 by Biblica, Inc.® Used by permission. All rights reserved worldwide."
+  },
+  "type": "activity_pack",
+  "access": "members",
+  "access_note": "Suggested: members. Etsy copy (Episode_05_Activity_Pack_Etsy.pdf) is for the Etsy listing only.",
+  "files": [
+    {
+      "path": "/workspace/biblia-shorts/distribuicao/05-josephs-dream/printables/Episode_05_Activity_Pack_Site.pdf",
+      "name": "Episode_05_Activity_Pack_Site.pdf",
+      "kind": "activity_pack",
+      "pages": 8
+    },
+    {
+      "path": "/workspace/biblia-shorts/distribuicao/05-josephs-dream/printables/Episode_05_Verse_Flashcards.pdf",
+      "name": "Episode_05_Verse_Flashcards.pdf",
+      "kind": "flashcards",
+      "pages": 2
+    }
+  ],
+  "youtube_url": "https://youtu.be/KRICBime4Kw",
+  "passage": "Matthew 1:18-25"
+}

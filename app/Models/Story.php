@@ -24,6 +24,7 @@ class Story extends Model
         'seo_title',
         'seo_description',
         'status',
+        'source',
         'published_at',
     ];
 

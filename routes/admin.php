@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\Auth\AdminAuthenticatedSessionController;
+use App\Http\Controllers\Admin\ContentRevisionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EpisodeAdminController;
 use App\Http\Controllers\Admin\PreviewController;
@@ -36,6 +37,9 @@ Route::middleware(['web', 'admin.noindex'])->prefix('admin')->name('admin.')->gr
             Route::get('preview/stories/{story}', [PreviewController::class, 'story'])->name('preview.stories');
 
             Route::resource('series', SeriesAdminController::class)->except(['show']);
+
+            Route::post('revisions/{revision}/apply', [ContentRevisionController::class, 'apply'])->name('revisions.apply');
+            Route::post('revisions/{revision}/discard', [ContentRevisionController::class, 'discard'])->name('revisions.discard');
         });
     });
 });

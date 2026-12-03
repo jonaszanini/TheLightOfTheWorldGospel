@@ -28,5 +28,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('contact', function (Request $request) {
             return Limit::perMinute(3)->by($request->ip());
         });
+
+        RateLimiter::for('ingest', function (Request $request) {
+            $perMinute = (int) config('ingest.rate_limit_per_minute', 60);
+
+            return Limit::perMinute($perMinute)->by(
+                $request->user()?->currentAccessToken()?->id ?? $request->ip()
+            );
+        });
     }
 }

@@ -6,9 +6,11 @@ use App\Http\Controllers\Admin\Concerns\StoresPublicThumbnails;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreEpisodeRequest;
 use App\Http\Requests\Admin\UpdateEpisodeRequest;
+use App\Models\ContentRevision;
 use App\Models\Episode;
 use App\Models\Series;
 use App\Models\Story;
+use App\Services\Ingest\ContentRevisionApplicator;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -28,6 +30,7 @@ class EpisodeAdminController extends Controller
                 'title' => $episode->title,
                 'slug' => $episode->slug,
                 'status' => $episode->status,
+                'source' => $episode->source,
                 'videoType' => $episode->video_type,
                 'seriesTitle' => $episode->series?->title,
                 'updatedAt' => $episode->updated_at?->toIso8601String(),
@@ -67,7 +70,20 @@ class EpisodeAdminController extends Controller
 
     public function edit(Episode $episode): Response
     {
+        $pendingRevisions = ContentRevision::query()
+            ->where('subject_type', $episode->getMorphClass())
+            ->where('subject_id', $episode->id)
+            ->where('status', 'pending')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn (ContentRevision $revision) => [
+                'id' => $revision->id,
+                'createdAt' => $revision->created_at?->toIso8601String(),
+                'diff' => ContentRevisionApplicator::diffForSubject($episode, $revision->payload),
+            ]);
+
         return Inertia::render('Admin/Episodes/Edit', [
+            'pendingRevisions' => $pendingRevisions,
             'episode' => [
                 'id' => $episode->id,
                 'title' => $episode->title,
