@@ -5,12 +5,51 @@ import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, Link } from '@inertiajs/react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 
 export default function PrintablesShow({
   printable,
   subscriptionsLive = false,
   draftPreview = false,
 }) {
+  const previews = printable.previews ?? [];
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const goTo = useCallback(
+    (index) => {
+      if (previews.length === 0) {
+        return;
+      }
+      const wrapped = ((index % previews.length) + previews.length) % previews.length;
+      setActiveIndex(wrapped);
+    },
+    [previews.length],
+  );
+
+  useEffect(() => {
+    if (activeIndex >= previews.length) {
+      setActiveIndex(0);
+    }
+  }, [activeIndex, previews.length]);
+
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (previews.length < 2) {
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(activeIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(activeIndex + 1);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeIndex, goTo, previews.length]);
+
   return (
     <SiteLayout>
       <Head title={printable.title}>
@@ -30,23 +69,73 @@ export default function PrintablesShow({
 
         <SectionHeading title={printable.title} description={printable.summary} />
 
-        {printable.previews?.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {printable.previews.map((url, index) => (
-              <li key={url ?? index}>
-                <div className="overflow-hidden rounded-2xl border-[3px] border-ink bg-linen">
-                  <img
-                    src={url}
-                    alt=""
-                    width={1200}
-                    height={900}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    className="w-full object-cover"
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
+        {previews.length ? (
+          <section aria-label="Printable preview pages" className="space-y-4">
+            <div className="overflow-hidden rounded-2xl border-[3px] border-ink bg-linen">
+              <div className="aspect-[17/22] w-full">
+                <img
+                  src={previews[activeIndex]}
+                  alt=""
+                  width={680}
+                  height={880}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            </div>
+
+            {previews.length > 1 ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <button
+                  type="button"
+                  className="storybook-btn inline-flex min-h-11 items-center gap-2 bg-white px-4 py-2 font-display text-sm font-semibold text-ink"
+                  onClick={() => goTo(activeIndex - 1)}
+                  aria-label="Previous preview page"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                  Previous
+                </button>
+                <p className="text-sm font-semibold text-ink/80" aria-live="polite">
+                  Page {activeIndex + 1} of {previews.length}
+                </p>
+                <button
+                  type="button"
+                  className="storybook-btn inline-flex min-h-11 items-center gap-2 bg-white px-4 py-2 font-display text-sm font-semibold text-ink"
+                  onClick={() => goTo(activeIndex + 1)}
+                  aria-label="Next preview page"
+                >
+                  Next
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            ) : null}
+
+            {previews.length > 1 ? (
+              <ul
+                className="flex gap-2 overflow-x-auto pb-1"
+                role="tablist"
+                aria-label="Preview thumbnails"
+              >
+                {previews.map((url, index) => (
+                  <li key={url ?? index} role="presentation">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={index === activeIndex}
+                      aria-label={`Show preview page ${index + 1}`}
+                      className={`shrink-0 overflow-hidden rounded-xl border-2 border-ink ${
+                        index === activeIndex ? 'ring-2 ring-sky ring-offset-2' : ''
+                      }`}
+                      onClick={() => setActiveIndex(index)}
+                    >
+                      <div className="aspect-[17/22] w-14 sm:w-16 bg-linen">
+                        <img src={url} alt="" className="h-full w-full object-contain" />
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </section>
         ) : null}
 
         {printable.ageRange ? (
@@ -104,10 +193,7 @@ export default function PrintablesShow({
           </section>
         ) : null}
 
-        <AccessCard
-          printable={printable}
-          subscriptionsLive={subscriptionsLive}
-        />
+        <AccessCard printable={printable} subscriptionsLive={subscriptionsLive} />
 
         {printable.verseText || printable.verseReference ? (
           printable.verseNotice ? (

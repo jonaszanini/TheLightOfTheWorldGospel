@@ -41,6 +41,14 @@ class AudioTrack extends Model
     }
 
     /**
+     * @return BelongsTo<Episode, $this>
+     */
+    public function episode(): BelongsTo
+    {
+        return $this->belongsTo(Episode::class);
+    }
+
+    /**
      * @param  Builder<AudioTrack>  $query
      * @return Builder<AudioTrack>
      */

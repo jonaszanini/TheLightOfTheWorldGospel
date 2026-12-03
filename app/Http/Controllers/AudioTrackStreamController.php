@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\AudioTrack;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class AudioTrackStreamController extends Controller
 {
-    public function __invoke(Request $request, string $track): StreamedResponse
+    public function __invoke(Request $request, string $track): BinaryFileResponse
     {
         if (! $request->hasValidSignature()) {
             abort(403);
@@ -26,8 +26,15 @@ class AudioTrackStreamController extends Controller
             abort(404);
         }
 
-        return Storage::disk($asset->disk)->response($asset->path, $row->slug.'.mp3', [
+        $fullPath = Storage::disk($asset->disk)->path($asset->path);
+        if (! is_file($fullPath)) {
+            abort(404);
+        }
+
+        return response()->file($fullPath, [
             'Content-Type' => $asset->mime ?: 'audio/mpeg',
+            'Accept-Ranges' => 'bytes',
+            'Content-Disposition' => 'inline; filename="'.$row->slug.'.mp3"',
         ]);
     }
 }

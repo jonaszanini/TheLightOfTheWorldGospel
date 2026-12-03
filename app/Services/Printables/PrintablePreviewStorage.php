@@ -113,9 +113,8 @@ class PrintablePreviewStorage
             return null;
         }
 
-        $canonical = rtrim((string) config('site.canonical_url'), '/');
         $normalized = str_replace(DIRECTORY_SEPARATOR, '/', ltrim($path, '/'));
 
-        return $canonical.'/storage/'.$normalized;
+        return Storage::disk('public')->url($normalized);
     }
 }

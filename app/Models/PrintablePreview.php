@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class PrintablePreview extends Model
 {
@@ -39,9 +40,8 @@ class PrintablePreview extends Model
             return null;
         }
 
-        $canonical = rtrim((string) config('site.canonical_url'), '/');
-        $path = '/storage/'.ltrim(str_replace(DIRECTORY_SEPARATOR, '/', $asset->path), '/');
+        $normalized = str_replace(DIRECTORY_SEPARATOR, '/', ltrim($asset->path, '/'));
 
-        return $canonical.$path;
+        return Storage::disk('public')->url($normalized);
     }
 }

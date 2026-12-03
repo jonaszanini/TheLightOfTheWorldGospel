@@ -199,6 +199,38 @@ it('forbids non members from bedtime playback urls', function (): void {
     $this->get($json['url'])->assertSuccessful();
 });
 
+it('serves audio streams with byte range support for signed urls', function (): void {
+    Storage::disk('local')->put('audio/range-track.mp3', str_repeat('x', 400));
+    $asset = MediaAsset::query()->create([
+        'disk' => 'local',
+        'path' => 'audio/range-track.mp3',
+        'kind' => 'mp3',
+        'visibility' => 'private',
+        'mime' => 'audio/mpeg',
+        'size_bytes' => 400,
+    ]);
+    $track = AudioTrack::query()->create([
+        'slug' => 'range-track',
+        'title' => 'Range track',
+        'asset_id' => $asset->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $url = URL::temporarySignedRoute(
+        'members.bedtime.stream',
+        now()->addMinutes(10),
+        ['track' => $track->slug],
+    );
+
+    $response = $this->get($url, ['Range' => 'bytes=0-99']);
+
+    $response->assertStatus(206)
+        ->assertHeader('Accept-Ranges', 'bytes')
+        ->assertHeader('Content-Type', 'audio/mpeg')
+        ->assertHeader('Content-Length', '100');
+});
+
 it('shows bedtime empty state when no tracks are published', function (): void {
     $member = User::factory()->create();
     $member->subscriptions()->create([

@@ -36,15 +36,15 @@ export default function PrintablesIndex({ printables = [] }) {
                   href={route('printables.show', printable.slug)}
                   className="storybook-card group flex h-full flex-col overflow-hidden rounded-2xl border-[3px] border-ink bg-white shadow-[0_6px_0_#2B1D14] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
                 >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-linen">
+                  <div className="aspect-[17/22] w-full overflow-hidden bg-linen">
                     {printable.previewUrl ? (
                       <img
                         src={printable.previewUrl}
                         alt=""
-                        width={640}
-                        height={480}
+                        width={680}
+                        height={880}
                         loading="lazy"
-                        className="h-full w-full object-cover transition group-hover:scale-[1.02]"
+                        className="h-full w-full object-contain transition group-hover:scale-[1.02]"
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center p-6 text-center text-sm font-semibold text-ink/70">
