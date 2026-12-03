@@ -1,5 +1,6 @@
-import SiteLayout from '@/Layouts/SiteLayout';
+import NirvCopyrightNotice from '@/Components/NirvCopyrightNotice';
 import SectionHeading from '@/Components/SectionHeading';
+import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, Link } from '@inertiajs/react';
 
 export default function StoriesShow({ series, story }) {
@@ -25,6 +26,7 @@ export default function StoriesShow({ series, story }) {
                     </blockquote>
                 ) : null}
                 <div className="space-y-4 text-lg leading-relaxed whitespace-pre-line">{story.body}</div>
+                {story.verseText || story.bibleReference ? <NirvCopyrightNotice className="pt-4" /> : null}
             </article>
         </SiteLayout>
     );

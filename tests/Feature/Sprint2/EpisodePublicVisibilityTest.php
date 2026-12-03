@@ -25,17 +25,22 @@ it('returns 404 for draft episode show', function () {
     $this->get('/episodes/hidden-draft')->assertNotFound();
 });
 
-it('shows a published episode page with nocookie embed context', function () {
+it('shows a published episode page with video object json-ld', function () {
     Episode::factory()->published()->create([
         'slug' => 'joseph-dream',
         'title' => 'Joseph Dream Episode',
         'youtube_id' => 'abc123XYZ01',
         'summary' => 'Joseph had a dream in the night.',
+        'published_at' => now()->subDay(),
     ]);
 
     $response = $this->get('/episodes/joseph-dream');
 
     $response->assertSuccessful();
-    $response->assertSee('Joseph Dream Episode', false);
-    $response->assertSee('youtube-nocookie.com/embed/abc123XYZ01', false);
+    $html = $response->getContent();
+    expect($html)
+        ->toContain('Joseph Dream Episode')
+        ->toContain('VideoObject')
+        ->toContain('youtube-nocookie.com/embed/abc123XYZ01')
+        ->not->toContain('<iframe');
 });

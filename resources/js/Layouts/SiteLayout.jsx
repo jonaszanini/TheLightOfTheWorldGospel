@@ -55,6 +55,9 @@ export default function SiteLayout({ children }) {
             <Link href={route('home')} className={navLinkClass}>
               Home
             </Link>
+            <Link href={route('episodes.index')} className={navLinkClass}>
+              Episodes
+            </Link>
             <Link href={route('contact.create')} className={navLinkClass}>
               Contact
             </Link>
@@ -87,6 +90,11 @@ export default function SiteLayout({ children }) {
               <li>
                 <Link href={route('home')} className={`${navLinkClass} block`} onClick={closeMobile}>
                   Home
+                </Link>
+              </li>
+              <li>
+                <Link href={route('episodes.index')} className={`${navLinkClass} block`} onClick={closeMobile}>
+                  Episodes
                 </Link>
               </li>
               <li>
@@ -155,10 +163,15 @@ export default function SiteLayout({ children }) {
           </nav>
         </div>
 
-        <p className="mx-auto mt-8 max-w-7xl text-center text-sm text-goldLight/90 sm:text-left">
-          &copy; {new Date().getFullYear()} The Light of the World, The Gospel Animated. For families and teachers in the
-          US and Canada.
-        </p>
+        <div className="mx-auto mt-8 max-w-7xl space-y-3 text-center text-sm text-goldLight/90 sm:text-left">
+          <p>
+            &copy; {new Date().getFullYear()} The Light of the World, The Gospel Animated. For families and teachers in
+            the US and Canada.
+          </p>
+          <p className="text-xs font-semibold leading-relaxed text-goldLight/80">
+            Scripture on our episode and story pages uses the NIrV. Copyright Biblica, Inc. Used by permission.
+          </p>
+        </div>
       </footer>
     </div>
   );

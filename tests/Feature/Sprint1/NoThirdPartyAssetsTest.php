@@ -22,7 +22,7 @@ it('does not load third party font or tracker hosts in initial html', function (
     foreach ($blockedHosts as $host) {
         expect($html)->not->toContain($host);
     }
-})->with(['/', '/privacy', '/contact']);
+})->with(['/', '/privacy', '/contact', '/episodes']);
 
 it('does not reference blocked hosts in front end source files', function () use ($blockedHosts) {
     $paths = [

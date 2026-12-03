@@ -91,4 +91,13 @@ class Episode extends Model
     {
         return $this->video_type === 'short';
     }
+
+    /**
+     * @param  Builder<Episode>  $query
+     * @return Builder<Episode>
+     */
+    public function scopeLongForm(Builder $query): Builder
+    {
+        return $query->where('video_type', 'episode');
+    }
 }

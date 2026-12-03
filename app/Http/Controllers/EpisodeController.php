@@ -9,23 +9,37 @@ class EpisodeController extends Controller
 {
     public function index()
     {
+        $mapEpisode = fn (Episode $episode) => [
+            'slug' => $episode->slug,
+            'title' => $episode->title,
+            'summary' => $episode->summary,
+            'videoType' => $episode->video_type,
+            'bibleReference' => $episode->bible_reference,
+            'ageRange' => $episode->age_range,
+            'thumbnailUrl' => $episode->thumbnailUrl(),
+            'publishedAt' => $episode->published_at?->toIso8601String(),
+            'seriesTitle' => $episode->series?->title,
+        ];
+
         $episodes = Episode::query()
             ->published()
+            ->longForm()
             ->with('series')
             ->orderByDesc('published_at')
             ->get()
-            ->map(fn (Episode $episode) => [
-                'slug' => $episode->slug,
-                'title' => $episode->title,
-                'summary' => $episode->summary,
-                'videoType' => $episode->video_type,
-                'thumbnailUrl' => $episode->thumbnailUrl(),
-                'publishedAt' => $episode->published_at?->toIso8601String(),
-                'seriesTitle' => $episode->series?->title,
-            ]);
+            ->map($mapEpisode);
+
+        $shorts = Episode::query()
+            ->published()
+            ->where('video_type', 'short')
+            ->orderByDesc('published_at')
+            ->limit(6)
+            ->get()
+            ->map($mapEpisode);
 
         return $this->renderInertiaWithSeo('Episodes/Index', [
             'episodes' => $episodes,
+            'shorts' => $shorts,
         ], [
             'title' => 'Bible Story Episodes | '.config('app.name'),
             'description' => 'Watch calm NIrV Bible animations for kids ages 3 to 8. Episode index for families and Sunday School teachers.',
@@ -50,6 +64,8 @@ class EpisodeController extends Controller
                 'title' => $episode->title,
                 'summary' => $episode->summary,
                 'bibleReference' => $episode->bible_reference,
+                'verseText' => $episode->verse_text,
+                'ageRange' => $episode->age_range,
                 'parentQuestions' => $episode->parent_questions ?? [],
                 'youtubeId' => $episode->youtube_id,
                 'videoType' => $episode->video_type,

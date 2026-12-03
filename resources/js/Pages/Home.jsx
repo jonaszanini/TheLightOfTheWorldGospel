@@ -1,4 +1,5 @@
 import ArtSlot from '@/Components/ArtSlot';
+import EpisodeCard from '@/Components/EpisodeCard';
 import SectionHeading from '@/Components/SectionHeading';
 import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
@@ -8,13 +9,6 @@ import { BookOpen, Headphones, PlayCircle } from 'lucide-react';
 import { Head, Link, usePage } from '@inertiajs/react';
 
 const features = [
-  {
-    key: 'episodes',
-    title: 'Animated episodes',
-    body: 'Calm 2D Bible stories faithful to the NIrV, made for ages 3 to 8 with a parent or teacher nearby.',
-    icon: PlayCircle,
-    tone: 'sky',
-  },
   {
     key: 'printables',
     title: 'Printable activities',
@@ -31,7 +25,7 @@ const features = [
   },
 ];
 
-export default function Home({ youtubeChannelUrl = '' }) {
+export default function Home({ youtubeChannelUrl = '', latestEpisodes = [] }) {
   const sharedUrl = usePage().props.youtubeChannelUrl;
   const channelUrl =
     typeof youtubeChannelUrl === 'string' && youtubeChannelUrl.trim() !== ''
@@ -40,6 +34,7 @@ export default function Home({ youtubeChannelUrl = '' }) {
         ? sharedUrl.trim()
         : '';
   const showYouTube = channelUrl !== '';
+  const hasLatest = Array.isArray(latestEpisodes) && latestEpisodes.length > 0;
 
   return (
     <SiteLayout>
@@ -54,17 +49,22 @@ export default function Home({ youtubeChannelUrl = '' }) {
             </h1>
             <p className="max-w-2xl text-base font-semibold leading-relaxed text-cream sm:text-lg">
               We are building the official home for{' '}
-              <strong className="text-goldLight">The Light of the World, The Gospel Animated</strong>. Episodes,
-              printables and bedtime audio are on the way. Watch the latest stories on our YouTube channel.
+              <strong className="text-goldLight">The Light of the World, The Gospel Animated</strong>. Watch calm NIrV
+              stories here with a parent or teacher nearby. Printables and bedtime audio are still on the way.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
-              {showYouTube ? (
-                <StorybookButton href={channelUrl} external variant="coral" className="gap-2 px-6 py-3 text-lg">
+              {hasLatest ? (
+                <StorybookButton href={route('episodes.index')} variant="coral" className="gap-2 px-6 py-3 text-lg">
                   <PlayCircle className="h-5 w-5" aria-hidden="true" />
+                  Browse episodes
+                </StorybookButton>
+              ) : null}
+              {showYouTube ? (
+                <StorybookButton href={channelUrl} external variant="gold" className="gap-2 px-6 py-3 text-lg">
                   Watch on YouTube
                 </StorybookButton>
               ) : null}
-              <StorybookButton href={route('contact.create')} variant="gold" className="px-6 py-3 text-lg">
+              <StorybookButton href={route('contact.create')} variant="white" className="px-6 py-3 text-lg">
                 Contact our team
               </StorybookButton>
             </div>
@@ -78,12 +78,48 @@ export default function Home({ youtubeChannelUrl = '' }) {
 
       <section className="mt-12">
         <SectionHeading
-          eyebrow="Coming soon"
-          title="What we are preparing for families"
-          description="More stories, activities, and gentle audio will land here soon."
+          eyebrow={hasLatest ? 'New on the site' : 'Episodes'}
+          title="Latest episodes"
+          description={
+            hasLatest
+              ? 'The three newest published Bible story animations from our channel.'
+              : 'Published episodes will appear here as we seed the site from our public YouTube channel.'
+          }
         />
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+        {hasLatest ? (
+          <>
+            <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {latestEpisodes.map((episode) => (
+                <li key={episode.slug}>
+                  <EpisodeCard episode={episode} />
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6">
+              <StorybookButton href={route('episodes.index')} variant="sky">
+                View all episodes
+              </StorybookButton>
+            </div>
+          </>
+        ) : (
+          <StorybookCard className="mt-8 bg-linen p-6">
+            <p className="text-lg font-semibold text-ink/85">
+              Animated episodes are being added from our public YouTube feed. Check back soon or use the YouTube link
+              above.
+            </p>
+          </StorybookCard>
+        )}
+      </section>
+
+      <section className="mt-12">
+        <SectionHeading
+          eyebrow="Coming soon"
+          title="More for families"
+          description="Printables and gentle audio are planned for later sprints."
+        />
+
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
           {features.map(({ key, title, body, icon: Icon, tone }) => (
             <StorybookCard key={key} as="article" hover className="bg-linen p-6">
               <FeatureIcon Icon={Icon} tone={tone} />
