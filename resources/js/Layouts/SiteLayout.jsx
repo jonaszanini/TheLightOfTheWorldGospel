@@ -40,9 +40,7 @@ export default function SiteLayout({ children }) {
       <header className="sticky top-0 z-40 border-b-[3px] border-ink bg-cream/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <Link href={route('home')} className="flex items-center gap-3" onClick={closeMobile}>
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-ink bg-starry shadow-[0_3px_0_#2B1D14]">
-              <LampLogo className="h-10 w-10" />
-            </div>
+            <LampLogo className="h-14 w-14 shrink-0" />
             <div>
               <p className="font-display text-lg font-bold leading-none text-ink sm:text-xl">The Light of the World</p>
               <p className="mt-0.5 font-display text-xs font-extrabold uppercase tracking-wide text-ink/80">
@@ -125,9 +123,7 @@ export default function SiteLayout({ children }) {
       <footer className="mt-auto border-t-[3px] border-ink bg-starry px-4 py-10 text-cream sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-gold">
-              <LampLogo className="h-8 w-8" />
-            </div>
+            <LampLogo className="h-10 w-10 shrink-0" />
             <div>
               <p className="font-display text-lg font-bold text-white">{domain}</p>
               <p className="mt-1 text-sm font-semibold text-goldLight">
