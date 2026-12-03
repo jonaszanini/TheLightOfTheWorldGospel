@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -16,6 +17,7 @@ class AudioTrack extends Model
         'episode_id',
         'asset_id',
         'duration_seconds',
+        'sort',
         'status',
         'published_at',
     ];
@@ -36,5 +38,17 @@ class AudioTrack extends Model
     public function asset(): BelongsTo
     {
         return $this->belongsTo(MediaAsset::class, 'asset_id');
+    }
+
+    /**
+     * @param  Builder<AudioTrack>  $query
+     * @return Builder<AudioTrack>
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 }

@@ -12,13 +12,15 @@ const features = [
   {
     key: 'printables',
     title: 'Printable activities',
-    body: 'Coloring sheets and Sunday School friendly packs you can preview here before we open downloads.',
+    href: 'printables.index',
+    body: 'Coloring sheets and Sunday School friendly packs with page previews for families.',
     icon: BookOpen,
     tone: 'meadow',
   },
   {
     key: 'audio',
     title: 'Bedtime audio',
+    href: 'bedtime-audio.show',
     body: 'Gentle narrated stories to wind down after a busy day. No fast motion and no loud surprises.',
     icon: Headphones,
     tone: 'coral',
@@ -50,7 +52,7 @@ export default function Home({ youtubeChannelUrl = '', latestEpisodes = [], hero
             <p className="max-w-2xl text-base font-semibold leading-relaxed text-cream sm:text-lg">
               We are building the official home for{' '}
               <strong className="text-goldLight">The Light of the World, The Gospel Animated</strong>. Watch calm NIrV
-              stories here with a parent or teacher nearby. Printables and bedtime audio are still on the way.
+              stories here with a parent or teacher nearby. Browse printables or learn about bedtime audio for members.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               {hasLatest ? (
@@ -114,21 +116,23 @@ export default function Home({ youtubeChannelUrl = '', latestEpisodes = [], hero
 
       <section className="mt-12">
         <SectionHeading
-          eyebrow="Coming soon"
+          eyebrow="Explore"
           title="More for families"
-          description="Printables and gentle audio are planned for later sprints."
+          description="Printable packs and a members bedtime playlist, built with the same calm storybook style."
         />
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          {features.map(({ key, title, body, icon: Icon, tone }) => (
-            <StorybookCard key={key} as="article" hover className="bg-linen p-6">
-              <FeatureIcon Icon={Icon} tone={tone} />
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
-                <StorybookBadge tone="gold">Coming soon</StorybookBadge>
-              </div>
-              <p className="mt-3 text-ink/85">{body}</p>
-            </StorybookCard>
+          {features.map(({ key, title, body, href, icon: Icon, tone }) => (
+            <Link key={key} href={route(href)} className="block rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky">
+              <StorybookCard as="article" hover className="h-full bg-linen p-6">
+                <FeatureIcon Icon={Icon} tone={tone} />
+                <h2 className="mt-4 font-display text-xl font-bold text-ink">{title}</h2>
+                <p className="mt-3 text-ink/85">{body}</p>
+                <StorybookButton variant="white" className="mt-4 pointer-events-none">
+                  Explore
+                </StorybookButton>
+              </StorybookCard>
+            </Link>
           ))}
         </div>
       </section>

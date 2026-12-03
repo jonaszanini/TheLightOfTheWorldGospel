@@ -54,4 +54,12 @@ return [
 
     'seasonal_hero_override' => env('SEASONAL_HERO_OVERRIDE'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Signed private media URLs (PDF / MP3)
+    |--------------------------------------------------------------------------
+    */
+
+    'signed_media_ttl_minutes' => (int) env('SIGNED_MEDIA_TTL_MINUTES', 10),
+
 ];

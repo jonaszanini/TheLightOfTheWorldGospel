@@ -33,7 +33,7 @@ Tokens belong to dedicated **ingest service users** (`*@ingest.internal.lotw`), 
 | `ingest:episodes` | `POST /episodes` (`ingest:stories` also accepted for stories when only episodes is granted) |
 | `ingest:stories` | `POST /stories` |
 | `ingest:assets` | `POST /episodes/{slug}/assets` |
-| `ingest:printables` | `POST /printables`, `POST /printables/{slug}/files` |
+| `ingest:printables` | `POST /printables`, `POST /printables/{slug}/files`, `POST /printables/{slug}/previews` |
 | `ingest:books` | `POST /books` |
 | `ingest:audio` | `POST /audio` (alias token ability: `ingest:podcast`) |
 | `ingest:copy` | `POST /lead-magnets`, `POST /email-copies` |
@@ -99,6 +99,17 @@ curl -sS -X POST "$BASE/printables/05-josephs-dream/files" \
 ```
 
 Repeat for each entry in `files[]`. PDFs are always stored on the **private** disk.
+
+### Step 3: preview images (public disk)
+
+```bash
+curl -sS -X POST "$BASE/printables/05-josephs-dream/previews" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Idempotency-Key: printable-05-preview-1" \
+  -F "file=@/path/on/bot/page-1.jpg"
+```
+
+Preview images are resized to WebP (max width 1200) under `printables/previews/` on the **public** disk. Max 6 previews per printable. The printable row stays **draft** until Jonas publishes in admin.
 
 ### Example `site.json` excerpt
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Episode;
+use App\Models\Printable;
 use App\Models\Series;
 use App\Models\Story;
 use Illuminate\Http\Response;
@@ -19,7 +20,16 @@ class SitemapController extends Controller
             ['loc' => $canonical.'/terms', 'lastmod' => null],
             ['loc' => $canonical.'/contact', 'lastmod' => null],
             ['loc' => $canonical.'/join', 'lastmod' => null],
+            ['loc' => $canonical.'/printables', 'lastmod' => null],
+            ['loc' => $canonical.'/bedtime-audio', 'lastmod' => null],
         ];
+
+        foreach (Printable::query()->published()->orderBy('slug')->cursor() as $printable) {
+            $urls[] = [
+                'loc' => $canonical.'/printables/'.$printable->slug,
+                'lastmod' => $printable->updated_at?->toAtomString(),
+            ];
+        }
 
         foreach (Episode::query()->published()->orderBy('slug')->cursor() as $episode) {
             $urls[] = [

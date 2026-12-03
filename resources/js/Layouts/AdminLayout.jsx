@@ -7,6 +7,8 @@ const navItems = [
   { href: 'admin.episodes.index', label: 'Episodes' },
   { href: 'admin.stories.index', label: 'Stories' },
   { href: 'admin.series.index', label: 'Series' },
+  { href: 'admin.printables.index', label: 'Printables' },
+  { href: 'admin.audio-tracks.index', label: 'Audio' },
 ];
 
 export default function AdminLayout({ children, title }) {
