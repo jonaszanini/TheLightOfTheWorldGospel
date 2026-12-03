@@ -1,0 +1,20 @@
+{
+  "title": "Noah Coloring Pages",
+  "slug": "noah-coloring-pages",
+  "summary": "Calm coloring sheets for Noah's ark, ages 3 to 8.",
+  "age_range": "Ages 3 to 8",
+  "verse": "God kept Noah and everyone in the boat safe.",
+  "access": "free",
+  "files": [
+    {
+      "label": "Noah ark scene",
+      "sort": 0,
+      "reference": {
+        "mime": "application/pdf",
+        "size_bytes": 1024,
+        "storage_path": "ingest/fixtures/noah.pdf",
+        "checksum": "fixture"
+      }
+    }
+  ]
+}

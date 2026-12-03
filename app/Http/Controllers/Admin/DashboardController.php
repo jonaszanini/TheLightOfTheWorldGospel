@@ -23,6 +23,7 @@ class DashboardController extends Controller
                 'title' => $episode->title,
                 'slug' => $episode->slug,
                 'videoType' => $episode->video_type,
+                'source' => $episode->source,
                 'updatedAt' => $episode->updated_at?->toIso8601String(),
             ]);
 
@@ -38,6 +39,7 @@ class DashboardController extends Controller
                 'slug' => $story->slug,
                 'seriesTitle' => $story->series?->title,
                 'seriesSlug' => $story->series?->slug,
+                'source' => $story->source ?? 'admin',
                 'updatedAt' => $story->updated_at?->toIso8601String(),
             ]);
 

@@ -1,3 +1,4 @@
+import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import AdminLayout from '@/Layouts/AdminLayout';
@@ -25,6 +26,11 @@ export default function AdminEpisodesIndex({ episodes }) {
               <p className="text-sm font-semibold text-ink/70">
                 {episode.status} · {episode.videoType} · {episode.slug}
               </p>
+              {episode.source === 'ingest' ? (
+                <StorybookBadge tone="coral" className="mt-2">
+                  From ingest
+                </StorybookBadge>
+              ) : null}
             </div>
             <Link href={route('admin.episodes.edit', episode.id)}>
               <StorybookButton className="bg-sky px-4 py-2 text-sm text-ink">Edit</StorybookButton>

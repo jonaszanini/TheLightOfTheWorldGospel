@@ -45,6 +45,9 @@ export default function AdminDashboard({ draftCounts, draftEpisodes, draftStorie
                       <div className="mt-1 flex flex-wrap gap-2">
                         <StorybookBadge tone="meadow">{episode.videoType}</StorybookBadge>
                         <StorybookBadge tone="linen">{episode.slug}</StorybookBadge>
+                        {episode.source === 'ingest' ? (
+                          <StorybookBadge tone="coral">From ingest</StorybookBadge>
+                        ) : null}
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -77,6 +80,11 @@ export default function AdminDashboard({ draftCounts, draftEpisodes, draftStorie
                         {story.seriesTitle ? `${story.seriesTitle} · ` : ''}
                         {story.slug}
                       </p>
+                      {story.source === 'ingest' ? (
+                        <StorybookBadge tone="coral" className="mt-2">
+                          From ingest
+                        </StorybookBadge>
+                      ) : null}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <Link href={route('admin.stories.edit', story.id)}>

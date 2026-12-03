@@ -28,6 +28,7 @@ class EpisodeAdminController extends Controller
                 'title' => $episode->title,
                 'slug' => $episode->slug,
                 'status' => $episode->status,
+                'source' => $episode->source,
                 'videoType' => $episode->video_type,
                 'seriesTitle' => $episode->series?->title,
                 'updatedAt' => $episode->updated_at?->toIso8601String(),
