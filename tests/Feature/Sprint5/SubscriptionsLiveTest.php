@@ -14,8 +14,11 @@ it('shows waitlist on join when subscriptions are not live', function () {
     $this->get(route('join.show'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page
+            ->component('Join/Show')
             ->where('subscriptionsLive', false)
             ->where('checkoutEnabled', false)
+            ->where('pricing.monthlyUsd', 600)
+            ->where('pricing.yearlyUsd', 5000)
             ->has('pricing'));
 });
 

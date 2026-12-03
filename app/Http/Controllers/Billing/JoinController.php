@@ -25,6 +25,7 @@ class JoinController extends Controller
         }
 
         $cad = config('membership.display.cad');
+        $usd = config('membership.display.usd');
         $canonical = rtrim((string) config('site.canonical_url'), '/').'/join';
 
         return $this->renderInertiaWithSeo('Join/Show', [
@@ -38,6 +39,8 @@ class JoinController extends Controller
             'pricing' => [
                 'monthlyCad' => (int) ($cad['monthly_cents'] ?? 0),
                 'yearlyCad' => (int) ($cad['yearly_cents'] ?? 0),
+                'monthlyUsd' => (int) ($usd['monthly_cents'] ?? 0),
+                'yearlyUsd' => (int) ($usd['yearly_cents'] ?? 0),
                 'trialDays' => (int) config('membership.trial_days', 0),
             ],
             'waitlistConsent' => (string) config('membership.waitlist.consent_text'),
@@ -45,7 +48,7 @@ class JoinController extends Controller
             'status' => session('status'),
         ], [
             'title' => 'Membership for calm Bible stories | '.config('app.name'),
-            'description' => 'Adult membership and family resources for The Light of the World, The Gospel Animated. CAD plans from $7 per month with a 7-day free trial.',
+            'description' => 'Adult membership and family resources for The Light of the World, The Gospel Animated. Plans in CAD and USD with a 7-day free trial.',
             'canonical' => $canonical,
         ]);
     }
