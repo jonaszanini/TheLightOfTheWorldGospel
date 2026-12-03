@@ -42,11 +42,7 @@ export default {
     },
   },
 
-  plugins: [
-    forms({
-      strategy: 'class',
-    }),
-  ],
+  plugins: [forms],
   safelist: [
     'storybook-control',
     'storybook-form-panel',
