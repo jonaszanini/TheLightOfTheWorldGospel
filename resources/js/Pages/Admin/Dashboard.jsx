@@ -5,7 +5,7 @@ import StorybookCard from '@/Components/StorybookCard';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Head, Link } from '@inertiajs/react';
 
-export default function AdminDashboard({ draftCounts, draftEpisodes, draftStories, seriesTotal }) {
+export default function AdminDashboard({ draftCounts, draftEpisodes, draftStories, seriesTotal, pendingRevisions = [] }) {
   return (
     <AdminLayout title="Dashboard">
       <Head title="Admin dashboard">
@@ -13,6 +13,26 @@ export default function AdminDashboard({ draftCounts, draftEpisodes, draftStorie
       </Head>
 
       <SectionHeading eyebrow="Draft queue" title="Review before publish" />
+
+      {pendingRevisions.length > 0 ? (
+        <StorybookCard className="mt-6 p-5">
+          <h2 className="font-display text-xl font-bold text-ink">Pending ingest revisions</h2>
+          <ul className="mt-4 space-y-3">
+            {pendingRevisions.map((revision) => (
+              <li key={revision.id} className="flex flex-wrap items-center justify-between gap-3 text-sm font-semibold text-ink">
+                <span>
+                  {revision.subjectType} · {revision.subjectTitle} ({revision.diffCount} field changes)
+                </span>
+                {revision.subjectType === 'Episode' && revision.subjectId ? (
+                  <Link href={route('admin.episodes.edit', revision.subjectId)} className="underline">
+                    Review
+                  </Link>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </StorybookCard>
+      ) : null}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
         <StorybookCard className="p-5">

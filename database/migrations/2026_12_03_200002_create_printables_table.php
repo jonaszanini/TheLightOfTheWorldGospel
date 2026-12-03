@@ -16,6 +16,13 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->string('age_range')->nullable();
             $table->text('verse_text')->nullable();
+            $table->string('verse_reference')->nullable();
+            $table->string('verse_version')->nullable();
+            $table->text('verse_notice')->nullable();
+            $table->string('printable_type')->nullable();
+            $table->text('access_note')->nullable();
+            $table->string('youtube_url')->nullable();
+            $table->string('passage')->nullable();
             $table->foreignId('episode_id')->nullable()->constrained('episodes')->nullOnDelete();
             $table->foreignId('preview_asset_id')->nullable()->constrained('media_assets')->nullOnDelete();
             $table->enum('access', ['free', 'member', 'paid']);

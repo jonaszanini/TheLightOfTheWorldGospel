@@ -15,6 +15,10 @@ class PrintableFile extends Model
         'media_asset_id',
         'sort',
         'label',
+        'source_name',
+        'source_path',
+        'file_kind',
+        'pages',
     ];
 
     /**

@@ -17,7 +17,11 @@ class CopyIngestController extends Controller
 
     public function storeLeadMagnet(Request $request, IngestFileStorage $files): JsonResponse
     {
-        $payload = $request->all();
+        $upload = $request->file('file');
+        $payload = collect($request->except(['file']))->merge([
+            'filename' => $upload?->getClientOriginalName(),
+            'size' => $upload?->getSize(),
+        ])->all();
 
         $pending = $this->startIdempotent($request, 'ingest:copy', 'POST /api/v1/ingest/lead-magnets', $payload);
         if ($pending instanceof JsonResponse) {
@@ -35,8 +39,8 @@ class CopyIngestController extends Controller
 
         $leadMagnet = LeadMagnet::query()->where('slug', $validated['slug'])->first() ?? new LeadMagnet;
 
-        if ($response = $this->rejectPublishedUpdate($leadMagnet)) {
-            return $response;
+        if ($leadMagnet->exists && $leadMagnet->status === 'published') {
+            return $this->finishOrRevision($pending, $leadMagnet, collect($validated)->except(['status'])->all());
         }
 
         $leadMagnet->fill($this->forceDraftOnly($validated));
@@ -73,8 +77,8 @@ class CopyIngestController extends Controller
 
         $emailCopy = EmailCopy::query()->where('slug', $validated['slug'])->first() ?? new EmailCopy;
 
-        if ($response = $this->rejectPublishedUpdate($emailCopy)) {
-            return $response;
+        if ($emailCopy->exists && $emailCopy->status === 'published') {
+            return $this->finishOrRevision($pending, $emailCopy, collect($validated)->except(['status'])->all());
         }
 
         $emailCopy->fill($this->forceDraftOnly($validated));

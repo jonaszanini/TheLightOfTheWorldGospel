@@ -45,8 +45,11 @@ class StoryIngestController extends Controller
             ->where('slug', $validated['slug'])
             ->first() ?? new Story;
 
-        if ($response = $this->rejectPublishedUpdate($story)) {
-            return $response;
+        $attributes = collect($validated)->except(['series_slug', 'status'])->all();
+        $attributes['series_id'] = $seriesId;
+
+        if ($story->exists && $story->status === 'published') {
+            return $this->finishOrRevision($pending, $story, $attributes);
         }
 
         $story->fill($this->forceDraftOnly($validated));

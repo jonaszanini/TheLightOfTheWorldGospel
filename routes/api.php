@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\Ingest\CopyIngestController;
 use App\Http\Controllers\Api\V1\Ingest\EpisodeAssetIngestController;
 use App\Http\Controllers\Api\V1\Ingest\EpisodeIngestController;
 use App\Http\Controllers\Api\V1\Ingest\LinkIngestController;
+use App\Http\Controllers\Api\V1\Ingest\PrintableFileIngestController;
 use App\Http\Controllers\Api\V1\Ingest\PrintableIngestController;
 use App\Http\Controllers\Api\V1\Ingest\StoryIngestController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,9 @@ Route::prefix('v1/ingest')
             ->middleware('ingest.ability:ingest:stories');
 
         Route::post('printables', [PrintableIngestController::class, 'store'])
+            ->middleware('ingest.ability:ingest:printables');
+
+        Route::post('printables/{slug}/files', [PrintableFileIngestController::class, 'store'])
             ->middleware('ingest.ability:ingest:printables');
 
         Route::post('lead-magnets', [CopyIngestController::class, 'storeLeadMagnet'])

@@ -22,7 +22,7 @@ const blankEpisode = {
   seo_description: '',
 };
 
-export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions }) {
+export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions, pendingRevisions = [] }) {
   const isEdit = Boolean(episode?.id);
 
   const { data, setData, post, processing, errors, transform } = useForm({
@@ -87,6 +87,58 @@ export default function AdminEpisodesEdit({ episode, seriesOptions, storyOptions
             </Link>
           )}
         </div>
+      ) : null}
+
+      {isEdit && pendingRevisions.length > 0 ? (
+        <StorybookCard className="mt-6 p-6">
+          <h2 className="font-display text-xl font-bold text-ink">Pending ingest revisions</h2>
+          <p className="mt-2 text-sm font-semibold text-ink/70">
+            Review changes from Distribution Coordinator. Applying updates live fields but keeps this episode published.
+          </p>
+          <ul className="mt-4 space-y-6">
+            {pendingRevisions.map((revision) => (
+              <li key={revision.id} className="rounded-xl border-2 border-ink bg-linen p-4">
+                <p className="text-xs font-semibold text-ink/70">Received {revision.createdAt}</p>
+                <table className="mt-3 w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="pb-2 font-display font-bold text-ink">Field</th>
+                      <th className="pb-2 font-display font-bold text-ink">Live</th>
+                      <th className="pb-2 font-display font-bold text-ink">Proposed</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {revision.diff.map((row) => (
+                      <tr key={row.field} className="border-t border-ink/20 align-top">
+                        <td className="py-2 font-semibold text-ink">{row.field}</td>
+                        <td className="max-w-xs py-2 text-ink/80">{String(row.current ?? '')}</td>
+                        <td className="max-w-xs py-2 text-ink">{String(row.proposed ?? '')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link
+                    href={route('admin.revisions.apply', revision.id)}
+                    method="post"
+                    as="button"
+                    className="storybook-btn bg-meadow px-4 py-2 text-sm font-display font-semibold text-ink"
+                  >
+                    Apply
+                  </Link>
+                  <Link
+                    href={route('admin.revisions.discard', revision.id)}
+                    method="post"
+                    as="button"
+                    className="storybook-btn bg-cream px-4 py-2 text-sm font-display font-semibold text-ink"
+                  >
+                    Discard
+                  </Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </StorybookCard>
       ) : null}
 
       <StorybookCard className="mt-6 p-6">

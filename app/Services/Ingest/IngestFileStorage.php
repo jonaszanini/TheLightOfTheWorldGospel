@@ -19,6 +19,8 @@ class IngestFileStorage
         $this->assertAllowedMime($file->getMimeType() ?? 'application/octet-stream');
         $this->assertAllowedSize((int) $file->getSize());
 
+        $kind = self::kindFromMime($file->getMimeType() ?? 'application/octet-stream');
+        $visibility = $this->enforceVisibility($kind, $visibility);
         $disk = $visibility === 'public' ? 'public' : 'local';
         $directory = 'ingest/'.date('Y/m');
         $filename = Str::uuid()->toString().'.'.$file->guessExtension();
@@ -40,6 +42,7 @@ class IngestFileStorage
      */
     public function attachReference(array $reference, string $kind = 'other', string $visibility = 'private'): MediaAsset
     {
+        $visibility = $this->enforceVisibility($kind, $visibility);
         if (isset($reference['media_asset_id'])) {
             $asset = MediaAsset::query()->findOrFail((int) $reference['media_asset_id']);
 
@@ -102,5 +105,14 @@ class IngestFileStorage
             str_starts_with($mime, 'audio/') => 'mp3',
             default => 'other',
         };
+    }
+
+    private function enforceVisibility(string $kind, string $requested): string
+    {
+        if (in_array($kind, ['pdf', 'mp3'], true)) {
+            return 'private';
+        }
+
+        return $requested === 'public' ? 'public' : 'private';
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1\Ingest\Concerns;
 
+use App\Models\ContentRevision;
 use App\Models\IngestLog;
 use App\Services\Ingest\IngestIdempotency;
 use Illuminate\Database\Eloquent\Model;
@@ -51,15 +52,41 @@ trait HandlesIngestWrites
         ], $extra));
     }
 
-    protected function rejectPublishedUpdate(Model $model): ?JsonResponse
-    {
+    /**
+     * @param  array<string, mixed>  $revisionPayload
+     */
+    protected function finishOrRevision(
+        IngestLog $log,
+        Model $model,
+        array $revisionPayload,
+        array $extra = [],
+    ): JsonResponse {
         if ($model->exists && $model->getAttribute('status') === 'published') {
-            return response()->json([
-                'message' => 'Published content cannot be modified through ingest. Update as a new slug or unpublish in admin first.',
-            ], Response::HTTP_CONFLICT);
+            $revision = ContentRevision::query()->create([
+                'subject_type' => $model->getMorphClass(),
+                'subject_id' => $model->getKey(),
+                'payload' => $revisionPayload,
+                'source' => 'ingest',
+                'status' => 'pending',
+            ]);
+
+            $log->subject()->associate($revision);
+
+            $response = app(IngestIdempotency::class)->complete($log, array_merge([
+                'revision_id' => $revision->id,
+                'type' => class_basename($model),
+                'slug' => $model->getAttribute('slug'),
+                'revision_status' => 'pending',
+                'message' => 'Changes stored as a pending revision; live content unchanged.',
+            ], $extra), Response::HTTP_ACCEPTED);
+
+            $revision->ingest_log_id = $log->id;
+            $revision->save();
+
+            return $response;
         }
 
-        return null;
+        return $this->finish($log, $model, $extra);
     }
 
     /**

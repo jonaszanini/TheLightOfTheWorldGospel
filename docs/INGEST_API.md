@@ -1,6 +1,6 @@
 # Internal ingest API (Sprint 4)
 
-Bots use this API to deliver content as **drafts only**. Nothing ingested is published, emailed, or sent to the newsletter list. Jonas publishes from `/admin` with a manual click.
+Bots use this API to deliver content as **drafts only** (or **pending revisions** when updating already-published rows). Nothing ingested is published, emailed, or sent to the newsletter list. Jonas publishes from `/admin` with a manual click.
 
 Base URL (production): `https://thelightoftheworldgospel.com/api/v1/ingest`
 
@@ -30,169 +30,150 @@ Tokens belong to dedicated **ingest service users** (`*@ingest.internal.lotw`), 
 
 | Ability | Endpoints |
 |---------|-----------|
-| `ingest:episodes` | `POST /episodes` (also allows `ingest:stories` when only episodes is needed for distribution — stories use `ingest:stories` or `ingest:episodes`) |
+| `ingest:episodes` | `POST /episodes` (`ingest:stories` also accepted for stories when only episodes is granted) |
 | `ingest:stories` | `POST /stories` |
 | `ingest:assets` | `POST /episodes/{slug}/assets` |
-| `ingest:printables` | `POST /printables` |
+| `ingest:printables` | `POST /printables`, `POST /printables/{slug}/files` |
 | `ingest:books` | `POST /books` |
 | `ingest:audio` | `POST /audio` (alias token ability: `ingest:podcast`) |
 | `ingest:copy` | `POST /lead-magnets`, `POST /email-copies` |
 | `ingest:links` | `POST /links` |
 
-Rate limit: 60 requests per minute per token (configurable via `INGEST_RATE_LIMIT_PER_MINUTE`).
+Rate limit: 60 requests per minute per token (`INGEST_RATE_LIMIT_PER_MINUTE`).
 
-## Endpoints
+## Episodes and published content
+
+New rows are always stored as **draft**. If the target episode (or story, printable, book, etc.) is already **published**, ingest returns **202 Accepted** with a `revision_id`. Live fields stay unchanged until Jonas clicks **Apply** on the admin episode edit page (or discards). Applying keeps the episode published and sends no email.
+
+Distribution Coordinator should send text fields (`summary`, `story_text`, `verse_text`, `prayer`, `parent_questions`, SEO, and related) for existing YouTube episodes this way.
 
 ### Episodes
 
 ```bash
 curl -sS -X POST "$BASE/episodes" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: episode-noah-1" \
+  -H "Idempotency-Key: episode-05-texts" \
   -H "Content-Type: application/json" \
   -d '{
-    "slug": "noahs-ark",
-    "title": "Noah'\''s Ark",
-    "youtube_id": "dQw4w9WgXcQ",
-    "summary": "A calm retelling for ages 3 to 8.",
-    "status": "published"
+    "slug": "05-josephs-dream",
+    "title": "Joseph'\''s Dream",
+    "summary": "Coordinator summary...",
+    "story_text": "Full story text..."
   }'
 ```
 
-`status: published` in the payload is ignored; the row is always stored as `draft` with `published_at` null.
+## Printables — two steps
 
-### Stories
+Etsy & Printables Specialist sends a `*.site.json` file shaped like production samples (see `tests/fixtures/05-josephs-dream.site.json`).
 
-```bash
-curl -sS -X POST "$BASE/stories" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: story-noah-1" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "slug": "noahs-ark-story",
-    "title": "Noah'\''s Ark",
-    "series_slug": "genesis",
-    "body": "Long form text..."
-  }'
-```
-
-### Printables (`printables/site.json` shape)
-
-Etsy & Printables Specialist sends this JSON shape (from `printables/site.json`):
-
-```json
-{
-  "title": "Noah Coloring Pages",
-  "slug": "noah-coloring-pages",
-  "summary": "Calm coloring sheets for Noah's ark, ages 3 to 8.",
-  "age_range": "Ages 3 to 8",
-  "verse": "God kept Noah and everyone in the boat safe.",
-  "access": "free",
-  "files": [
-    {
-      "label": "Noah ark scene",
-      "sort": 0,
-      "reference": {
-        "mime": "application/pdf",
-        "size_bytes": 245760,
-        "storage_path": "ingest/2026/12/noah-ark.pdf",
-        "checksum": "sha256:..."
-      }
-    }
-  ]
-}
-```
-
-- `access` must be `free`, `member`, or `paid`.
-- `verse` is stored as NIrV `verse_text`.
-- Files: multipart field `files[n][file]` **or** a `reference` object pointing at a path already on the **private** disk (`local`).
-- Allowed MIME types: PDF, MP3, JPEG, PNG, WebP, GIF. Max size default 50 MB (`INGEST_MAX_UPLOAD_BYTES`).
+### Step 1: metadata and file placeholders
 
 ```bash
 curl -sS -X POST "$BASE/printables" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: printable-noah-1" \
+  -H "Idempotency-Key: printable-05-json" \
   -H "Content-Type: application/json" \
-  --data-binary @printables/site.json
+  --data-binary @05-josephs-dream.site.json
 ```
 
-### Books (KDP outbound)
+The payload may include extra keys (`type`, `access_note`, `youtube_url`, `passage`, `episode`, and similar); unknown keys are ignored.
+
+Important fields:
+
+- `verse` is an object: `{ "text", "reference", "version", "notice" }` (NIrV notice stored on the row).
+- `access`: `free`, `member`, `members` (normalized to `member`), or `paid`.
+- `age_range`: e.g. `"3-8"`.
+- `episode`: episode number; `youtube_url` links the printable to an episode when found.
+- `files[]`: `{ "path", "name", "kind", "pages" }` — `path` is on the **bot's machine** (stored for reference only). Placeholder rows are created with `media_asset_id` null.
+
+### Step 2: upload each PDF
+
+One request per file, matched by `name` from step 1:
 
 ```bash
-curl -sS -X POST "$BASE/books" \
+curl -sS -X POST "$BASE/printables/05-josephs-dream/files" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: book-1" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "slug": "noahs-ark-book",
-    "title": "Noah'\''s Ark",
-    "external_url": "https://www.amazon.com/dp/example"
-  }'
+  -H "Idempotency-Key: printable-05-file-activity" \
+  -F "name=Episode_05_Activity_Pack_Site.pdf" \
+  -F "file=@/path/on/bot/Episode_05_Activity_Pack_Site.pdf"
 ```
 
-### Podcast / audio
+Repeat for each entry in `files[]`. PDFs are always stored on the **private** disk.
 
-```bash
-curl -sS -X POST "$BASE/audio" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: audio-1" \
-  -F "slug=noahs-ark-podcast" \
-  -F "title=Noah'\''s Ark (podcast)" \
-  -F "file=@episode.mp3"
+### Example `site.json` excerpt
+
+```json
+{
+  "title": "Joseph's Dream",
+  "slug": "05-josephs-dream",
+  "episode": 5,
+  "summary": "...",
+  "age_range": "3-8",
+  "verse": {
+    "text": "The virgin is going to have a baby...",
+    "reference": "Matthew 1:23",
+    "version": "NIrV",
+    "notice": "Scripture taken from the Holy Bible, New International Reader's Version®..."
+  },
+  "type": "activity_pack",
+  "access": "members",
+  "files": [
+    {
+      "path": "/workspace/.../Episode_05_Activity_Pack_Site.pdf",
+      "name": "Episode_05_Activity_Pack_Site.pdf",
+      "kind": "activity_pack",
+      "pages": 8
+    }
+  ],
+  "youtube_url": "https://youtu.be/KRICBime4Kw",
+  "passage": "Matthew 1:18-25"
+}
 ```
 
-### Lead magnet and welcome email copy (`ingest:copy`)
+## Files and visibility
 
-```bash
-curl -sS -X POST "$BASE/lead-magnets" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: lm-free-pack-1" \
-  -H "Content-Type: application/json" \
-  -d '{"slug":"free-pack","title":"Free printable pack","summary":"..."}'
+- **Only images** may use the public disk (`visibility=public` on episode assets).
+- **PDF and MP3** are always forced to the private disk, regardless of `visibility` in the request.
+- Printable and lead-magnet files are always private.
 
-curl -sS -X POST "$BASE/email-copies" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: welcome-1" \
-  -H "Content-Type: application/json" \
-  -d '{"slug":"welcome_1","subject":"Welcome","body":"..."}'
-```
+Allowed MIME types: PDF, MP3, JPEG, PNG, WebP, GIF. Max upload default 50 MB (`INGEST_MAX_UPLOAD_BYTES`).
 
-No mail is sent when email copy is ingested.
+## Other endpoints
 
-### Link in bio links
+### Stories, books, audio, copy
+
+Same auth and idempotency rules. See the previous sprint routes under `/api/v1/ingest/stories`, `/books`, `/audio`, `/lead-magnets`, `/email-copies`.
+
+### Link in bio
 
 ```bash
 curl -sS -X POST "$BASE/links" \
   -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: link-yt-1" \
+  -H "Idempotency-Key: link-youtube" \
   -H "Content-Type: application/json" \
-  -d '{"label":"YouTube","url":"https://www.youtube.com/@TheLightOfTheWorldGospel","sort":0}'
+  -d '{
+    "label": "YouTube",
+    "url": "https://www.youtube.com/@TheLightOfTheWorldGospel",
+    "external_id": "youtube-bio",
+    "sort": 0
+  }'
 ```
 
-### Episode assets
-
-```bash
-curl -sS -X POST "$BASE/episodes/noahs-ark/assets" \
-  -H "Authorization: Bearer $TOKEN" \
-  -H "Idempotency-Key: asset-thumb-1" \
-  -F "file=@thumbnail.webp" \
-  -F "visibility=public"
-```
-
-## Published content
-
-If a record is already **published**, ingest returns **409 Conflict** and does not change live fields. Unpublish in admin first, or ingest under a new slug.
+- URLs must start with `https://`.
+- Rows are saved with `is_active: false` (Jonas enables in admin).
+- Upsert by `external_id` when provided.
 
 ## Errors
 
 | Code | Meaning |
 |------|---------|
 | 401 | Missing or invalid bearer token |
-| 403 | Valid token but wrong user type or missing ability |
-| 409 | Idempotency conflict or published record |
-| 422 | Validation failed (JSON body) |
+| 403 | Wrong user type or missing ability |
+| 202 | Published target — pending revision created |
+| 409 | Idempotency conflict |
+| 422 | Validation failed |
 | 429 | Rate limit |
 
 ## Logging
 
-Each accepted write creates an `ingest_logs` row: token id, ability, endpoint, idempotency key, payload hash, sanitized payload summary, response summary, created model, and IP. Secrets and file bytes are not stored.
+Each accepted write creates an `ingest_logs` row (token, ability, endpoint, idempotency key, payload hash, sanitized summary, response, subject, IP). Secrets and file bytes are not stored.

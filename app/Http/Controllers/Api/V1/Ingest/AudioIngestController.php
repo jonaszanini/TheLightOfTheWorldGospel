@@ -17,7 +17,11 @@ class AudioIngestController extends Controller
 
     public function store(Request $request, IngestFileStorage $files): JsonResponse
     {
-        $payload = $request->all();
+        $upload = $request->file('file');
+        $payload = collect($request->except(['file']))->merge([
+            'filename' => $upload?->getClientOriginalName(),
+            'size' => $upload?->getSize(),
+        ])->all();
 
         $pending = $this->startIdempotent($request, 'ingest:audio', 'POST /api/v1/ingest/audio', $payload);
         if ($pending instanceof JsonResponse) {
@@ -35,15 +39,17 @@ class AudioIngestController extends Controller
 
         $track = AudioTrack::query()->where('slug', $validated['slug'])->first() ?? new AudioTrack;
 
-        if ($response = $this->rejectPublishedUpdate($track)) {
-            return $response;
-        }
-
-        $track->fill($this->forceDraftOnly([
+        $attributes = [
             'slug' => $validated['slug'],
             'title' => $validated['title'],
             'duration_seconds' => $validated['duration_seconds'] ?? null,
-        ]));
+        ];
+
+        if ($track->exists && $track->status === 'published') {
+            return $this->finishOrRevision($pending, $track, $attributes);
+        }
+
+        $track->fill($this->forceDraftOnly($attributes));
 
         if (! empty($validated['episode_slug'])) {
             $episodeId = Episode::query()->where('slug', $validated['episode_slug'])->value('id');

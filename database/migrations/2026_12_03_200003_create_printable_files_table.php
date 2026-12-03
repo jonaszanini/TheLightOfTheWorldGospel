@@ -11,9 +11,13 @@ return new class extends Migration
         Schema::create('printable_files', function (Blueprint $table) {
             $table->id();
             $table->foreignId('printable_id')->constrained('printables')->cascadeOnDelete();
-            $table->foreignId('media_asset_id')->constrained('media_assets')->cascadeOnDelete();
+            $table->foreignId('media_asset_id')->nullable()->constrained('media_assets')->nullOnDelete();
             $table->unsignedInteger('sort')->default(0);
             $table->string('label')->nullable();
+            $table->string('source_name');
+            $table->text('source_path')->nullable();
+            $table->string('file_kind')->nullable();
+            $table->unsignedSmallInteger('pages')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

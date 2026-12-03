@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ContentRevision;
 use App\Models\Episode;
 use App\Models\Series;
 use App\Models\Story;
+use App\Services\Ingest\ContentRevisionApplicator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -43,7 +45,30 @@ class DashboardController extends Controller
                 'updatedAt' => $story->updated_at?->toIso8601String(),
             ]);
 
+        $pendingRevisions = ContentRevision::query()
+            ->where('status', 'pending')
+            ->with('subject')
+            ->orderByDesc('created_at')
+            ->limit(20)
+            ->get()
+            ->map(function (ContentRevision $revision) {
+                $subject = $revision->subject;
+
+                return [
+                    'id' => $revision->id,
+                    'subjectType' => class_basename($revision->subject_type),
+                    'subjectId' => $subject?->getKey(),
+                    'subjectTitle' => $subject?->getAttribute('title') ?? $subject?->getAttribute('slug'),
+                    'subjectSlug' => $subject?->getAttribute('slug'),
+                    'createdAt' => $revision->created_at?->toIso8601String(),
+                    'diffCount' => $subject instanceof Episode
+                        ? count(ContentRevisionApplicator::diffForSubject($subject, $revision->payload))
+                        : 0,
+                ];
+            });
+
         return Inertia::render('Admin/Dashboard', [
+            'pendingRevisions' => $pendingRevisions,
             'draftCounts' => [
                 'episodes' => Episode::query()->where('status', 'draft')->count(),
                 'stories' => Story::query()->where('status', 'draft')->count(),

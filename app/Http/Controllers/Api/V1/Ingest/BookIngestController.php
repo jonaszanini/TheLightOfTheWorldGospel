@@ -35,8 +35,8 @@ class BookIngestController extends Controller
 
         $book = Book::query()->where('slug', $validated['slug'])->first() ?? new Book;
 
-        if ($response = $this->rejectPublishedUpdate($book)) {
-            return $response;
+        if ($book->exists && $book->status === 'published') {
+            return $this->finishOrRevision($pending, $book, collect($validated)->except(['status'])->all());
         }
 
         $book->fill($this->forceDraftOnly($validated));

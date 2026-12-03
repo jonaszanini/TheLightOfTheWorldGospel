@@ -58,24 +58,25 @@ class EpisodeIngestController extends Controller
             })
             ->first() ?? new Episode;
 
-        if ($response = $this->rejectPublishedUpdate($episode)) {
-            return $response;
-        }
-
-        $attributes = $this->forceDraftOnly(collect($validated)->except(['series_slug', 'external_id', 'status'])->all());
-        $attributes['source'] = 'ingest';
+        $attributes = collect($validated)->except(['series_slug', 'external_id', 'status'])->all();
         $attributes['youtube_id'] = $validated['youtube_id'] ?? $validated['external_id'] ?? $episode->youtube_id;
-
-        $episode->fill($attributes);
 
         if (! empty($validated['series_slug'])) {
             $seriesId = Series::query()->where('slug', $validated['series_slug'])->value('id');
             if ($seriesId === null) {
                 throw ValidationException::withMessages(['series_slug' => 'Unknown series slug.']);
             }
-            $episode->series_id = $seriesId;
+            $attributes['series_id'] = $seriesId;
         }
 
+        if ($episode->exists && $episode->status === 'published') {
+            return $this->finishOrRevision($pending, $episode, $attributes);
+        }
+
+        $attributes = $this->forceDraftOnly($attributes);
+        $attributes['source'] = 'ingest';
+
+        $episode->fill($attributes);
         $episode->save();
 
         return $this->finish($pending, $episode);

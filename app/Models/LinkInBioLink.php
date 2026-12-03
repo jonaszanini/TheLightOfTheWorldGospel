@@ -14,6 +14,7 @@ class LinkInBioLink extends Model
         'url',
         'sort',
         'is_active',
+        'external_id',
         'icon',
     ];
 

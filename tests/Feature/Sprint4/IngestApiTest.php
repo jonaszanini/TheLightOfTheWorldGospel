@@ -1,10 +1,15 @@
 <?php
 
+use App\Models\ContentRevision;
 use App\Models\Episode;
 use App\Models\IngestLog;
+use App\Models\LinkInBioLink;
+use App\Models\MediaAsset;
 use App\Models\Printable;
+use App\Models\PrintableFile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +19,7 @@ uses(RefreshDatabase::class, CreatesIngestTokens::class)->group('Sprint4');
 
 beforeEach(function (): void {
     Storage::fake('local');
+    Storage::fake('public');
     Mail::fake();
     Notification::fake();
 });
@@ -100,28 +106,56 @@ it('replays idempotent requests and conflicts on mismatched payloads', function 
     expect(IngestLog::query()->where('idempotency_key', 'same-key')->count())->toBe(1);
 });
 
-it('accepts printables site json as a draft', function (): void {
-    Storage::disk('local')->put('ingest/fixtures/noah.pdf', str_repeat('a', 1024));
-
-    $payload = json_decode(file_get_contents(base_path('tests/fixtures/printables-site.json')), true, flags: JSON_THROW_ON_ERROR);
-    $token = $this->mintIngestToken(['ingest:printables'])->plainTextToken;
-
-    $response = $this->postJson('/api/v1/ingest/printables', $payload, ingestHeaders($token, 'printable-1'));
-    $response->assertSuccessful()->assertJsonPath('status', 'draft');
-
-    $printable = Printable::query()->where('slug', 'noah-coloring-pages')->first();
-    expect($printable)->not->toBeNull()
-        ->and($printable->access)->toBe('free')
-        ->and($printable->files()->count())->toBe(1);
-
-    expect(IngestLog::query()->where('endpoint', 'POST /api/v1/ingest/printables')->exists())->toBeTrue();
-});
-
-it('returns 409 when updating a published episode through ingest', function (): void {
-    $episode = Episode::factory()->create([
-        'slug' => 'live-episode',
+it('ingests real site json then uploads printable files in two steps', function (): void {
+    Episode::factory()->create([
+        'number' => 5,
+        'youtube_id' => 'KRICBime4Kw',
+        'slug' => '05-josephs-dream',
         'status' => 'published',
         'published_at' => now()->subDay(),
+    ]);
+
+    $payload = json_decode(
+        file_get_contents(base_path('tests/fixtures/05-josephs-dream.site.json')),
+        true,
+        flags: JSON_THROW_ON_ERROR
+    );
+    $token = $this->mintIngestToken(['ingest:printables'])->plainTextToken;
+
+    $stepOne = $this->postJson('/api/v1/ingest/printables', $payload, ingestHeaders($token, 'joseph-json'));
+    $stepOne->assertSuccessful()->assertJsonPath('access', 'member')->assertJsonPath('files_pending_upload', 2);
+
+    $printable = Printable::query()->where('slug', '05-josephs-dream')->first();
+    expect($printable)->not->toBeNull()
+        ->and($printable->verse_reference)->toBe('Matthew 1:23')
+        ->and($printable->verse_notice)->toContain('NIrV')
+        ->and($printable->printable_type)->toBe('activity_pack')
+        ->and($printable->episode_id)->not->toBeNull();
+
+    $placeholders = PrintableFile::query()->where('printable_id', $printable->id)->get();
+    expect($placeholders)->toHaveCount(2)
+        ->and($placeholders->every(fn ($f) => $f->media_asset_id === null))->toBeTrue();
+
+    $pdf = UploadedFile::fake()->create('Episode_05_Activity_Pack_Site.pdf', 120, 'application/pdf');
+
+    $stepTwo = $this->post(
+        '/api/v1/ingest/printables/05-josephs-dream/files',
+        ['name' => 'Episode_05_Activity_Pack_Site.pdf', 'file' => $pdf],
+        ingestHeaders($token, 'joseph-file-1')
+    );
+    $stepTwo->assertSuccessful();
+
+    $fileRow = PrintableFile::query()->where('source_name', 'Episode_05_Activity_Pack_Site.pdf')->first();
+    expect($fileRow?->media_asset_id)->not->toBeNull();
+    $asset = MediaAsset::query()->find($fileRow->media_asset_id);
+    expect($asset->visibility)->toBe('private')->and($asset->disk)->toBe('local');
+});
+
+it('stores a pending revision when ingesting onto a published episode', function (): void {
+    $episode = Episode::factory()->published()->create([
+        'slug' => 'live-episode',
+        'title' => 'Original title',
+        'summary' => 'Original summary',
         'source' => 'admin',
     ]);
 
@@ -129,10 +163,56 @@ it('returns 409 when updating a published episode through ingest', function (): 
 
     $this->postJson('/api/v1/ingest/episodes', [
         'slug' => 'live-episode',
-        'title' => 'Updated title',
-    ], ingestHeaders($token, 'pub-1'))->assertConflict();
+        'title' => 'Original title',
+        'summary' => 'Coordinator summary',
+        'story_text' => 'Long story from coordinator',
+    ], ingestHeaders($token, 'pub-rev-1'))
+        ->assertAccepted()
+        ->assertJsonPath('revision_status', 'pending');
 
-    expect($episode->fresh()->title)->not->toBe('Updated title');
+    expect($episode->fresh()->summary)->toBe('Original summary');
+    expect(ContentRevision::query()->where('status', 'pending')->count())->toBe(1);
+});
+
+it('forces pdf and mp3 uploads to the private disk even when public is requested', function (): void {
+    $episode = Episode::factory()->create(['slug' => 'audio-ep', 'status' => 'draft']);
+    $token = $this->mintIngestToken(['ingest:assets', 'ingest:audio'])->plainTextToken;
+
+    $pdf = UploadedFile::fake()->create('notes.pdf', 50, 'application/pdf');
+    $this->post(
+        '/api/v1/ingest/episodes/audio-ep/assets',
+        ['file' => $pdf, 'visibility' => 'public'],
+        ingestHeaders($token, 'pdf-vis')
+    )->assertSuccessful()->assertJsonPath('visibility', 'private');
+
+    $mp3 = UploadedFile::fake()->create('ep.mp3', 50, 'audio/mpeg');
+    $this->post(
+        '/api/v1/ingest/audio',
+        ['slug' => 'pod-1', 'title' => 'Pod', 'file' => $mp3],
+        ingestHeaders($token, 'mp3-vis')
+    )->assertSuccessful();
+
+    $asset = MediaAsset::query()->where('kind', 'mp3')->latest('id')->first();
+    expect($asset?->visibility)->toBe('private')->and($asset?->disk)->toBe('local');
+});
+
+it('never activates ingested links and requires https', function (): void {
+    $token = $this->mintIngestToken(['ingest:links'])->plainTextToken;
+
+    $this->postJson('/api/v1/ingest/links', [
+        'label' => 'Bad',
+        'url' => 'http://example.com',
+        'external_id' => 'yt',
+    ], ingestHeaders($token, 'link-bad'))->assertUnprocessable();
+
+    $this->postJson('/api/v1/ingest/links', [
+        'label' => 'YouTube',
+        'url' => 'https://www.youtube.com/@TheLightOfTheWorldGospel',
+        'external_id' => 'youtube-bio',
+    ], ingestHeaders($token, 'link-good'))->assertSuccessful()->assertJsonPath('is_active', false);
+
+    $link = LinkInBioLink::query()->where('external_id', 'youtube-bio')->first();
+    expect($link)->not->toBeNull()->and($link->is_active)->toBeFalse();
 });
 
 it('issues tokens via artisan without persisting plaintext in the app', function (): void {
