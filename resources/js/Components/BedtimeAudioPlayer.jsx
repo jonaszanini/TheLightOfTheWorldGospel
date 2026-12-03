@@ -201,105 +201,147 @@ export default function BedtimeAudioPlayer({
   const hasBackground = Boolean(current?.backgroundDesktopUrl || current?.backgroundMobileUrl);
 
   return (
-    <StorybookCard className="relative mt-8 overflow-hidden border-[3px] border-ink p-0">
+    <StorybookCard className="relative mt-8 min-h-[70vh] overflow-hidden border-[3px] border-ink p-0 sm:min-h-[60vh]">
       <audio ref={audioRef} preload="metadata" className="sr-only" onEnded={goNext}>
         <track kind="captions" />
       </audio>
 
-      <TrackBackground track={current} hasBackground={hasBackground} />
+      <div className="relative flex min-h-[70vh] flex-col justify-end sm:min-h-[60vh]">
+        <TrackBackground track={current} hasBackground={hasBackground} />
 
-      <div
-        className={`relative z-10 p-6 sm:p-8 ${hasBackground ? 'text-cream' : 'bg-white text-ink'}`}
-        aria-label="Audio player controls"
-      >
-        {hasBackground ? (
-          <div className="pointer-events-none absolute inset-0 bg-ink/60" aria-hidden="true" />
-        ) : null}
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent"
+          aria-hidden="true"
+        />
 
-        <div className="relative">
-          <p className="font-display text-lg font-bold">{current?.title}</p>
-
-          {loadError ? <p className="mt-2 text-sm font-semibold text-coral">{loadError}</p> : null}
-
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <PlayerIconButton label="Previous track" onClick={goPrevious} disabled={tracks.length < 2} onDark={hasBackground}>
-              <SkipBack className="h-6 w-6" aria-hidden="true" />
-            </PlayerIconButton>
-            <PlayerIconButton label={playing ? 'Pause' : 'Play'} onClick={togglePlay} primary onDark={hasBackground}>
-              {playing ? (
-                <Pause className="h-7 w-7" aria-hidden="true" />
-              ) : (
-                <Play className="h-7 w-7" aria-hidden="true" />
-              )}
-            </PlayerIconButton>
-            <PlayerIconButton label="Next track" onClick={goNext} disabled={tracks.length < 2} onDark={hasBackground}>
-              <SkipForward className="h-6 w-6" aria-hidden="true" />
-            </PlayerIconButton>
-          </div>
-
-          {showSleepTimer ? (
-            <div className="mt-8">
-              <button
-                type="button"
-                className={`storybook-btn min-h-11 w-full px-4 py-3 text-left font-display font-semibold sm:w-auto ${
-                  hasBackground ? 'bg-white/15 text-cream' : 'bg-linen text-ink'
-                }`}
-                aria-expanded={timerOpen}
-                onClick={() => setTimerOpen((open) => !open)}
-              >
-                Sleep timer: {SLEEP_OPTIONS.find((option) => option.value === sleepMinutes)?.label ?? 'Off'}
-              </button>
-
-              {timerOpen ? (
-                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Sleep timer options">
-                  {SLEEP_OPTIONS.map((option) => (
-                    <button
-                      key={option.value}
-                      type="button"
-                      className={`storybook-btn min-h-11 min-w-11 px-4 py-2 font-display text-sm font-semibold ${
-                        sleepMinutes === option.value
-                          ? 'bg-sky text-ink'
-                          : hasBackground
-                            ? 'bg-white/20 text-cream'
-                            : 'bg-cream text-ink'
-                      }`}
-                      onClick={() => scheduleSleepTimer(option.value)}
-                    >
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-
-          <ul className="mt-8 space-y-2" aria-label="Playlist">
-            {tracks.map((track, trackIndex) => (
-              <li key={track.slug}>
-                <button
-                  type="button"
-                  className={`flex min-h-11 w-full items-center justify-between rounded-xl border-2 px-4 py-2 text-left font-semibold ${
-                    trackIndex === index
-                      ? hasBackground
-                        ? 'border-goldLight bg-white/20 text-cream'
-                        : 'border-ink bg-goldLight text-ink'
-                      : hasBackground
-                        ? 'border-white/40 bg-white/10 text-cream'
-                        : 'border-ink bg-cream text-ink'
-                  }`}
-                  onClick={() => {
-                    setIndex(trackIndex);
-                    setPlaying(false);
-                  }}
-                >
-                  <span className="line-clamp-2">{track.title}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="relative z-10 p-6 text-cream sm:p-8" aria-label="Audio player controls">
+          <ExportPlayerBody
+            current={current}
+            loadError={loadError}
+            playing={playing}
+            togglePlay={togglePlay}
+            goPrevious={goPrevious}
+            goNext={goNext}
+            tracks={tracks}
+            index={index}
+            setIndex={setIndex}
+            setPlaying={setPlaying}
+            showSleepTimer={showSleepTimer}
+            timerOpen={timerOpen}
+            setTimerOpen={setTimerOpen}
+            sleepMinutes={sleepMinutes}
+            scheduleSleepTimer={scheduleSleepTimer}
+            onDark={hasBackground}
+          />
         </div>
       </div>
     </StorybookCard>
+  );
+}
+
+function ExportPlayerBody(props) {
+  const {
+    current,
+    loadError,
+    playing,
+    togglePlay,
+    goPrevious,
+    goNext,
+    tracks,
+    index,
+    setIndex,
+    setPlaying,
+    showSleepTimer,
+    timerOpen,
+    setTimerOpen,
+    sleepMinutes,
+    scheduleSleepTimer,
+    onDark,
+  } = props;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start gap-2">
+        <p className="font-display text-lg font-bold drop-shadow-sm">{current?.title}</p>
+        {current?.isDraft ? (
+          <span className="storybook-badge shrink-0 bg-goldLight px-2 py-0.5 text-xs font-bold text-ink">Draft</span>
+        ) : null}
+      </div>
+
+      {loadError ? <p className="mt-2 text-sm font-semibold text-goldLight">{loadError}</p> : null}
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <PlayerIconButton label="Previous track" onClick={goPrevious} disabled={tracks.length < 2} onDark={onDark}>
+          <SkipBack className="h-6 w-6" aria-hidden="true" />
+        </PlayerIconButton>
+        <PlayerIconButton label={playing ? 'Pause' : 'Play'} onClick={togglePlay} primary onDark={onDark}>
+          {playing ? (
+            <Pause className="h-7 w-7" aria-hidden="true" />
+          ) : (
+            <Play className="h-7 w-7" aria-hidden="true" />
+          )}
+        </PlayerIconButton>
+        <PlayerIconButton label="Next track" onClick={goNext} disabled={tracks.length < 2} onDark={onDark}>
+          <SkipForward className="h-6 w-6" aria-hidden="true" />
+        </PlayerIconButton>
+      </div>
+
+      {showSleepTimer ? (
+        <div className="mt-8">
+          <button
+            type="button"
+            className="storybook-btn min-h-11 w-full bg-white/15 px-4 py-3 text-left font-display font-semibold text-cream sm:w-auto"
+            aria-expanded={timerOpen}
+            onClick={() => setTimerOpen((open) => !open)}
+          >
+            Sleep timer: {SLEEP_OPTIONS.find((option) => option.value === sleepMinutes)?.label ?? 'Off'}
+          </button>
+
+          {timerOpen ? (
+            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Sleep timer options">
+              {SLEEP_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`storybook-btn min-h-11 min-w-11 px-4 py-2 font-display text-sm font-semibold ${
+                    sleepMinutes === option.value ? 'bg-sky text-ink' : 'bg-white/20 text-cream'
+                  }`}
+                  onClick={() => scheduleSleepTimer(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <ul className="mt-8 space-y-2" aria-label="Playlist">
+        {tracks.map((track, trackIndex) => (
+          <li key={track.slug}>
+            <button
+              type="button"
+              className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border-2 px-4 py-2 text-left font-semibold ${
+                trackIndex === index
+                  ? 'border-goldLight bg-white/25 text-cream'
+                  : 'border-white/40 bg-white/10 text-cream'
+              }`}
+              onClick={() => {
+                setIndex(trackIndex);
+                setPlaying(false);
+              }}
+            >
+              <span className="line-clamp-2">{track.title}</span>
+              {track.isDraft ? (
+                <span className="shrink-0 rounded-md bg-goldLight px-2 py-0.5 text-[0.65rem] font-bold uppercase text-ink">
+                  Draft
+                </span>
+              ) : null}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -315,14 +357,14 @@ function TrackBackground({ track, hasBackground }) {
 
   return (
     <div className="absolute inset-0" aria-hidden="true">
-      <picture className="block h-full w-full">
+      <picture className="block h-full min-h-[inherit] w-full">
         {track.backgroundMobileUrl ? (
           <source media="(max-width: 640px)" srcSet={track.backgroundMobileUrl} />
         ) : null}
         <img
           src={track.backgroundDesktopUrl ?? track.backgroundMobileUrl}
           alt=""
-          className="h-full w-full object-cover"
+          className="h-full min-h-[70vh] w-full object-cover sm:min-h-[60vh]"
         />
       </picture>
     </div>
@@ -340,9 +382,7 @@ function PlayerIconButton({ children, label, onClick, primary = false, disabled 
         onDark ? 'border-cream/80' : 'border-ink'
       } ${
         primary
-          ? onDark
-            ? 'bg-sky px-5 text-ink'
-            : 'bg-sky px-5 text-ink'
+          ? 'bg-sky px-5 text-ink'
           : onDark
             ? 'bg-white/15 px-4 text-cream'
             : 'bg-white px-4 text-ink'

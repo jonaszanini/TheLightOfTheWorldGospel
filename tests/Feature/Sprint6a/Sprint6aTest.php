@@ -375,3 +375,74 @@ it('exposes morning and bedtime categories on member audio tracks', function ():
 
     expect(collect($tracks)->pluck('category')->sort()->values()->all())->toBe(['bedtime', 'morning']);
 });
+
+it('lets admins preview draft tracks in the member player but hides them from members', function (): void {
+    Storage::disk('local')->put('audio/draft.mp3', 'mp3');
+    $mp3 = MediaAsset::query()->create([
+        'disk' => 'local',
+        'path' => 'audio/draft.mp3',
+        'kind' => 'mp3',
+        'visibility' => 'private',
+        'mime' => 'audio/mpeg',
+        'size_bytes' => 4,
+    ]);
+
+    AudioTrack::query()->create([
+        'slug' => 'draft-bedtime-track',
+        'title' => 'Draft lullaby',
+        'category' => 'bedtime',
+        'asset_id' => $mp3->id,
+        'status' => 'draft',
+        'published_at' => null,
+    ]);
+
+    AudioTrack::query()->create([
+        'slug' => 'live-bedtime-track',
+        'title' => 'Live lullaby',
+        'category' => 'bedtime',
+        'asset_id' => $mp3->id,
+        'status' => 'published',
+        'published_at' => now(),
+    ]);
+
+    $member = User::factory()->create();
+    $member->subscriptions()->create([
+        'type' => 'default',
+        'stripe_id' => 'sub_draft_member',
+        'stripe_status' => 'active',
+        'stripe_price' => 'price_month',
+        'quantity' => 1,
+    ]);
+
+    $memberTracks = $this->actingAs($member)
+        ->get('/members/bedtime')
+        ->assertSuccessful()
+        ->viewData('page')['props']['tracks'];
+
+    expect(collect($memberTracks)->pluck('slug')->all())->toBe(['live-bedtime-track']);
+
+    $admin = User::factory()->create([
+        'is_admin' => true,
+        'email_verified_at' => now(),
+        'adult_confirmed_at' => now(),
+    ]);
+
+    $adminTracks = $this->actingAs($admin)
+        ->get('/members/bedtime')
+        ->assertSuccessful()
+        ->viewData('page')['props']['tracks'];
+
+    expect(collect($adminTracks)->pluck('slug')->sort()->values()->all())
+        ->toBe(['draft-bedtime-track', 'live-bedtime-track']);
+
+    $draftRow = collect($adminTracks)->firstWhere('slug', 'draft-bedtime-track');
+    expect($draftRow['isDraft'] ?? false)->toBeTrue();
+
+    $this->actingAs($member)
+        ->getJson(route('members.bedtime.playback', 'draft-bedtime-track'))
+        ->assertNotFound();
+
+    $this->actingAs($admin)
+        ->getJson(route('members.bedtime.playback', 'draft-bedtime-track'))
+        ->assertSuccessful();
+});

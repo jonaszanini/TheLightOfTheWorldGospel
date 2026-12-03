@@ -15,7 +15,7 @@ class BedtimeAudioPlaybackController extends Controller
         AudioTrack $track,
         SignedPrivateMedia $signedPrivateMedia,
     ): JsonResponse {
-        if ($track->status !== 'published' || $track->published_at === null || $track->published_at->isFuture()) {
+        if (! $this->canPreviewTrack($request, $track)) {
             abort(404);
         }
 
@@ -33,5 +33,16 @@ class BedtimeAudioPlaybackController extends Controller
             ]),
             'expiresInMinutes' => $signedPrivateMedia->ttlMinutes(),
         ]);
+    }
+
+    private function canPreviewTrack(Request $request, AudioTrack $track): bool
+    {
+        if ($track->status === 'published'
+            && $track->published_at !== null
+            && $track->published_at->isPast()) {
+            return true;
+        }
+
+        return $request->user()?->isAdmin() === true && $track->status === 'draft';
     }
 }

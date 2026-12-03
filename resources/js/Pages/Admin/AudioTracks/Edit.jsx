@@ -128,6 +128,12 @@ function EditHeader({ isEdit, track }) {
           <span className="storybook-badge bg-linen px-3 py-1 text-sm text-ink">Status: {track.status}</span>
           <span className="storybook-badge bg-linen px-3 py-1 text-sm text-ink">Category: {track.category}</span>
           {track.hasAsset ? <span className="text-sm font-semibold text-ink/70">MP3 on private disk</span> : null}
+          <Link
+            href={route('members.bedtime')}
+            className="storybook-btn bg-sky px-4 py-2 text-sm font-display font-semibold text-ink"
+          >
+            Preview in player
+          </Link>
           {track.status === 'draft' ? (
             <Link
               href={route('admin.audio-tracks.publish', track.id)}

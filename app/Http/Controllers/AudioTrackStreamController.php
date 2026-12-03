@@ -16,10 +16,13 @@ class AudioTrackStreamController extends Controller
         }
 
         $row = AudioTrack::query()
-            ->published()
             ->where('slug', $track)
             ->with('asset')
             ->firstOrFail();
+
+        if ($row->status !== 'draft' && ($row->status !== 'published' || $row->published_at === null || $row->published_at->isFuture())) {
+            abort(404);
+        }
 
         $asset = $row->asset;
         if ($asset === null || $asset->disk !== 'local') {

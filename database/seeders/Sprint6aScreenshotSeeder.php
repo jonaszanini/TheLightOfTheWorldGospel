@@ -181,8 +181,8 @@ class Sprint6aScreenshotSeeder extends Seeder
 
             $desktopPath = 'audio/backgrounds/'.$slug.'-desktop.webp';
             $mobilePath = 'audio/backgrounds/'.$slug.'-mobile.webp';
-            $desktopBytes = $this->audioBackgroundWebp($track['title'], 'desktop', 1280, 720);
-            $mobileBytes = $this->audioBackgroundWebp($track['title'], 'phone', 720, 1280);
+            $desktopBytes = $this->audioBackgroundWebp($track['category'], 1920, 1080);
+            $mobileBytes = $this->audioBackgroundWebp($track['category'], 1080, 1920);
             Storage::disk('public')->put($desktopPath, $desktopBytes);
             Storage::disk('public')->put($mobilePath, $mobileBytes);
 
@@ -224,24 +224,78 @@ class Sprint6aScreenshotSeeder extends Seeder
         }
     }
 
-    private function audioBackgroundWebp(string $title, string $variant, int $width, int $height): string
+    private function audioBackgroundWebp(string $category, int $width, int $height): string
     {
         $image = imagecreatetruecolor($width, $height);
-        $top = imagecolorallocate($image, 30, 58, 95);
-        $bottom = imagecolorallocate($image, 15, 32, 56);
+
+        if ($category === 'morning') {
+            $this->paintVerticalGradient($image, $width, $height, [255, 224, 178], [255, 200, 140], [255, 160, 72]);
+            imagefilledellipse(
+                $image,
+                (int) ($width * 0.55),
+                (int) ($height * 0.32),
+                (int) (min($width, $height) * 0.7),
+                (int) (min($width, $height) * 0.45),
+                imagecolorallocate($image, 255, 245, 210),
+            );
+        } else {
+            $this->paintVerticalGradient($image, $width, $height, [35, 58, 110], [48, 62, 130], [18, 28, 62]);
+            imagefilledellipse(
+                $image,
+                (int) ($width * 0.5),
+                (int) ($height * 0.68),
+                (int) (min($width, $height) * 0.55),
+                (int) (min($width, $height) * 0.38),
+                imagecolorallocate($image, 255, 175, 70),
+            );
+            imagefilledellipse(
+                $image,
+                (int) ($width * 0.5),
+                (int) ($height * 0.68),
+                (int) (min($width, $height) * 0.32),
+                (int) (min($width, $height) * 0.22),
+                imagecolorallocate($image, 255, 210, 130),
+            );
+            $this->paintStars($image, $width, $height, 56);
+        }
+
+        return $this->encodeWebp($image);
+    }
+
+    /**
+     * @param  array{0: int, 1: int, 2: int}  $top
+     * @param  array{0: int, 1: int, 2: int}  $mid
+     * @param  array{0: int, 1: int, 2: int}  $bottom
+     */
+    private function paintVerticalGradient(\GdImage $image, int $width, int $height, array $top, array $mid, array $bottom): void
+    {
         for ($y = 0; $y < $height; $y++) {
-            $blend = $y / $height;
-            $r = (int) ((1 - $blend) * 30 + $blend * 15);
-            $g = (int) ((1 - $blend) * 58 + $blend * 32);
-            $b = (int) ((1 - $blend) * 95 + $blend * 56);
+            $t = $y / max($height - 1, 1);
+            if ($t < 0.5) {
+                $blend = $t * 2;
+                $r = (int) ((1 - $blend) * $top[0] + $blend * $mid[0]);
+                $g = (int) ((1 - $blend) * $top[1] + $blend * $mid[1]);
+                $b = (int) ((1 - $blend) * $top[2] + $blend * $mid[2]);
+            } else {
+                $blend = ($t - 0.5) * 2;
+                $r = (int) ((1 - $blend) * $mid[0] + $blend * $bottom[0]);
+                $g = (int) ((1 - $blend) * $mid[1] + $blend * $bottom[1]);
+                $b = (int) ((1 - $blend) * $mid[2] + $blend * $bottom[2]);
+            }
             $color = imagecolorallocate($image, $r, $g, $b);
             imageline($image, 0, $y, $width, $y, $color);
         }
-        $text = imagecolorallocate($image, 255, 230, 200);
-        imagestring($image, 5, 32, 32, $variant, $text);
-        imagestring($image, 3, 32, 70, substr($title, 0, 36), $text);
+    }
 
-        return $this->encodeWebp($image);
+    private function paintStars(\GdImage $image, int $width, int $height, int $count): void
+    {
+        $white = imagecolorallocate($image, 255, 255, 255);
+        for ($i = 0; $i < $count; $i++) {
+            $x = ($i * 137) % max($width - 20, 1) + 10;
+            $y = ($i * 89) % (int) ($height * 0.55) + 10;
+            $size = ($i % 3) + 1;
+            imagefilledellipse($image, $x, $y, $size * 2, $size * 2, $white);
+        }
     }
 
     private function seedShorts(): void

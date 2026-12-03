@@ -3,21 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Models\AudioTrack;
+use App\Models\User;
 use App\Services\Audio\AudioTrackBackgroundStorage;
 use App\Services\Entitlements\Entitlements;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 class MembersBedtimeController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $entitlements = Entitlements::for($request->user());
+        $user = $request->user();
+        $entitlements = Entitlements::for($user);
         $canStream = $entitlements->canStreamBedtimeAudio();
 
         $tracks = [];
         if ($canStream) {
-            $tracks = AudioTrack::query()
-                ->published()
+            $tracks = $this->streamableTracksQuery($user)
                 ->with([
                     'episode:id,slug,title',
                     'backgroundDesktopAsset',
@@ -44,6 +46,19 @@ class MembersBedtimeController extends Controller
     }
 
     /**
+     * @return Builder<AudioTrack>
+     */
+    private function streamableTracksQuery(?User $user): Builder
+    {
+        return AudioTrack::query()->where(function (Builder $query) use ($user) {
+            $query->published();
+            if ($user?->isAdmin()) {
+                $query->orWhere('status', 'draft');
+            }
+        });
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function trackPayload(AudioTrack $track): array
@@ -52,6 +67,7 @@ class MembersBedtimeController extends Controller
             'slug' => $track->slug,
             'title' => $track->title,
             'category' => $track->category ?? 'bedtime',
+            'isDraft' => $track->status === 'draft',
             'durationSeconds' => $track->duration_seconds,
             'episodeSlug' => $track->episode?->slug,
             'backgroundDesktopUrl' => AudioTrackBackgroundStorage::publicUrlForAsset($track->backgroundDesktopAsset),
