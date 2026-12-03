@@ -18,7 +18,7 @@ class JsonLdBuilder
             '@type' => 'Organization',
             'name' => config('app.name'),
             'url' => $canonical,
-            'logo' => $canonical.'/images/logo.png',
+            'logo' => $canonical.'/images/logo-square-1024.png',
             'sameAs' => array_values(array_filter([
                 (string) config('site.youtube_channel_url'),
             ])),

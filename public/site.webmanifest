@@ -1,0 +1,19 @@
+{
+  "name": "The Light of the World",
+  "short_name": "LOTW Gospel",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#24375E",
+  "background_color": "#FFFDF6",
+  "display": "standalone"
+}

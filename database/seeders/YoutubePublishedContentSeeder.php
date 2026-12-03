@@ -44,20 +44,22 @@ class YoutubePublishedContentSeeder extends Seeder
             $seriesId = $seriesSlug && isset($seriesMap[$seriesSlug]) ? $seriesMap[$seriesSlug]->id : null;
 
             $episode = Episode::withTrashed()->firstOrNew(['youtube_id' => $youtubeId]);
+            $isNew = ! $episode->exists;
+
             $episode->fill([
-                'slug' => $episode->exists ? $episode->slug : $slug,
+                'slug' => $isNew ? $slug : $episode->slug,
                 'title' => $title,
                 'summary' => $summary,
                 'bible_reference' => $bibleReference,
                 'parent_questions' => $parentQuestions !== [] ? $parentQuestions : null,
                 'series_id' => $seriesId,
                 'video_type' => $type === 'short' ? 'short' : 'episode',
-                'status' => 'published',
-                'source' => 'admin',
-                'published_at' => $publishedAt ? now()->parse($publishedAt) : now(),
             ]);
 
-            if (! $episode->exists) {
+            if ($isNew) {
+                $episode->status = 'published';
+                $episode->source = 'admin';
+                $episode->published_at = $publishedAt ? now()->parse($publishedAt) : now();
                 $episode->slug = $slug;
             }
 
@@ -76,6 +78,8 @@ class YoutubePublishedContentSeeder extends Seeder
                     'slug' => $storySlug,
                 ]);
 
+                $storyIsNew = ! $story->exists;
+
                 $story->fill([
                     'title' => $title,
                     'bible_reference' => $bibleReference,
@@ -83,13 +87,19 @@ class YoutubePublishedContentSeeder extends Seeder
                     'body' => $summary ?? $title,
                     'seo_title' => $title,
                     'seo_description' => $summary,
-                    'status' => 'published',
-                    'published_at' => $episode->published_at,
                 ]);
+
+                if ($storyIsNew) {
+                    $story->status = 'published';
+                    $story->published_at = $episode->published_at;
+                }
+
                 $story->save();
 
-                $episode->story_id = $story->id;
-                $episode->save();
+                if ($episode->story_id === null) {
+                    $episode->story_id = $story->id;
+                    $episode->save();
+                }
             }
         }
     }
