@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Episode;
+use App\Models\Printable;
 use App\Models\Story;
+use App\Services\Entitlements\Entitlements;
+use App\Services\Printables\PrintablePreviewStorage;
 use App\Services\Seo\JsonLdBuilder;
 
 class PreviewController extends Controller
@@ -50,6 +53,63 @@ class PreviewController extends Controller
                 'image' => $thumbnail,
                 'url' => $canonical,
                 'type' => 'video.other',
+            ],
+            'json_ld' => [],
+        ]);
+    }
+
+    public function printable(Printable $printable)
+    {
+        $printable->load(['episode:id,slug,title', 'files', 'previews.mediaAsset']);
+        $entitlements = Entitlements::for(request()->user());
+
+        $canonical = rtrim((string) config('site.canonical_url'), '/').'/printables/'.$printable->slug;
+
+        return $this->renderInertiaWithSeo('Printables/Show', [
+            'printable' => [
+                'slug' => $printable->slug,
+                'title' => $printable->title,
+                'summary' => $printable->summary,
+                'description' => $printable->description,
+                'ageRange' => $printable->age_range,
+                'access' => $printable->access,
+                'verseText' => $printable->verse_text,
+                'verseReference' => $printable->verse_reference,
+                'verseNotice' => $printable->verse_notice,
+                'episode' => $printable->episode ? [
+                    'slug' => $printable->episode->slug,
+                    'title' => $printable->episode->title,
+                ] : null,
+                'previews' => $printable->previews
+                    ->map(fn ($preview) => PrintablePreviewStorage::publicUrlForPath($preview->mediaAsset?->path))
+                    ->filter()
+                    ->values()
+                    ->all(),
+                'files' => $printable->files
+                    ->filter(fn ($file) => $file->media_asset_id !== null)
+                    ->map(fn ($file) => [
+                        'id' => $file->id,
+                        'label' => $file->label ?: $file->source_name,
+                        'pages' => $file->pages,
+                    ])
+                    ->values()
+                    ->all(),
+                'canDownload' => $entitlements->canDownloadPrintable($printable),
+                'showMembershipCard' => false,
+                'showLoginCta' => false,
+            ],
+            'subscriptionsLive' => (bool) config('membership.subscriptions_live'),
+            'draftPreview' => true,
+        ], [
+            'title' => 'Draft preview: '.$printable->title,
+            'description' => $printable->summary ?? 'Draft printable preview',
+            'canonical' => $canonical,
+            'robots' => 'noindex, nofollow',
+            'og' => [
+                'title' => $printable->title,
+                'description' => $printable->summary ?? '',
+                'url' => $canonical,
+                'type' => 'article',
             ],
             'json_ld' => [],
         ]);

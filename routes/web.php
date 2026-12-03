@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\AudioTrackStreamController;
+use App\Http\Controllers\BedtimeAudioPlaybackController;
+use App\Http\Controllers\BedtimeAudioTeaserController;
 use App\Http\Controllers\Billing\StripeWebhookController;
 use App\Http\Controllers\Billing\WaitlistUnsubscribeController;
 use App\Http\Controllers\ContactController;
@@ -7,8 +10,12 @@ use App\Http\Controllers\EpisodeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadMagnetDownloadController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\MembersBedtimeController;
 use App\Http\Controllers\MembersController;
 use App\Http\Controllers\ParentGateController;
+use App\Http\Controllers\PrintableController;
+use App\Http\Controllers\PrintableDownloadController;
+use App\Http\Controllers\PrintableFileStreamController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\RssController;
 use App\Http\Controllers\SitemapController;
@@ -22,6 +29,27 @@ Route::get('/episodes/{slug}', [EpisodeController::class, 'show'])->name('episod
 
 Route::get('/stories/{book}', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{book}/{slug}', [StoryController::class, 'show'])->name('stories.show');
+
+Route::get('/printables', [PrintableController::class, 'index'])->name('printables.index');
+Route::get('/printables/{slug}', [PrintableController::class, 'show'])->name('printables.show');
+Route::get('/printables/{printable:slug}/files/{file}/download', PrintableDownloadController::class)
+    ->middleware(['auth', 'verified', 'adult.gate'])
+    ->name('printables.files.download');
+Route::get('/printables/{printable}/files/{file}/stream', PrintableFileStreamController::class)
+    ->middleware('private.noindex')
+    ->name('printables.files.stream');
+
+Route::get('/bedtime-audio', BedtimeAudioTeaserController::class)->name('bedtime-audio.show');
+
+Route::get('/members/bedtime', MembersBedtimeController::class)
+    ->middleware(['auth', 'verified', 'private.noindex'])
+    ->name('members.bedtime');
+Route::get('/members/bedtime/tracks/{track:slug}/playback', BedtimeAudioPlaybackController::class)
+    ->middleware(['auth', 'verified', 'private.noindex'])
+    ->name('members.bedtime.playback');
+Route::get('/members/bedtime/tracks/{track}/stream', AudioTrackStreamController::class)
+    ->middleware('private.noindex')
+    ->name('members.bedtime.stream');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/rss.xml', RssController::class)->name('rss');

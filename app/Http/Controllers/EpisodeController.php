@@ -33,7 +33,7 @@ class EpisodeController extends Controller
             ->published()
             ->where('video_type', 'short')
             ->orderByDesc('published_at')
-            ->limit(6)
+            ->limit(12)
             ->get()
             ->map($mapEpisode);
 

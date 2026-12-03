@@ -56,6 +56,9 @@ export default function SiteLayout({ children }) {
             <Link href={route('episodes.index')} className={navLinkClass}>
               Episodes
             </Link>
+            <Link href={route('printables.index')} className={navLinkClass}>
+              Printables
+            </Link>
             <Link href={route('contact.create')} className={navLinkClass}>
               Contact
             </Link>
@@ -93,6 +96,11 @@ export default function SiteLayout({ children }) {
               <li>
                 <Link href={route('episodes.index')} className={`${navLinkClass} block`} onClick={closeMobile}>
                   Episodes
+                </Link>
+              </li>
+              <li>
+                <Link href={route('printables.index')} className={`${navLinkClass} block`} onClick={closeMobile}>
+                  Printables
                 </Link>
               </li>
               <li>

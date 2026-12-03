@@ -42,6 +42,42 @@ class Entitlements
         return false;
     }
 
+    public function isVerifiedAdult(): bool
+    {
+        if ($this->user === null) {
+            return false;
+        }
+
+        return $this->user->email_verified_at !== null
+            && $this->user->adult_confirmed_at !== null;
+    }
+
+    public function canDownloadPrintable(Printable $printable): bool
+    {
+        if (! $this->isVerifiedAdult()) {
+            return false;
+        }
+
+        if ($this->user?->isAdmin()) {
+            return true;
+        }
+
+        if ($printable->access === 'free') {
+            return true;
+        }
+
+        if ($printable->access === 'paid' && ! $this->canAccessPrintable($printable)) {
+            return false;
+        }
+
+        return $this->canAccessPrintable($printable);
+    }
+
+    public function canStreamBedtimeAudio(): bool
+    {
+        return $this->hasActiveMembership() && $this->isVerifiedAdult();
+    }
+
     public function canPurchasePaidPrintable(Printable $printable): bool
     {
         return $printable->access === 'paid' && ! $this->hasActiveMembership();

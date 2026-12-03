@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Printable extends Model
 {
     use SoftDeletes;
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
 
     protected $fillable = [
         'slug',
@@ -59,5 +65,25 @@ class Printable extends Model
     public function episode(): BelongsTo
     {
         return $this->belongsTo(Episode::class);
+    }
+
+    /**
+     * @return HasMany<PrintablePreview, $this>
+     */
+    public function previews(): HasMany
+    {
+        return $this->hasMany(PrintablePreview::class)->orderBy('sort');
+    }
+
+    /**
+     * @param  Builder<Printable>  $query
+     * @return Builder<Printable>
+     */
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'published')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now());
     }
 }

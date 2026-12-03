@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\AudioTrackAdminController;
 use App\Http\Controllers\Admin\Auth\AdminAuthenticatedSessionController;
 use App\Http\Controllers\Admin\ContentRevisionController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EpisodeAdminController;
 use App\Http\Controllers\Admin\PreviewController;
+use App\Http\Controllers\Admin\PrintableAdminController;
 use App\Http\Controllers\Admin\PublishController;
 use App\Http\Controllers\Admin\SeriesAdminController;
 use App\Http\Controllers\Admin\StoryAdminController;
@@ -37,6 +39,16 @@ Route::middleware(['web', 'admin.noindex'])->prefix('admin')->name('admin.')->gr
             Route::get('preview/stories/{story}', [PreviewController::class, 'story'])->name('preview.stories');
 
             Route::resource('series', SeriesAdminController::class)->except(['show']);
+
+            Route::resource('printables', PrintableAdminController::class)->except(['show']);
+            Route::post('printables/{printable}/previews', [PrintableAdminController::class, 'storePreview'])->name('printables.previews.store');
+            Route::post('printables/{printable}/publish', [PublishController::class, 'publishPrintable'])->name('printables.publish');
+            Route::post('printables/{printable}/unpublish', [PublishController::class, 'unpublishPrintable'])->name('printables.unpublish');
+            Route::get('preview/printables/{printable}', [PreviewController::class, 'printable'])->name('preview.printables');
+
+            Route::resource('audio-tracks', AudioTrackAdminController::class)->except(['show']);
+            Route::post('audio-tracks/{audio_track}/publish', [PublishController::class, 'publishAudioTrack'])->name('audio-tracks.publish');
+            Route::post('audio-tracks/{audio_track}/unpublish', [PublishController::class, 'unpublishAudioTrack'])->name('audio-tracks.unpublish');
 
             Route::post('revisions/{revision}/apply', [ContentRevisionController::class, 'apply'])->name('revisions.apply');
             Route::post('revisions/{revision}/discard', [ContentRevisionController::class, 'discard'])->name('revisions.discard');

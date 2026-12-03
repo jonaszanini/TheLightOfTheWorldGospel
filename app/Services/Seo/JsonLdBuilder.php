@@ -3,6 +3,7 @@
 namespace App\Services\Seo;
 
 use App\Models\Episode;
+use App\Models\Printable;
 
 class JsonLdBuilder
 {
@@ -68,6 +69,26 @@ class JsonLdBuilder
         }
 
         return $data;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function creativeWorkFromPrintable(Printable $printable, ?string $imageUrl = null): array
+    {
+        $canonical = rtrim((string) config('site.canonical_url'), '/');
+        $pageUrl = $canonical.'/printables/'.$printable->slug;
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'CreativeWork',
+            'name' => $printable->title,
+            'description' => $printable->summary ?? $printable->description ?? '',
+            'url' => $pageUrl,
+            'datePublished' => $printable->published_at?->toIso8601String(),
+            'image' => $imageUrl,
+            'inLanguage' => 'en-US',
+        ];
     }
 
     public function absoluteThumbnailUrl(Episode $episode): ?string
