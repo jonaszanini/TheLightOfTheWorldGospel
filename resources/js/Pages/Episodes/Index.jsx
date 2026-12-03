@@ -39,7 +39,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
             title="Quick moments from our channel"
             description="These are short YouTube clips. Long calm episodes stay at the top of the page."
           />
-          <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {shorts.map((short) => (
               <li key={short.slug}>
                 <ShortCard short={short} />

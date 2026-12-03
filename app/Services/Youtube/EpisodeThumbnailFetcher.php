@@ -51,7 +51,20 @@ class EpisodeThumbnailFetcher
             return true;
         }
 
+        if ($episode->isShort() && ! $this->isCurrentShortThumbnailPath($path)) {
+            return true;
+        }
+
         return ! Storage::disk('public')->exists($path);
+    }
+
+    public function isCurrentShortThumbnailPath(?string $path): bool
+    {
+        if ($path === null || $path === '') {
+            return false;
+        }
+
+        return str_starts_with(str_replace('\\', '/', $path), 'thumbnails/shorts/');
     }
 
     public function fetchForEpisode(Episode $episode, bool $force = false): bool
@@ -68,7 +81,18 @@ class EpisodeThumbnailFetcher
             return false;
         }
 
+        $previousPath = $episode->thumbnail_path;
+
         $episode->forceFill(['thumbnail_path' => $storedPath])->save();
+
+        if (
+            $previousPath !== null
+            && $previousPath !== ''
+            && $previousPath !== $storedPath
+            && Storage::disk('public')->exists($previousPath)
+        ) {
+            Storage::disk('public')->delete($previousPath);
+        }
 
         return true;
     }
@@ -126,10 +150,8 @@ class EpisodeThumbnailFetcher
                 [$contents, $extension] = $processed;
             }
 
-            $relativePath = implode('/', [
-                'thumbnails',
-                $youtubeId.'.'.$extension,
-            ]);
+            $folder = $preferVertical ? 'thumbnails/shorts' : 'thumbnails';
+            $relativePath = $folder.'/'.$youtubeId.'.'.$extension;
 
             Storage::disk('public')->put($relativePath, $contents);
 

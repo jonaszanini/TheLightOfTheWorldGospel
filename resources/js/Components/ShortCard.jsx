@@ -1,52 +1,43 @@
-import ArtSlot from '@/Components/ArtSlot';
-import StorybookButton from '@/Components/StorybookButton';
-import StorybookCard from '@/Components/StorybookCard';
+import LampLogo from '@/Components/LampLogo';
 import { Link } from '@inertiajs/react';
 
 export default function ShortCard({ short }) {
   const href = route('episodes.show', short.slug);
 
   return (
-    <StorybookCard className="flex h-full flex-col overflow-hidden bg-cream p-0">
-      <Link
-        href={href}
-        className="group block border-b-2 border-ink/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
-        aria-label={`Watch short: ${short.title}`}
-      >
-        <div className="relative mx-auto w-full max-h-[22rem] overflow-hidden bg-linen sm:max-h-[20rem]">
-          {short.thumbnailUrl ? (
-            <img
-              src={short.thumbnailUrl}
-              alt={short.title}
-              width={360}
-              height={640}
-              loading="lazy"
-              className="aspect-[9/16] h-full max-h-[22rem] w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] sm:max-h-[20rem]"
-            />
-          ) : (
-            <ArtSlot
-              name={`short-${short.slug}`}
-              className="aspect-[9/16] h-full max-h-[22rem] w-full rounded-none border-0 shadow-none sm:max-h-[20rem]"
-            />
-          )}
-        </div>
-      </Link>
-
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="font-display text-base font-bold leading-snug text-ink">
-          <Link href={href} className="hover:underline">
-            {short.title}
-          </Link>
-        </h3>
-        {short.bibleReference ? (
-          <p className="mt-1 text-xs font-semibold text-ink/75">{short.bibleReference}</p>
-        ) : null}
-        <div className="mt-auto pt-4">
-          <StorybookButton href={href} variant="sky" className="w-full text-sm">
-            Watch short
-          </StorybookButton>
-        </div>
+    <Link
+      href={href}
+      className="storybook-card group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[0_3px_0_#2B1D14] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
+      aria-label={`Watch short: ${short.title}`}
+    >
+      <div className="relative aspect-[9/16] max-h-44 w-full overflow-hidden bg-gradient-to-br from-linen via-cream to-goldLight sm:max-h-48">
+        {short.thumbnailUrl ? (
+          <img
+            src={short.thumbnailUrl}
+            alt=""
+            width={270}
+            height={480}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex h-full min-h-[7rem] items-center justify-center" aria-hidden="true">
+            <span className="rounded-xl border-2 border-ink bg-starry p-2 shadow-[0_2px_0_#2B1D14]">
+              <LampLogo className="h-8 w-8" decorative />
+            </span>
+          </div>
+        )}
+        <span className="absolute bottom-2 right-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-ink bg-sky px-3 text-xs font-bold text-ink shadow-[0_2px_0_#2B1D14]">
+          Watch
+        </span>
       </div>
-    </StorybookCard>
+
+      <div className="flex flex-1 flex-col gap-0.5 p-2.5 pb-3">
+        <h3 className="font-display text-sm font-bold leading-snug text-ink line-clamp-2">{short.title}</h3>
+        {short.bibleReference ? (
+          <p className="text-[0.7rem] font-semibold leading-snug text-ink/75 line-clamp-2">{short.bibleReference}</p>
+        ) : null}
+      </div>
+    </Link>
   );
 }
