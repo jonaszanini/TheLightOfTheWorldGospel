@@ -5,7 +5,6 @@ namespace App\Services\Youtube;
 use App\Models\Episode;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use SimpleXMLElement;
 use Throwable;
 
@@ -110,7 +109,7 @@ class RssFeedImporter
             $episode->save();
 
             if ($episode->thumbnail_path === null || $episode->thumbnail_path === '') {
-                $this->downloadThumbnail($youtubeId);
+                $this->downloadThumbnail($youtubeId, $videoType === 'short');
                 $episode->refresh();
             }
 
@@ -183,19 +182,14 @@ class RssFeedImporter
         return $slug;
     }
 
-    public function downloadThumbnail(string $youtubeId): ?string
+    public function downloadThumbnail(string $youtubeId, bool $preferVertical = false): ?string
     {
-        $relativePath = 'thumbnails/'.$youtubeId.'.jpg';
-
         try {
-            $url = 'https://i.ytimg.com/vi/'.$youtubeId.'/hqdefault.jpg';
-            $response = Http::timeout(20)->get($url);
+            $relativePath = $this->thumbnailFetcher()->downloadAndStore($youtubeId, $preferVertical);
 
-            if (! $response->successful()) {
+            if ($relativePath === null) {
                 return null;
             }
-
-            Storage::disk('public')->put($relativePath, $response->body());
 
             Episode::where('youtube_id', $youtubeId)->update([
                 'thumbnail_path' => $relativePath,
@@ -210,6 +204,11 @@ class RssFeedImporter
 
             return null;
         }
+    }
+
+    private function thumbnailFetcher(): EpisodeThumbnailFetcher
+    {
+        return app(EpisodeThumbnailFetcher::class);
     }
 
     public function defaultFeedUrl(?string $channelId = null): string

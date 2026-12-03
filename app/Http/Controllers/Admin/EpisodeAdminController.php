@@ -11,6 +11,7 @@ use App\Models\Episode;
 use App\Models\Series;
 use App\Models\Story;
 use App\Services\Ingest\ContentRevisionApplicator;
+use App\Support\QueuesShortThumbnailFetch;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -64,6 +65,8 @@ class EpisodeAdminController extends Controller
             null,
         );
         $episode->save();
+
+        QueuesShortThumbnailFetch::dispatchIfNeeded($episode->fresh());
 
         return redirect()->route('admin.episodes.edit', $episode)->with('status', 'Episode created as draft.');
     }
@@ -121,6 +124,8 @@ class EpisodeAdminController extends Controller
         );
 
         $episode->update($data);
+
+        QueuesShortThumbnailFetch::dispatchIfNeeded($episode->fresh());
 
         return back()->with('status', 'Episode saved.');
     }
