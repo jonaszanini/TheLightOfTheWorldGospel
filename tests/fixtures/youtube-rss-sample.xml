@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015"
+      xmlns:media="http://search.yahoo.com/mrss/"
+      xmlns="http://www.w3.org/2005/Atom">
+    <entry>
+        <id>yt:video:RSSFIXTURE01</id>
+        <yt:videoId>RSSFIXTURE01</yt:videoId>
+        <title>Fixture Bible Story | Calm Bible Story for Kids</title>
+        <link rel="alternate" href="https://www.youtube.com/watch?v=RSSFIXTURE01"/>
+        <published>2026-12-02T12:00:00+00:00</published>
+        <media:group>
+            <media:description>A calm first paragraph for the RSS fixture.
+
+Based on Genesis 1:1-2:3 (NIrV).
+
+For parents
+1. What was the first thing God made when He spoke?
+Light.
+2. Why did God rest on the seventh day?
+He had finished His work.
+
+Full reference: Genesis 1:1-2:3 (NIrV)</media:description>
+            <media:content url="https://www.youtube.com/v/RSSFIXTURE01" duration="360"/>
+        </media:group>
+    </entry>
+    <entry>
+        <id>yt:video:RSSHORT0001</id>
+        <yt:videoId>RSSHORT0001</yt:videoId>
+        <title>Fixture short clip #shorts</title>
+        <link rel="alternate" href="https://www.youtube.com/shorts/RSSHORT0001"/>
+        <published>2026-12-02T10:00:00+00:00</published>
+        <yt:duration>45</yt:duration>
+        <media:group>
+            <media:description>Luke 1:30 NIrV. A gentle short.</media:description>
+        </media:group>
+    </entry>
+</feed>
