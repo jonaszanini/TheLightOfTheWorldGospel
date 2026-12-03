@@ -10,7 +10,7 @@ export default function ShortCard({ short }) {
       className="storybook-card group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[0_3px_0_#2B1D14] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
       aria-label={`Watch short: ${short.title}`}
     >
-      <div className="relative aspect-[9/16] max-h-44 w-full overflow-hidden bg-gradient-to-br from-linen via-cream to-goldLight sm:max-h-48">
+      <div className="relative aspect-[9/16] w-full overflow-hidden bg-gradient-to-br from-linen via-cream to-goldLight">
         {short.thumbnailUrl ? (
           <img
             src={short.thumbnailUrl}
@@ -21,7 +21,7 @@ export default function ShortCard({ short }) {
             className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full min-h-[7rem] items-center justify-center" aria-hidden="true">
+          <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
             <span className="rounded-xl border-2 border-ink bg-starry p-2 shadow-[0_2px_0_#2B1D14]">
               <LampLogo className="h-8 w-8" decorative />
             </span>
