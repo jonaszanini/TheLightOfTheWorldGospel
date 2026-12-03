@@ -1,13 +1,18 @@
 import InputError from '@/Components/InputError';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
-import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
+import SiteLayout from '@/Layouts/SiteLayout';
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
-function formatCad(cents) {
-  return new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(cents / 100);
-}
+const BENEFITS = [
+  'Ad-free videos in our own calm player',
+  'Every printable included, no extra charge',
+  'Story audio for bedtime, with a 15, 30 or 45 minute sleep timer (coming soon)',
+  'Mini-games for each story: Hidden Objects, Coloring Studio and Quiz (coming soon, one free demo for everyone)',
+  'New episodes here before they reach YouTube',
+  'Yearly plan bonus: Mega Deck of NIrV Flashcards and a Single-Classroom Print License for one Sunday School class',
+];
 
 export default function Join({
   subscriptionsLive,
@@ -16,11 +21,11 @@ export default function Join({
   currency,
   availableCurrencies,
   subscriptionActive,
-  pricing,
   waitlistConsent,
   marketingConsentText,
   status,
 }) {
+  const waitlistMode = !subscriptionsLive || !checkoutEnabled;
   const [interval, setInterval] = useState('yearly');
   const [selectedCurrency, setSelectedCurrency] = useState(currency);
 
@@ -39,52 +44,43 @@ export default function Join({
     waitlist.post(route('join.waitlist'));
   };
 
-  const monthlyLabel = formatCad(pricing.monthlyCad);
-  const yearlyLabel = formatCad(pricing.yearlyCad);
-
   return (
-    <AuthStorybookLayout>
+    <SiteLayout>
       <Head title="Membership" />
 
-      <div className="mx-auto w-full max-w-2xl space-y-6">
+      <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6 sm:py-12">
         <StorybookCard className="p-8">
           <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">Membership for calm Bible storytime</h1>
           <p className="mt-3 text-sm font-semibold text-ink/85 sm:text-base">
-            For adults supporting children ages 3 to 8 in the US and Canada. Member video, downloads, and parent tools
-            arrive in upcoming releases.
+            For parents, grandparents and teachers of children ages 3 to 8.
           </p>
+          {waitlistMode ? (
+            <p className="mt-3 rounded-xl border-2 border-gold bg-goldLight/40 px-3 py-2 text-sm font-semibold text-ink">
+              Membership opens soon. Join the waitlist and get a free 5-page coloring pack.
+            </p>
+          ) : null}
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border-2 border-ink bg-linen px-4 py-4">
               <p className="font-display text-sm font-bold text-ink">Monthly</p>
-              <p className="mt-1 font-display text-2xl font-bold text-ink">{monthlyLabel}</p>
-              <p className="mt-1 text-xs font-semibold text-ink/75">
-                {pricing.trialDays > 0 ? `${pricing.trialDays}-day free trial, then billed monthly in CAD.` : 'Billed monthly in CAD.'}
-              </p>
+              <p className="mt-1 font-display text-2xl font-bold text-ink">CA$7 / month</p>
+              <p className="mt-1 text-xs font-semibold text-ink/75">Free for 7 days, cancel anytime.</p>
             </div>
             <div className="rounded-2xl border-2 border-gold bg-goldLight/30 px-4 py-4">
               <p className="font-display text-sm font-bold text-ink">Yearly</p>
-              <p className="mt-1 font-display text-2xl font-bold text-ink">{yearlyLabel}</p>
-              <p className="mt-1 text-xs font-semibold text-ink/75">
-                {pricing.trialDays > 0 ? `${pricing.trialDays}-day free trial, then billed yearly in CAD.` : 'Billed yearly in CAD.'}
-              </p>
-              <p className="mt-2 text-xs font-semibold text-ink/80">Includes Mega Deck of NIrV Flashcards and a Single-Classroom Print License.</p>
+              <p className="mt-1 font-display text-2xl font-bold text-ink">CA$59 / year</p>
+              <p className="mt-1 text-xs font-semibold text-ink/75">Free for 7 days, cancel anytime.</p>
             </div>
           </div>
         </StorybookCard>
 
         <StorybookCard className="p-8">
           <h2 className="font-display text-xl font-bold text-ink">What members get</h2>
-          <ul className="mt-4 space-y-3 text-sm font-semibold text-ink/90">
-            <li>Ad-free member video on Bunny Stream (Sprint 6).</li>
-            <li>Every printable marked member or paid included at no extra charge.</li>
-            <li>Mini-games per story: Hidden Objects, Coloring Studio, and Quiz (one free demo for guests).</li>
-            <li>Bedtime Audio player with 15, 30, and 45 minute sleep timers (Sprint 6).</li>
-            <li>Yearly bonus: Mega Deck of NIrV Flashcards and Single-Classroom Print License.</li>
+          <ul className="mt-4 list-disc space-y-3 pl-5 text-sm font-semibold text-ink/90">
+            {BENEFITS.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
           </ul>
-          <p className="mt-4 text-xs font-semibold text-ink/70">
-            Games and the bedtime player are listed now. Sprint 6 ships the bedtime player. Games ship in a sprint after Sprint 7.
-          </p>
         </StorybookCard>
 
         {subscriptionActive ? (
@@ -98,15 +94,15 @@ export default function Join({
           </StorybookCard>
         ) : null}
 
-        {!subscriptionsLive || !checkoutEnabled ? (
+        {waitlistMode ? (
           <StorybookCard className="p-8">
             <h2 className="font-display text-xl font-bold text-ink">Join the waitlist</h2>
             <p className="mt-2 text-sm font-semibold text-ink/85">
-              Checkout opens soon. Leave your email behind the parental gate and we will send the free 5-page coloring pack.
+              We will email you the free 5-page coloring pack.
             </p>
             {status === 'waitlist-pack-sent' ? (
               <p className="mt-4 rounded-xl border-2 border-meadow bg-meadowLight/40 px-3 py-2 text-sm font-semibold text-ink">
-                Check your inbox for a download link (expires in 30 minutes).
+                Check your inbox for a download link (valid for 7 days).
               </p>
             ) : null}
 
@@ -152,18 +148,18 @@ export default function Join({
           <StorybookCard className="p-8">
             <h2 className="font-display text-xl font-bold text-ink">Start membership</h2>
             {!checkoutConfigured ? (
-              <p className="mt-2 text-sm font-semibold text-ink/85">Stripe test checkout is not configured on this environment.</p>
+              <p className="mt-2 text-sm font-semibold text-ink/85">Checkout is not available on this environment yet.</p>
             ) : (
               <div className="mt-4 space-y-4">
                 <fieldset className="space-y-2">
                   <legend className="font-display text-sm font-bold text-ink">Plan</legend>
                   <label className="flex items-center gap-2 text-sm font-semibold">
                     <input type="radio" name="interval" checked={interval === 'monthly'} onChange={() => setInterval('monthly')} />
-                    Monthly ({monthlyLabel})
+                    Monthly (CA$7 / month)
                   </label>
                   <label className="flex items-center gap-2 text-sm font-semibold">
                     <input type="radio" name="interval" checked={interval === 'yearly'} onChange={() => setInterval('yearly')} />
-                    Yearly ({yearlyLabel})
+                    Yearly (CA$59 / year)
                   </label>
                 </fieldset>
                 {availableCurrencies.length > 1 ? (
@@ -182,17 +178,19 @@ export default function Join({
                     </select>
                   </div>
                 ) : (
-                  <p className="text-xs font-semibold text-ink/70">Checkout is available in CAD.</p>
+                  <p className="text-xs font-semibold text-ink/70">Checkout is available in Canadian dollars.</p>
                 )}
                 <StorybookButton type="button" onClick={startCheckout} className="w-full bg-gold px-6 py-3 text-ink">
                   Continue to secure checkout
                 </StorybookButton>
-                <p className="text-xs font-semibold text-ink/70">Checkout opens on Stripe hosted pages. We do not load Stripe scripts on kids pages.</p>
+                <p className="text-xs font-semibold text-ink/70">
+                  Checkout opens on a secure hosted payment page. We do not load payment scripts on children&apos;s pages.
+                </p>
               </div>
             )}
           </StorybookCard>
         )}
       </div>
-    </AuthStorybookLayout>
+    </SiteLayout>
   );
 }
