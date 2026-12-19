@@ -88,6 +88,7 @@ class SafeRedirect
             $request->is('register') => route('register'),
             $request->is('join/waitlist') => route('join.show'),
             $request->is('join/checkout') => route('join.show'),
+            $request->is('heart-peace-k4r/newsletter') => route('heart-peace-k4r.show'),
             default => self::safePrevious($request) ?? route('home'),
         };
     }

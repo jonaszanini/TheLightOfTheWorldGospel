@@ -7,6 +7,7 @@ use App\Http\Controllers\Billing\StripeWebhookController;
 use App\Http\Controllers\Billing\WaitlistUnsubscribeController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EpisodeController;
+use App\Http\Controllers\HeartPeaceBonusController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadMagnetDownloadController;
 use App\Http\Controllers\LegalController;
@@ -23,6 +24,16 @@ use App\Http\Controllers\StoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+Route::redirect('/brave-bonus', '/heart-peace-k4r', 301);
+
+Route::middleware(['private.noindex'])->prefix('heart-peace-k4r')->group(function () {
+    Route::get('/', [HeartPeaceBonusController::class, 'show'])->name('heart-peace-k4r.show');
+    Route::get('/download', [HeartPeaceBonusController::class, 'download'])->name('heart-peace-k4r.download');
+    Route::post('/newsletter', [HeartPeaceBonusController::class, 'storeNewsletter'])
+        ->middleware(['adult.gate', 'throttle:register'])
+        ->name('heart-peace-k4r.newsletter');
+});
 
 Route::get('/episodes', [EpisodeController::class, 'index'])->name('episodes.index');
 Route::get('/episodes/{slug}', [EpisodeController::class, 'show'])->name('episodes.show');
