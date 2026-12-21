@@ -31,7 +31,9 @@ class PrintableFileStreamController extends Controller
             abort(404);
         }
 
-        $downloadName = $printableFile->source_name ?: ($row->slug.'.pdf');
+        $rawName = $printableFile->source_name ?: ($row->slug.'.pdf');
+        $sanitizedName = preg_replace('/[^A-Za-z0-9._ -]/', '_', basename(str_replace('\\', '/', $rawName)));
+        $downloadName = trim((string) $sanitizedName, '. ') !== '' ? (string) $sanitizedName : ($row->slug.'.pdf');
 
         return Storage::disk($asset->disk)->download($asset->path, $downloadName);
     }

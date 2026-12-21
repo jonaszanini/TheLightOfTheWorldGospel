@@ -77,16 +77,18 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
           <button
             type="button"
             onClick={() => onWatch(episode)}
-            className="storybook-btn flex-1 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+            className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
-            ▶ Watch Calm Story
+            <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+            <span>Watch Calm Story</span>
           </button>
         ) : (
           <Link
             href={href}
-            className="storybook-btn flex-1 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+            className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
-            ▶ Watch Calm Story
+            <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+            <span>Watch Calm Story</span>
           </Link>
         )}
         {onRead ? (

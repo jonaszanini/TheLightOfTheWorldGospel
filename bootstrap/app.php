@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddAdminNoIndexHeaders;
 use App\Http\Middleware\AddPrivatePageNoIndexHeaders;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureActiveMember;
 use App\Http\Middleware\EnsureAdultGatePassed;
 use App\Http\Middleware\EnsureIngestAbility;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            AddSecurityHeaders::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);

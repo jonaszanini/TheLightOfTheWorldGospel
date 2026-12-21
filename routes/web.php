@@ -29,7 +29,9 @@ Route::redirect('/brave-bonus', '/heart-peace-k4r', 301);
 
 Route::middleware(['private.noindex'])->prefix('heart-peace-k4r')->group(function () {
     Route::get('/', [HeartPeaceBonusController::class, 'show'])->name('heart-peace-k4r.show');
-    Route::get('/download', [HeartPeaceBonusController::class, 'download'])->name('heart-peace-k4r.download');
+    Route::get('/download', [HeartPeaceBonusController::class, 'download'])
+        ->middleware('throttle:bonus-download')
+        ->name('heart-peace-k4r.download');
     Route::post('/newsletter', [HeartPeaceBonusController::class, 'storeNewsletter'])
         ->middleware(['adult.gate', 'throttle:register'])
         ->name('heart-peace-k4r.newsletter');

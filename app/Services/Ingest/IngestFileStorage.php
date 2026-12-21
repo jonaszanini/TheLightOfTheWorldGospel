@@ -56,17 +56,24 @@ class IngestFileStorage
         $this->assertAllowedMime($mime);
         $this->assertAllowedSize($size);
 
-        if ($path === '' || str_contains($path, '..')) {
+        $normalizedPath = str_replace('\\', '/', $path);
+        if (
+            $normalizedPath === ''
+            || str_contains($normalizedPath, '..')
+            || str_contains($normalizedPath, "\0")
+            || str_starts_with($normalizedPath, '/')
+            || ! str_starts_with($normalizedPath, 'ingest/')
+        ) {
             throw ValidationException::withMessages(['file' => 'Invalid storage_path reference.']);
         }
 
-        if (! Storage::disk('local')->exists($path)) {
+        if (! Storage::disk('local')->exists($normalizedPath)) {
             throw ValidationException::withMessages(['file' => 'Referenced file was not found on the private disk.']);
         }
 
         return MediaAsset::query()->create([
             'disk' => 'local',
-            'path' => $path,
+            'path' => $normalizedPath,
             'kind' => $kind,
             'visibility' => $visibility,
             'mime' => $mime,

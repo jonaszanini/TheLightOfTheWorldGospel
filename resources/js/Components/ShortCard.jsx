@@ -1,5 +1,6 @@
 import LampLogo from '@/Components/LampLogo';
 import { Link } from '@inertiajs/react';
+import { Play } from 'lucide-react';
 
 export default function ShortCard({ short, onWatch }) {
   const href = route('episodes.show', short.slug);
@@ -36,8 +37,9 @@ export default function ShortCard({ short, onWatch }) {
         <span className="absolute left-2.5 top-2.5 rounded-full border border-bark bg-parchment/95 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-bark">
           #Short
         </span>
-        <span className="absolute bottom-2.5 right-2.5 inline-flex min-h-10 items-center justify-center rounded-full border-2 border-bark bg-amberlamp px-3 text-xs font-extrabold text-bark shadow-[0_2px_0_#2B1D14]">
-          ▶ Watch
+        <span className="absolute bottom-2.5 right-2.5 inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border-2 border-bark bg-amberlamp px-3 text-xs font-extrabold text-bark shadow-[0_2px_0_#2B1D14]">
+          <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
+          <span>Watch</span>
         </span>
       </div>
 

@@ -57,8 +57,8 @@ class AudioTrackAdminController extends Controller
             'category' => ['required', Rule::in(['bedtime', 'morning'])],
             'episode_id' => ['nullable', 'integer', 'exists:episodes,id'],
             'file' => ['nullable', 'file', 'mimes:mp3,mpeg', 'max:51200'],
-            'background_desktop' => ['nullable', 'image', 'max:10240'],
-            'background_mobile' => ['nullable', 'image', 'max:10240'],
+            'background_desktop' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
+            'background_mobile' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
         ]);
 
         $track = new AudioTrack([
@@ -116,8 +116,8 @@ class AudioTrackAdminController extends Controller
             'category' => ['required', Rule::in(['bedtime', 'morning'])],
             'episode_id' => ['nullable', 'integer', 'exists:episodes,id'],
             'file' => ['nullable', 'file', 'mimes:mp3,mpeg', 'max:51200'],
-            'background_desktop' => ['nullable', 'image', 'max:10240'],
-            'background_mobile' => ['nullable', 'image', 'max:10240'],
+            'background_desktop' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
+            'background_mobile' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:10240'],
         ]);
 
         $audioTrack->fill([

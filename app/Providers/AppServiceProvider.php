@@ -49,5 +49,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('billing', fn (Request $request) => Limit::perMinute(10)->by(
             (string) ($request->user()?->id ?? $request->ip())
         ));
+
+        RateLimiter::for('bonus-download', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
     }
 }

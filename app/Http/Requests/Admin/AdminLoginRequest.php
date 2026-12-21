@@ -49,7 +49,7 @@ class AdminLoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => 'This account does not have admin access.',
+                'email' => trans('auth.failed'),
             ]);
         }
 

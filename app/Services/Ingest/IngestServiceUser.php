@@ -24,13 +24,16 @@ class IngestServiceUser
             return $user;
         }
 
-        return User::query()->create([
+        $newUser = new User;
+        $newUser->forceFill([
             'name' => 'Ingest: '.$serviceName,
             'email' => $email,
             'password' => Hash::make(Str::random(64)),
             'email_verified_at' => now(),
             'is_admin' => false,
             'is_ingest_service' => true,
-        ]);
+        ])->save();
+
+        return $newUser;
     }
 }

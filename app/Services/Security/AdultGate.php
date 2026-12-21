@@ -15,43 +15,66 @@ class AdultGate
     public const TTL_MINUTES = 30;
 
     /**
-     * @return array{id: string, prompt: string, input_label: string, hint: string|null}
+     * @return array{id: string, prompt: string, input_label: string, hint: string|null, answer_hash: string}
      */
     public static function freshChallenge(): array
     {
-        $variants = [
-            [
-                'id' => 'digits_forty_seven',
-                'prompt' => 'This step is for adults. Type the number forty-seven using digits only.',
-                'input_label' => 'Your answer (digits)',
-                'hint' => 'Example: if the word was "twelve", you would type 12.',
-                'answer' => '47',
-            ],
-            [
-                'id' => 'multiply_6_7',
-                'prompt' => 'This step is for adults. What is 6 × 7?',
+        if (random_int(0, 1) === 0) {
+            $a = random_int(3, 9);
+            $b = random_int(3, 9);
+
+            return [
+                'id' => "multiply_{$a}_{$b}",
+                'prompt' => "This step is for adults. What is {$a} × {$b}?",
                 'input_label' => 'Your answer',
                 'hint' => null,
-                'answer' => '42',
-            ],
-            [
-                'id' => 'digits_thirty',
-                'prompt' => 'This step is for adults. Type the number thirty using digits only.',
-                'input_label' => 'Your answer (digits)',
-                'hint' => null,
-                'answer' => '30',
-            ],
-        ];
+                'answer_hash' => Hash::make((string) ($a * $b)),
+            ];
+        }
 
-        $pick = $variants[array_rand($variants)];
+        $number = random_int(21, 89);
+        $word = self::numberToWords($number);
 
         return [
-            'id' => $pick['id'],
-            'prompt' => $pick['prompt'],
-            'input_label' => $pick['input_label'],
-            'hint' => $pick['hint'],
-            'answer_hash' => Hash::make(strtolower(trim($pick['answer']))),
+            'id' => "digits_{$number}",
+            'prompt' => "This step is for adults. Type the number {$word} using digits only.",
+            'input_label' => 'Your answer (digits)',
+            'hint' => 'Example: if the word was "twelve", you would type 12.',
+            'answer_hash' => Hash::make((string) $number),
         ];
+    }
+
+    private static function numberToWords(int $number): string
+    {
+        $tens = [
+            20 => 'twenty',
+            30 => 'thirty',
+            40 => 'forty',
+            50 => 'fifty',
+            60 => 'sixty',
+            70 => 'seventy',
+            80 => 'eighty',
+        ];
+        $ones = [
+            1 => 'one',
+            2 => 'two',
+            3 => 'three',
+            4 => 'four',
+            5 => 'five',
+            6 => 'six',
+            7 => 'seven',
+            8 => 'eight',
+            9 => 'nine',
+        ];
+
+        $tenPart = (int) (floor($number / 10) * 10);
+        $onePart = $number % 10;
+
+        if ($onePart === 0) {
+            return $tens[$tenPart];
+        }
+
+        return $tens[$tenPart].'-'.$ones[$onePart];
     }
 
     public static function storeChallenge(Request $request, array $challenge): void

@@ -38,6 +38,8 @@ class ParentGateController extends Controller
         ]);
 
         if (! AdultGate::verifyAnswer($request, $validated['answer'])) {
+            AdultGate::storeChallenge($request, AdultGate::freshChallenge());
+
             return back()->withErrors([
                 'answer' => 'That answer did not match. Adults can try again.',
             ]);
