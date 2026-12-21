@@ -52,6 +52,7 @@ class YoutubePublishedContentSeeder extends Seeder
                 'summary' => $summary,
                 'bible_reference' => $bibleReference,
                 'parent_questions' => $parentQuestions !== [] ? $parentQuestions : null,
+                'duration_seconds' => isset($video['duration_seconds']) && is_numeric($video['duration_seconds']) ? (int) $video['duration_seconds'] : $episode->duration_seconds,
                 'series_id' => $seriesId,
                 'video_type' => $type === 'short' ? 'short' : 'episode',
             ]);
@@ -60,7 +61,14 @@ class YoutubePublishedContentSeeder extends Seeder
                 $episode->status = 'published';
                 $episode->source = 'admin';
                 $episode->published_at = $publishedAt ? now()->parse($publishedAt) : now();
+                $episode->published_public_at = $episode->published_at;
+                $episode->published_for_members_at = $episode->published_at;
                 $episode->slug = $slug;
+            } elseif ($episode->status === 'published') {
+                $publishedTimestamp = $episode->published_at ?? ($publishedAt ? now()->parse($publishedAt) : now());
+                $episode->published_at ??= $publishedTimestamp;
+                $episode->published_public_at ??= $publishedTimestamp;
+                $episode->published_for_members_at ??= $publishedTimestamp;
             }
 
             $episode->save();
@@ -111,8 +119,19 @@ class YoutubePublishedContentSeeder extends Seeder
     {
         $definitions = [
             'genesis' => ['title' => 'Genesis', 'testament' => 'old', 'sort' => 1],
-            'matthew' => ['title' => 'Matthew', 'testament' => 'new', 'sort' => 5],
-            'luke' => ['title' => 'Luke', 'testament' => 'new', 'sort' => 3],
+            'joshua' => ['title' => 'Joshua', 'testament' => 'old', 'sort' => 6],
+            'samuel' => ['title' => '1 Samuel', 'testament' => 'old', 'sort' => 9],
+            'psalm' => ['title' => 'Psalms', 'testament' => 'old', 'sort' => 19],
+            'psalms' => ['title' => 'Psalms', 'testament' => 'old', 'sort' => 19],
+            'lamentations' => ['title' => 'Lamentations', 'testament' => 'old', 'sort' => 25],
+            'matthew' => ['title' => 'Matthew', 'testament' => 'new', 'sort' => 40],
+            'mark' => ['title' => 'Mark', 'testament' => 'new', 'sort' => 41],
+            'luke' => ['title' => 'Luke', 'testament' => 'new', 'sort' => 42],
+            'john' => ['title' => 'John', 'testament' => 'new', 'sort' => 43],
+            'ephesians' => ['title' => 'Ephesians', 'testament' => 'new', 'sort' => 49],
+            'colossians' => ['title' => 'Colossians', 'testament' => 'new', 'sort' => 51],
+            'thessalonians' => ['title' => '1 Thessalonians', 'testament' => 'new', 'sort' => 52],
+            'hebrews' => ['title' => 'Hebrews', 'testament' => 'new', 'sort' => 58],
         ];
 
         $map = [];

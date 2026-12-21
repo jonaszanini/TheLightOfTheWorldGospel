@@ -4,8 +4,13 @@ use App\Models\Episode;
 use Database\Seeders\YoutubePublishedContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class)->group('Sprint2');
+
+beforeEach(function (): void {
+    Storage::fake('public');
+});
 
 it('seeds published channel videos from the static json list', function () {
     Http::fake([
@@ -15,10 +20,10 @@ it('seeds published channel videos from the static json list', function () {
 
     $this->seed(YoutubePublishedContentSeeder::class);
 
-    expect(Episode::query()->count())->toBe(25)
-        ->and(Episode::query()->where('status', 'published')->count())->toBe(25)
-        ->and(Episode::query()->where('video_type', 'short')->count())->toBe(18)
-        ->and(Episode::query()->where('video_type', 'episode')->count())->toBe(7)
+    expect(Episode::query()->count())->toBe(53)
+        ->and(Episode::query()->where('status', 'published')->count())->toBe(53)
+        ->and(Episode::query()->where('video_type', 'short')->count())->toBe(34)
+        ->and(Episode::query()->where('video_type', 'episode')->count())->toBe(19)
         ->and(Episode::query()->where('video_type', 'episode')->whereNotNull('story_id')->count())
         ->toBeGreaterThan(0);
 });
@@ -36,7 +41,7 @@ it('does not duplicate episodes or overwrite admin unpublished status when re-ru
 
     $this->seed(YoutubePublishedContentSeeder::class);
 
-    expect(Episode::query()->count())->toBe(25);
+    expect(Episode::query()->count())->toBe(53);
 
     $sample->refresh();
     expect($sample->status)->toBe('draft')

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PrintableAdminController;
 use App\Http\Controllers\Admin\PublishController;
 use App\Http\Controllers\Admin\SeriesAdminController;
 use App\Http\Controllers\Admin\StoryAdminController;
+use App\Http\Controllers\Admin\YoutubeChannelAdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['web', 'admin.noindex'])->prefix('admin')->name('admin.')->group(function () {
@@ -32,6 +33,11 @@ Route::middleware(['web', 'admin.noindex'])->prefix('admin')->name('admin.')->gr
             Route::post('episodes/{episode}/publish', [PublishController::class, 'publishEpisode'])->name('episodes.publish');
             Route::post('episodes/{episode}/unpublish', [PublishController::class, 'unpublishEpisode'])->name('episodes.unpublish');
             Route::get('preview/episodes/{episode}', [PreviewController::class, 'episode'])->name('preview.episodes');
+
+            Route::get('youtube', [YoutubeChannelAdminController::class, 'index'])->name('youtube.index');
+            Route::post('youtube/import-url', [YoutubeChannelAdminController::class, 'importUrl'])->name('youtube.import-url');
+            Route::post('youtube/sync-feed', [YoutubeChannelAdminController::class, 'syncFeed'])->name('youtube.sync-feed');
+            Route::post('youtube/fetch-thumbnails', [YoutubeChannelAdminController::class, 'fetchThumbnails'])->name('youtube.fetch-thumbnails');
 
             Route::resource('stories', StoryAdminController::class)->except(['show']);
             Route::post('stories/{story}/publish', [PublishController::class, 'publishStory'])->name('stories.publish');

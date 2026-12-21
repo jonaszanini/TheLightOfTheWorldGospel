@@ -1,11 +1,43 @@
-export default function SectionHeading({ eyebrow, title, description, className = '' }) {
+export default function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  tone = 'light',
+  align = 'left',
+  className = '',
+}) {
+  const isDark = tone === 'dark';
+  const alignClass = align === 'center' ? 'text-center mx-auto items-center' : '';
+
   return (
-    <header className={`space-y-3 ${className}`}>
+    <header className={`flex flex-col space-y-2.5 ${alignClass} ${className}`.trim()}>
       {eyebrow ? (
-        <p className="font-display text-sm font-semibold uppercase tracking-wide text-ochre">{eyebrow}</p>
+        <span
+          className={`inline-block w-fit rounded-full border px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest ${
+            isDark
+              ? 'border-bark bg-amberglow text-bark'
+              : 'border-bark bg-olivelight text-olive'
+          }`}
+        >
+          {eyebrow}
+        </span>
       ) : null}
-      <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">{title}</h2>
-      {description ? <p className="max-w-2xl text-ink/85">{description}</p> : null}
+      <h2
+        className={`font-story text-3xl font-bold leading-tight sm:text-4xl ${
+          isDark ? 'text-parchment' : 'text-bark'
+        }`}
+      >
+        {title}
+      </h2>
+      {description ? (
+        <p
+          className={`max-w-2xl text-base font-semibold leading-relaxed ${
+            isDark ? 'text-dusklight' : 'text-barksoft'
+          }`}
+        >
+          {description}
+        </p>
+      ) : null}
     </header>
   );
 }

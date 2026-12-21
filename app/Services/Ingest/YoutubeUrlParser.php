@@ -12,7 +12,15 @@ class YoutubeUrlParser
 
         $url = trim($url);
 
-        if (preg_match('~(?:youtu\.be/|youtube\.com/watch\?v=|youtube\.com/embed/)([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
+        if (preg_match('/^[A-Za-z0-9_-]{11}$/', $url) === 1) {
+            return $url;
+        }
+
+        if (preg_match('~(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
+            return $matches[1];
+        }
+
+        if (preg_match('~[?&]v=([A-Za-z0-9_-]{6,})~', $url, $matches) === 1) {
             return $matches[1];
         }
 

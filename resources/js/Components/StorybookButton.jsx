@@ -1,26 +1,35 @@
 import { Link } from '@inertiajs/react';
 
 const variants = {
-  gold: 'bg-gold text-ink hover:bg-goldLight',
-  sky: 'bg-sky text-ink hover:bg-aqua',
-  coral: 'bg-coral text-white hover:bg-coralLight',
-  white: 'bg-white text-ink hover:bg-linen',
-  starry: 'bg-starryLight text-cream hover:bg-sky hover:text-ink',
+  amber: 'bg-amberlamp hover:bg-amberdeep text-bark',
+  parchment: 'bg-parchment hover:bg-amberglow text-bark',
+  limestone: 'bg-limestone hover:bg-sanddark text-bark',
+  olive: 'bg-olive hover:bg-[#5B6E4A] text-parchment',
+  dusk: 'bg-dusk hover:bg-duskdeep text-parchment',
+  danger: 'bg-coral hover:bg-coralLight text-parchment',
+  // Harmonized legacy aliases
+  gold: 'bg-amberlamp hover:bg-amberdeep text-bark',
+  sky: 'bg-dusk hover:bg-duskdeep text-parchment',
+  coral: 'bg-coral hover:bg-coralLight text-parchment',
+  white: 'bg-parchment hover:bg-amberglow text-bark',
+  meadow: 'bg-olive hover:bg-[#5B6E4A] text-parchment',
+  starry: 'bg-dusk hover:bg-duskdeep text-parchment',
 };
 
 export default function StorybookButton({
   href,
   external = false,
-  variant = 'gold',
+  variant = 'amber',
   className = '',
   children,
   type = 'button',
   disabled = false,
   ...props
 }) {
-  const classes = `storybook-btn px-5 py-2.5 text-base ${variants[variant] ?? variants.gold} ${className} ${
-    disabled ? 'pointer-events-none opacity-60' : ''
-  }`.trim();
+  const classes =
+    `storybook-btn inline-flex items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-extrabold sm:text-base ${
+      variants[variant] ?? variants.amber
+    } ${disabled ? 'pointer-events-none opacity-60' : ''} ${className}`.trim();
 
   if (href && external) {
     return (

@@ -1,49 +1,115 @@
 import ArtSlot from '@/Components/ArtSlot';
-import StorybookBadge from '@/Components/StorybookBadge';
-import StorybookButton from '@/Components/StorybookButton';
-import StorybookCard from '@/Components/StorybookCard';
+import ExpandablePill from '@/Components/ExpandablePill';
 import { Link } from '@inertiajs/react';
+import { BookOpen, Play } from 'lucide-react';
 
-export default function EpisodeCard({ episode }) {
+export default function EpisodeCard({ episode, onWatch, onRead }) {
   const href = route('episodes.show', episode.slug);
+  const ageLabel = episode.ageRange || 'Ages 3 to 8';
+
+  const handleThumbClick = (event) => {
+    if (onWatch) {
+      event.preventDefault();
+      onWatch(episode);
+    }
+  };
 
   return (
-    <StorybookCard hover className="flex h-full flex-col bg-linen p-4">
-      <Link href={href} className="block overflow-hidden rounded-2xl border-2 border-ink">
-        {episode.thumbnailUrl ? (
-          <img
-            src={episode.thumbnailUrl}
-            alt=""
-            width={480}
-            height={270}
-            loading="lazy"
-            className="aspect-video w-full object-cover"
-          />
-        ) : (
-          <ArtSlot name={`episode-${episode.slug}`} className="aspect-video w-full" />
-        )}
-      </Link>
+    <article className="storybook-card group flex h-full flex-col justify-between rounded-3xl bg-white">
+      <div>
+        <Link
+          href={href}
+          onClick={handleThumbClick}
+          className="relative block aspect-[16/9] w-full overflow-hidden rounded-t-[21px] border-b-2 border-bark bg-limestone focus:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
+          aria-label={`Play ${episode.title}`}
+        >
+          {episode.thumbnailUrl ? (
+            <img
+              src={episode.thumbnailUrl}
+              alt=""
+              width={480}
+              height={270}
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <ArtSlot name={`episode-${episode.slug}`} className="h-full w-full rounded-none border-0" />
+          )}
+          <span className="absolute left-3 top-3 rounded-full border-2 border-bark bg-parchment/95 px-2.5 py-1 text-[11px] font-extrabold text-bark">
+            {ageLabel}
+          </span>
+          {episode.duration ? (
+            <span className="absolute right-3 top-3 rounded-full bg-bark/85 px-2.5 py-1 text-[11px] font-extrabold text-amberglow">
+              {episode.duration}
+            </span>
+          ) : null}
+          <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-bark bg-amberlamp shadow-[0_3px_0_#2B1D14] transition group-hover:bg-amberdeep">
+            <Play className="ml-0.5 h-5 w-5 fill-bark text-bark" aria-hidden="true" />
+          </span>
+        </Link>
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        {episode.bibleReference ? (
-          <StorybookBadge tone="sky">{episode.bibleReference}</StorybookBadge>
-        ) : null}
-        {episode.ageRange ? <StorybookBadge tone="meadow">{episode.ageRange}</StorybookBadge> : null}
+        <div className="space-y-2.5 p-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            {episode.bibleReference ? (
+              <ExpandablePill className="border border-bark bg-amberglow px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-bark">
+                {episode.bibleReference}
+              </ExpandablePill>
+            ) : null}
+            {episode.seriesTitle ? (
+              <span className="shrink-0 text-[11px] font-extrabold text-olive">• {episode.seriesTitle}</span>
+            ) : null}
+          </div>
+          <h3 className="font-story text-xl font-bold leading-snug text-bark">
+            <Link href={href} className="hover:text-dusk">
+              {episode.title}
+            </Link>
+          </h3>
+          {episode.summary ? (
+            <p className="line-clamp-3 text-sm font-semibold leading-relaxed text-barksoft">
+              {episode.summary}
+            </p>
+          ) : null}
+        </div>
       </div>
 
-      <h2 className="mt-3 font-display text-lg font-bold text-ink">
-        <Link href={href} className="hover:underline">
-          {episode.title}
-        </Link>
-      </h2>
-
-      {episode.summary ? <p className="mt-2 line-clamp-3 text-sm font-semibold text-ink/85">{episode.summary}</p> : null}
-
-      <div className="mt-4 flex-grow" />
-
-      <StorybookButton href={href} variant="sky" className="mt-4 w-full text-sm">
-        Watch
-      </StorybookButton>
-    </StorybookCard>
+      <div className="flex items-center gap-2.5 px-5 pb-5 pt-2">
+        {onWatch ? (
+          <button
+            type="button"
+            onClick={() => onWatch(episode)}
+            className="storybook-btn flex-1 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+          >
+            ▶ Watch Calm Story
+          </button>
+        ) : (
+          <Link
+            href={href}
+            className="storybook-btn flex-1 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+          >
+            ▶ Watch Calm Story
+          </Link>
+        )}
+        {onRead ? (
+          <button
+            type="button"
+            onClick={() => onRead(episode)}
+            className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
+            title="Open Read-Along Written Story"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Read</span>
+          </button>
+        ) : (
+          <Link
+            href={href}
+            className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
+            title="Open Story Details"
+          >
+            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span>Details</span>
+          </Link>
+        )}
+      </div>
+    </article>
   );
 }

@@ -19,25 +19,27 @@ export default function HomeHero({ hero }) {
   const sizes = hero.sizes ?? '(max-width: 639px) 100vw, 42vw';
 
   return (
-    <div className="storybook-card overflow-hidden bg-linen">
-      <picture>
-        {squareSrcSet ? (
-          <source media="(min-width: 640px)" type="image/webp" sizes={sizes} srcSet={squareSrcSet} />
-        ) : null}
-        {webpSrcSet ? (
-          <source type="image/webp" sizes={sizes} srcSet={webpSrcSet} />
-        ) : null}
-        <img
-          src={hero.fallback}
-          alt={hero.alt ?? ''}
-          width={hero.width ?? 1600}
-          height={hero.height ?? 1200}
-          loading="eager"
-          fetchPriority="high"
-          decoding="async"
-          className="aspect-[4/3] w-full object-cover object-center sm:aspect-auto sm:min-h-[14rem] sm:max-h-[22rem] lg:max-h-none lg:min-h-[16rem]"
-        />
-      </picture>
+    <div className="storybook-card overflow-hidden rounded-3xl bg-dusk p-3 sm:p-4">
+      <div className="relative overflow-hidden rounded-2xl border-2 border-bark">
+        <picture>
+          {squareSrcSet ? (
+            <source media="(min-width: 640px)" type="image/webp" sizes={sizes} srcSet={squareSrcSet} />
+          ) : null}
+          {webpSrcSet ? (
+            <source type="image/webp" sizes={sizes} srcSet={webpSrcSet} />
+          ) : null}
+          <img
+            src={hero.fallback}
+            alt={hero.alt ?? ''}
+            width={hero.width ?? 1600}
+            height={hero.height ?? 1200}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="aspect-[4/3] w-full object-cover object-center"
+          />
+        </picture>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,8 @@
+import LampLogo from '@/Components/LampLogo';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function AdminLogin() {
   const { data, setData, post, processing, errors } = useForm({
@@ -21,15 +22,23 @@ export default function AdminLogin() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <div className="form-page-bg flex min-h-screen items-center justify-center px-4 py-10">
-        <StorybookCard variant="form" className="w-full max-w-md p-8 pt-10">
-          <h1 className="font-display text-2xl font-bold text-ink">Admin sign in</h1>
-          <p className="mt-2 text-sm font-semibold text-ink/80">For site owners only. No public registration.</p>
+      <div className="paper-texture form-page-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
+        <StorybookCard className="w-full max-w-md overflow-hidden rounded-3xl bg-parchment">
+          {/* Judea Dusk Brand Header */}
+          <div className="flex items-center gap-3.5 border-b-2 border-bark bg-dusk px-6 py-5 text-parchment">
+            <LampLogo className="h-12 w-12" decorative />
+            <div>
+              <h1 className="font-story text-xl font-bold text-parchment">Admin Studio Sign In</h1>
+              <p className="text-xs font-bold text-amberglow">
+                Authorized Site Owners Only • No Public Registration
+              </p>
+            </div>
+          </div>
 
-          <form className="mt-6 space-y-4" onSubmit={submit}>
+          <form className="space-y-5 p-6 sm:p-8" onSubmit={submit}>
             <StorybookField
               id="email"
-              label="Email"
+              label="Admin Email"
               type="email"
               autoComplete="username"
               value={data.email}
@@ -47,20 +56,32 @@ export default function AdminLogin() {
               error={errors.password}
             />
 
-            <label className="flex items-center gap-2 text-sm font-semibold text-ink/80">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-barksoft">
               <input
                 type="checkbox"
+                className="h-4 w-4 rounded border-2 border-bark accent-olive"
                 checked={data.remember}
                 onChange={(event) => setData('remember', event.target.checked)}
               />
-              Remember me
+              Remember this device
             </label>
 
-            <StorybookButton type="submit" disabled={processing} className="w-full bg-gold px-6 py-3 text-ink">
-              Sign in
+            <StorybookButton
+              type="submit"
+              disabled={processing}
+              variant="amber"
+              className="w-full py-3.5 text-base"
+            >
+              Sign in to Admin Studio
             </StorybookButton>
           </form>
         </StorybookCard>
+
+        <p className="mt-6 text-center text-xs font-semibold text-barksoft">
+          <Link href={route('home')} className="text-dusk underline underline-offset-4 hover:text-amberdeep">
+            ← Back to Public Sanctuary
+          </Link>
+        </p>
       </div>
     </>
   );

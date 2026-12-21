@@ -27,11 +27,12 @@ export default function Contact() {
 
   return (
     <SiteLayout>
-      <Head title="" />
+      <Head title="Contact" />
 
-      <FormPageSection className="mx-auto w-full">
-        <StorybookCard variant="form" className="w-full p-8 pt-10 sm:p-10 sm:pt-12">
+      <FormPageSection className="mx-auto max-w-3xl">
+        <StorybookCard variant="form" className="w-full p-7 pt-9 sm:p-10 sm:pt-12">
           <SectionHeading
+            eyebrow="Parent Support Desk"
             title="Contact (adults only)"
             description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
           />
@@ -42,7 +43,7 @@ export default function Contact() {
             </p>
           ) : null}
 
-          <form onSubmit={submit} className="relative mt-8 space-y-6">
+          <form onSubmit={submit} className="relative mt-8 space-y-5">
             <div className="hp-field" aria-hidden="true">
               <label htmlFor="company">Company</label>
               <input
@@ -97,7 +98,7 @@ export default function Contact() {
               required
             />
 
-            <StorybookButton type="submit" variant="gold" disabled={processing} className="w-full sm:w-auto">
+            <StorybookButton type="submit" variant="amber" disabled={processing} className="w-full py-3.5 sm:w-auto sm:px-8">
               Send message
             </StorybookButton>
           </form>

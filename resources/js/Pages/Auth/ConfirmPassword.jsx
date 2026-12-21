@@ -1,56 +1,49 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
+import StorybookButton from '@/Components/StorybookButton';
+import StorybookField from '@/Components/StorybookField';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
 
 export default function ConfirmPassword() {
-    const { data, setData, post, processing, errors, reset } = useForm({
-        password: '',
+  const { data, setData, post, processing, errors, reset } = useForm({
+    password: '',
+  });
+
+  const submit = (event) => {
+    event.preventDefault();
+    post(route('password.confirm'), {
+      onFinish: () => reset('password'),
     });
+  };
 
-    const submit = (e) => {
-        e.preventDefault();
+  return (
+    <GuestLayout>
+      <Head title="Confirm Password">
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
 
-        post(route('password.confirm'), {
-            onFinish: () => reset('password'),
-        });
-    };
+      <h1 className="font-story text-2xl font-bold text-bark">Confirm Password</h1>
+      <p className="mt-2 text-sm font-semibold text-barksoft">
+        This is a secure adult area. Please confirm your password before continuing.
+      </p>
 
-    return (
-        <GuestLayout>
-            <Head title="Confirm Password" />
+      <form onSubmit={submit} className="mt-6 space-y-4">
+        <StorybookField
+          id="password"
+          type="password"
+          name="password"
+          label="Password"
+          autoComplete="current-password"
+          value={data.password}
+          onChange={(event) => setData('password', event.target.value)}
+          error={errors.password}
+        />
 
-            <div className="mb-4 text-sm text-gray-600">
-                This is a secure area of the application. Please confirm your
-                password before continuing.
-            </div>
-
-            <form onSubmit={submit}>
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        autoComplete="current-password"
-                        value={data.password}
-                        className="block w-full"
-                        isFocused={true}
-                        onChange={(e) => setData('password', e.target.value)}
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
-                </div>
-
-                <div className="mt-4 flex items-center justify-end">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Confirm
-                    </PrimaryButton>
-                </div>
-            </form>
-        </GuestLayout>
-    );
+        <div className="flex justify-end">
+          <StorybookButton type="submit" variant="amber" disabled={processing}>
+            Confirm
+          </StorybookButton>
+        </div>
+      </form>
+    </GuestLayout>
+  );
 }

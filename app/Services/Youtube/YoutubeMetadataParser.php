@@ -29,6 +29,10 @@ class YoutubeMetadataParser
             return trim($matches[1]);
         }
 
+        if (preg_match('/Bible reference:\s*(.+?)\s*\(NIrV\)/iu', $description, $matches)) {
+            return trim($matches[1]);
+        }
+
         if (preg_match('/^(.+?)\s+NIrV\b/im', $description, $matches)) {
             return trim($matches[1]);
         }

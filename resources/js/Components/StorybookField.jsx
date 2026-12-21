@@ -69,8 +69,8 @@ export default function StorybookField({
             {...inputProps}
           />
         ))}
-      {hint ? <p className="mt-1 text-xs font-semibold text-ink/70">{hint}</p> : null}
-      <InputError message={error} className="mt-1" />
+      {hint ? <p className="mt-1.5 text-xs font-semibold text-barksoft">{hint}</p> : null}
+      <InputError message={error} className="mt-1.5" />
     </div>
   );
 }

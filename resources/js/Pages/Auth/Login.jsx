@@ -21,7 +21,7 @@ export default function Login({ status, canResetPassword }) {
       footer={
         <p>
           Need an account?{' '}
-          <Link href={route('register')} className="font-bold text-sky underline">
+          <Link href={route('register')} className="font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep">
             Register
           </Link>{' '}
           (adults only)
@@ -32,11 +32,17 @@ export default function Login({ status, canResetPassword }) {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
-        <h1 className="font-display text-2xl font-bold text-ink">Log in</h1>
-        <p className="mt-2 text-sm font-semibold text-ink/80">For parents, guardians, and teachers. This is not a child account.</p>
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-7 pt-9 sm:p-8 sm:pt-10">
+        <h1 className="font-story text-2xl font-bold text-bark sm:text-3xl">Parent Sign In</h1>
+        <p className="mt-2 text-sm font-semibold text-barksoft">
+          For parents, guardians, and teachers. This is not a child account.
+        </p>
 
-        {status ? <p className="mt-4 text-sm font-semibold text-meadow">{status}</p> : null}
+        {status ? (
+          <p className="mt-4 rounded-xl border-2 border-bark bg-olivelight px-3.5 py-2 text-sm font-extrabold text-bark">
+            {status}
+          </p>
+        ) : null}
 
         <form className="mt-6 space-y-4" onSubmit={submit}>
           <StorybookField
@@ -59,24 +65,25 @@ export default function Login({ status, canResetPassword }) {
             error={errors.password}
           />
 
-          <label className="flex items-center gap-2 text-sm font-semibold text-ink/80">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-barksoft">
             <input
               type="checkbox"
+              className="h-4 w-4 rounded border-2 border-bark accent-olive"
               checked={data.remember}
               onChange={(event) => setData('remember', event.target.checked)}
             />
             Remember me
           </label>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
             {canResetPassword ? (
-              <Link href={route('password.request')} className="text-sm font-bold text-sky underline">
+              <Link href={route('password.request')} className="text-sm font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep">
                 Forgot password?
               </Link>
             ) : (
               <span />
             )}
-            <StorybookButton type="submit" disabled={processing} className="bg-gold px-6 py-3 text-ink">
+            <StorybookButton type="submit" disabled={processing} variant="amber" className="px-6 py-3">
               Sign in
             </StorybookButton>
           </div>

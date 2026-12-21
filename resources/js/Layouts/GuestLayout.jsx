@@ -1,18 +1,24 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
+import LampLogo from '@/Components/LampLogo';
 import { Link } from '@inertiajs/react';
 
 export default function GuestLayout({ children }) {
-    return (
-        <div className="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0">
-            <div>
-                <Link href="/">
-                    <ApplicationLogo className="h-20 w-20 fill-current text-gray-500" />
-                </Link>
-            </div>
-
-            <div className="mt-6 w-full overflow-hidden bg-white px-6 py-4 shadow-md sm:max-w-md sm:rounded-lg">
-                {children}
-            </div>
+  return (
+    <div className="paper-texture form-page-bg flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <Link href="/" className="mb-6 inline-flex items-center gap-3">
+        <LampLogo className="h-12 w-12" decorative />
+        <div>
+          <span className="block font-story text-lg font-bold leading-tight text-bark">
+            The Light of the World
+          </span>
+          <span className="block text-xs font-extrabold uppercase tracking-wide text-olive">
+            The Gospel Animated
+          </span>
         </div>
-    );
+      </Link>
+
+      <div className="storybook-form-card w-full max-w-md px-6 py-8 sm:px-8">
+        {children}
+      </div>
+    </div>
+  );
 }

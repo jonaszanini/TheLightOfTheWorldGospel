@@ -8,9 +8,14 @@ export default function StorybookCard({
 }) {
   const hoverClass =
     hover && variant !== 'form'
-      ? 'transition hover:-translate-y-0.5 hover:shadow-[0_9px_0_#2B1D14]'
+      ? 'hover:-translate-y-0.5 hover:shadow-[0_7px_0_#2B1D14]'
       : '';
-  const baseClass = variant === 'form' ? 'storybook-form-card' : 'storybook-card';
+  const baseClass =
+    variant === 'form'
+      ? 'storybook-form-card'
+      : variant === 'soft'
+        ? 'storybook-card-soft rounded-2xl bg-parchment'
+        : 'storybook-card rounded-3xl';
 
   return (
     <Component className={`${baseClass} ${hoverClass} ${className}`.trim()} {...props}>

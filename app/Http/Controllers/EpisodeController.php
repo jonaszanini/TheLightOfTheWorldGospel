@@ -15,16 +15,23 @@ class EpisodeController extends Controller
             'summary' => $episode->summary,
             'videoType' => $episode->video_type,
             'bibleReference' => $episode->bible_reference,
+            'verseText' => $episode->verse_text,
             'ageRange' => $episode->age_range,
+            'youtubeId' => $episode->youtube_id,
+            'durationSeconds' => $episode->duration_seconds,
+            'parentQuestions' => $episode->parent_questions ?? [],
             'thumbnailUrl' => $episode->thumbnailUrl(),
             'publishedAt' => $episode->published_at?->toIso8601String(),
             'seriesTitle' => $episode->series?->title,
+            'storyUrl' => $episode->story && $episode->series
+                ? route('stories.show', ['book' => $episode->series->slug, 'slug' => $episode->story->slug], false)
+                : null,
         ];
 
         $episodes = Episode::query()
             ->published()
             ->longForm()
-            ->with('series')
+            ->with(['series', 'story'])
             ->orderByDesc('published_at')
             ->get()
             ->map($mapEpisode);
@@ -32,8 +39,9 @@ class EpisodeController extends Controller
         $shorts = Episode::query()
             ->published()
             ->where('video_type', 'short')
+            ->with(['series', 'story'])
             ->orderByDesc('published_at')
-            ->limit(12)
+            ->limit(36)
             ->get()
             ->map($mapEpisode);
 

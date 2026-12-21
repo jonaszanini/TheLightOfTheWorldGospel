@@ -7,14 +7,17 @@ import UpdateProfileInformationForm from './Partials/UpdateProfileInformationFor
 
 export default function Edit({ mustVerifyEmail, status }) {
   return (
-    <AuthStorybookLayout>
+    <AuthStorybookLayout wide>
       <Head title="Profile">
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <div className="mx-auto w-full max-w-lg space-y-6">
+      <div className="mx-auto w-full max-w-2xl space-y-6">
         <div className="text-center">
-          <Link href={route('account.show')} className="text-sm font-bold text-sky underline">
+          <Link
+            href={route('account.show')}
+            className="text-sm font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep"
+          >
             ← Back to account
           </Link>
         </div>

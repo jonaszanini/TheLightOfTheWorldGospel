@@ -37,7 +37,7 @@ export default forwardRef(function PasswordInput(
                 onClick={toggle}
                 aria-label={visible ? 'Hide password' : 'Show password'}
                 aria-pressed={visible}
-                className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-ink/70 transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ochre/40 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
+                className="absolute inset-y-0 right-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-r-xl text-barksoft transition-colors hover:text-bark focus:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
             >
                 {visible ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
             </button>

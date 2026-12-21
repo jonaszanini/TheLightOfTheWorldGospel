@@ -1,16 +1,24 @@
 import LampLogo from '@/Components/LampLogo';
 import { Link } from '@inertiajs/react';
 
-export default function ShortCard({ short }) {
+export default function ShortCard({ short, onWatch }) {
   const href = route('episodes.show', short.slug);
+
+  const handleClick = (event) => {
+    if (onWatch) {
+      event.preventDefault();
+      onWatch(short);
+    }
+  };
 
   return (
     <Link
       href={href}
-      className="storybook-card group flex h-full flex-col overflow-hidden rounded-2xl border-2 border-ink bg-cream shadow-[0_3px_0_#2B1D14] transition hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky"
+      onClick={handleClick}
+      className="storybook-card group flex h-full flex-col overflow-hidden rounded-2xl bg-parchment transition hover:-translate-y-0.5 hover:bg-amberglow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
       aria-label={`Watch short: ${short.title}`}
     >
-      <div className="relative aspect-[9/16] w-full overflow-hidden bg-gradient-to-br from-linen via-cream to-goldLight">
+      <div className="relative aspect-[9/16] w-full overflow-hidden border-b-2 border-bark bg-gradient-to-br from-limestone via-parchment to-amberglow">
         {short.thumbnailUrl ? (
           <img
             src={short.thumbnailUrl}
@@ -18,24 +26,30 @@ export default function ShortCard({ short }) {
             width={270}
             height={480}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
-            <span className="rounded-xl border-2 border-ink bg-starry p-2 shadow-[0_2px_0_#2B1D14]">
-              <LampLogo className="h-8 w-8" decorative />
-            </span>
+          <div className="flex h-full w-full items-center justify-center p-4" aria-hidden="true">
+            <LampLogo className="h-14 w-14" decorative />
           </div>
         )}
-        <span className="absolute bottom-2 right-2 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border-2 border-ink bg-sky px-3 text-xs font-bold text-ink shadow-[0_2px_0_#2B1D14]">
-          Watch
+        <span className="absolute left-2.5 top-2.5 rounded-full border border-bark bg-parchment/95 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-bark">
+          #Short
+        </span>
+        <span className="absolute bottom-2.5 right-2.5 inline-flex min-h-10 items-center justify-center rounded-full border-2 border-bark bg-amberlamp px-3 text-xs font-extrabold text-bark shadow-[0_2px_0_#2B1D14]">
+          ▶ Watch
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col gap-0.5 p-2.5 pb-3">
-        <h3 className="font-display text-sm font-bold leading-snug text-ink line-clamp-2">{short.title}</h3>
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        <h3 className="line-clamp-2 font-story text-sm font-bold leading-snug text-bark">{short.title}</h3>
         {short.bibleReference ? (
-          <p className="text-[0.7rem] font-semibold leading-snug text-ink/75 line-clamp-2">{short.bibleReference}</p>
+          <p
+            title={short.bibleReference}
+            className="line-clamp-1 text-[11px] font-extrabold text-olive"
+          >
+            {short.bibleReference}
+          </p>
         ) : null}
       </div>
     </Link>

@@ -1,14 +1,29 @@
-export default function StorybookBadge({ className = '', children, tone = 'gold' }) {
+import ExpandablePill from '@/Components/ExpandablePill';
+
+export default function StorybookBadge({ className = '', children, tone = 'amber', tooltipPosition = 'top' }) {
   const tones = {
-    gold: 'bg-gold text-ink',
-    meadow: 'bg-meadow text-ink',
-    linen: 'bg-linen text-ink',
-    sky: 'bg-sky text-ink',
+    amber: 'bg-amberglow text-bark',
+    gold: 'bg-amberglow text-bark',
+    amberSolid: 'bg-amberlamp text-bark',
+    olive: 'bg-olivelight text-bark',
+    meadow: 'bg-olivelight text-bark',
+    oliveSolid: 'bg-olive text-parchment',
+    limestone: 'bg-limestone text-bark',
+    linen: 'bg-limestone text-bark',
+    dusk: 'bg-dusklight text-bark',
+    sky: 'bg-dusklight text-bark',
+    duskSolid: 'bg-dusk text-parchment',
+    coral: 'bg-coral/15 text-coral border-coral',
   };
 
   return (
-    <span className={`storybook-badge px-3 py-1 text-xs sm:text-sm ${tones[tone] ?? tones.gold} ${className}`}>
+    <ExpandablePill
+      tooltipPosition={tooltipPosition}
+      className={`storybook-badge px-3 py-1 text-[11px] font-extrabold tracking-wide ${
+        tones[tone] ?? tones.amber
+      } ${className}`.trim()}
+    >
       {children}
-    </span>
+    </ExpandablePill>
   );
 }

@@ -2,7 +2,6 @@ import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
-import { formPanelClass } from '@/lib/formControls';
 import { Head, useForm } from '@inertiajs/react';
 
 export default function Gate({ prompt, inputLabel, hint, redirect, alreadyPassed }) {
@@ -22,37 +21,65 @@ export default function Gate({ prompt, inputLabel, hint, redirect, alreadyPassed
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
-        <h1 className="font-display text-2xl font-bold text-ink">For parents and guardians</h1>
-        <p className="mt-2 text-sm font-semibold text-ink/85">
-          Registration, membership, and email signup are for adults only. Please complete this quick check.
-        </p>
+      <StorybookCard className="mx-auto w-full max-w-lg overflow-hidden rounded-3xl bg-parchment">
+        <div className="flex items-center gap-3 border-b-2 border-bark bg-dusk px-6 py-4 text-parchment">
+          <span className="text-2xl" aria-hidden="true">🔐</span>
+          <div>
+            <h1 className="font-story text-xl font-bold text-parchment">
+              For parents and guardians
+            </h1>
+            <p className="text-xs font-bold text-amberglow">
+              COPPA &amp; PIPEDA Child-Safety Verification
+            </p>
+          </div>
+        </div>
 
-        {alreadyPassed ? (
-          <p className="mt-4 rounded-xl border border-meadow/40 bg-meadowLight/35 px-3 py-2 text-sm font-semibold text-ink">
-            You already passed this check recently. You can continue to the page you wanted.
+        <div className="space-y-5 p-6 sm:p-7">
+          <p className="rounded-2xl border-2 border-bark bg-limestone p-4 text-sm font-semibold text-bark">
+            Registration, membership, and email signup are for grown-ups only. Please complete this quick adult check to continue.
           </p>
-        ) : null}
 
-        <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
-          <input type="hidden" name="redirect" value={data.redirect} readOnly />
-          <p className={formPanelClass}>{prompt}</p>
+          {alreadyPassed ? (
+            <p className="rounded-2xl border-2 border-bark bg-olivelight px-4 py-3 text-sm font-extrabold text-bark">
+              ✅ You already passed this check recently. You can continue right away.
+            </p>
+          ) : null}
 
-          <StorybookField
-            id="answer"
-            label={inputLabel}
-            inputMode="numeric"
-            autoComplete="off"
-            value={data.answer}
-            onChange={(event) => setData('answer', event.target.value)}
-            error={errors.answer}
-            hint={hint}
-          />
+          <form className="space-y-4" onSubmit={submit} noValidate>
+            <input type="hidden" name="redirect" value={data.redirect} readOnly />
 
-          <StorybookButton type="submit" disabled={processing} className="w-full bg-sky px-6 py-3 text-white">
-            Continue
-          </StorybookButton>
-        </form>
+            <div className="rounded-2xl border-2 border-bark bg-amberglow p-5 text-center">
+              <span className="block text-xs font-extrabold uppercase tracking-wider text-amberdeep">
+                Adult Verification Challenge
+              </span>
+              <p className="mt-1.5 font-story text-xl font-bold text-bark sm:text-2xl">{prompt}</p>
+            </div>
+
+            <StorybookField
+              id="answer"
+              label={inputLabel}
+              inputMode="numeric"
+              autoComplete="off"
+              value={data.answer}
+              onChange={(event) => setData('answer', event.target.value)}
+              error={errors.answer}
+              hint={hint}
+            />
+
+            <StorybookButton
+              type="submit"
+              disabled={processing}
+              variant="amber"
+              className="w-full py-3.5 text-base"
+            >
+              Continue →
+            </StorybookButton>
+          </form>
+
+          <p className="border-t border-sanddark pt-3 text-[11px] font-semibold leading-relaxed text-barksoft">
+            <strong>Privacy Promise:</strong> Children’s personal data is never collected, tracked, or stored on thelightoftheworldgospel.com. Only verified parents, guardians, and educators may create accounts or authorize subscriptions.
+          </p>
+        </div>
       </StorybookCard>
     </AuthStorybookLayout>
   );

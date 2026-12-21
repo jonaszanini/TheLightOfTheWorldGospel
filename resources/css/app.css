@@ -1,29 +1,67 @@
-@import '@fontsource/fredoka/500.css';
-@import '@fontsource/fredoka/600.css';
-@import '@fontsource/fredoka/700.css';
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/700.css';
 @import '@fontsource/nunito/500.css';
 @import '@fontsource/nunito/600.css';
 @import '@fontsource/nunito/700.css';
 @import '@fontsource/nunito/800.css';
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/fredoka/700.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-parchment: #FAF5EA;
+  --color-limestone: #F2E6D0;
+  --color-sanddark: #E5D3B3;
+  --color-bark: #2B1D14;
+  --color-barksoft: #5A4638;
+  --color-amberlamp: #E09F3E;
+  --color-amberglow: #FFF3D1;
+  --color-amberdeep: #C68324;
+  --color-olive: #6B8058;
+  --color-olivelight: #E6EEDF;
+  --color-dusk: #355570;
+  --color-duskdeep: #243B4F;
+  --color-dusklight: #DCE7F0;
+  --color-clay: #C97E42;
+  --color-danger: #B84A32;
+  --color-danger-light: #D4654C;
+
+  --font-story: 'Fraunces', Georgia, serif;
+  --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  --radius-card: 1.5rem;
+  --radius-control: 0.75rem;
+  --border-width: 2.5px;
+
+  --shadow-card: 0 5px 0 #2B1D14;
+  --shadow-card-soft: 0 4px 0 #2B1D14;
+  --shadow-btn: 0 4px 0 #2B1D14;
+  --shadow-btn-hover: 0 5px 0 #2B1D14;
+  --shadow-btn-active: 0 1px 0 #2B1D14;
+}
+
 @layer base {
   html {
-    font-size: 18px;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-cream text-ink font-sans;
+    background-color: var(--color-parchment);
+    color: var(--color-bark);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display text-ink;
+    font-family: var(--font-story);
+    color: var(--color-bark);
   }
 }
 
@@ -36,49 +74,106 @@
     overflow: hidden;
   }
 
+  /* Subtle parchment paper grain texture */
+  .paper-texture {
+    background-image: radial-gradient(rgba(43, 29, 20, 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  /* Warm 2D Children's Storybook Tactile Cards & Buttons */
   .storybook-card {
-    @apply rounded-2xl border-[3px] border-ink bg-white;
-    box-shadow: 0 6px 0 #2b1d14;
+    background-color: #FFFFFF;
+    border: 2.5px solid var(--color-bark);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .storybook-card-soft {
+    border: 2px solid var(--color-bark);
+    box-shadow: var(--shadow-card-soft);
   }
 
   .storybook-btn {
-    @apply inline-flex items-center justify-center rounded-full border-[2.5px] border-ink font-display font-semibold transition;
-    box-shadow: 0 4px 0 #2b1d14;
+    border: 2.5px solid var(--color-bark);
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
   }
 
-  .storybook-btn:hover {
-    filter: brightness(1.04);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 0 #2b1d14;
+  .storybook-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-btn-hover);
   }
 
-  .storybook-btn:active {
+  .storybook-btn:active:not(:disabled) {
     transform: translateY(3px);
-    box-shadow: 0 1px 0 #2b1d14;
+    box-shadow: var(--shadow-btn-active);
   }
 
   .storybook-btn:focus-visible {
-    @apply outline-none ring-2 ring-sky ring-offset-2 ring-offset-cream;
+    @apply outline-none ring-2 ring-amberlamp ring-offset-2 ring-offset-parchment;
   }
 
   .storybook-badge {
-    @apply inline-flex items-center rounded-full border-2 border-ink font-display font-semibold;
-    box-shadow: 0 2px 0 #2b1d14;
+    @apply inline-flex items-center rounded-full border-2 border-bark font-extrabold;
+    box-shadow: 0 2px 0 var(--color-bark);
   }
 
+  /* Gentle, calm lamp breathing glow (low-stimulation 5.5s slow cycle) */
+  @keyframes gentleGlow {
+    0%, 100% {
+      opacity: 0.78;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+
+  .lamp-halo {
+    animation: gentleGlow 5.5s ease-in-out infinite;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lamp-halo {
+      animation: none;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Custom warm scrollbar for Quick Moments strip and modals */
+  .calm-scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+
+  .calm-scroll::-webkit-scrollbar-track {
+    background: var(--color-limestone);
+    border-radius: 9999px;
+  }
+
+  .calm-scroll::-webkit-scrollbar-thumb {
+    background: #C8B496;
+    border-radius: 9999px;
+  }
+
+  /* Harmonized dusk hero gradient for bedtime / audio banners */
   .hero-sky-bg {
-    background: radial-gradient(circle at 72% 32%, #435b8c 0%, #24375e 58%, #1b2a4a 100%);
+    background: linear-gradient(180deg, #243B4F 0%, #355570 68%, #476A87 100%);
   }
 
+  /* Warm parchment gradient for auth, contact, and gate pages */
   .form-page-bg {
-    background: linear-gradient(165deg, #fffdf6 0%, #fff7e2 45%, rgba(46, 181, 229, 0.14) 100%);
+    background: linear-gradient(165deg, #FAF5EA 0%, #F2E6D0 60%, #E5D3B3 100%);
   }
 
   .storybook-form-card {
-    @apply relative overflow-hidden rounded-2xl border border-ink/15 bg-linen/40;
-    box-shadow:
-      0 1px 0 rgba(46, 181, 229, 0.12),
-      0 12px 28px rgba(43, 29, 20, 0.08);
+    @apply relative overflow-hidden rounded-3xl border-[2.5px] border-bark bg-white;
+    box-shadow: var(--shadow-card);
   }
 
   .storybook-form-card::before {
@@ -86,48 +181,68 @@
     @apply pointer-events-none absolute inset-x-0 top-0 h-1.5;
     background: linear-gradient(
       90deg,
-      rgba(46, 181, 229, 0.55) 0%,
-      rgba(108, 194, 74, 0.45) 48%,
-      rgba(245, 158, 45, 0.55) 100%
+      #355570 0%,
+      #6B8058 50%,
+      #E09F3E 100%
     );
   }
 
   .storybook-form-label {
-    @apply block font-display text-sm font-semibold text-ink;
+    @apply block text-xs font-extrabold uppercase tracking-wider text-barksoft;
   }
 
   .storybook-control {
-    @apply mt-1 w-full rounded-xl border border-ink/25 bg-[#FFF9EE] px-4 py-2.5 font-semibold text-ink shadow-none;
+    @apply mt-1.5 w-full rounded-xl border-2 border-bark bg-white px-4 py-2.5 text-sm font-bold text-bark shadow-none transition;
   }
 
   .storybook-control::placeholder {
-    color: rgb(43 29 20 / 0.45);
+    color: rgb(90 70 56 / 0.55);
   }
 
   .storybook-control:focus {
-    @apply border-ochre outline-none ring-2 ring-ochre/40 ring-offset-2 ring-offset-cream;
+    @apply border-bark outline-none ring-2 ring-amberlamp ring-offset-1 ring-offset-parchment;
   }
 
   .storybook-control:disabled {
-    @apply cursor-not-allowed opacity-60;
+    @apply cursor-not-allowed opacity-60 bg-limestone/60;
   }
 
   textarea.storybook-control {
-    @apply min-h-[9rem] resize-y leading-relaxed;
+    @apply min-h-[8rem] resize-y leading-relaxed;
   }
 
   select.storybook-control {
     @apply appearance-none bg-no-repeat pr-10;
     background-position: right 0.75rem center;
     background-size: 1rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232B1D14' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19 9-7 7-7-7'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232B1D14' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19 9-7 7-7-7'/%3E%3C/svg%3E");
   }
 
   .storybook-form-panel {
-    @apply flex gap-3 rounded-xl border border-ink/15 bg-linen/70 px-3 py-3 text-sm font-semibold text-ink;
+    @apply flex gap-3 rounded-2xl border-2 border-bark bg-limestone px-4 py-3 text-sm font-bold text-bark;
   }
 
   .storybook-form-status-success {
-    @apply rounded-xl border border-meadow/50 bg-meadowLight/35 px-4 py-3 text-sm font-semibold text-ink;
+    @apply rounded-2xl border-2 border-bark bg-olivelight px-4 py-3 text-sm font-extrabold text-bark;
+  }
+
+  /* Admin studio warm input & table helpers */
+  .admin-control {
+    @apply mt-1.5 w-full rounded-xl border-2 border-bark bg-parchment/50 px-3.5 py-2.5 text-sm font-bold text-bark transition;
+  }
+
+  .admin-control:focus {
+    @apply bg-white border-bark outline-none ring-2 ring-amberlamp;
+  }
+
+  select.admin-control {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-position: right 0.75rem center;
+    background-size: 1rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%232B1D14' stroke-width='2.5'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m19 9-7 7-7-7'/%3E%3C/svg%3E");
+  }
+
+  .admin-label {
+    @apply block text-xs font-extrabold uppercase tracking-wider text-barksoft;
   }
 }

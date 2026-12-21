@@ -26,14 +26,38 @@ export default function MembersBedtime({
       </Head>
 
       <SectionHeading
-        eyebrow="Members"
+        eyebrow="Members Audio Sanctuary"
         title="Bedtime & morning audio"
-        description="Calm guided meditations for winding down and waking up. Keep a parent nearby."
+        description="Calm guided meditations for winding down and waking up peacefully. Keep a grown-up nearby."
       />
 
       {canStream ? (
         <>
-          <PlaylistTabs section={section} onSectionChange={setSection} />
+          <div
+            className="mt-6 inline-flex flex-wrap gap-2 rounded-2xl border-2 border-bark bg-limestone p-1.5 shadow-[0_3px_0_#2B1D14]"
+            role="tablist"
+            aria-label="Audio playlists"
+          >
+            {[
+              { id: 'bedtime', label: '🌙 Bedtime' },
+              { id: 'morning', label: '☀️ Morning' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={section === tab.id}
+                onClick={() => setSection(tab.id)}
+                className={`min-h-11 rounded-xl px-5 py-2 text-sm font-extrabold transition ${
+                  section === tab.id
+                    ? 'border-2 border-bark bg-amberlamp text-bark'
+                    : 'text-barksoft hover:text-bark'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
           <BedtimeAudioPlayer
             key={section}
@@ -48,48 +72,20 @@ export default function MembersBedtime({
           />
         </>
       ) : (
-        <StorybookCard className="mt-8 bg-linen p-8 text-center">
-          <p className="font-display text-xl font-bold text-ink">Member audio is included with membership</p>
-          <p className="mt-3 text-sm font-semibold text-ink/85">
+        <StorybookCard className="mt-8 bg-limestone p-8 text-center">
+          <p className="font-story text-2xl font-bold text-bark">
+            Member audio is included with membership
+          </p>
+          <p className="mx-auto mt-3 max-w-lg text-sm font-semibold text-barksoft">
             {subscriptionsLive
               ? 'Start a membership to unlock bedtime and morning playlists.'
               : 'Membership opens soon. Join the waitlist and we will email you when checkout is ready.'}
           </p>
-          <StorybookButton href={route('join.show')} variant="gold" className="mt-6 min-h-11">
-            {subscriptionsLive ? 'View membership' : 'Join the waitlist'}
+          <StorybookButton href={route('join.show')} variant="amber" className="mt-6 min-h-11">
+            {subscriptionsLive ? 'View membership (CAD$)' : 'Join the waitlist'}
           </StorybookButton>
         </StorybookCard>
       )}
     </SiteLayout>
-  );
-}
-
-function PlaylistTabs({ section, onSectionChange }) {
-  const tabs = [
-    { id: 'bedtime', label: 'Bedtime' },
-    { id: 'morning', label: 'Morning' },
-  ];
-
-  return (
-    <div
-      className="mt-6 flex flex-wrap gap-2"
-      role="tablist"
-      aria-label="Audio playlists"
-    >
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={section === tab.id}
-          className={`storybook-btn min-h-11 px-5 py-2 font-display text-sm font-semibold ${
-            section === tab.id ? 'bg-sky text-ink' : 'bg-linen text-ink'
-          }`}
-          onClick={() => onSectionChange(tab.id)}
-        >
-          {tab.label}
-        </button>
-      ))}
-    </div>
   );
 }

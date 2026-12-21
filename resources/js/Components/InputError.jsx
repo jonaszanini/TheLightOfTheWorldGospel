@@ -2,7 +2,7 @@ export default function InputError({ message, className = '', ...props }) {
     return message ? (
         <p
             {...props}
-            className={`text-sm font-semibold text-coral ${className}`.trim()}
+            className={`text-xs font-extrabold text-coral ${className}`.trim()}
         >
             {message}
         </p>

@@ -22,8 +22,8 @@ export default function ResetPassword({ token, email }) {
       <Head title="Choose a new password">
         <meta name="robots" content="noindex, nofollow" />
       </Head>
-      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
-        <h1 className="font-display text-2xl font-bold text-ink">Choose a new password</h1>
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-7 pt-9 sm:p-8 sm:pt-10">
+        <h1 className="font-story text-2xl font-bold text-bark">Choose a new password</h1>
         <form className="mt-6 space-y-4" onSubmit={submit}>
           <StorybookField
             id="email"
@@ -51,7 +51,7 @@ export default function ResetPassword({ token, email }) {
             onChange={(event) => setData('password_confirmation', event.target.value)}
             error={errors.password_confirmation}
           />
-          <StorybookButton type="submit" disabled={processing} className="w-full bg-gold px-6 py-3 text-ink">
+          <StorybookButton type="submit" disabled={processing} variant="amber" className="w-full py-3">
             Save password
           </StorybookButton>
         </form>

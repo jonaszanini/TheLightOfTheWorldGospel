@@ -1,8 +1,9 @@
+import InputError from '@/Components/InputError';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
-import { formControlClass, formPanelClass } from '@/lib/formControls';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
+import { formControlClass, formLabelClass, formPanelClass } from '@/lib/formControls';
 import { Head, Link, useForm } from '@inertiajs/react';
 
 export default function Register() {
@@ -27,7 +28,7 @@ export default function Register() {
       footer={
         <p>
           Already registered?{' '}
-          <Link href={route('login')} className="font-bold text-sky underline">
+          <Link href={route('login')} className="font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep">
             Log in
           </Link>
         </p>
@@ -37,9 +38,11 @@ export default function Register() {
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-8 pt-10">
-        <h1 className="font-display text-2xl font-bold text-ink">Create your adult account</h1>
-        <p className="mt-2 text-sm font-semibold text-ink/80">
+      <StorybookCard variant="form" className="mx-auto w-full max-w-md p-7 pt-9 sm:p-8 sm:pt-10">
+        <h1 className="font-story text-2xl font-bold text-bark sm:text-3xl">
+          Create your adult account
+        </h1>
+        <p className="mt-2 text-sm font-semibold text-barksoft">
           For parents, guardians, and teachers in the US and Canada. We never collect information about a child here.
         </p>
 
@@ -64,7 +67,7 @@ export default function Register() {
           />
 
           <div>
-            <label htmlFor="country" className="block font-display text-sm font-semibold text-ink">
+            <label htmlFor="country" className={formLabelClass}>
               Country
             </label>
             <select
@@ -73,8 +76,8 @@ export default function Register() {
               value={data.country}
               onChange={(event) => setData('country', event.target.value)}
             >
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
+              <option value="CA">🇨🇦 Canada (CAD$)</option>
+              <option value="US">🇺🇸 United States</option>
             </select>
           </div>
 
@@ -98,20 +101,20 @@ export default function Register() {
             error={errors.password_confirmation}
           />
 
-          <label className={formPanelClass}>
+          <label className={`${formPanelClass} cursor-pointer`}>
             <input
               type="checkbox"
-              className="mt-1"
+              className="mt-1 h-4 w-4 rounded border-2 border-bark accent-olive"
               checked={data.adult_acknowledgement}
               onChange={(event) => setData('adult_acknowledgement', event.target.checked)}
             />
-            <span>I am 18 or older and I am creating this account for myself as an adult.</span>
+            <span className="text-xs font-semibold sm:text-sm">
+              I am 18 or older and I am creating this account for myself as an adult.
+            </span>
           </label>
-          {errors.adult_acknowledgement ? (
-            <p className="text-sm font-semibold text-coral">{errors.adult_acknowledgement}</p>
-          ) : null}
+          <InputError message={errors.adult_acknowledgement} />
 
-          <StorybookButton type="submit" disabled={processing} className="w-full bg-gold px-6 py-3 text-ink">
+          <StorybookButton type="submit" disabled={processing} variant="amber" className="w-full py-3.5 text-base">
             Create account
           </StorybookButton>
         </form>

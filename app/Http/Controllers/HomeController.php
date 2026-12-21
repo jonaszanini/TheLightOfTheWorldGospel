@@ -10,11 +10,22 @@ class HomeController extends Controller
 {
     public function __invoke(JsonLdBuilder $jsonLdBuilder, SeasonalHomeHero $seasonalHomeHero)
     {
-        $latestEpisodes = Episode::query()
+        $allEpisodes = Episode::query()
             ->published()
             ->longForm()
+            ->with(['series', 'story'])
             ->orderByDesc('published_at')
-            ->limit(3)
+            ->get()
+            ->map(fn (Episode $episode) => $this->episodeCard($episode));
+
+        $latestEpisodes = $allEpisodes->take(3)->values();
+
+        $shorts = Episode::query()
+            ->published()
+            ->where('video_type', 'short')
+            ->with(['series', 'story'])
+            ->orderByDesc('published_at')
+            ->limit(8)
             ->get()
             ->map(fn (Episode $episode) => $this->episodeCard($episode));
 
@@ -25,6 +36,8 @@ class HomeController extends Controller
         return $this->renderInertiaWithSeo('Home', [
             'youtubeChannelUrl' => (string) config('site.youtube_channel_url'),
             'latestEpisodes' => $latestEpisodes,
+            'episodes' => $allEpisodes,
+            'shorts' => $shorts,
             'hero' => $hero,
         ], [
             'title' => 'The Light of the World, The Gospel Animated | Calm Bible Stories for Kids',
@@ -49,13 +62,24 @@ class HomeController extends Controller
      */
     private function episodeCard(Episode $episode): array
     {
+        $storyUrl = $episode->story && $episode->series
+            ? route('stories.show', ['book' => $episode->series->slug, 'slug' => $episode->story->slug], false)
+            : null;
+
         return [
             'slug' => $episode->slug,
             'title' => $episode->title,
             'summary' => $episode->summary,
             'bibleReference' => $episode->bible_reference,
+            'verseText' => $episode->verse_text,
             'ageRange' => $episode->age_range,
+            'youtubeId' => $episode->youtube_id,
+            'durationSeconds' => $episode->duration_seconds,
+            'parentQuestions' => $episode->parent_questions ?? [],
             'thumbnailUrl' => $episode->thumbnailUrl(),
+            'videoType' => $episode->video_type,
+            'seriesTitle' => $episode->series?->title,
+            'storyUrl' => $storyUrl,
         ];
     }
 }
