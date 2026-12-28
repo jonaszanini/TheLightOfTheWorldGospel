@@ -1,0 +1,237 @@
+export const STICKER_BOOK_KEY = 'lotw_sticker_book';
+
+export const STICKER_CATALOG = [
+  {
+    id: 'good-shepherd',
+    title: 'The Good Shepherd',
+    subtitle: 'Luke 15:4–6 • Adventure',
+    description: 'Guided the lost little sheep safely home across the hills.',
+    icon: 'sheep',
+    accent: 'amber',
+  },
+  {
+    id: 'hidden-objects',
+    title: 'Gentle Explorer',
+    subtitle: 'Hidden Objects • Discovery',
+    description: 'Spotted quiet storybook treasures hidden in our printable packs.',
+    icon: 'search',
+    accent: 'olive',
+  },
+  {
+    id: 'coloring-studio',
+    title: 'Coloring Artist',
+    subtitle: 'Coloring Studio • Calm Art',
+    description: 'Created peaceful Bible artwork with family and friends.',
+    icon: 'palette',
+    accent: 'dusk',
+  },
+  {
+    id: 'bible-quiz',
+    title: 'Scripture Listener',
+    subtitle: 'Family Quiz • Luke 1',
+    description: 'Listened closely to the clues in our gentle Bible guessing game.',
+    icon: 'tablet',
+    accent: 'amber',
+  },
+];
+
+const CATALOG_BY_ID = Object.fromEntries(
+  STICKER_CATALOG.map((item) => [item.id, item]),
+);
+
+function createEmptyBook() {
+  return {
+    unlocked: [],
+    stickers: {},
+  };
+}
+
+function normalizeLevels(rawLevels) {
+  if (!Array.isArray(rawLevels)) {
+    return [];
+  }
+
+  return Array.from(
+    new Set(
+      rawLevels
+        .map((level) => Number(level))
+        .filter((level) => Number.isFinite(level) && level > 0),
+    ),
+  ).sort((a, b) => a - b);
+}
+
+function normalizeBook(parsed) {
+  if (!parsed) {
+    return createEmptyBook();
+  }
+
+  const unlockedSet = new Set();
+  const stickers = {};
+
+  if (Array.isArray(parsed)) {
+    for (const entry of parsed) {
+      if (typeof entry === 'string' && entry.trim() !== '') {
+        const id = entry.trim();
+        const catalog = CATALOG_BY_ID[id];
+        unlockedSet.add(id);
+        stickers[id] = {
+          id,
+          title: catalog?.title ?? id,
+          unlockedAt: null,
+          levelsCompleted: [],
+        };
+      } else if (entry && typeof entry === 'object' && typeof entry.id === 'string' && entry.id.trim() !== '') {
+        const id = entry.id.trim();
+        const catalog = CATALOG_BY_ID[id];
+        unlockedSet.add(id);
+        stickers[id] = {
+          id,
+          title: typeof entry.title === 'string' && entry.title.trim() !== '' ? entry.title : catalog?.title ?? id,
+          unlockedAt: typeof entry.unlockedAt === 'string' ? entry.unlockedAt : null,
+          levelsCompleted: normalizeLevels(entry.levelsCompleted),
+        };
+      }
+    }
+
+    return {
+      unlocked: Array.from(unlockedSet),
+      stickers,
+    };
+  }
+
+  if (typeof parsed === 'object') {
+    const rawStickers = parsed.stickers && typeof parsed.stickers === 'object' && !Array.isArray(parsed.stickers)
+      ? parsed.stickers
+      : {};
+
+    for (const [key, value] of Object.entries(rawStickers)) {
+      const id = typeof value?.id === 'string' && value.id.trim() !== '' ? value.id.trim() : key;
+      if (!id) {
+        continue;
+      }
+      const catalog = CATALOG_BY_ID[id];
+      unlockedSet.add(id);
+      stickers[id] = {
+        id,
+        title: typeof value?.title === 'string' && value.title.trim() !== '' ? value.title : catalog?.title ?? id,
+        unlockedAt: typeof value?.unlockedAt === 'string' ? value.unlockedAt : null,
+        levelsCompleted: normalizeLevels(value?.levelsCompleted),
+      };
+    }
+
+    if (Array.isArray(parsed.unlocked)) {
+      for (const rawId of parsed.unlocked) {
+        if (typeof rawId !== 'string' || rawId.trim() === '') {
+          continue;
+        }
+        const id = rawId.trim();
+        unlockedSet.add(id);
+        if (!stickers[id]) {
+          const catalog = CATALOG_BY_ID[id];
+          stickers[id] = {
+            id,
+            title: catalog?.title ?? id,
+            unlockedAt: null,
+            levelsCompleted: [],
+          };
+        }
+      }
+    }
+
+    return {
+      unlocked: Array.from(unlockedSet),
+      stickers,
+    };
+  }
+
+  return createEmptyBook();
+}
+
+/**
+ * Safely reads the canonical sticker book object from localStorage.
+ *
+ * @returns {{ unlocked: string[], stickers: Record<string, { id: string, title: string, unlockedAt: string | null, levelsCompleted: number[] }> }}
+ */
+export function readStickerBook() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return createEmptyBook();
+  }
+
+  try {
+    const raw = window.localStorage.getItem(STICKER_BOOK_KEY);
+    if (!raw || raw.trim() === '') {
+      return createEmptyBook();
+    }
+    return normalizeBook(JSON.parse(raw));
+  } catch {
+    return createEmptyBook();
+  }
+}
+
+/**
+ * Unlocks a sticker in localStorage using the canonical schema and returns the updated book.
+ *
+ * @param {string} id
+ * @param {{ title?: string, levelId?: number, levelsCompleted?: number[] }} [meta]
+ */
+export function unlockSticker(id, meta = {}) {
+  const book = readStickerBook();
+  if (typeof id !== 'string' || id.trim() === '') {
+    return book;
+  }
+
+  const cleanId = id.trim();
+  const catalog = CATALOG_BY_ID[cleanId];
+  const existing = book.stickers[cleanId];
+  const incomingLevels = [];
+
+  if (Array.isArray(meta.levelsCompleted)) {
+    incomingLevels.push(...meta.levelsCompleted);
+  }
+  if (meta.levelId !== undefined && meta.levelId !== null) {
+    incomingLevels.push(meta.levelId);
+  }
+
+  const levelsCompleted = normalizeLevels([
+    ...(existing?.levelsCompleted ?? []),
+    ...incomingLevels,
+  ]);
+
+  if (!book.unlocked.includes(cleanId)) {
+    book.unlocked.push(cleanId);
+  }
+
+  book.stickers[cleanId] = {
+    id: cleanId,
+    title: typeof meta.title === 'string' && meta.title.trim() !== ''
+      ? meta.title
+      : existing?.title ?? catalog?.title ?? cleanId,
+    unlockedAt: existing?.unlockedAt ?? new Date().toISOString(),
+    levelsCompleted,
+  };
+
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem(STICKER_BOOK_KEY, JSON.stringify(book));
+    } catch {
+      // Ignore quota or private-browsing storage errors.
+    }
+  }
+
+  return book;
+}
+
+/**
+ * Checks whether a sticker id is currently unlocked in localStorage.
+ *
+ * @param {string} id
+ * @returns {boolean}
+ */
+export function isStickerUnlocked(id) {
+  if (typeof id !== 'string' || id.trim() === '') {
+    return false;
+  }
+
+  const book = readStickerBook();
+  return book.unlocked.includes(id.trim());
+}

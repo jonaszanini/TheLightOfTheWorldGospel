@@ -14,6 +14,7 @@ use App\Http\Controllers\LegalController;
 use App\Http\Controllers\MembersBedtimeController;
 use App\Http\Controllers\MembersController;
 use App\Http\Controllers\ParentGateController;
+use App\Http\Controllers\PlayController;
 use App\Http\Controllers\PrintableController;
 use App\Http\Controllers\PrintableDownloadController;
 use App\Http\Controllers\PrintableFileStreamController;
@@ -42,6 +43,10 @@ Route::get('/episodes/{slug}', [EpisodeController::class, 'show'])->name('episod
 
 Route::get('/stories/{book}', [StoryController::class, 'index'])->name('stories.index');
 Route::get('/stories/{book}/{slug}', [StoryController::class, 'show'])->name('stories.show');
+
+Route::redirect('/play/good_shepherd', '/play/good-shepherd');
+Route::get('/play', [PlayController::class, 'index'])->name('play.index');
+Route::get('/play/good-shepherd', [PlayController::class, 'goodShepherd'])->name('play.good-shepherd');
 
 Route::get('/printables', [PrintableController::class, 'index'])->name('printables.index');
 Route::get('/printables/{slug}', [PrintableController::class, 'show'])->name('printables.show');

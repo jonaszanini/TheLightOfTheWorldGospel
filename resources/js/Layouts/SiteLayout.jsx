@@ -90,38 +90,41 @@ export default function SiteLayout({ children, fullBleed = false }) {
             </div>
           </Link>
 
-          <nav aria-label="Main Navigation" className="hidden items-center gap-5 text-sm font-bold text-bark lg:flex">
-            <Link href={route('episodes.index')} className="py-1 transition-colors hover:text-amberdeep">
+          <nav aria-label="Main Navigation" className="hidden items-center gap-3.5 text-xs font-bold text-bark lg:flex xl:gap-5 xl:text-sm">
+            <Link href={route('episodes.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
               Episodes
             </Link>
-            <Link href={`${route('home')}#interactive-quiz`} className="py-1 transition-colors hover:text-amberdeep">
+            <Link href={route('play.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
+              Play &amp; Learn
+            </Link>
+            <Link href={`${route('home')}#interactive-quiz`} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
               Interactive Quiz
             </Link>
-            <Link href={route('printables.index')} className="py-1 transition-colors hover:text-amberdeep">
+            <Link href={route('printables.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
               Printables &amp; Books
             </Link>
-            <Link href={route('bedtime-audio.show')} className="py-1 transition-colors hover:text-amberdeep">
+            <Link href={route('bedtime-audio.show')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
               Bedtime Audio
             </Link>
-            <Link href={route('join.show')} className="py-1 transition-colors hover:text-amberdeep">
+            <Link href={route('join.show')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
               For Parents &amp; Pricing
             </Link>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             {user ? (
               <>
                 {user.isAdmin ? (
                   <Link
                     href={route('admin.dashboard')}
-                    className="storybook-btn hidden rounded-xl bg-dusk px-3.5 py-2 text-xs font-extrabold text-parchment hover:bg-duskdeep sm:inline-flex"
+                    className="storybook-btn hidden whitespace-nowrap rounded-xl bg-dusk px-3.5 py-2 text-xs font-extrabold text-parchment hover:bg-duskdeep sm:inline-flex"
                   >
                     Admin Studio
                   </Link>
                 ) : null}
                 <Link
                   href={route('account.show')}
-                  className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-amberlamp px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+                  className="storybook-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
                 >
                   <span>Family Account</span>
                 </Link>
@@ -136,7 +139,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
                       'Sign in to manage your family profile, download weekly calm packs, or explore membership plans in CAD$.',
                   })
                 }
-                className="storybook-btn inline-flex items-center gap-2 rounded-xl bg-amberlamp px-3.5 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:px-4 sm:text-sm"
+                className="storybook-btn inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-amberlamp px-3.5 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:px-4 sm:text-sm"
               >
                 <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="hidden sm:inline">Parent Login / Subscribe</span>
@@ -170,6 +173,13 @@ export default function SiteLayout({ children, fullBleed = false }) {
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
               🎬 Calm Episodes
+            </Link>
+            <Link
+              href={route('play.index')}
+              onClick={closeMobile}
+              className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
+            >
+              🐑 Play &amp; Learn
             </Link>
             <Link
               href={`${route('home')}#interactive-quiz`}
@@ -260,6 +270,11 @@ export default function SiteLayout({ children, fullBleed = false }) {
                 <li>
                   <Link href={route('episodes.index')} className="transition hover:text-amberlamp">
                     Calm Episodes Theater
+                  </Link>
+                </li>
+                <li>
+                  <Link href={route('play.index')} className="transition hover:text-amberlamp">
+                    Play &amp; Learn
                   </Link>
                 </li>
                 <li>
