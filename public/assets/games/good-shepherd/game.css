@@ -1004,8 +1004,108 @@ body.gs-game-active {
 
 /* 20-Level Chapter Selector Modal */
 .gs-overlay-levels {
-  z-index: 40;
+  z-index: 60;
   padding: 14px;
+}
+
+.gs-overlay-pause {
+  z-index: 65;
+}
+
+.gs-overlay-guide {
+  z-index: 70;
+}
+
+.gs-btn-guide {
+  background: var(--gs-dusk-light);
+  padding: 0 11px;
+}
+
+.gs-btn-pause[aria-pressed='true'] {
+  background: var(--gs-amber-glow);
+}
+
+.gs-card-compact {
+  width: min(100%, 420px);
+}
+
+.gs-modal-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gs-modal-actions-stack .gs-btn {
+  width: 100%;
+}
+
+.gs-card-guide {
+  width: min(100%, 600px);
+  text-align: left;
+}
+
+.gs-card-guide .gs-card-eyebrow,
+.gs-card-guide .gs-card-title,
+.gs-card-guide .gs-modal-actions {
+  text-align: center;
+  justify-content: center;
+}
+
+.gs-card-guide .gs-card-eyebrow {
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.gs-guide-section {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--gs-bark);
+  background: #ffffff;
+}
+
+.gs-guide-heading {
+  margin: 0 0 6px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gs-bark);
+}
+
+.gs-guide-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--gs-bark-soft);
+}
+
+.gs-guide-grid {
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+.gs-guide-grid .gs-control-badge {
+  padding: 8px;
+  gap: 4px;
+}
+
+.gs-guide-label {
+  display: inline;
+}
+
+@media (max-width: 1100px) {
+  .gs-guide-label {
+    display: none;
+  }
+
+  .gs-btn-guide {
+    width: 40px;
+    min-width: 40px;
+    padding: 0;
+  }
 }
 
 .gs-levels-modal {
@@ -1281,12 +1381,13 @@ body.gs-game-active {
 
   .gs-hud-left {
     order: 1;
+    gap: 4px;
   }
 
   .gs-hud-right {
     order: 2;
     margin-left: auto;
-    gap: 4px;
+    gap: 3px;
   }
 
   .gs-hud-center {
@@ -1310,9 +1411,11 @@ body.gs-game-active {
   }
 
   .gs-btn-back {
-    min-height: 38px;
-    height: 38px;
-    padding: 0 8px;
+    min-width: 34px;
+    width: 34px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
     font-size: 12px;
   }
 
@@ -1325,22 +1428,29 @@ body.gs-game-active {
   }
 
   .gs-level-picker-btn {
-    padding: 0 8px;
-    font-size: 11.5px;
-    height: 30px;
+    padding: 0 5px;
+    font-size: 10.5px;
+    height: 28px;
+    white-space: nowrap;
   }
 
   .gs-btn-step {
-    width: 22px;
-    height: 30px;
+    width: 19px;
+    height: 28px;
   }
 
   .gs-btn-flute,
+  .gs-btn-guide,
   .gs-btn-icon {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    min-height: 36px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 0;
+  }
+
+  .gs-guide-label {
+    display: none;
   }
 
   .gs-btn-touch-toggle {

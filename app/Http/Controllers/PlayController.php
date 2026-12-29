@@ -23,4 +23,13 @@ class PlayController extends Controller
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/good-shepherd',
         ]);
     }
+
+    public function boatOfPeace(): Response
+    {
+        return $this->renderInertiaWithSeo('Play/BoatOfPeace', [], [
+            'title' => 'The Boat of Peace | '.config('app.name'),
+            'description' => 'A calm, low-stimulation 2D Bible sailing game inspired by Mark 4:39 (NIrV). Sail across the Sea of Galilee, gather golden stars, and speak peace to the waves.',
+            'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/boat-of-peace',
+        ]);
+    }
 }

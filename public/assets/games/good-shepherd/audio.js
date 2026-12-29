@@ -32,6 +32,8 @@ export class GoodShepherdAudio {
     this._muted = readStoredMute();
     this._ctx = null;
     this._soundOverrides = { ...(options.soundOverrides || {}) };
+    this._narrationAudio = null;
+    this._narrationUrl = options.narrationUrl || '/assets/games/good-shepherd/intro.mp3';
     this._activeBuffers = [];
     this._destroyed = false;
   }
@@ -92,6 +94,19 @@ export class GoodShepherdAudio {
     }
   }
 
+  stopNarration() {
+    if (this._narrationAudio) {
+      try {
+        this._narrationAudio.pause();
+        this._narrationAudio.currentTime = 0;
+      } catch {
+        // Ignore media teardown errors.
+      }
+      this._narrationAudio = null;
+    }
+    this._cancelSpeech();
+  }
+
   unlock() {
     this._ensureContext();
   }
@@ -104,7 +119,7 @@ export class GoodShepherdAudio {
     this._muted = Boolean(muted);
     writeStoredMute(this._muted);
     if (this._muted) {
-      this._cancelSpeech();
+      this.stopNarration();
     }
     return this._muted;
   }
@@ -621,13 +636,10 @@ export class GoodShepherdAudio {
   }
 
   /**
-   * Gentle speechSynthesis narration (respects mute, rate ~0.92).
-   * Falls back softly to playFluteCall() when speechSynthesis is unavailable.
+   * Plays the recorded welcome narration audio (intro.mp3) with gentle volume.
+   * Falls back to speechSynthesis (or playFluteCall) if Audio is unavailable or playback fails.
    */
-  playWelcomeNarration(text) {
-    if (this._muted || this._destroyed) {
-      return;
-    }
+  _speakWelcomeFallback(text) {
     const cleanText = typeof text === 'string' ? text.trim() : '';
     if (
       !cleanText ||
@@ -659,9 +671,55 @@ export class GoodShepherdAudio {
     }
   }
 
+  playWelcomeNarration(text) {
+    if (this._muted || this._destroyed) {
+      return;
+    }
+
+    this.stopNarration();
+
+    if (this._narrationUrl && typeof Audio !== 'undefined') {
+      try {
+        const narration = new Audio(this._narrationUrl);
+        narration.volume = 0.9;
+        this._narrationAudio = narration;
+
+        const clearIfCurrent = () => {
+          if (this._narrationAudio === narration) {
+            try {
+              narration.currentTime = 0;
+            } catch {
+              // Ignore reset errors.
+            }
+            this._narrationAudio = null;
+          }
+        };
+
+        narration.addEventListener('ended', clearIfCurrent, { once: true });
+
+        const playPromise = narration.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (this._narrationAudio === narration) {
+              this._narrationAudio = null;
+            }
+            if (!this._muted && !this._destroyed) {
+              this._speakWelcomeFallback(text);
+            }
+          });
+        }
+        return;
+      } catch {
+        this._narrationAudio = null;
+      }
+    }
+
+    this._speakWelcomeFallback(text);
+  }
+
   destroy() {
     this._destroyed = true;
-    this._cancelSpeech();
+    this.stopNarration();
     if (this._ctx) {
       try {
         if (this._ctx.state !== 'closed' && typeof this._ctx.close === 'function') {

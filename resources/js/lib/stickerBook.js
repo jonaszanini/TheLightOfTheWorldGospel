@@ -33,6 +33,38 @@ export const STICKER_CATALOG = [
     icon: 'tablet',
     accent: 'amber',
   },
+  {
+    id: 'boat-sunset-sailor',
+    title: 'Sunset Sailor',
+    subtitle: 'The Boat of Peace • Ch. 1',
+    description: 'Sailed calmly through Golden Afternoon to the sunset harbor.',
+    icon: 'boat',
+    accent: 'amber',
+  },
+  {
+    id: 'boat-lantern-keeper',
+    title: 'Lantern Keeper',
+    subtitle: 'The Boat of Peace • Ch. 2',
+    description: 'Shined the warm lantern light across Gathering Clouds.',
+    icon: 'lantern',
+    accent: 'dusk',
+  },
+  {
+    id: 'boat-brave-heart',
+    title: 'Brave in the Storm',
+    subtitle: 'The Boat of Peace • Ch. 3',
+    description: 'Trusted Jesus and brought peace through The Night Storm.',
+    icon: 'wave',
+    accent: 'dusk',
+  },
+  {
+    id: 'boat-peace-captain',
+    title: 'Captain of Peace',
+    subtitle: 'The Boat of Peace • Ch. 4',
+    description: 'Completed all 20 stages and reached The Sunny Harbor!',
+    icon: 'dove',
+    accent: 'olive',
+  },
 ];
 
 const CATALOG_BY_ID = Object.fromEntries(

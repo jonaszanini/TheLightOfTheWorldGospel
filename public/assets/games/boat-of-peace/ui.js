@@ -1,0 +1,1399 @@
+import { CHAPTERS, DIFFICULTIES, STAGES, getChapterById, getDifficultyById, getStageById } from './levels.js';
+import { createBoatAudio } from './audio.js';
+import { createBoatEngine } from './engine.js';
+import { createBoatRenderer } from './renderer.js';
+
+const SETTINGS_KEY = 'lotw_boat_peace_settings';
+const PROGRESS_KEY = 'lotw_boat_peace_progress';
+const STICKER_BOOK_KEY = 'lotw_sticker_book';
+
+const WELCOME_NARRATION =
+  'Welcome aboard The Boat of Peace! Steer gently up and down to gather glowing golden stars. Press Spacebar to send out a Peace Wave and calm the waves until you reach the sunny harbor.';
+
+const HUD_RING_RADIUS = 19;
+const HUD_RING_CIRCUMFERENCE = 2 * Math.PI * HUD_RING_RADIUS;
+const TOUCH_RING_RADIUS = 41;
+const TOUCH_RING_CIRCUMFERENCE = 2 * Math.PI * TOUCH_RING_RADIUS;
+
+const STICKER_TITLES = {
+  'boat-sunset-sailor': 'Sunset Sailor',
+  'boat-lantern-keeper': 'Lantern Keeper',
+  'boat-brave-heart': 'Brave in the Storm',
+  'boat-peace-captain': 'Captain of Peace',
+};
+
+const DIFFICULTY_ORDER = ['easy', 'normal', 'challenge'];
+
+const ICONS = {
+  back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
+  map: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="#FFF3D1"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+  gear: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#FFF3D1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  speakerOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFF3D1"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`,
+  speakerOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#ECE3D2"/><path d="M16 9l6 6"/><path d="M22 9l-6 6"/></svg>`,
+  gamepad: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#FFF3D1"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="0.9" fill="#2B1D14"/><circle cx="17.5" cy="13" r="0.9" fill="#2B1D14"/></svg>`,
+  peaceWave: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C68324" stroke-width="2" opacity="0.6"/><circle cx="12" cy="12" r="5" fill="#FFD166" stroke="#2B1D14" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="#FFF3D1"/></svg>`,
+  peaceWaveLg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#2B1D14" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.55"/><circle cx="12" cy="12" r="5.5" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#E09F3E"/></svg>`,
+  miniBoat: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 17H23L20 22H8L5 17Z" fill="#B6763E" stroke="#2B1D14" stroke-width="2" stroke-linejoin="round"/><line x1="14" y1="17" x2="14" y2="5" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 6Q22 9 20.5 15H14.5Z" fill="#FAF5EA" stroke="#2B1D14" stroke-width="1.8" stroke-linejoin="round"/><circle cx="22.5" cy="13.5" r="1.8" fill="#FFD166"/></svg>`,
+  shore: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="11" r="6" fill="#E09F3E" stroke="#2B1D14" stroke-width="2"/><path d="M4 18Q12 14 20 18" stroke="#6B8058" stroke-width="3" stroke-linecap="round"/></svg>`,
+  arrowUp: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>`,
+  arrowDown: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`,
+  arrowLeft: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
+  arrowRight: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
+  guide: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#FFF3D1"/><circle cx="12" cy="9" r="0.8" fill="#2B1D14"/><path d="M12 12v3"/></svg>`,
+  pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/></svg>`,
+  play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="#E09F3E"/></svg>`,
+  quit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A4638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" fill="#E5D3B3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  sticker: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.7 6.3.9-4.5 4.4 1 6.3L12 16.8l-5.6 3 1-6.3-4.5-4.4 6.3-.9L12 2.5z"/></svg>`,
+};
+
+function starSvg(filled, size = 14) {
+  const fill = filled ? '#FFD166' : '#E5D3B3';
+  const stroke = filled ? '#2B1D14' : '#8A7868';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>`;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function detectTouchDevice() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const coarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const touchEvents = 'ontouchstart' in window;
+  return coarse || touchEvents;
+}
+
+function readSettings() {
+  const fallback = { difficulty: 'normal', unlockAll: false };
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (!raw) {
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    const diffId = typeof parsed?.difficulty === 'string' && DIFFICULTIES[parsed.difficulty]
+      ? parsed.difficulty
+      : 'normal';
+    return {
+      difficulty: diffId,
+      unlockAll: Boolean(parsed?.unlockAll),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeSettings(settings) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      difficulty: DIFFICULTIES[settings.difficulty] ? settings.difficulty : 'normal',
+      unlockAll: Boolean(settings.unlockAll),
+    }));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function readProgress() {
+  const fallback = { unlockedUpTo: 1, stars: {} };
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    if (!raw) {
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    const unlockedRaw = Number(parsed?.unlockedUpTo);
+    const unlockedUpTo = Number.isFinite(unlockedRaw)
+      ? clamp(Math.floor(unlockedRaw), 1, STAGES.length)
+      : 1;
+    const stars = {};
+    if (parsed?.stars && typeof parsed.stars === 'object' && !Array.isArray(parsed.stars)) {
+      for (const [key, value] of Object.entries(parsed.stars)) {
+        const stageNum = Number(key);
+        const earned = Number(value);
+        if (stageNum >= 1 && stageNum <= STAGES.length && earned >= 1) {
+          stars[String(stageNum)] = clamp(Math.floor(earned), 1, 3);
+        }
+      }
+    }
+    return { unlockedUpTo, stars };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeProgress(progress) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function recordStickerUnlocked(stickerReward, stageId) {
+  if (!stickerReward?.id || typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+
+  const stickerId = String(stickerReward.id).trim();
+  if (!stickerId) {
+    return;
+  }
+  const stickerTitle = stickerReward.title || STICKER_TITLES[stickerId] || stickerId;
+  const numericStageId = Number(stageId || 1);
+
+  let book = { unlocked: [], stickers: {} };
+
+  try {
+    const raw = window.localStorage.getItem(STICKER_BOOK_KEY);
+    if (raw && raw.trim() !== '') {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === 'string' && item.trim() !== '') {
+            const id = item.trim();
+            book.unlocked.push(id);
+            book.stickers[id] = {
+              id,
+              title: STICKER_TITLES[id] || id,
+              unlockedAt: null,
+              levelsCompleted: [],
+            };
+          } else if (item && typeof item === 'object' && item.id) {
+            const id = String(item.id).trim();
+            book.unlocked.push(id);
+            book.stickers[id] = {
+              id,
+              title: item.title || STICKER_TITLES[id] || id,
+              unlockedAt: item.unlockedAt || null,
+              levelsCompleted: Array.isArray(item.levelsCompleted) ? item.levelsCompleted : [],
+            };
+          }
+        }
+      } else if (parsed && typeof parsed === 'object') {
+        book.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked.filter(Boolean) : [];
+        book.stickers =
+          parsed.stickers && typeof parsed.stickers === 'object' && !Array.isArray(parsed.stickers)
+            ? { ...parsed.stickers }
+            : {};
+      }
+    }
+  } catch {
+    book = { unlocked: [], stickers: {} };
+  }
+
+  if (!book.unlocked.includes(stickerId)) {
+    book.unlocked.push(stickerId);
+  }
+
+  const existing = book.stickers[stickerId] || {};
+  const existingLevels = Array.isArray(existing.levelsCompleted)
+    ? existing.levelsCompleted.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
+    : [];
+  const levelsCompleted = Array.from(new Set([...existingLevels, numericStageId])).sort((a, b) => a - b);
+
+  book.stickers[stickerId] = {
+    id: stickerId,
+    title: existing.title || stickerTitle,
+    unlockedAt: existing.unlockedAt || new Date().toISOString(),
+    levelsCompleted,
+  };
+
+  try {
+    window.localStorage.setItem(STICKER_BOOK_KEY, JSON.stringify(book));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function buildDifficultyPillsHtml(activeDiffId) {
+  return DIFFICULTY_ORDER.map((id) => {
+    const diff = getDifficultyById(id);
+    const pressed = diff.id === activeDiffId;
+    return `
+      <button
+        type="button"
+        class="bop-diff-pill"
+        data-action="difficulty"
+        data-difficulty-id="${escapeHtml(diff.id)}"
+        aria-pressed="${pressed ? 'true' : 'false'}"
+        title="${escapeHtml(diff.description)}"
+      >
+        <span>${escapeHtml(diff.name)}</span>
+        <span class="bop-diff-age">${escapeHtml(diff.ageLabel || '')}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function buildFloatStarsHtml() {
+  const positions = [
+    { left: '8%', top: '12%', delay: '0s', size: '24px' },
+    { left: '88%', top: '14%', delay: '0.8s', size: '28px' },
+    { left: '12%', top: '76%', delay: '1.3s', size: '22px' },
+    { left: '86%', top: '74%', delay: '0.5s', size: '24px' },
+    { left: '24%', top: '9%', delay: '2.0s', size: '20px' },
+    { left: '76%', top: '9%', delay: '1.1s', size: '20px' },
+  ];
+  return positions
+    .map(
+      (star) =>
+        `<span class="bop-float-star" style="left:${star.left};top:${star.top};font-size:${star.size};animation-delay:${star.delay}" aria-hidden="true">★</span>`,
+    )
+    .join('');
+}
+
+function chapterHeaderGradient(chapter) {
+  const sky = Array.isArray(chapter?.sky) ? chapter.sky : ['#F4D06F', '#E09F3E'];
+  if (sky.length >= 3) {
+    return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1]} 55%, ${sky[2]} 100%)`;
+  }
+  return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 100%)`;
+}
+
+export function mountBoatOfPeaceGame(container, options = {}) {
+  const backUrl = options.backUrl || '/play';
+  const onNavigateBack =
+    typeof options.onNavigateBack === 'function'
+      ? options.onNavigateBack
+      : () => {
+          window.location.href = backUrl;
+        };
+
+  let settings = readSettings();
+  let progress = readProgress();
+  let currentDifficulty = getDifficultyById(settings.difficulty);
+  let currentStage = getStageById(
+    options.initialStage !== undefined ? options.initialStage : clamp(progress.unlockedUpTo || 1, 1, STAGES.length),
+  );
+  let screen = 'welcome';
+  let prevScreenBeforeMap = 'welcome';
+  let settingsPopoverOpen = false;
+  let pauseModalOpen = false;
+  let guideModalOpen = false;
+  let pausedBeforeGuide = false;
+  let touchUiVisible = detectTouchDevice();
+  let toastTimer = null;
+  let renderRafId = null;
+  let destroyed = false;
+
+  const totalStages = STAGES.length;
+
+  const root = document.createElement('div');
+  root.className = 'bop-root';
+  root.setAttribute('data-screen', screen);
+  root.setAttribute('data-stage', String(currentStage.id));
+  root.setAttribute('data-difficulty', currentDifficulty.id);
+  root.setAttribute('data-stars', '0');
+  root.setAttribute('data-muted', 'false');
+  root.setAttribute('data-paused', 'false');
+  root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
+
+  root.innerHTML = `
+    <header class="bop-hud" data-role="hud" role="toolbar" aria-label="Game controls">
+      <div class="bop-hud-left">
+        <button type="button" class="bop-btn bop-btn-quit" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
+          ${ICONS.quit}
+          <span class="bop-hud-back-text">Quit</span>
+        </button>
+        <button type="button" class="bop-btn bop-btn-map" data-action="open-map" aria-label="Open Stage Map">
+          ${ICONS.map}
+          <span class="bop-hud-map-text">Map</span>
+        </button>
+        <span class="bop-stage-badge" data-role="hud-stage-badge">Stage ${currentStage.id}</span>
+      </div>
+
+      <div class="bop-hud-center">
+        <div class="bop-voyage" aria-label="Journey progress to harbor">
+          <div class="bop-voyage-track">
+            <div class="bop-voyage-fill" data-role="voyage-fill"></div>
+            <span class="bop-voyage-boat" data-role="voyage-boat">${ICONS.miniBoat}</span>
+          </div>
+          <span class="bop-voyage-shore" aria-hidden="true">${ICONS.shore}</span>
+        </div>
+      </div>
+
+      <div class="bop-hud-right">
+        <div class="bop-star-counter" data-role="star-counter" aria-live="polite" aria-label="Collected stars">
+          ${starSvg(true, 16)}
+          <span data-role="star-count">0</span>
+        </div>
+        <button type="button" class="bop-hud-peace-btn is-ready" data-action="peace-wave" aria-label="Send Peace Wave (Spacebar)" title="Peace Wave (Spacebar)">
+          <svg class="bop-peace-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="bop-peace-ring-bg" cx="22" cy="22" r="${HUD_RING_RADIUS}" />
+            <circle class="bop-peace-ring-fg" data-role="hud-peace-ring" cx="22" cy="22" r="${HUD_RING_RADIUS}" stroke-dasharray="${HUD_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="0" />
+          </svg>
+          ${ICONS.peaceWave}
+        </button>
+        <button type="button" class="bop-btn bop-btn-guide" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G)">
+          ${ICONS.guide}
+          <span class="bop-guide-label">Guide</span>
+        </button>
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+          <span data-role="pause-icon">${ICONS.pause}</span>
+        </button>
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+          ${ICONS.gamepad}
+        </button>
+        <button type="button" class="bop-btn bop-btn-icon" data-action="mute" aria-pressed="false" aria-label="Mute sound" title="Sound On/Off">
+          <span data-role="mute-icon">${ICONS.speakerOn}</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="bop-stage" data-role="stage">
+      <canvas class="bop-canvas" data-role="canvas" aria-label="The Boat of Peace interactive sailing scene"></canvas>
+
+      <div class="bop-toast" data-role="toast" role="status" aria-live="polite"></div>
+
+      <div class="bop-touch-controls" aria-label="Touch steering controls">
+        <div class="bop-steer-pad" role="group" aria-label="Direction pad">
+          <button type="button" class="bop-touch-steer bop-touch-up" data-touch-steer-y="-1" data-touch-steer-x="0" aria-label="Steer Up">
+            ${ICONS.arrowUp}
+          </button>
+          <button type="button" class="bop-touch-steer bop-touch-left" data-touch-steer-y="0" data-touch-steer-x="-1" aria-label="Steer Left">
+            ${ICONS.arrowLeft}
+          </button>
+          <button type="button" class="bop-touch-steer bop-touch-right" data-touch-steer-y="0" data-touch-steer-x="1" aria-label="Steer Right">
+            ${ICONS.arrowRight}
+          </button>
+          <button type="button" class="bop-touch-steer bop-touch-down" data-touch-steer-y="1" data-touch-steer-x="0" aria-label="Steer Down">
+            ${ICONS.arrowDown}
+          </button>
+        </div>
+
+        <button type="button" class="bop-touch-peace is-ready" data-action="peace-wave-touch" aria-label="Send Peace Wave">
+          <svg class="bop-peace-ring-svg" viewBox="0 0 92 92" aria-hidden="true">
+            <circle class="bop-peace-ring-bg" cx="46" cy="46" r="${TOUCH_RING_RADIUS}" />
+            <circle class="bop-peace-ring-fg" data-role="touch-peace-ring" cx="46" cy="46" r="${TOUCH_RING_RADIUS}" stroke-dasharray="${TOUCH_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="0" />
+          </svg>
+          ${ICONS.peaceWaveLg}
+          <span>Peace<br>Wave</span>
+        </button>
+      </div>
+
+      <div class="bop-overlay" data-role="welcome-overlay">
+        <div class="bop-card" role="dialog" aria-modal="true" aria-labelledby="bop-welcome-title">
+          <div class="bop-card-eyebrow">
+            ${ICONS.miniBoat}
+            <span data-role="welcome-eyebrow">Stage ${currentStage.id} of ${totalStages} &bull; ${escapeHtml(currentStage.name)}</span>
+          </div>
+          <h1 id="bop-welcome-title" class="bop-card-title">The Boat of Peace</h1>
+          <p class="bop-card-subtitle">Mark 4:39 (NIrV) &bull; ${totalStages} Stages &bull; ${CHAPTERS.length} Chapters</p>
+
+          <div class="bop-controls-grid">
+            <div class="bop-control-badge">
+              <span class="bop-control-key">Arrows / WASD</span>
+              <span class="bop-control-desc">Sail across whole sea</span>
+            </div>
+            <div class="bop-control-badge">
+              <span class="bop-control-key">Spacebar</span>
+              <span class="bop-control-desc">Peace Wave</span>
+            </div>
+          </div>
+
+          <div class="bop-diff-group" role="group" aria-label="Choose difficulty mode">
+            <span class="bop-diff-label">Sailing Mode</span>
+            <div class="bop-diff-pills" data-role="welcome-diff-pills">
+              ${buildDifficultyPillsHtml(currentDifficulty.id)}
+            </div>
+          </div>
+
+          <div class="bop-welcome-actions">
+            <button type="button" class="bop-btn bop-speaker-btn" data-action="narrate" aria-label="Hear Story instructions">
+              ${ICONS.speakerOn}
+              <span>Hear Story</span>
+            </button>
+            <button type="button" class="bop-btn bop-btn-primary" data-action="start">
+              Start Sailing
+            </button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">
+              Stage Map
+            </button>
+          </div>
+
+          <div class="bop-welcome-back-row">
+            <button type="button" class="bop-link-subtle" data-action="back">
+              &larr; Back to Games
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bop-overlay" data-role="complete-overlay" hidden>
+        <div class="bop-stars-layer" aria-hidden="true">${buildFloatStarsHtml()}</div>
+        <div class="bop-card" role="dialog" aria-modal="true" aria-labelledby="bop-complete-title">
+          <div class="bop-card-eyebrow" data-role="complete-badge">Stage ${currentStage.id} Complete</div>
+          <h2 id="bop-complete-title" class="bop-card-title">Safe in the Harbor!</h2>
+
+          <div class="bop-earned-stars" data-role="complete-stars" aria-label="Earned stars"></div>
+
+          <div class="bop-verse-box">
+            <p class="bop-verse-text" data-role="complete-verse"></p>
+            <p class="bop-verse-ref" data-role="complete-verse-ref"></p>
+          </div>
+
+          <div class="bop-family-box">
+            <span class="bop-family-label">Family Talk Question</span>
+            <p class="bop-family-text" data-role="complete-question"></p>
+          </div>
+
+          <div class="bop-sticker-badge" data-role="complete-sticker" hidden></div>
+
+          <div class="bop-modal-actions">
+            <button type="button" class="bop-btn bop-btn-primary" data-action="next-stage">Next Stage</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">Replay</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">Stage Map</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bop-overlay bop-overlay-pause" data-role="pause-overlay" hidden>
+        <div class="bop-card bop-card-compact" role="dialog" aria-modal="true" aria-labelledby="bop-pause-title">
+          <div class="bop-card-eyebrow">Rest a Moment</div>
+          <h2 id="bop-pause-title" class="bop-card-title">Game Paused</h2>
+          <p class="bop-card-subtitle">Take a breath — your boat is safe and waiting.</p>
+          <div class="bop-modal-actions bop-modal-actions-stack">
+            <button type="button" class="bop-btn bop-btn-primary" data-action="resume">Resume Sailing</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-guide">Game Guide</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">Stage Map</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">Restart Stage</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="back">Quit to Games</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bop-overlay bop-overlay-guide" data-role="guide-overlay" hidden>
+        <div class="bop-card bop-card-guide" role="dialog" aria-modal="true" aria-labelledby="bop-guide-title">
+          <div class="bop-card-eyebrow">Captain's Handbook</div>
+          <h2 id="bop-guide-title" class="bop-card-title">How to Sail</h2>
+
+          <div class="bop-guide-section">
+            <h3 class="bop-guide-heading">Objective</h3>
+            <p class="bop-guide-text">
+              Steer your boat anywhere across the entire Sea of Galilee to gather golden stars and reach the glowing harbor. Watch out for sea rocks (they bump loose 1–2 stars) and swirling whirlpools (they gently pull you away from nearby stars). Use your Peace Wave to calm rolling waves, wind gusts, rain clouds, and whirlpools into bonus stars!
+            </p>
+          </div>
+
+          <div class="bop-guide-section">
+            <h3 class="bop-guide-heading">Controls &amp; Commands</h3>
+            <div class="bop-controls-grid bop-guide-grid">
+              <div class="bop-control-badge">
+                <span class="bop-control-key">Arrows / WASD</span>
+                <span class="bop-control-desc">Sail anywhere on screen</span>
+              </div>
+              <div class="bop-control-badge">
+                <span class="bop-control-key">Space / Enter</span>
+                <span class="bop-control-desc">Send Peace Wave</span>
+              </div>
+              <div class="bop-control-badge">
+                <span class="bop-control-key">P</span>
+                <span class="bop-control-desc">Pause / Resume</span>
+              </div>
+              <div class="bop-control-badge">
+                <span class="bop-control-key">G / ?</span>
+                <span class="bop-control-desc">Open this Guide</span>
+              </div>
+              <div class="bop-control-badge">
+                <span class="bop-control-key">Q</span>
+                <span class="bop-control-desc">Quit to Games</span>
+              </div>
+              <div class="bop-control-badge">
+                <span class="bop-control-key">4-Way Touch Pad</span>
+                <span class="bop-control-desc">Phone &amp; tablet sailing</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bop-modal-actions">
+            <button type="button" class="bop-btn bop-btn-primary" data-action="close-guide">Got It! Keep Sailing</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="bop-map-screen" data-role="map-screen" aria-label="Stage Map" hidden>
+      <header class="bop-map-header">
+        <div class="bop-map-header-left">
+          <button type="button" class="bop-btn" data-action="back" aria-label="Back to Games">
+            ${ICONS.back}
+            <span>Back to Games</span>
+          </button>
+          <div class="bop-map-title-wrap">
+            <h2 class="bop-map-title">The Boat of Peace</h2>
+            <p class="bop-map-summary" data-role="map-summary">0 / 60 Stars Earned</p>
+          </div>
+        </div>
+
+        <div class="bop-map-header-right">
+          <div class="bop-diff-pills" data-role="map-diff-pills" role="group" aria-label="Difficulty mode">
+            ${buildDifficultyPillsHtml(currentDifficulty.id)}
+          </div>
+
+          <div class="bop-settings-wrap">
+            <button
+              type="button"
+              class="bop-btn bop-btn-icon"
+              data-action="toggle-settings"
+              aria-expanded="false"
+              aria-haspopup="true"
+              aria-label="Map settings"
+              title="Settings"
+            >
+              ${ICONS.gear}
+            </button>
+            <div class="bop-settings-popover" data-role="settings-popover" hidden>
+              <p class="bop-popover-title">Grown-Up Settings</p>
+              <button
+                type="button"
+                class="bop-setting-row"
+                data-action="toggle-unlock-all"
+                aria-pressed="${settings.unlockAll ? 'true' : 'false'}"
+              >
+                <span>
+                  Unlock All 20 Stages
+                  <span class="bop-setting-desc">Visit any chapter in any order</span>
+                </span>
+                <span class="bop-switch" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="bop-btn bop-btn-icon" data-action="mute" aria-pressed="false" aria-label="Mute sound" title="Sound On/Off">
+            <span data-role="map-mute-icon">${ICONS.speakerOn}</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="bop-map-scroll">
+        <div class="bop-chapters-grid" data-role="chapters-grid"></div>
+      </div>
+    </section>
+  `;
+
+  container.innerHTML = '';
+  container.appendChild(root);
+
+  const hudEl = root.querySelector('[data-role="hud"]');
+  const hudStageBadgeEl = root.querySelector('[data-role="hud-stage-badge"]');
+  const voyageFillEl = root.querySelector('[data-role="voyage-fill"]');
+  const voyageBoatEl = root.querySelector('[data-role="voyage-boat"]');
+  const starCounterEl = root.querySelector('[data-role="star-counter"]');
+  const starCountEl = root.querySelector('[data-role="star-count"]');
+  const hudPeaceBtn = root.querySelector('[data-action="peace-wave"]');
+  const hudPeaceRingEl = root.querySelector('[data-role="hud-peace-ring"]');
+  const pauseBtn = root.querySelector('[data-action="toggle-pause"]');
+  const pauseIconEl = root.querySelector('[data-role="pause-icon"]');
+  const touchPeaceBtn = root.querySelector('[data-action="peace-wave-touch"]');
+  const touchPeaceRingEl = root.querySelector('[data-role="touch-peace-ring"]');
+  const touchToggleBtn = root.querySelector('[data-action="touch-toggle"]');
+  const muteIconEl = root.querySelector('[data-role="mute-icon"]');
+  const mapMuteIconEl = root.querySelector('[data-role="map-mute-icon"]');
+  const stageEl = root.querySelector('[data-role="stage"]');
+  const canvasEl = root.querySelector('[data-role="canvas"]');
+  const toastEl = root.querySelector('[data-role="toast"]');
+  const welcomeOverlay = root.querySelector('[data-role="welcome-overlay"]');
+  const welcomeEyebrowEl = root.querySelector('[data-role="welcome-eyebrow"]');
+  const welcomeDiffPillsEl = root.querySelector('[data-role="welcome-diff-pills"]');
+  const completeOverlay = root.querySelector('[data-role="complete-overlay"]');
+  const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
+  const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
+  const completeBadgeEl = root.querySelector('[data-role="complete-badge"]');
+  const completeTitleEl = root.querySelector('#bop-complete-title');
+  const completeStarsEl = root.querySelector('[data-role="complete-stars"]');
+  const completeVerseEl = root.querySelector('[data-role="complete-verse"]');
+  const completeVerseRefEl = root.querySelector('[data-role="complete-verse-ref"]');
+  const completeQuestionEl = root.querySelector('[data-role="complete-question"]');
+  const completeStickerEl = root.querySelector('[data-role="complete-sticker"]');
+  const nextStageBtn = root.querySelector('[data-action="next-stage"]');
+  const mapScreenEl = root.querySelector('[data-role="map-screen"]');
+  const mapSummaryEl = root.querySelector('[data-role="map-summary"]');
+  const mapDiffPillsEl = root.querySelector('[data-role="map-diff-pills"]');
+  const chaptersGridEl = root.querySelector('[data-role="chapters-grid"]');
+  const settingsBtn = root.querySelector('[data-action="toggle-settings"]');
+  const settingsPopoverEl = root.querySelector('[data-role="settings-popover"]');
+  const unlockAllBtn = root.querySelector('[data-action="toggle-unlock-all"]');
+  const steerButtons = Array.from(root.querySelectorAll('[data-touch-steer-y]'));
+
+  const audio = createBoatAudio();
+  const renderer = createBoatRenderer(canvasEl);
+
+  function syncPauseUi() {
+    const isPaused = pauseModalOpen || guideModalOpen;
+    root.setAttribute('data-paused', isPaused ? 'true' : 'false');
+    if (pauseIconEl) {
+      pauseIconEl.innerHTML = isPaused ? ICONS.play : ICONS.pause;
+    }
+    if (pauseBtn) {
+      pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
+    }
+  }
+
+  function openPauseModal() {
+    if (screen !== 'playing' || guideModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    pauseModalOpen = true;
+    pauseOverlay.hidden = false;
+    activeSteerPointers.clear();
+    applyTouchSteerFromPointers();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    audio.stopOceanAmbience?.();
+    syncPauseUi();
+  }
+
+  function closePauseModal() {
+    if (!pauseModalOpen) {
+      return;
+    }
+    pauseModalOpen = false;
+    pauseOverlay.hidden = true;
+    if (engine && screen === 'playing' && !guideModalOpen) {
+      engine.setPaused(false);
+      audio.startOceanAmbience?.();
+    }
+    syncPauseUi();
+  }
+
+  function openGuideModal() {
+    if (guideModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    pausedBeforeGuide = pauseModalOpen;
+    if (pauseModalOpen) {
+      pauseOverlay.hidden = true;
+    }
+    guideModalOpen = true;
+    guideOverlay.hidden = false;
+    activeSteerPointers.clear();
+    applyTouchSteerFromPointers();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    audio.stopOceanAmbience?.();
+    syncPauseUi();
+  }
+
+  function closeGuideModal() {
+    if (!guideModalOpen) {
+      return;
+    }
+    guideModalOpen = false;
+    guideOverlay.hidden = true;
+    if (pausedBeforeGuide && screen === 'playing') {
+      pauseModalOpen = true;
+      pauseOverlay.hidden = false;
+    } else if (screen === 'playing') {
+      pauseModalOpen = false;
+      if (engine) {
+        engine.setPaused(false);
+      }
+      audio.startOceanAmbience?.();
+    }
+    syncPauseUi();
+  }
+
+  function setScreen(nextScreen) {
+    screen = nextScreen;
+    root.setAttribute('data-screen', screen);
+    welcomeOverlay.hidden = screen !== 'welcome';
+    completeOverlay.hidden = screen !== 'complete';
+    mapScreenEl.hidden = screen !== 'map';
+    hudEl.hidden = screen === 'map';
+    if (screen !== 'playing') {
+      pauseModalOpen = false;
+      pauseOverlay.hidden = true;
+    }
+    if (screen !== 'map') {
+      closeSettingsPopover();
+    }
+    syncPauseUi();
+  }
+
+  function syncMuteUi() {
+    const muted = Boolean(audio.isMuted());
+    root.setAttribute('data-muted', muted ? 'true' : 'false');
+    muteIconEl.innerHTML = muted ? ICONS.speakerOff : ICONS.speakerOn;
+    mapMuteIconEl.innerHTML = muted ? ICONS.speakerOff : ICONS.speakerOn;
+    root.querySelectorAll('[data-action="mute"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      btn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    });
+  }
+
+  function syncDifficultyUi() {
+    root.setAttribute('data-difficulty', currentDifficulty.id);
+    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id);
+    welcomeDiffPillsEl.innerHTML = pillsHtml;
+    mapDiffPillsEl.innerHTML = pillsHtml;
+  }
+
+  function syncStageHeader() {
+    root.setAttribute('data-stage', String(currentStage.id));
+    hudStageBadgeEl.textContent = `Stage ${currentStage.id}`;
+    welcomeEyebrowEl.textContent = `Stage ${currentStage.id} of ${totalStages} • ${currentStage.name}`;
+  }
+
+  function closeSettingsPopover() {
+    settingsPopoverOpen = false;
+    settingsPopoverEl.hidden = true;
+    settingsBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleSettingsPopover() {
+    settingsPopoverOpen = !settingsPopoverOpen;
+    settingsPopoverEl.hidden = !settingsPopoverOpen;
+    settingsBtn.setAttribute('aria-expanded', settingsPopoverOpen ? 'true' : 'false');
+    unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
+  }
+
+  function isStageUnlocked(stageId) {
+    if (settings.unlockAll || stageId <= 1) {
+      return true;
+    }
+    return stageId <= (progress.unlockedUpTo || 1);
+  }
+
+  function findRecommendedStageId() {
+    for (const stage of STAGES) {
+      const unlocked = isStageUnlocked(stage.id);
+      const earned = Number(progress.stars[String(stage.id)] || 0);
+      if (unlocked && earned === 0) {
+        return stage.id;
+      }
+    }
+    return clamp(progress.unlockedUpTo || 1, 1, totalStages);
+  }
+
+  function renderMap() {
+    const totalStarsEarned = Object.values(progress.stars).reduce(
+      (sum, val) => sum + (Number.isFinite(Number(val)) ? Number(val) : 0),
+      0,
+    );
+    const completedCount = Object.values(progress.stars).filter((v) => Number(v) >= 1).length;
+    mapSummaryEl.textContent = `${completedCount} / ${totalStages} Stages • ${totalStarsEarned} / ${totalStages * 3} Stars`;
+    unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
+
+    const recommendedId = findRecommendedStageId();
+
+    const html = CHAPTERS.map((chapter) => {
+      const chapterStages = STAGES.filter((s) => s.chapterId === chapter.id);
+      const isDark = chapter.id === 2 || chapter.id === 3;
+      const stagesHtml = chapterStages
+        .map((stage) => {
+          const unlocked = isStageUnlocked(stage.id);
+          const earned = Number(progress.stars[String(stage.id)] || 0);
+          const isRecommended = unlocked && stage.id === recommendedId;
+          const classes = ['bop-stage-tile'];
+          if (!unlocked) {
+            classes.push('is-locked');
+          }
+          if (earned > 0) {
+            classes.push('is-done');
+          }
+          if (isRecommended) {
+            classes.push('is-recommended');
+          }
+
+          const starsRowHtml = unlocked
+            ? `<span class="bop-stage-stars" aria-label="${earned} of 3 stars">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
+            : `<span class="bop-stage-lock" aria-hidden="true">${ICONS.lock}</span>`;
+
+          const stickerDotHtml = stage.stickerReward
+            ? `<span class="bop-stage-sticker-dot" title="Sticker: ${escapeHtml(stage.stickerReward.title)}">${ICONS.sticker}</span>`
+            : '';
+
+          return `
+            <button
+              type="button"
+              class="${classes.join(' ')}"
+              data-action="select-stage"
+              data-stage-id="${stage.id}"
+              ${unlocked ? '' : 'disabled'}
+              aria-label="Stage ${stage.id}: ${escapeHtml(stage.name)}${unlocked ? `, ${earned} of 3 stars` : ' (locked)'}"
+            >
+              ${stickerDotHtml}
+              <span class="bop-stage-num">${stage.id}</span>
+              <span class="bop-stage-name">${escapeHtml(stage.name)}</span>
+              ${starsRowHtml}
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="bop-chapter-card">
+          <div class="bop-chapter-header ${isDark ? 'is-dark' : ''}" style="background:${chapterHeaderGradient(chapter)}">
+            <div>
+              <span class="bop-chapter-eyebrow">Chapter ${chapter.id}</span>
+              <h3 class="bop-chapter-name">${escapeHtml(chapter.name)}</h3>
+            </div>
+            <span class="bop-chapter-ref">${escapeHtml(chapter.verse?.reference || '')}</span>
+          </div>
+          <div class="bop-stages-row">${stagesHtml}</div>
+        </article>
+      `;
+    }).join('');
+
+    chaptersGridEl.innerHTML = html;
+  }
+
+  function showToast(message) {
+    if (!message || destroyed) {
+      return;
+    }
+    toastEl.textContent = message;
+    toastEl.classList.add('is-visible');
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
+    }
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+      toastTimer = null;
+    }, 3000);
+  }
+
+  function syncHudFromSnapshot(snapshot) {
+    if (!snapshot) {
+      return;
+    }
+    const pct = clamp(Number(snapshot.progress) || 0, 0, 1) * 100;
+    const stars = Math.max(0, Math.floor(Number(snapshot.starsCollected) || 0));
+    const ready = clamp(Number(snapshot.peaceReadyProgress) || 0, 0, 1);
+
+    root.setAttribute('data-stars', String(stars));
+    starCountEl.textContent = String(stars);
+    if (starCounterEl) {
+      starCounterEl.classList.toggle('is-losing', Number(snapshot.boat?.starLossTimer || 0) > 0);
+    }
+    voyageFillEl.style.width = `${pct.toFixed(1)}%`;
+    voyageBoatEl.style.left = `${pct.toFixed(1)}%`;
+
+    const hudOffset = HUD_RING_CIRCUMFERENCE * (1 - ready);
+    hudPeaceRingEl.style.strokeDashoffset = hudOffset.toFixed(2);
+    hudPeaceBtn.classList.toggle('is-ready', ready >= 0.999);
+
+    const touchOffset = TOUCH_RING_CIRCUMFERENCE * (1 - ready);
+    touchPeaceRingEl.style.strokeDashoffset = touchOffset.toFixed(2);
+    touchPeaceBtn.classList.toggle('is-ready', ready >= 0.999);
+  }
+
+  function handleStageComplete(payload) {
+    const completedStage = payload?.stage || currentStage;
+    const earnedStars = clamp(Math.floor(Number(payload?.earnedStars) || 1), 1, 3);
+    const starsCollected = Math.max(0, Math.floor(Number(payload?.starsCollected) || 0));
+    const totalStars = Math.max(0, Math.floor(Number(payload?.totalStars) || 0));
+    const chapter = getChapterById(completedStage.chapterId);
+
+    currentStage = completedStage;
+
+    const prevStars = Number(progress.stars[String(completedStage.id)] || 0);
+    if (earnedStars > prevStars) {
+      progress.stars[String(completedStage.id)] = earnedStars;
+    }
+    progress.unlockedUpTo = Math.max(
+      progress.unlockedUpTo || 1,
+      Math.min(totalStages, completedStage.id + 1),
+    );
+    writeProgress(progress);
+
+    if (completedStage.stickerReward) {
+      recordStickerUnlocked(completedStage.stickerReward, completedStage.id);
+    }
+
+    completeBadgeEl.textContent = completedStage.isGrandFinale
+      ? 'Grand Finale Complete • All 20 Stages!'
+      : `Chapter ${completedStage.chapterId} • Stage ${completedStage.id} Complete`;
+    completeTitleEl.textContent = completedStage.isGrandFinale
+      ? 'Welcome to the Sunny Harbor!'
+      : 'Safe in the Harbor!';
+
+    completeStarsEl.innerHTML = [1, 2, 3]
+      .map(
+        (idx) =>
+          `<span class="bop-earned-star ${idx <= earnedStars ? 'is-lit' : ''}" style="animation-delay:${(idx - 1) * 140}ms">${starSvg(idx <= earnedStars, 44)}</span>`,
+      )
+      .join('');
+    completeStarsEl.setAttribute(
+      'aria-label',
+      `Earned ${earnedStars} of 3 stars (${starsCollected} of ${totalStars} golden stars gathered)`,
+    );
+
+    const verse = completedStage.verse || chapter?.verse || {
+      text: 'He said to the waves, "Quiet! Be still!" Then the wind died down. It was completely calm.',
+      reference: 'Mark 4:39 (NIrV)',
+    };
+    completeVerseEl.innerHTML = `&ldquo;${escapeHtml(verse.text)}&rdquo;`;
+    completeVerseRefEl.textContent = verse.reference || 'Mark 4:39 (NIrV)';
+
+    completeQuestionEl.textContent =
+      completedStage.familyTalkQuestion ||
+      'When something feels stormy or scary, how can we remember that Jesus is right beside us?';
+
+    if (completedStage.stickerReward) {
+      completeStickerEl.hidden = false;
+      completeStickerEl.innerHTML = `${ICONS.sticker}<span>Sticker Unlocked: &ldquo;${escapeHtml(completedStage.stickerReward.title)}&rdquo;</span>`;
+    } else {
+      completeStickerEl.hidden = true;
+      completeStickerEl.innerHTML = '';
+    }
+
+    const hasNext = completedStage.id < totalStages;
+    nextStageBtn.hidden = !hasNext;
+
+    audio.stopOceanAmbience?.();
+    setScreen('complete');
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncStageHeader();
+  }
+
+  let engine = null;
+  engine = createBoatEngine({
+    stage: currentStage,
+    difficulty: currentDifficulty,
+    audio,
+    onStateChange: () => {
+      if (!destroyed && engine) {
+        syncHudFromSnapshot(engine.getSnapshot());
+      }
+    },
+    onToast: (message) => {
+      showToast(message);
+    },
+    onStageComplete: (payload) => {
+      if (!destroyed) {
+        handleStageComplete(payload);
+      }
+    },
+  });
+
+  function updateStageSize() {
+    if (destroyed) {
+      return;
+    }
+    const rect = stageEl.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    renderer.resize(width, height);
+    if (engine) {
+      renderer.render(engine.getSnapshot());
+    }
+  }
+
+  function startStage(stageId) {
+    currentStage = getStageById(stageId);
+    audio.unlock();
+    audio.stopNarration?.();
+    audio.startOceanAmbience?.();
+    if (engine) {
+      engine.loadStage(currentStage, currentDifficulty);
+      engine.setTouchSteer(0, 0);
+      engine.setPaused(false);
+    }
+    guideModalOpen = false;
+    pauseModalOpen = false;
+    guideOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    syncStageHeader();
+    setScreen('playing');
+    updateStageSize();
+    if (engine) {
+      syncHudFromSnapshot(engine.getSnapshot());
+    }
+    showToast(`Stage ${currentStage.id}: ${currentStage.name}`);
+  }
+
+  function openMap() {
+    if (screen !== 'map') {
+      prevScreenBeforeMap = screen;
+    }
+    closeSettingsPopover();
+    audio.stopNarration?.();
+    audio.stopOceanAmbience?.();
+    if (engine) {
+      engine.setTouchSteer(0, 0);
+      engine.setPaused(true);
+    }
+    pauseModalOpen = false;
+    guideModalOpen = false;
+    pauseOverlay.hidden = true;
+    guideOverlay.hidden = true;
+    renderMap();
+    setScreen('map');
+  }
+
+  function setDifficulty(diffId) {
+    if (!DIFFICULTIES[diffId]) {
+      return;
+    }
+    currentDifficulty = getDifficultyById(diffId);
+    settings.difficulty = currentDifficulty.id;
+    writeSettings(settings);
+    syncDifficultyUi();
+    if (engine) {
+      engine.setDifficulty(currentDifficulty);
+      if (screen === 'welcome') {
+        engine.loadStage(currentStage, currentDifficulty);
+        renderer.render(engine.getSnapshot());
+      }
+      syncHudFromSnapshot(engine.getSnapshot());
+    }
+  }
+
+  function onRootClick(event) {
+    if (settingsPopoverOpen && !event.target.closest('.bop-settings-wrap')) {
+      closeSettingsPopover();
+    }
+
+    const btn = event.target.closest('[data-action]');
+    if (!btn || btn.disabled) {
+      return;
+    }
+
+    const action = btn.dataset.action;
+
+    if (action === 'back') {
+      audio.unlock();
+      audio.stopNarration?.();
+      audio.stopOceanAmbience?.();
+      onNavigateBack();
+      return;
+    }
+
+    if (action === 'start') {
+      startStage(currentStage.id);
+      return;
+    }
+
+    if (action === 'replay') {
+      startStage(currentStage.id);
+      return;
+    }
+
+    if (action === 'next-stage') {
+      if (currentStage.id < totalStages) {
+        startStage(currentStage.id + 1);
+      } else {
+        openMap();
+      }
+      return;
+    }
+
+    if (action === 'open-map') {
+      audio.unlock();
+      openMap();
+      return;
+    }
+
+    if (action === 'select-stage') {
+      const targetId = Number(btn.dataset.stageId);
+      if (!isStageUnlocked(targetId)) {
+        return;
+      }
+      startStage(targetId);
+      return;
+    }
+
+    if (action === 'difficulty') {
+      const diffId = btn.dataset.difficultyId;
+      setDifficulty(diffId);
+      return;
+    }
+
+    if (action === 'toggle-settings') {
+      toggleSettingsPopover();
+      return;
+    }
+
+    if (action === 'toggle-unlock-all') {
+      settings.unlockAll = !settings.unlockAll;
+      writeSettings(settings);
+      unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
+      renderMap();
+      return;
+    }
+
+    if (action === 'narrate') {
+      audio.unlock();
+      audio.playWelcomeNarration(WELCOME_NARRATION);
+      return;
+    }
+
+    if (action === 'peace-wave' || action === 'peace-wave-touch') {
+      audio.unlock();
+      if (screen !== 'playing' || pauseModalOpen || guideModalOpen || !engine) {
+        return;
+      }
+      engine.triggerPeaceWave();
+      syncHudFromSnapshot(engine.getSnapshot());
+      return;
+    }
+
+    if (action === 'toggle-pause') {
+      audio.unlock();
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else if (pauseModalOpen) {
+        closePauseModal();
+      } else {
+        openPauseModal();
+      }
+      return;
+    }
+
+    if (action === 'resume') {
+      audio.unlock();
+      closePauseModal();
+      return;
+    }
+
+    if (action === 'open-guide') {
+      audio.unlock();
+      openGuideModal();
+      return;
+    }
+
+    if (action === 'close-guide') {
+      audio.unlock();
+      closeGuideModal();
+      return;
+    }
+
+    if (action === 'touch-toggle') {
+      touchUiVisible = !touchUiVisible;
+      root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
+      touchToggleBtn.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      return;
+    }
+
+    if (action === 'mute') {
+      audio.unlock();
+      audio.toggleMute();
+      syncMuteUi();
+    }
+  }
+
+  function onKeyDown(event) {
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) {
+      return;
+    }
+
+    if (event.code === 'KeyP' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (screen === 'playing' && !guideModalOpen) {
+        event.preventDefault();
+        if (pauseModalOpen) {
+          closePauseModal();
+        } else {
+          openPauseModal();
+        }
+      }
+      return;
+    }
+
+    if ((event.code === 'KeyG' || event.key === '?') && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else {
+        openGuideModal();
+      }
+      return;
+    }
+
+    if (event.code === 'KeyQ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      event.preventDefault();
+      audio.stopOceanAmbience?.();
+      onNavigateBack();
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else if (pauseModalOpen) {
+        closePauseModal();
+      } else if (settingsPopoverOpen) {
+        closeSettingsPopover();
+      } else if (screen === 'map' && prevScreenBeforeMap === 'welcome') {
+        setScreen('welcome');
+      } else if (screen === 'playing') {
+        openPauseModal();
+      }
+    }
+  }
+
+  // Multi-touch safe 4-way steering buttons (Up / Down / Left / Right)
+  const activeSteerPointers = new Map();
+
+  function applyTouchSteerFromPointers() {
+    if (!engine) {
+      return;
+    }
+    let dirY = 0;
+    let dirX = 0;
+    for (const value of activeSteerPointers.values()) {
+      dirY += value.y;
+      dirX += value.x;
+    }
+    dirY = clamp(dirY, -1, 1);
+    dirX = clamp(dirX, -1, 1);
+    engine.setTouchSteer(dirY, dirX);
+    const activeValues = Array.from(activeSteerPointers.values());
+    for (const btn of steerButtons) {
+      const btnY = Number(btn.dataset.touchSteerY);
+      const btnX = Number(btn.dataset.touchSteerX);
+      btn.classList.toggle(
+        'is-pressed',
+        activeValues.some((v) => v.y === btnY && v.x === btnX),
+      );
+    }
+  }
+
+  function onSteerPointerDown(event) {
+    const btn = event.currentTarget;
+    const dirY = Number(btn.dataset.touchSteerY) || 0;
+    const dirX = Number(btn.dataset.touchSteerX) || 0;
+    audio.unlock();
+    activeSteerPointers.set(event.pointerId, { y: dirY, x: dirX });
+    try {
+      btn.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable.
+    }
+    applyTouchSteerFromPointers();
+    event.preventDefault();
+  }
+
+  function onSteerPointerUp(event) {
+    if (!activeSteerPointers.has(event.pointerId)) {
+      return;
+    }
+    activeSteerPointers.delete(event.pointerId);
+    applyTouchSteerFromPointers();
+  }
+
+  function onWindowBlur() {
+    activeSteerPointers.clear();
+    applyTouchSteerFromPointers();
+  }
+
+  root.addEventListener('click', onRootClick);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('blur', onWindowBlur);
+
+  for (const btn of steerButtons) {
+    btn.addEventListener('pointerdown', onSteerPointerDown);
+    btn.addEventListener('pointerup', onSteerPointerUp);
+    btn.addEventListener('pointercancel', onSteerPointerUp);
+  }
+
+  let resizeObserver = null;
+  if (typeof window.ResizeObserver === 'function') {
+    resizeObserver = new window.ResizeObserver(() => {
+      updateStageSize();
+    });
+    resizeObserver.observe(stageEl);
+  }
+  window.addEventListener('resize', updateStageSize);
+
+  syncMuteUi();
+  syncDifficultyUi();
+  syncStageHeader();
+  setScreen('welcome');
+  updateStageSize();
+
+  if (engine) {
+    engine.setPaused(true);
+    engine.start();
+    syncHudFromSnapshot(engine.getSnapshot());
+  }
+
+  function renderLoop() {
+    if (destroyed) {
+      return;
+    }
+    if (engine) {
+      const snap = engine.getSnapshot();
+      renderer.render(snap);
+      if (screen === 'playing') {
+        syncHudFromSnapshot(snap);
+      }
+    }
+    renderRafId = window.requestAnimationFrame(renderLoop);
+  }
+  renderRafId = window.requestAnimationFrame(renderLoop);
+
+  return {
+    destroy() {
+      if (destroyed) {
+        return;
+      }
+      destroyed = true;
+
+      if (renderRafId !== null) {
+        window.cancelAnimationFrame(renderRafId);
+        renderRafId = null;
+      }
+      if (toastTimer) {
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+
+      window.removeEventListener('resize', updateStageSize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('blur', onWindowBlur);
+      root.removeEventListener('click', onRootClick);
+
+      for (const btn of steerButtons) {
+        btn.removeEventListener('pointerdown', onSteerPointerDown);
+        btn.removeEventListener('pointerup', onSteerPointerUp);
+        btn.removeEventListener('pointercancel', onSteerPointerUp);
+      }
+
+      if (engine) {
+        engine.destroy();
+      }
+      audio.destroy();
+
+      if (root.parentNode === container) {
+        container.removeChild(root);
+      }
+    },
+  };
+}

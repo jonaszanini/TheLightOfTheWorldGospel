@@ -59,6 +59,10 @@ const ICONS = {
   </svg>`,
   close: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
   lock: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5A4638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" fill="#E5D3B3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  guide: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#FFF3D1"/><circle cx="12" cy="9" r="0.8" fill="#2B1D14"/><path d="M12 12v3"/></svg>`,
+  pause: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/></svg>`,
+  play: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="#E09F3E"/></svg>`,
+  quit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
 };
 
 function detectTouchDevice() {
@@ -215,6 +219,10 @@ export function mountGoodShepherdGame(container, options = {}) {
   let touchUiVisible = detectTouchDevice();
   let minimapOpen = progress.minimapOpen;
   let levelModalOpen = false;
+  let pauseModalOpen = false;
+  let guideModalOpen = false;
+  let overlayBeforeLevels = null;
+  let pausedBeforeGuide = false;
   let toastTimer = null;
   let renderRafId = null;
   let destroyed = false;
@@ -228,6 +236,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   root.setAttribute('data-following-count', '0');
   root.setAttribute('data-total-sheep', String(currentLevel.sheepSpawns.length));
   root.setAttribute('data-game-state', gameState);
+  root.setAttribute('data-paused', 'false');
   root.setAttribute('data-muted', 'false');
   root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
   root.setAttribute('data-minimap-open', minimapOpen ? 'true' : 'false');
@@ -235,10 +244,10 @@ export function mountGoodShepherdGame(container, options = {}) {
   root.innerHTML = `
     <header class="gs-hud" role="toolbar" aria-label="Game controls">
       <div class="gs-hud-left">
-        <button type="button" class="gs-btn gs-btn-back" data-action="back" aria-label="Back to Games">
-          ${ICONS.back}
-          <span class="gs-back-label-long">Back to Games</span>
-          <span class="gs-back-label-short">Games</span>
+        <button type="button" class="gs-btn gs-btn-back gs-btn-quit" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
+          ${ICONS.quit}
+          <span class="gs-back-label-long">Quit</span>
+          <span class="gs-back-label-short">Quit</span>
         </button>
       </div>
 
@@ -271,6 +280,13 @@ export function mountGoodShepherdGame(container, options = {}) {
         <button type="button" class="gs-btn gs-btn-flute" data-action="flute" aria-label="Play Shepherd's Flute" title="Play Flute (Spacebar)">
           ${ICONS.flute}
           <span class="gs-flute-label">Flute</span>
+        </button>
+        <button type="button" class="gs-btn gs-btn-guide" data-action="open-guide" aria-haspopup="dialog" aria-label="Open Game Guide (G)" title="Game Guide (G)">
+          ${ICONS.guide}
+          <span class="gs-guide-label">Guide</span>
+        </button>
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+          <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
         <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}" aria-label="Toggle map" title="Show/Hide Map">
           ${ICONS.map}
@@ -397,6 +413,69 @@ export function mountGoodShepherdGame(container, options = {}) {
           </div>
         </div>
       </div>
+
+      <div class="gs-overlay gs-overlay-pause" data-role="pause-overlay" hidden>
+        <div class="gs-card gs-card-compact" role="dialog" aria-modal="true" aria-labelledby="gs-pause-title">
+          <div class="gs-card-eyebrow" data-role="pause-level-badge">Level ${currentLevel.id} &bull; ${currentLevel.name}</div>
+          <h2 id="gs-pause-title" class="gs-card-title">Game Paused</h2>
+          <p class="gs-card-subtitle">Take a gentle breath &mdash; your sheep are waiting safely.</p>
+          <div class="gs-modal-actions gs-modal-actions-stack">
+            <button type="button" class="gs-btn gs-btn-primary" data-action="resume">Resume (P)</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-guide">How to Play Guide (G)</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">Choose Level</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="play-again">Restart Level</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="back">Quit to Games (Q)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gs-overlay gs-overlay-guide" data-role="guide-overlay" hidden>
+        <div class="gs-card gs-card-guide" role="dialog" aria-modal="true" aria-labelledby="gs-guide-title">
+          <div class="gs-card-eyebrow">${ICONS.guide}<span>Game Guide &amp; Controls</span></div>
+          <h2 id="gs-guide-title" class="gs-card-title">The Good Shepherd&rsquo;s Path</h2>
+
+          <div class="gs-guide-section">
+            <h3 class="gs-guide-heading">Objective</h3>
+            <p class="gs-guide-text">
+              Explore the peaceful hills to find every lost little sheep and guide them safely home to the glowing wooden sheepfold pen. Use your Flute to hear where lambs are hiding and to calm shy sheep. Step on glowing floor pads or ring bells to open wooden gates, and check the minimap at the bottom on larger meadows!
+            </p>
+          </div>
+
+          <div class="gs-guide-section">
+            <h3 class="gs-guide-heading">Controls &amp; Actions</h3>
+            <div class="gs-controls-grid gs-guide-grid">
+              <div class="gs-control-badge">
+                <span class="gs-control-key">Arrows / WASD</span>
+                <span class="gs-control-desc">Walk smoothly</span>
+              </div>
+              <div class="gs-control-badge">
+                <span class="gs-control-key">Space / Enter</span>
+                <span class="gs-control-desc">Play Flute &amp; calm lambs</span>
+              </div>
+              <div class="gs-control-badge">
+                <span class="gs-control-key">P</span>
+                <span class="gs-control-desc">Pause / Resume</span>
+              </div>
+              <div class="gs-control-badge">
+                <span class="gs-control-key">G / ?</span>
+                <span class="gs-control-desc">Open this Guide</span>
+              </div>
+              <div class="gs-control-badge">
+                <span class="gs-control-key">Q</span>
+                <span class="gs-control-desc">Quit to Games</span>
+              </div>
+              <div class="gs-control-badge">
+                <span class="gs-control-key">Touch Pad</span>
+                <span class="gs-control-desc">D-pad &amp; Flute on mobile</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="gs-modal-actions">
+            <button type="button" class="gs-btn gs-btn-primary" data-action="close-guide">Back to Game</button>
+          </div>
+        </div>
+      </div>
     </div>
   `;
 
@@ -427,6 +506,11 @@ export function mountGoodShepherdGame(container, options = {}) {
   const unlockToggleBtn = root.querySelector('[data-action="toggle-sequential"]');
   const unlockModeLabelEl = root.querySelector('[data-role="unlock-mode-label"]');
   const completeOverlay = root.querySelector('[data-role="complete-overlay"]');
+  const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
+  const pauseLevelBadge = root.querySelector('[data-role="pause-level-badge"]');
+  const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
+  const pauseBtn = root.querySelector('[data-action="toggle-pause"]');
+  const pauseIcon = root.querySelector('[data-role="pause-icon"]');
   const completeLevelBadge = root.querySelector('[data-role="complete-level-badge"]');
   const completeTitle = root.querySelector('#gs-complete-title');
   const completeVerse = root.querySelector('[data-role="complete-verse"]');
@@ -539,21 +623,103 @@ export function mountGoodShepherdGame(container, options = {}) {
     levelsBodyEl.innerHTML = html;
   }
 
+  function syncPauseUi() {
+    const isPausedVisual = pauseModalOpen || guideModalOpen || levelModalOpen;
+    root.setAttribute('data-paused', isPausedVisual ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-pressed', pauseModalOpen ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-label', pauseModalOpen ? 'Resume game (P)' : 'Pause game (P)');
+    pauseIcon.innerHTML = pauseModalOpen ? ICONS.play : ICONS.pause;
+    if (pauseLevelBadge) {
+      pauseLevelBadge.textContent = `Chapter ${currentLevel.chapterId} • Level ${currentLevel.id} • ${currentLevel.name}`;
+    }
+  }
+
+  function openPauseModal() {
+    if (gameState !== 'playing' || guideModalOpen || levelModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    pauseModalOpen = true;
+    pauseOverlay.hidden = false;
+    engine.setPaused(true);
+    syncPauseUi();
+  }
+
+  function closePauseModal() {
+    pauseModalOpen = false;
+    pauseOverlay.hidden = true;
+    if (gameState === 'playing' && !guideModalOpen && !levelModalOpen) {
+      engine.setPaused(false);
+    }
+    syncPauseUi();
+  }
+
+  function openGuideModal() {
+    audio.stopNarration?.();
+    if (guideModalOpen) {
+      return;
+    }
+    pausedBeforeGuide = pauseModalOpen;
+    guideModalOpen = true;
+    guideOverlay.hidden = false;
+    engine.setPaused(true);
+    syncPauseUi();
+  }
+
+  function closeGuideModal() {
+    if (!guideModalOpen) {
+      return;
+    }
+    guideModalOpen = false;
+    guideOverlay.hidden = true;
+    if (gameState === 'playing' && !pausedBeforeGuide && !levelModalOpen) {
+      engine.setPaused(false);
+    }
+    syncPauseUi();
+  }
+
   function openLevelsModal() {
+    audio.stopNarration?.();
+    if (!levelModalOpen) {
+      if (!completeOverlay.hidden) {
+        overlayBeforeLevels = 'complete';
+        completeOverlay.hidden = true;
+      } else if (!pauseOverlay.hidden) {
+        overlayBeforeLevels = 'pause';
+        pauseOverlay.hidden = true;
+      } else if (!welcomeOverlay.hidden) {
+        overlayBeforeLevels = 'welcome';
+        welcomeOverlay.hidden = true;
+      } else {
+        overlayBeforeLevels = null;
+      }
+    }
     levelModalOpen = true;
     renderLevelsModal();
     levelsOverlay.hidden = false;
     if (gameState === 'playing') {
       engine.setPaused(true);
     }
+    syncPauseUi();
   }
 
   function closeLevelsModal() {
     levelModalOpen = false;
     levelsOverlay.hidden = true;
-    if (gameState === 'playing') {
+
+    const restore = overlayBeforeLevels;
+    overlayBeforeLevels = null;
+
+    if (restore === 'complete' && gameState === 'complete') {
+      completeOverlay.hidden = false;
+    } else if (restore === 'pause' && pauseModalOpen) {
+      pauseOverlay.hidden = false;
+    } else if (restore === 'welcome' && gameState === 'welcome') {
+      welcomeOverlay.hidden = false;
+    } else if (gameState === 'playing' && !pauseModalOpen && !guideModalOpen) {
       engine.setPaused(false);
     }
+    syncPauseUi();
   }
 
   function syncSheepProgress(snapshot) {
@@ -693,8 +859,14 @@ export function mountGoodShepherdGame(container, options = {}) {
     updateStageSize();
     syncLevelHeader();
     completeOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    guideOverlay.hidden = true;
+    pauseModalOpen = false;
+    guideModalOpen = false;
     levelModalOpen = false;
+    overlayBeforeLevels = null;
     levelsOverlay.hidden = true;
+    syncPauseUi();
 
     if (autoPlay) {
       audio.unlock();
@@ -716,6 +888,14 @@ export function mountGoodShepherdGame(container, options = {}) {
 
   // Click delegation inside game root
   function onRootClick(event) {
+    if (event.target === guideOverlay) {
+      closeGuideModal();
+      return;
+    }
+    if (event.target === pauseOverlay) {
+      closePauseModal();
+      return;
+    }
     if (event.target === levelsOverlay) {
       closeLevelsModal();
       return;
@@ -729,17 +909,24 @@ export function mountGoodShepherdGame(container, options = {}) {
     const action = btn.dataset.action;
 
     if (action === 'back') {
+      audio.stopNarration?.();
       audio.unlock();
       onNavigateBack();
       return;
     }
 
     if (action === 'start') {
+      audio.stopNarration?.();
       audio.unlock();
       welcomeOverlay.hidden = true;
       completeOverlay.hidden = true;
+      pauseOverlay.hidden = true;
+      guideOverlay.hidden = true;
+      pauseModalOpen = false;
+      guideModalOpen = false;
       setGameState('playing');
       engine.setPaused(false);
+      syncPauseUi();
       syncSheepProgress(engine.getSnapshot());
       if (currentLevel.minimapHint && !progress.minimapHintSeen) {
         progress.minimapHintSeen = true;
@@ -748,6 +935,34 @@ export function mountGoodShepherdGame(container, options = {}) {
       } else {
         showToast('Use Arrow Keys or WASD to walk. Press Space to play the flute!');
       }
+      return;
+    }
+
+    if (action === 'open-guide') {
+      audio.unlock();
+      openGuideModal();
+      return;
+    }
+
+    if (action === 'close-guide') {
+      closeGuideModal();
+      return;
+    }
+
+    if (action === 'toggle-pause') {
+      audio.unlock();
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else if (pauseModalOpen) {
+        closePauseModal();
+      } else {
+        openPauseModal();
+      }
+      return;
+    }
+
+    if (action === 'resume') {
+      closePauseModal();
       return;
     }
 
@@ -794,6 +1009,7 @@ export function mountGoodShepherdGame(container, options = {}) {
     }
 
     if (action === 'open-levels') {
+      audio.stopNarration?.();
       audio.unlock();
       openLevelsModal();
       return;
@@ -835,6 +1051,7 @@ export function mountGoodShepherdGame(container, options = {}) {
     }
 
     if (action === 'level') {
+      audio.stopNarration?.();
       const targetId = Number(btn.dataset.levelId);
       if (!isLevelUnlocked(targetId)) {
         return;
@@ -857,8 +1074,51 @@ export function mountGoodShepherdGame(container, options = {}) {
   }
 
   function onKeyDown(event) {
-    if (event.key === 'Escape' && levelModalOpen) {
-      closeLevelsModal();
+    const tag = event.target?.tagName?.toUpperCase?.() || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) {
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else if (levelModalOpen) {
+        closeLevelsModal();
+      } else if (pauseModalOpen) {
+        closePauseModal();
+      }
+      return;
+    }
+
+    if (event.repeat) {
+      return;
+    }
+
+    const code = event.code || '';
+    if (code === 'KeyP') {
+      if (guideModalOpen || levelModalOpen) {
+        return;
+      }
+      if (pauseModalOpen) {
+        closePauseModal();
+      } else if (gameState === 'playing') {
+        openPauseModal();
+      }
+      return;
+    }
+
+    if (code === 'KeyG' || event.key === '?') {
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else {
+        openGuideModal();
+      }
+      return;
+    }
+
+    if (code === 'KeyQ') {
+      audio.stopNarration?.();
+      onNavigateBack();
     }
   }
 

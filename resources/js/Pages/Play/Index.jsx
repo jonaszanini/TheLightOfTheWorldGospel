@@ -59,11 +59,218 @@ function StickerIcon({ type, unlocked }) {
     );
   }
 
+  if (type === 'boat') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <path
+          d="M12 39 L52 39 L45 50 L19 50 Z"
+          fill={unlocked ? '#B6763E' : '#C8BEB2'}
+          stroke={stroke}
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <line x1="31" y1="39" x2="31" y2="14" stroke={stroke} strokeWidth="3" strokeLinecap="round" />
+        <path
+          d="M32 16 Q46 22 44 35 L32 35 Z"
+          fill={unlocked ? '#FFF3D1' : '#E7DFD2'}
+          stroke={stroke}
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="17" cy="31" r="3.5" fill={unlocked ? '#E09F3E' : '#B8AAA0'} stroke={stroke} strokeWidth="1.8" />
+        <path d="M8 52 Q20 48 32 52 T56 52" fill="none" stroke={unlocked ? '#5D8AA8' : '#A89888'} strokeWidth="2.8" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (type === 'lantern') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <circle cx="32" cy="35" r="18" fill={unlocked ? '#FFF3D1' : 'none'} opacity="0.85" />
+        <path d="M26 16 Q32 8 38 16" fill="none" stroke={stroke} strokeWidth="2.8" strokeLinecap="round" />
+        <rect x="20" y="18" width="24" height="5" rx="2.5" fill={unlocked ? '#8C5832' : '#B8AAA0'} stroke={stroke} strokeWidth="2.5" />
+        <rect x="22" y="23" width="20" height="24" rx="5" fill={unlocked ? '#E09F3E' : '#E7DFD2'} stroke={stroke} strokeWidth="3" />
+        <path d="M32 29 Q36 35 32 41 Q28 35 32 29 Z" fill={unlocked ? '#FFF3D1' : '#C8BEB2'} stroke={stroke} strokeWidth="1.6" />
+        <rect x="19" y="47" width="26" height="5" rx="2.5" fill={unlocked ? '#8C5832' : '#B8AAA0'} stroke={stroke} strokeWidth="2.5" />
+      </svg>
+    );
+  }
+
+  if (type === 'wave') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <path
+          d="M8 38 Q18 20 30 30 Q36 16 48 26 Q54 32 56 38 Q56 49 44 49 L20 49 Q8 49 8 38 Z"
+          fill={unlocked ? '#355570' : '#C8BEB2'}
+          stroke={stroke}
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M16 34 Q24 27 32 33 Q40 27 48 33"
+          fill="none"
+          stroke={unlocked ? '#FAF5EA' : '#E7DFD2'}
+          strokeWidth="3.2"
+          strokeLinecap="round"
+        />
+        <circle cx="48" cy="16" r="4" fill={unlocked ? '#E09F3E' : '#B8AAA0'} stroke={stroke} strokeWidth="1.8" />
+        <path d="M12 43 Q22 39 32 43 T52 43" fill="none" stroke={unlocked ? '#90B8D4' : '#A89888'} strokeWidth="2.4" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
+  if (type === 'dove') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <path
+          d="M10 38 Q22 34 26 24 Q20 14 28 12 Q36 12 38 22 Q48 16 54 20 Q46 30 42 36 Q42 46 30 46 Q20 46 16 40 Z"
+          fill={fill}
+          stroke={stroke}
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <path d="M36 22 Q40 26 35 30" fill="none" stroke={stroke} strokeWidth="2" strokeLinecap="round" />
+        <path d="M49 21 L56 18" stroke={unlocked ? '#6B8058' : '#8A7868'} strokeWidth="2.6" strokeLinecap="round" />
+        <circle cx="43" cy="24" r="1.6" fill={stroke} />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
       <rect x="14" y="10" width="36" height="44" rx="5" fill={unlocked ? '#B6763E' : '#C8BEB2'} stroke={stroke} strokeWidth="3" />
       <rect x="20" y="16" width="24" height="32" rx="3" fill={unlocked ? '#463529' : '#96887B'} stroke={stroke} strokeWidth="2" />
       <path d="M25 27 H39 M25 34 H35 M25 41 H38" stroke={unlocked ? '#FFF3D1' : '#DFD7CD'} strokeWidth="2.8" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BoatOfPeaceIllustration() {
+  return (
+    <svg
+      viewBox="0 0 520 340"
+      className="h-auto w-full rounded-2xl border-2 border-bark bg-[#F4D06F]"
+      role="img"
+      aria-label="Warm storybook illustration of a wooden boat with a cream sail and glowing bow lantern gliding calmly across a golden sunset Sea of Galilee"
+    >
+      <defs>
+        <linearGradient id="bopHubSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F7DC88" />
+          <stop offset="55%" stopColor="#F0B954" />
+          <stop offset="100%" stopColor="#E09F3E" />
+        </linearGradient>
+        <linearGradient id="bopHubWater" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#5D8AA8" />
+          <stop offset="100%" stopColor="#355570" />
+        </linearGradient>
+      </defs>
+
+      {/* Sunset sky */}
+      <rect width="520" height="205" fill="url(#bopHubSky)" />
+      <circle cx="388" cy="126" r="56" fill="#FFF3D1" opacity="0.45" />
+      <circle cx="388" cy="126" r="34" fill="#FFF3D1" />
+
+      {/* Soft clouds */}
+      <g fill="#FAF5EA" opacity="0.88">
+        <ellipse cx="106" cy="70" rx="46" ry="16" />
+        <ellipse cx="136" cy="62" rx="28" ry="14" />
+        <ellipse cx="290" cy="62" rx="34" ry="13" />
+      </g>
+
+      {/* White dove gliding */}
+      <path
+        d="M196 92 Q206 82 214 90 Q222 82 232 92"
+        fill="none"
+        stroke="#FAF5EA"
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+
+      {/* Rolling Galilean hills */}
+      <path d="M0 176 Q120 120 265 166 Q390 128 520 164 L520 206 L0 206 Z" fill="#8B9D6D" stroke="#2B1D14" strokeWidth="2.5" />
+      <path d="M0 188 Q155 152 308 186 Q430 160 520 184 L520 208 L0 208 Z" fill="#6B8058" stroke="#2B1D14" strokeWidth="2.5" />
+
+      {/* Calm sunset sea */}
+      <rect y="198" width="520" height="142" fill="url(#bopHubWater)" />
+      <line x1="0" y1="198" x2="520" y2="198" stroke="#2B1D14" strokeWidth="2.5" />
+
+      {/* Sun reflection shimmer */}
+      <g fill="#FFF3D1" opacity="0.55">
+        <rect x="352" y="210" width="72" height="7" rx="3.5" />
+        <rect x="364" y="226" width="52" height="6" rx="3" />
+        <rect x="358" y="244" width="60" height="5" rx="2.5" />
+        <rect x="372" y="264" width="38" height="5" rx="2.5" />
+      </g>
+
+      {/* Gentle rolling waves */}
+      <path d="M0 242 Q64 230 128 242 T256 242 T384 242 T520 242" fill="none" stroke="#90B8D4" strokeWidth="4" strokeLinecap="round" opacity="0.65" />
+      <path d="M0 286 Q72 272 144 286 T288 286 T432 286 T520 286" fill="none" stroke="#FAF5EA" strokeWidth="3.5" strokeLinecap="round" opacity="0.45" />
+      <path d="M0 314 Q65 304 130 314 T260 314 T390 314 T520 314" fill="none" stroke="#90B8D4" strokeWidth="3.5" strokeLinecap="round" opacity="0.55" />
+
+      {/* Golden Peace Wave ripple around boat */}
+      <ellipse cx="212" cy="256" rx="112" ry="26" fill="none" stroke="#FFF3D1" strokeWidth="3.5" opacity="0.72" />
+      <ellipse cx="212" cy="256" rx="146" ry="34" fill="none" stroke="#E09F3E" strokeWidth="2.5" opacity="0.55" />
+
+      {/* Golden collectible stars ahead */}
+      {[
+        [338, 224, 1],
+        [388, 208, 0.85],
+        [438, 222, 1.05],
+      ].map(([cx, cy, s], i) => (
+        <g key={i} transform={`translate(${cx}, ${cy}) scale(${s})`}>
+          <circle cx="0" cy="0" r="16" fill="#FFF3D1" opacity="0.45" />
+          <path
+            d="M0 -11 L3.2 -3.6 L11 -2.8 L5 2.6 L6.8 10.4 L0 6.4 L-6.8 10.4 L-5 2.6 L-11 -2.8 L-3.2 -3.6 Z"
+            fill="#FFD166"
+            stroke="#2B1D14"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        </g>
+      ))}
+
+      {/* Wooden Boat */}
+      <g transform="translate(116, 126)">
+        {/* Wake foam */}
+        <path d="M18 128 Q-12 134 -44 126" fill="none" stroke="#FAF5EA" strokeWidth="4" strokeLinecap="round" opacity="0.8" />
+        {/* Mast & yard */}
+        <line x1="90" y1="22" x2="90" y2="112" stroke="#2B1D14" strokeWidth="8" strokeLinecap="round" />
+        <line x1="90" y1="22" x2="90" y2="112" stroke="#7A4C2A" strokeWidth="4" strokeLinecap="round" />
+        {/* Billowing cream sail */}
+        <path
+          d="M93 26 Q152 52 146 98 L93 98 Z"
+          fill="#FAF5EA"
+          stroke="#2B1D14"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path d="M94 50 Q128 62 128 96" fill="none" stroke="#E5D3B3" strokeWidth="3" />
+        {/* Small flag */}
+        <path d="M90 16 L68 23 L90 30 Z" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2.2" strokeLinejoin="round" />
+
+        {/* Little smiling sailor */}
+        <circle cx="62" cy="84" r="10.5" fill="#F1C9A5" stroke="#2B1D14" strokeWidth="2.4" />
+        <path d="M51 82 Q62 71 73 82" fill="#355570" stroke="#2B1D14" strokeWidth="2" />
+        <circle cx="59" cy="84" r="1.5" fill="#2B1D14" />
+        <circle cx="66" cy="84" r="1.5" fill="#2B1D14" />
+        <path d="M59 88 Q62.5 91 66 88" fill="none" stroke="#2B1D14" strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M49 104 Q62 94 75 104 Z" fill="#C97E42" stroke="#2B1D14" strokeWidth="2.4" />
+
+        {/* Boat Hull */}
+        <path
+          d="M14 102 Q88 112 174 96 L152 134 Q90 144 30 134 Z"
+          fill="#B6763E"
+          stroke="#2B1D14"
+          strokeWidth="3"
+          strokeLinejoin="round"
+        />
+        <path d="M22 117 Q88 126 162 112" fill="none" stroke="#8C5832" strokeWidth="4" />
+
+        {/* Warm glowing bow lantern */}
+        <circle cx="174" cy="84" r="22" fill="#FFF3D1" opacity="0.65" />
+        <rect x="167" y="76" width="14" height="16" rx="4" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2.3" />
+        <circle cx="174" cy="84" r="3" fill="#FFF3D1" />
+      </g>
     </svg>
   );
 }
@@ -240,6 +447,15 @@ export default function PlayIndex() {
     stickerBook.unlocked.includes(item.id),
   ).length;
   const shepherdRecord = stickerBook.stickers?.['good-shepherd'];
+  const boatStickerIds = [
+    'boat-sunset-sailor',
+    'boat-lantern-keeper',
+    'boat-brave-heart',
+    'boat-peace-captain',
+  ];
+  const boatStickersEarned = boatStickerIds.filter((id) =>
+    stickerBook.unlocked.includes(id),
+  ).length;
 
   return (
     <SiteLayout>
@@ -446,74 +662,156 @@ export default function PlayIndex() {
               id="panel-adventures"
               role="tabpanel"
               aria-labelledby="tab-adventures"
-              className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9"
+              className="space-y-6"
             >
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-6">
-                  <GoodShepherdIllustration />
-                </div>
+              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    <img
+                      src="/assets/games/good-shepherd/cover.jpg"
+                      alt="The Good Shepherd's Path — a young shepherd guiding three little lambs along a sunny path"
+                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                    />
+                  </div>
 
-                <div className="space-y-4 lg:col-span-6">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                      Featured Interactive Game
-                    </span>
-                    {shepherdRecord ? (
-                      <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
-                        Sticker Earned
+                  <div className="space-y-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
+                        Featured Interactive Game
                       </span>
-                    ) : null}
+                      {shepherdRecord ? (
+                        <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
+                          Sticker Earned
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
+                      The Good Shepherd&rsquo;s Path
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        Zero Timers
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        Keyboard &amp; Touch
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        20 Levels • 4 Chapters
+                      </span>
+                    </div>
+
+                    <p className="text-base font-semibold leading-relaxed text-barksoft">
+                      Walk gently across sunny meadows, wooden bridges, and starlit hills. Play the Shepherd&rsquo;s flute to hear every lost little lamb reply, then guide them safely home to the sheepfold!
+                    </p>
+
+                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                      <span className="font-story italic">
+                        &ldquo;He goes after the lost sheep until he finds it.&rdquo;
+                      </span>{' '}
+                      <span className="text-xs font-extrabold text-barksoft">
+                        — Luke 15:4 (NIrV)
+                      </span>
+                    </blockquote>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        href={route('play.good-shepherd')}
+                        className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
+                      >
+                        <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
+                        <span>Play Now</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          refreshStickers();
+                          setStickerModalOpen(true);
+                        }}
+                        className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
+                      >
+                        <Award className="h-4 w-4" aria-hidden="true" />
+                        <span>View Stickers</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    <img
+                      src="/assets/games/boat-of-peace/cover.jpg"
+                      alt="The Boat of Peace — a joyful child sailing a wooden boat with a glowing lantern toward a sunny Galilean harbor"
+                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                    />
                   </div>
 
-                  <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
-                    The Good Shepherd&rsquo;s Path
-                  </h2>
+                  <div className="space-y-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
+                        Calm Sailing Adventure
+                      </span>
+                      {boatStickersEarned > 0 ? (
+                        <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
+                          {boatStickersEarned} / {boatStickerIds.length} Stickers Earned
+                        </span>
+                      ) : null}
+                    </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
-                      Zero Timers
-                    </span>
-                    <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
-                      Keyboard &amp; Touch
-                    </span>
-                    <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
-                      20 Levels • 4 Chapters
-                    </span>
-                  </div>
+                    <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
+                      The Boat of Peace
+                    </h2>
 
-                  <p className="text-base font-semibold leading-relaxed text-barksoft">
-                    Walk gently across sunny meadows, wooden bridges, and starlit hills. Play the Shepherd&rsquo;s flute to hear every lost little lamb reply, then guide them safely home to the sheepfold!
-                  </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        Zero Timers
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        3 Difficulty Modes
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        20 Stages • 4 Chapters
+                      </span>
+                    </div>
 
-                  <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
-                    <span className="font-story italic">
-                      &ldquo;He goes after the lost sheep until he finds it.&rdquo;
-                    </span>{' '}
-                    <span className="text-xs font-extrabold text-barksoft">
-                      — Luke 15:4 (NIrV)
-                    </span>
-                  </blockquote>
+                    <p className="text-base font-semibold leading-relaxed text-barksoft">
+                      Steer your cozy wooden boat from golden afternoon through starlit waves to morning light on the shore. Gather glowing stars and send out a gentle Peace Wave to calm the sea!
+                    </p>
 
-                  <div className="flex flex-wrap items-center gap-3 pt-1">
-                    <Link
-                      href={route('play.good-shepherd')}
-                      className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
-                    >
-                      <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
-                      <span>Play Now</span>
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        refreshStickers();
-                        setStickerModalOpen(true);
-                      }}
-                      className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
-                    >
-                      <Award className="h-4 w-4" aria-hidden="true" />
-                      <span>View Stickers</span>
-                    </button>
+                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                      <span className="font-story italic">
+                        &ldquo;He said to the waves, &lsquo;Quiet! Be still!&rsquo; Then the wind died down. It was completely calm.&rdquo;
+                      </span>{' '}
+                      <span className="text-xs font-extrabold text-barksoft">
+                        — Mark 4:39 (NIrV)
+                      </span>
+                    </blockquote>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        href={route('play.boat-of-peace')}
+                        className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
+                      >
+                        <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
+                        <span>Play Now</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          refreshStickers();
+                          setStickerModalOpen(true);
+                        }}
+                        className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
+                      >
+                        <Award className="h-4 w-4" aria-hidden="true" />
+                        <span>View Stickers</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

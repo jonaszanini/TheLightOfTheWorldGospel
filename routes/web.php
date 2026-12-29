@@ -45,8 +45,10 @@ Route::get('/stories/{book}', [StoryController::class, 'index'])->name('stories.
 Route::get('/stories/{book}/{slug}', [StoryController::class, 'show'])->name('stories.show');
 
 Route::redirect('/play/good_shepherd', '/play/good-shepherd');
+Route::redirect('/play/boat_of_peace', '/play/boat-of-peace');
 Route::get('/play', [PlayController::class, 'index'])->name('play.index');
 Route::get('/play/good-shepherd', [PlayController::class, 'goodShepherd'])->name('play.good-shepherd');
+Route::get('/play/boat-of-peace', [PlayController::class, 'boatOfPeace'])->name('play.boat-of-peace');
 
 Route::get('/printables', [PrintableController::class, 'index'])->name('printables.index');
 Route::get('/printables/{slug}', [PrintableController::class, 'show'])->name('printables.show');
