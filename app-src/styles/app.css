@@ -1,0 +1,204 @@
+@import '@fontsource/fraunces/600.css';
+@import '@fontsource/fraunces/700.css';
+@import '@fontsource/nunito/500.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+@import '@fontsource/fredoka/500.css';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/fredoka/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-parchment: #FAF5EA;
+  --color-limestone: #F2E6D0;
+  --color-sanddark: #E5D3B3;
+  --color-bark: #2B1D14;
+  --color-barksoft: #5A4638;
+  --color-amberlamp: #E09F3E;
+  --color-amberglow: #FFF3D1;
+  --color-amberdeep: #C68324;
+  --color-olive: #6B8058;
+  --color-olivelight: #E6EEDF;
+  --color-dusk: #355570;
+  --color-duskdeep: #243B4F;
+  --color-dusklight: #DCE7F0;
+  --color-sea: #5D8AA8;
+  --color-coral: #B84A32;
+
+  --lotw-safe-top: env(safe-area-inset-top, 0px);
+  --lotw-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lotw-safe-left: env(safe-area-inset-left, 0px);
+  --lotw-safe-right: env(safe-area-inset-right, 0px);
+
+  --font-story: 'Fraunces', Georgia, serif;
+  --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  --shadow-card: 0 5px 0 #2B1D14;
+  --shadow-card-soft: 0 4px 0 #2B1D14;
+  --shadow-btn: 0 4px 0 #2B1D14;
+  --shadow-btn-hover: 0 5px 0 #2B1D14;
+  --shadow-btn-active: 0 1px 0 #2B1D14;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-parchment);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-parchment);
+    color: var(--color-bark);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-story);
+    color: var(--color-bark);
+  }
+}
+
+@layer components {
+  .paper-texture {
+    background-image: radial-gradient(rgba(43, 29, 20, 0.04) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+
+  .storybook-card {
+    background-color: #FFFFFF;
+    border: 2.5px solid var(--color-bark);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .storybook-card-soft {
+    border: 2px solid var(--color-bark);
+    box-shadow: var(--shadow-card-soft);
+  }
+
+  .storybook-btn {
+    border: 2.5px solid var(--color-bark);
+    box-shadow: var(--shadow-btn);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.18s ease;
+    touch-action: manipulation;
+  }
+
+  .storybook-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-btn-hover);
+  }
+
+  .storybook-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: var(--shadow-btn-active);
+  }
+
+  .storybook-btn:focus-visible {
+    @apply outline-none ring-2 ring-amberlamp ring-offset-2 ring-offset-parchment;
+  }
+
+  .storybook-badge {
+    @apply inline-flex items-center rounded-full border-2 border-bark font-extrabold;
+    box-shadow: 0 2px 0 var(--color-bark);
+  }
+
+  .hero-sky-bg {
+    background: linear-gradient(180deg, #243B4F 0%, #355570 62%, #5D8AA8 100%);
+  }
+
+  .app-safe-top {
+    padding-top: var(--lotw-safe-top);
+  }
+
+  .app-safe-bottom {
+    padding-bottom: calc(var(--lotw-safe-bottom) + 0.35rem);
+  }
+
+  .app-safe-x {
+    padding-left: var(--lotw-safe-left);
+    padding-right: var(--lotw-safe-right);
+  }
+
+  .app-main-pad {
+    padding-bottom: calc(5.75rem + var(--lotw-safe-bottom));
+  }
+
+  @media (min-width: 768px) {
+    .app-main-pad {
+      padding-bottom: calc(2.5rem + var(--lotw-safe-bottom));
+    }
+  }
+
+  .game-host-viewport {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    background-color: #FAF5EA;
+    padding-top: var(--lotw-safe-top);
+    padding-bottom: var(--lotw-safe-bottom);
+    padding-left: var(--lotw-safe-left);
+    padding-right: var(--lotw-safe-right);
+    box-sizing: border-box;
+  }
+
+  .game-host-mount {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .game-host-mount > .fts-root,
+  .game-host-mount > .bop-root,
+  .game-host-mount > .gs-root {
+    height: 100%;
+    max-height: 100%;
+  }
+
+  .calm-scroll::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+
+  .calm-scroll::-webkit-scrollbar-track {
+    background: var(--color-limestone);
+    border-radius: 9999px;
+  }
+
+  .calm-scroll::-webkit-scrollbar-thumb {
+    background: #C8B496;
+    border-radius: 9999px;
+  }
+}
+
+html.lotw-game-locked,
+body.lotw-game-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .storybook-btn,
+  .storybook-card {
+    transition: none;
+  }
+}

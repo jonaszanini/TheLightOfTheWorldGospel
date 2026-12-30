@@ -158,6 +158,91 @@ body.bop-game-active {
   background: var(--bop-dusk-light);
 }
 
+.bop-mobile-only {
+  display: none;
+}
+
+.bop-btn-menu {
+  background: var(--bop-amber-glow);
+}
+
+/* Mobile Overlay Menu Drawer (never pushes canvas down) */
+.bop-mobile-menu-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  background: rgba(43, 29, 20, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.bop-mobile-menu-drawer {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: min(268px, calc(100% - 20px));
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--bop-bark);
+  background: linear-gradient(180deg, #faf5ea 0%, #f2e6d0 100%);
+  box-shadow: 0 6px 0 var(--bop-bark);
+}
+
+.bop-menu-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.bop-menu-resume {
+  justify-content: center;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 16px;
+}
+
+.bop-menu-toggle {
+  justify-content: space-between;
+}
+
+.bop-menu-toggle > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bop-menu-state {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.8px solid var(--bop-bark);
+  background: var(--bop-olive-light);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.bop-menu-toggle[aria-pressed='true'] .bop-menu-state {
+  background: #ece3d2;
+}
+
+.bop-menu-toggle[data-action='touch-toggle'][aria-pressed='true'] .bop-menu-state {
+  background: var(--bop-olive-light);
+}
+
+.bop-menu-toggle[data-action='touch-toggle'][aria-pressed='false'] .bop-menu-state {
+  background: #ece3d2;
+}
+
+.bop-menu-quit {
+  background: #fff5f2;
+}
+
 .bop-btn-guide:hover:not(:disabled) {
   background: #e8f0f6;
 }
@@ -426,60 +511,80 @@ body.bop-game-active {
   display: block;
 }
 
-.bop-steer-pad {
+.bop-dpad {
   position: absolute;
-  left: 16px;
-  bottom: 18px;
-  display: grid;
-  grid-template-columns: repeat(3, 54px);
-  grid-template-rows: repeat(3, 54px);
-  gap: 4px;
+  left: 20px;
+  bottom: 22px;
+  width: 124px;
+  height: 124px;
+  border-radius: 999px;
+  border: 3px solid rgba(43, 29, 20, 0.6);
+  background: rgba(250, 245, 234, 0.56);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(43, 29, 20, 0.18);
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bop-dpad-cross {
+  position: absolute;
+  inset: 14px;
+  border-radius: 999px;
+  border: 2px dashed rgba(43, 29, 20, 0.22);
   pointer-events: none;
 }
 
-.bop-touch-up {
-  grid-column: 2;
-  grid-row: 1;
+.bop-dpad-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  color: rgba(43, 29, 20, 0.55);
+  font-size: 11px;
+  line-height: 12px;
+  text-align: center;
+  font-weight: 800;
+  pointer-events: none;
 }
 
-.bop-touch-left {
-  grid-column: 1;
-  grid-row: 2;
+.bop-dpad-arrow.is-up {
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bop-dpad-arrow.is-down {
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.bop-dpad-arrow.is-left {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.bop-dpad-arrow.is-right {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
 }
 
-.bop-touch-right {
-  grid-column: 3;
-  grid-row: 2;
-}
-
-.bop-touch-down {
-  grid-column: 2;
-  grid-row: 3;
-}
-
-.bop-touch-steer {
-  appearance: none;
-  width: 54px;
-  height: 54px;
+.bop-dpad-knob {
+  width: 52px;
+  height: 52px;
   border-radius: 999px;
-  border: 2.5px solid rgba(43, 29, 20, 0.72);
-  background: rgba(250, 245, 234, 0.68);
-  backdrop-filter: blur(5px);
-  color: var(--bop-bark);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 10px rgba(43, 29, 20, 0.2);
-  pointer-events: auto;
-  touch-action: none;
-  cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.12s ease;
+  border: 2.5px solid var(--bop-bark);
+  background: rgba(255, 243, 209, 0.92);
+  box-shadow: 0 3px 0 rgba(43, 29, 20, 0.4);
+  pointer-events: none;
+  transform: translate(0px, 0px);
+  transition: transform 0.08s ease-out;
 }
 
-.bop-touch-steer.is-pressed,
-.bop-touch-steer:active {
-  background: rgba(255, 243, 209, 0.94);
-  transform: scale(0.95);
+.bop-dpad.is-active .bop-dpad-knob {
+  transition: none;
+  background: var(--bop-amber);
 }
 
 .bop-touch-peace {
@@ -1489,5 +1594,134 @@ body.bop-game-active {
   .bop-stage-badge {
     font-size: 11px;
     padding: 4px 6px;
+  }
+}
+
+/* ============================================================================
+   Mobile Portrait & Short Landscape UX (Single-row HUD + Compact D-Pad)
+   ============================================================================ */
+@media (max-width: 900px), (max-height: 520px) {
+  .bop-desktop-only {
+    display: none !important;
+  }
+
+  .bop-mobile-only {
+    display: inline-flex;
+  }
+
+  .bop-hud {
+    flex-wrap: nowrap;
+    min-height: 46px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .bop-hud-left {
+    order: 1;
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .bop-hud-center {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 60px;
+    max-width: none;
+  }
+
+  .bop-hud-right {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: 0;
+    gap: 5px;
+  }
+
+  .bop-stage-badge {
+    font-size: 11.5px;
+    padding: 4px 9px;
+    white-space: nowrap;
+  }
+
+  .bop-voyage {
+    padding: 3px 8px;
+  }
+
+  .bop-star-counter {
+    min-height: 34px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .bop-hud .bop-btn-menu {
+    width: auto;
+    min-width: 42px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .bop-dpad {
+    left: calc(18px + env(safe-area-inset-left, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 116px;
+    height: 116px;
+    background: rgba(250, 245, 234, 0.56);
+  }
+
+  .bop-dpad-knob {
+    width: 48px;
+    height: 48px;
+  }
+
+  .bop-touch-peace {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 78px;
+    height: 78px;
+    font-size: 11.5px;
+    background: rgba(236, 227, 210, 0.78);
+  }
+
+  .bop-touch-peace.is-ready {
+    background: rgba(255, 209, 102, 0.82);
+  }
+
+  /* Inside Capacitor GameHost viewport safe-area padding is already applied */
+  .game-host-mount .bop-dpad {
+    left: 18px;
+    bottom: 24px;
+  }
+
+  .game-host-mount .bop-touch-peace {
+    right: 16px;
+    bottom: 24px;
+  }
+}
+
+@media (max-height: 520px) {
+  .bop-dpad {
+    width: 106px;
+    height: 106px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bop-dpad-knob {
+    width: 44px;
+    height: 44px;
+  }
+
+  .bop-touch-peace {
+    width: 70px;
+    height: 70px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    font-size: 10.5px;
+  }
+
+  .game-host-mount .bop-dpad,
+  .game-host-mount .bop-touch-peace {
+    bottom: 20px;
   }
 }

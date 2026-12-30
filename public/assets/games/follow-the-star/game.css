@@ -156,6 +156,91 @@ body.fts-game-active {
   background: var(--fts-amber-glow);
 }
 
+.fts-mobile-only {
+  display: none;
+}
+
+.fts-btn-menu {
+  background: var(--fts-amber-glow);
+}
+
+/* Mobile Overlay Menu Drawer (never pushes canvas down) */
+.fts-mobile-menu-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 46;
+  background: rgba(43, 29, 20, 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.fts-mobile-menu-drawer {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: min(268px, calc(100% - 20px));
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 18px;
+  border: 2.5px solid var(--fts-bark);
+  background: linear-gradient(180deg, #faf5ea 0%, #f2e6d0 100%);
+  box-shadow: 0 6px 0 var(--fts-bark);
+}
+
+.fts-menu-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 12px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.fts-menu-resume {
+  justify-content: center;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 16px;
+}
+
+.fts-menu-toggle {
+  justify-content: space-between;
+}
+
+.fts-menu-toggle > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fts-menu-state {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1.8px solid var(--fts-bark);
+  background: var(--fts-olive-light);
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.fts-menu-toggle[aria-pressed='true'] .fts-menu-state {
+  background: #ece3d2;
+}
+
+.fts-menu-toggle[data-action='touch-toggle'][aria-pressed='true'] .fts-menu-state {
+  background: var(--fts-olive-light);
+}
+
+.fts-menu-toggle[data-action='touch-toggle'][aria-pressed='false'] .fts-menu-state {
+  background: #ece3d2;
+}
+
+.fts-menu-quit {
+  background: #fff5f2;
+}
+
 /* ============================================================================
    Top Action Bar
    ============================================================================ */
@@ -383,47 +468,70 @@ body.fts-game-active {
   display: block;
 }
 
-.fts-move-pad {
+.fts-dpad {
   position: absolute;
-  left: 18px;
+  left: 20px;
   bottom: 22px;
+  width: 124px;
+  height: 124px;
+  border-radius: 999px;
+  border: 3px solid rgba(43, 29, 20, 0.6);
+  background: rgba(250, 245, 234, 0.56);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(43, 29, 20, 0.18);
+  pointer-events: auto;
+  touch-action: none;
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+}
+
+.fts-dpad-cross {
+  position: absolute;
+  inset: 14px;
+  border-radius: 999px;
+  border: 2px dashed rgba(43, 29, 20, 0.22);
   pointer-events: none;
 }
 
-.fts-touch-btn {
-  appearance: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  border: 2.5px solid rgba(43, 29, 20, 0.8);
-  background: rgba(250, 245, 234, 0.72);
-  backdrop-filter: blur(5px);
-  color: var(--fts-bark);
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  font-family: 'Nunito', system-ui, sans-serif;
+.fts-dpad-arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  color: rgba(43, 29, 20, 0.55);
   font-size: 11px;
+  line-height: 12px;
+  text-align: center;
   font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 4px 0 rgba(43, 29, 20, 0.35);
-  pointer-events: auto;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  cursor: pointer;
-  transition: transform 0.1s ease, background-color 0.12s ease;
+  pointer-events: none;
 }
 
-.fts-touch-btn.is-pressed,
-.fts-touch-btn:active {
-  background: rgba(255, 243, 209, 0.96);
-  transform: translateY(2px) scale(0.96);
+.fts-dpad-arrow.is-left {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.fts-dpad-arrow.is-right {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.fts-dpad-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 2.5px solid var(--fts-bark);
+  background: rgba(255, 243, 209, 0.92);
+  box-shadow: 0 3px 0 rgba(43, 29, 20, 0.4);
+  pointer-events: none;
+  transform: translate(0px, 0px);
+  transition: transform 0.08s ease-out;
+}
+
+.fts-dpad.is-active .fts-dpad-knob {
+  transition: none;
+  background: var(--fts-amber);
 }
 
 .fts-touch-jump {
@@ -1564,5 +1672,135 @@ body.fts-game-active {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+/* ============================================================================
+   Mobile Portrait & Short Landscape UX (Single-row HUD + Safe Touch Controls)
+   ============================================================================ */
+@media (max-width: 900px), (max-height: 520px) {
+  .fts-desktop-only {
+    display: none !important;
+  }
+
+  .fts-mobile-only {
+    display: inline-flex;
+  }
+
+  .fts-hud {
+    flex-wrap: nowrap;
+    min-height: 46px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .fts-hud-left {
+    order: 1;
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .fts-hud-center {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 60px;
+    max-width: none;
+  }
+
+  .fts-hud-right {
+    order: 3;
+    flex: 0 0 auto;
+    margin-left: 0;
+    gap: 5px;
+  }
+
+  .fts-stage-badge {
+    display: block;
+    max-width: 112px;
+    min-height: 32px;
+    line-height: 24px;
+    padding: 3px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fts-journey {
+    padding: 3px 8px;
+  }
+
+  .fts-star-counter {
+    min-height: 34px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+
+  .fts-hud .fts-btn-menu {
+    width: auto;
+    min-width: 42px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
+    border-radius: 12px;
+  }
+
+  .fts-dpad {
+    left: calc(18px + env(safe-area-inset-left, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 116px;
+    height: 116px;
+    background: rgba(250, 245, 234, 0.56);
+  }
+
+  .fts-dpad-knob {
+    width: 48px;
+    height: 48px;
+  }
+
+  .fts-touch-jump {
+    right: calc(18px + env(safe-area-inset-right, 0px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: 76px;
+    height: 76px;
+    background: rgba(255, 209, 102, 0.8);
+  }
+
+  /* Inside Capacitor GameHost viewport safe-area padding is already applied */
+  .game-host-mount .fts-dpad {
+    left: 18px;
+    bottom: 24px;
+  }
+
+  .game-host-mount .fts-touch-jump {
+    right: 18px;
+    bottom: 24px;
+  }
+}
+
+@media (max-height: 520px) {
+  .fts-dpad {
+    width: 106px;
+    height: 106px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .fts-dpad-knob {
+    width: 44px;
+    height: 44px;
+  }
+
+  .fts-touch-jump {
+    width: 70px;
+    height: 70px;
+    font-size: 12px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .game-host-mount .fts-dpad,
+  .game-host-mount .fts-touch-jump {
+    bottom: 20px;
   }
 }

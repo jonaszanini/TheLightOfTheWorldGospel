@@ -1,0 +1,31 @@
+{
+  "name": "The Light of the World Gospel",
+  "short_name": "Light of World",
+  "description": "Calm, ad-free Bible games, storybook activities, bedtime audio, and episodes for ages 3–8.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF5EA",
+  "theme_color": "#FAF5EA",
+  "categories": ["education", "kids", "family"],
+  "icons": [
+    {
+      "src": "./assets/brand/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/brand/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/brand/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

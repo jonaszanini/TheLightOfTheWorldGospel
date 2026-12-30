@@ -54,6 +54,7 @@ const ICONS = {
     <circle cx="17.5" cy="16" r="2.6" fill="#ECE3D2" opacity="0.55"/>
     <line x1="3" y1="3" x2="21" y2="21" stroke="#A63A32" stroke-width="2.4"/>
   </svg>`,
+  menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
   gamepad: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#FFF3D1"/>
     <path d="M8 10v4M6 12h4"/>
@@ -90,6 +91,7 @@ function readProgress() {
     completedLevels: [],
     sequentialUnlock: false,
     minimapOpen: true,
+    minimapPrefSet: false,
     minimapHintSeen: false,
   };
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -101,12 +103,14 @@ function readProgress() {
       return fallback;
     }
     const parsed = JSON.parse(raw);
+    const hasPref = typeof parsed.minimapPrefSet === 'boolean' ? parsed.minimapPrefSet : typeof parsed.minimapOpen === 'boolean';
     return {
       completedLevels: Array.isArray(parsed.completedLevels)
         ? Array.from(new Set(parsed.completedLevels.map((n) => Number(n)).filter((n) => n >= 1 && n <= LEVELS.length)))
         : [],
       sequentialUnlock: Boolean(parsed.sequentialUnlock),
-      minimapOpen: parsed.minimapOpen !== false,
+      minimapOpen: hasPref ? parsed.minimapOpen !== false : true,
+      minimapPrefSet: Boolean(parsed.minimapPrefSet),
       minimapHintSeen: Boolean(parsed.minimapHintSeen),
     };
   } catch {
@@ -232,6 +236,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   let levelModalOpen = false;
   let pauseModalOpen = false;
   let guideModalOpen = false;
+  let mobileMenuOpen = false;
   let overlayBeforeLevels = null;
   let pausedBeforeGuide = false;
   let toastTimer = null;
@@ -254,7 +259,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
   root.innerHTML = `
     <header class="gs-hud" role="toolbar" aria-label="Game controls">
-      <div class="gs-hud-left">
+      <div class="gs-hud-left gs-desktop-only">
         <button type="button" class="gs-btn gs-btn-back gs-btn-quit" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
           ${ICONS.quit}
           <span class="gs-back-label-long">Quit</span>
@@ -278,38 +283,42 @@ export function mountGoodShepherdGame(container, options = {}) {
 
       <div class="gs-hud-right">
         <div class="gs-level-switcher" role="group" aria-label="Select level">
-          <button type="button" class="gs-btn-step" data-action="prev-level" aria-label="Previous level" title="Previous Level">
+          <button type="button" class="gs-btn-step gs-desktop-only" data-action="prev-level" aria-label="Previous level" title="Previous Level">
             ${ICONS.chevronLeft}
           </button>
           <button type="button" class="gs-level-picker-btn" data-action="open-levels" aria-haspopup="dialog" aria-label="Choose level">
             <span data-role="level-pill-text">Level ${currentLevel.id} / ${totalLevels}</span>
           </button>
-          <button type="button" class="gs-btn-step" data-action="next-step-level" aria-label="Next level" title="Next Level">
+          <button type="button" class="gs-btn-step gs-desktop-only" data-action="next-step-level" aria-label="Next level" title="Next Level">
             ${ICONS.chevronRight}
           </button>
         </div>
-        <button type="button" class="gs-btn gs-btn-flute" data-action="flute" aria-label="Play Shepherd's Flute" title="Play Flute (Spacebar)">
+        <button type="button" class="gs-btn gs-btn-flute gs-desktop-only" data-action="flute" aria-label="Play Shepherd's Flute" title="Play Flute (Spacebar)">
           ${ICONS.flute}
           <span class="gs-flute-label">Flute</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-guide" data-action="open-guide" aria-haspopup="dialog" aria-label="Open Game Guide (G)" title="Game Guide (G)">
+        <button type="button" class="gs-btn gs-btn-guide gs-desktop-only" data-action="open-guide" aria-haspopup="dialog" aria-label="Open Game Guide (G)" title="Game Guide (G)">
           ${ICONS.guide}
           <span class="gs-guide-label">Guide</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-pause gs-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}" aria-label="Toggle map" title="Show/Hide Map">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-minimap-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}" aria-label="Toggle map" title="Show/Hide Map">
           ${ICONS.map}
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Toggle Touch Controls">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-touch-toggle gs-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Toggle Touch Controls">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="gs-btn gs-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
+        </button>
+        <button type="button" class="gs-btn gs-btn-menu gs-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+          ${ICONS.menu}
+          <span>Menu</span>
         </button>
       </div>
     </header>
@@ -487,6 +496,43 @@ export function mountGoodShepherdGame(container, options = {}) {
           </div>
         </div>
       </div>
+
+      <div class="gs-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
+        <div class="gs-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+          <button type="button" class="gs-btn gs-btn-primary gs-menu-item gs-menu-resume" data-action="close-mobile-menu">
+            ${ICONS.play}
+            <span>Resume</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item" data-action="open-levels">
+            ${ICONS.sheep}
+            <span>All Levels (${totalLevels})</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item" data-action="open-guide">
+            ${ICONS.guide}
+            <span>Game Guide</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}">
+            <span>${ICONS.map} Minimap</span>
+            <span class="gs-menu-state" data-role="menu-minimap-state">${minimapOpen ? 'On' : 'Off'}</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
+            <span>${ICONS.gamepad} Touch Controls</span>
+            <span class="gs-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="mute-music" aria-pressed="false">
+            <span>${ICONS.musicOn} Music</span>
+            <span class="gs-menu-state" data-role="menu-music-state">On</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="mute-sfx" aria-pressed="false">
+            <span>${ICONS.speakerOn} Sound Effects</span>
+            <span class="gs-menu-state" data-role="menu-sfx-state">On</span>
+          </button>
+          <button type="button" class="gs-btn gs-menu-item gs-menu-quit" data-action="back">
+            ${ICONS.quit}
+            <span>Quit to Games</span>
+          </button>
+        </div>
+      </div>
     </div>
   `;
 
@@ -520,6 +566,12 @@ export function mountGoodShepherdGame(container, options = {}) {
   const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
   const pauseLevelBadge = root.querySelector('[data-role="pause-level-badge"]');
   const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
+  const mobileMenuOverlay = root.querySelector('[data-role="mobile-menu-overlay"]');
+  const mobileMenuBtn = root.querySelector('[data-action="toggle-mobile-menu"]');
+  const menuMinimapStateEl = root.querySelector('[data-role="menu-minimap-state"]');
+  const menuTouchStateEl = root.querySelector('[data-role="menu-touch-state"]');
+  const menuMusicStateEl = root.querySelector('[data-role="menu-music-state"]');
+  const menuSfxStateEl = root.querySelector('[data-role="menu-sfx-state"]');
   const pauseBtn = root.querySelector('[data-action="toggle-pause"]');
   const pauseIcon = root.querySelector('[data-role="pause-icon"]');
   const completeLevelBadge = root.querySelector('[data-role="complete-level-badge"]');
@@ -563,6 +615,18 @@ export function mountGoodShepherdGame(container, options = {}) {
     sfxMuteBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
     sfxMuteBtn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
     sfxMuteIcon.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    root.querySelectorAll('[data-action="mute-music"]').forEach((el) => {
+      el.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+    });
+    root.querySelectorAll('[data-action="mute-sfx"]').forEach((el) => {
+      el.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+    });
+    if (menuMusicStateEl) {
+      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+    }
+    if (menuSfxStateEl) {
+      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+    }
   }
 
   function syncMinimapSize() {
@@ -641,14 +705,45 @@ export function mountGoodShepherdGame(container, options = {}) {
   }
 
   function syncPauseUi() {
-    const isPausedVisual = pauseModalOpen || guideModalOpen || levelModalOpen;
+    const isPausedVisual = pauseModalOpen || guideModalOpen || levelModalOpen || mobileMenuOpen;
     root.setAttribute('data-paused', isPausedVisual ? 'true' : 'false');
     pauseBtn.setAttribute('aria-pressed', pauseModalOpen ? 'true' : 'false');
     pauseBtn.setAttribute('aria-label', pauseModalOpen ? 'Resume game (P)' : 'Pause game (P)');
     pauseIcon.innerHTML = pauseModalOpen ? ICONS.play : ICONS.pause;
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
+    }
     if (pauseLevelBadge) {
       pauseLevelBadge.textContent = `Chapter ${currentLevel.chapterId} • Level ${currentLevel.id} • ${currentLevel.name}`;
     }
+  }
+
+  function openMobileMenu() {
+    if (mobileMenuOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    mobileMenuOpen = true;
+    mobileMenuOverlay.hidden = false;
+    engine.setVirtualDirection(0, 0);
+    if (gameState === 'playing') {
+      engine.setPaused(true);
+    }
+    syncPauseUi();
+  }
+
+  function closeMobileMenu({ resume = true } = {}) {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    mobileMenuOpen = false;
+    mobileMenuOverlay.hidden = true;
+    if (resume && gameState === 'playing' && !pauseModalOpen && !guideModalOpen && !levelModalOpen) {
+      engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
   }
 
   function openPauseModal() {
@@ -674,6 +769,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   }
 
   function openGuideModal() {
+    closeMobileMenu({ resume: false });
     audio.stopNarration?.();
     audio.pauseBackgroundMusic?.();
     if (guideModalOpen) {
@@ -700,6 +796,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   }
 
   function openLevelsModal() {
+    closeMobileMenu({ resume: false });
     audio.stopNarration?.();
     audio.pauseBackgroundMusic?.();
     if (!levelModalOpen) {
@@ -885,8 +982,10 @@ export function mountGoodShepherdGame(container, options = {}) {
     completeOverlay.hidden = true;
     pauseOverlay.hidden = true;
     guideOverlay.hidden = true;
+    mobileMenuOverlay.hidden = true;
     pauseModalOpen = false;
     guideModalOpen = false;
+    mobileMenuOpen = false;
     levelModalOpen = false;
     overlayBeforeLevels = null;
     levelsOverlay.hidden = true;
@@ -913,6 +1012,10 @@ export function mountGoodShepherdGame(container, options = {}) {
 
   // Click delegation inside game root
   function onRootClick(event) {
+    if (event.target === mobileMenuOverlay) {
+      closeMobileMenu({ resume: true });
+      return;
+    }
     if (event.target === guideOverlay) {
       closeGuideModal();
       return;
@@ -1022,12 +1125,34 @@ export function mountGoodShepherdGame(container, options = {}) {
       return;
     }
 
+    if (action === 'toggle-mobile-menu') {
+      audio.unlock();
+      if (mobileMenuOpen) {
+        closeMobileMenu({ resume: true });
+      } else {
+        openMobileMenu();
+      }
+      return;
+    }
+
+    if (action === 'close-mobile-menu') {
+      audio.unlock();
+      closeMobileMenu({ resume: true });
+      return;
+    }
+
     if (action === 'minimap-toggle') {
       minimapOpen = !minimapOpen;
       progress.minimapOpen = minimapOpen;
+      progress.minimapPrefSet = true;
       writeProgress(progress);
       root.setAttribute('data-minimap-open', minimapOpen ? 'true' : 'false');
-      minimapToggleBtn.setAttribute('aria-pressed', minimapOpen ? 'true' : 'false');
+      root.querySelectorAll('[data-action="minimap-toggle"]').forEach((el) => {
+        el.setAttribute('aria-pressed', minimapOpen ? 'true' : 'false');
+      });
+      if (menuMinimapStateEl) {
+        menuMinimapStateEl.textContent = minimapOpen ? 'On' : 'Off';
+      }
       if (minimapOpen) {
         syncMinimapSize();
         minimap.render(engine.getSnapshot());
@@ -1038,7 +1163,12 @@ export function mountGoodShepherdGame(container, options = {}) {
     if (action === 'touch-toggle') {
       touchUiVisible = !touchUiVisible;
       root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
-      touchToggleBtn.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      root.querySelectorAll('[data-action="touch-toggle"]').forEach((el) => {
+        el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      });
+      if (menuTouchStateEl) {
+        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+      }
       return;
     }
 
@@ -1106,7 +1236,9 @@ export function mountGoodShepherdGame(container, options = {}) {
     }
 
     if (event.key === 'Escape') {
-      if (guideModalOpen) {
+      if (mobileMenuOpen) {
+        closeMobileMenu({ resume: true });
+      } else if (guideModalOpen) {
         closeGuideModal();
       } else if (levelModalOpen) {
         closeLevelsModal();

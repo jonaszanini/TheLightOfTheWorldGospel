@@ -12,6 +12,13 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/app-dist
+/android/.gradle
+/android/.idea
+/android/app/build
+/android/build
+/android/capacitor-cordova-android-plugins/build
+/android/local.properties
 /auth.json
 /node_modules
 /public/build

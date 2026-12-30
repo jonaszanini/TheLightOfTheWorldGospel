@@ -32,6 +32,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_ingest_service' => 'boolean',
+            'family_progress' => 'array',
         ];
     }
 

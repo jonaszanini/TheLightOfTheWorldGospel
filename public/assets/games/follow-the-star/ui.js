@@ -32,6 +32,7 @@ const ICONS = {
   pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/></svg>`,
   play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="#E09F3E"/></svg>`,
   quit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
   lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A4638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" fill="#E5D3B3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
   sticker: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.7 6.3.9-4.5 4.4 1 6.3L12 16.8l-5.6 3 1-6.3-4.5-4.4 6.3-.9L12 2.5z"/></svg>`,
   arrowLeft: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -323,6 +324,7 @@ export function mountFollowTheStarGame(container, options = {}) {
   let pauseModalOpen = false;
   let guideModalOpen = false;
   let quitModalOpen = false;
+  let mobileMenuOpen = false;
   let pausedBeforeGuide = false;
   let pausedBeforeQuit = false;
   let touchUiVisible = detectTouchDevice();
@@ -348,7 +350,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     <header class="fts-hud" data-role="hud" role="toolbar" aria-label="Game controls">
       <div class="fts-hud-left">
         <span class="fts-stage-badge" data-role="hud-stage-badge">Stage ${currentStage.id} &bull; ${escapeHtml(initialScenery.shortName || initialScenery.name)}</span>
-        <div class="fts-gifts-row" data-role="hud-gifts" aria-label="Royal Gifts collected">
+        <div class="fts-gifts-row fts-desktop-only" data-role="hud-gifts" aria-label="Royal Gifts collected">
           <span class="fts-gift-pill" data-gift-slot="gold" title="Gold">
             <span data-gift-icon="gold">${giftSvg('gold', false, 20)}</span>
             <span class="fts-gift-label">Gold</span>
@@ -379,25 +381,29 @@ export function mountFollowTheStarGame(container, options = {}) {
           ${starSvg(true, 16)}
           <span data-role="star-count">0</span>
         </div>
-        <button type="button" class="fts-btn fts-btn-guide" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G or H)">
+        <button type="button" class="fts-btn fts-btn-guide fts-desktop-only" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G or H)">
           ${ICONS.guide}
           <span class="fts-guide-label">Guide</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P or Escape)">
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-pause fts-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P or Escape)">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-quit" data-action="open-quit" aria-label="Quit stage (Q)" title="Quit stage (Q)">
+        <button type="button" class="fts-btn fts-btn-quit fts-desktop-only" data-action="open-quit" aria-label="Quit stage (Q)" title="Quit stage (Q)">
           ${ICONS.quit}
           <span class="fts-quit-label">Quit</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-btn-toggle fts-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-toggle fts-btn-touch-toggle fts-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="fts-btn fts-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
+        </button>
+        <button type="button" class="fts-btn fts-btn-menu fts-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+          ${ICONS.menu}
+          <span>Menu</span>
         </button>
       </div>
     </header>
@@ -408,15 +414,11 @@ export function mountFollowTheStarGame(container, options = {}) {
       <div class="fts-toast" data-role="toast" role="status" aria-live="polite"></div>
 
       <div class="fts-touch-controls" aria-label="Touch movement controls">
-        <div class="fts-move-pad" role="group" aria-label="Walk buttons">
-          <button type="button" class="fts-touch-btn fts-touch-left" data-touch-control="left" aria-label="Walk Left">
-            ${ICONS.arrowLeft}
-            <span>Left</span>
-          </button>
-          <button type="button" class="fts-touch-btn fts-touch-right" data-touch-control="right" aria-label="Walk Right">
-            ${ICONS.arrowRight}
-            <span>Right</span>
-          </button>
+        <div class="fts-dpad" data-role="dpad" role="group" aria-label="Walk joystick">
+          <div class="fts-dpad-cross" aria-hidden="true"></div>
+          <span class="fts-dpad-arrow is-left" aria-hidden="true">◀</span>
+          <span class="fts-dpad-arrow is-right" aria-hidden="true">▶</span>
+          <div class="fts-dpad-knob" data-role="dpad-knob" aria-hidden="true"></div>
         </div>
 
         <button type="button" class="fts-touch-jump" data-touch-control="jump" aria-label="Jump">
@@ -482,6 +484,39 @@ export function mountFollowTheStarGame(container, options = {}) {
               &larr; Back to Games
             </button>
           </div>
+        </div>
+      </div>
+
+      <div class="fts-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
+        <div class="fts-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+          <button type="button" class="fts-btn fts-btn-primary fts-menu-item fts-menu-resume" data-action="close-mobile-menu">
+            ${ICONS.play}
+            <span>Resume</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item" data-action="open-map">
+            ${ICONS.map}
+            <span>Stage Map</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item" data-action="open-guide">
+            ${ICONS.guide}
+            <span>Game Guide</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
+            <span>${ICONS.gamepad} Touch Controls</span>
+            <span class="fts-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="mute-music" aria-pressed="false">
+            <span>${ICONS.musicOn} Music</span>
+            <span class="fts-menu-state" data-role="menu-music-state">On</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="mute-sfx" aria-pressed="false">
+            <span>${ICONS.speakerOn} Sound Effects</span>
+            <span class="fts-menu-state" data-role="menu-sfx-state">On</span>
+          </button>
+          <button type="button" class="fts-btn fts-menu-item fts-menu-quit" data-action="open-quit">
+            ${ICONS.quit}
+            <span>Quit Stage</span>
+          </button>
         </div>
       </div>
     </div>
@@ -668,10 +703,17 @@ export function mountFollowTheStarGame(container, options = {}) {
   const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
   const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
   const quitOverlay = root.querySelector('[data-role="quit-overlay"]');
+  const mobileMenuOverlay = root.querySelector('[data-role="mobile-menu-overlay"]');
+  const mobileMenuBtn = root.querySelector('[data-action="toggle-mobile-menu"]');
+  const menuTouchStateEl = root.querySelector('[data-role="menu-touch-state"]');
+  const menuMusicStateEl = root.querySelector('[data-role="menu-music-state"]');
+  const menuSfxStateEl = root.querySelector('[data-role="menu-sfx-state"]');
   const mapScreenEl = root.querySelector('[data-role="map-screen"]');
   const mapSummaryEl = root.querySelector('[data-role="map-summary"]');
   const mapDiffPillsEl = root.querySelector('[data-role="map-diff-pills"]');
   const sceneriesGridEl = root.querySelector('[data-role="sceneries-grid"]');
+  const dpadEl = root.querySelector('[data-role="dpad"]');
+  const dpadKnobEl = root.querySelector('[data-role="dpad-knob"]');
   const touchControlButtons = Array.from(root.querySelectorAll('[data-touch-control]'));
 
   const giftSlots = {
@@ -690,40 +732,74 @@ export function mountFollowTheStarGame(container, options = {}) {
   const renderer = createStarRenderer(canvasEl);
   let engine = null;
 
-  // Multi-touch safe pointer tracking for Left / Right / Jump
+  // Multi-touch safe circular slide joystick (horizontal drag) + Jump button
+  let activeDpadPointerId = null;
+  let joystickDir = { left: false, right: false };
   const activeTouchPointers = new Map();
 
-  function applyTouchInputFromPointers() {
+  function syncTouchInput() {
     if (!engine) {
       return;
     }
-    let left = false;
-    let right = false;
     let jump = false;
     for (const control of activeTouchPointers.values()) {
-      if (control === 'left') {
-        left = true;
-      } else if (control === 'right') {
-        right = true;
-      } else if (control === 'jump') {
+      if (control === 'jump') {
         jump = true;
       }
     }
-    engine.setTouchInput({ left, right, jump });
+    engine.setTouchInput({ left: joystickDir.left, right: joystickDir.right, jump });
     for (const btn of touchControlButtons) {
       const control = btn.dataset.touchControl;
-      const isPressed = (control === 'left' && left) || (control === 'right' && right) || (control === 'jump' && jump);
-      btn.classList.toggle('is-pressed', isPressed);
+      btn.classList.toggle('is-pressed', control === 'jump' && jump);
     }
+  }
+
+  function updateDpadFromPointer(clientX, clientY) {
+    if (!dpadEl || !dpadKnobEl) {
+      return;
+    }
+    const rect = dpadEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxRadius = rect.width * 0.34;
+    const rawX = clientX - cx;
+    const rawY = (clientY - cy) * 0.35; // gently dampen vertical drift
+    const dist = Math.hypot(rawX, rawY);
+    const clampedDist = Math.min(dist, maxRadius);
+    const angle = Math.atan2(rawY, rawX);
+    const knobX = dist > 0.001 ? Math.cos(angle) * clampedDist : 0;
+    const knobY = dist > 0.001 ? Math.sin(angle) * clampedDist : 0;
+
+    dpadKnobEl.style.transform = `translate(${knobX}px, ${knobY}px)`;
+
+    const normX = maxRadius > 0 ? knobX / maxRadius : 0;
+    const deadZone = 0.22;
+    joystickDir = {
+      left: normX <= -deadZone,
+      right: normX >= deadZone,
+    };
+    syncTouchInput();
+  }
+
+  function resetDpad() {
+    activeDpadPointerId = null;
+    joystickDir = { left: false, right: false };
+    if (dpadEl) {
+      dpadEl.classList.remove('is-active');
+    }
+    if (dpadKnobEl) {
+      dpadKnobEl.style.transform = 'translate(0px, 0px)';
+    }
+    syncTouchInput();
   }
 
   function clearTouchInputs() {
     activeTouchPointers.clear();
-    applyTouchInputFromPointers();
+    resetDpad();
   }
 
   function syncPauseUi() {
-    const isPaused = pauseModalOpen || guideModalOpen || quitModalOpen;
+    const isPaused = pauseModalOpen || guideModalOpen || quitModalOpen || mobileMenuOpen;
     root.setAttribute('data-paused', isPaused ? 'true' : 'false');
     if (pauseIconEl) {
       pauseIconEl.innerHTML = isPaused ? ICONS.play : ICONS.pause;
@@ -732,6 +808,37 @@ export function mountFollowTheStarGame(container, options = {}) {
       pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
       pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
     }
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
+    }
+  }
+
+  function openMobileMenu() {
+    if (mobileMenuOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    mobileMenuOpen = true;
+    mobileMenuOverlay.hidden = false;
+    clearTouchInputs();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncPauseUi();
+  }
+
+  function closeMobileMenu({ resume = true } = {}) {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    mobileMenuOpen = false;
+    mobileMenuOverlay.hidden = true;
+    if (resume && engine && screen === 'playing' && !pauseModalOpen && !guideModalOpen && !quitModalOpen) {
+      engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
   }
 
   function openPauseModal() {
@@ -766,6 +873,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     if (guideModalOpen || quitModalOpen) {
       return;
     }
+    closeMobileMenu({ resume: false });
     audio.stopNarration?.();
     audio.pauseBackgroundMusic?.();
     pausedBeforeGuide = pauseModalOpen;
@@ -805,6 +913,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     if (quitModalOpen) {
       return;
     }
+    closeMobileMenu({ resume: false });
     if (screen !== 'playing' && screen !== 'complete') {
       audio.stopBackgroundMusic?.();
       onNavigateBack();
@@ -858,6 +967,8 @@ export function mountFollowTheStarGame(container, options = {}) {
     if (screen !== 'playing') {
       pauseModalOpen = false;
       pauseOverlay.hidden = true;
+      mobileMenuOpen = false;
+      mobileMenuOverlay.hidden = true;
     }
     syncPauseUi();
   }
@@ -872,6 +983,12 @@ export function mountFollowTheStarGame(container, options = {}) {
     mapMusicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
     sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    if (menuMusicStateEl) {
+      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+    }
+    if (menuSfxStateEl) {
+      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+    }
     root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
       btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
@@ -1166,9 +1283,11 @@ export function mountFollowTheStarGame(container, options = {}) {
     guideModalOpen = false;
     pauseModalOpen = false;
     quitModalOpen = false;
+    mobileMenuOpen = false;
     guideOverlay.hidden = true;
     pauseOverlay.hidden = true;
     quitOverlay.hidden = true;
+    mobileMenuOverlay.hidden = true;
     syncGiftIcons({ gold: false, frankincense: false, myrrh: false }, true);
     syncStageHeader();
     setScreen('playing');
@@ -1192,9 +1311,11 @@ export function mountFollowTheStarGame(container, options = {}) {
     pauseModalOpen = false;
     guideModalOpen = false;
     quitModalOpen = false;
+    mobileMenuOpen = false;
     pauseOverlay.hidden = true;
     guideOverlay.hidden = true;
     quitOverlay.hidden = true;
+    mobileMenuOverlay.hidden = true;
     renderMap();
     setScreen('map');
   }
@@ -1218,6 +1339,11 @@ export function mountFollowTheStarGame(container, options = {}) {
   }
 
   function onRootClick(event) {
+    if (event.target === mobileMenuOverlay) {
+      closeMobileMenu({ resume: true });
+      return;
+    }
+
     const btn = event.target.closest('[data-action]');
     if (!btn || btn.disabled) {
       return;
@@ -1329,10 +1455,31 @@ export function mountFollowTheStarGame(container, options = {}) {
       return;
     }
 
+    if (action === 'toggle-mobile-menu') {
+      audio.unlock();
+      if (mobileMenuOpen) {
+        closeMobileMenu({ resume: true });
+      } else {
+        openMobileMenu();
+      }
+      return;
+    }
+
+    if (action === 'close-mobile-menu') {
+      audio.unlock();
+      closeMobileMenu({ resume: true });
+      return;
+    }
+
     if (action === 'touch-toggle') {
       touchUiVisible = !touchUiVisible;
       root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
-      touchToggleBtn.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      root.querySelectorAll('[data-action="touch-toggle"]').forEach((el) => {
+        el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      });
+      if (menuTouchStateEl) {
+        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+      }
       return;
     }
 
@@ -1394,7 +1541,10 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
 
     if (event.key === 'Escape') {
-      if (quitModalOpen) {
+      if (mobileMenuOpen) {
+        event.preventDefault();
+        closeMobileMenu({ resume: true });
+      } else if (quitModalOpen) {
         event.preventDefault();
         closeQuitModal();
       } else if (guideModalOpen) {
@@ -1413,6 +1563,42 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
   }
 
+  function onDpadPointerDown(event) {
+    if (activeDpadPointerId !== null) {
+      return;
+    }
+    audio.unlock();
+    activeDpadPointerId = event.pointerId;
+    dpadEl.classList.add('is-active');
+    try {
+      dpadEl.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable.
+    }
+    updateDpadFromPointer(event.clientX, event.clientY);
+    event.preventDefault();
+  }
+
+  function onDpadPointerMove(event) {
+    if (event.pointerId !== activeDpadPointerId) {
+      return;
+    }
+    updateDpadFromPointer(event.clientX, event.clientY);
+    event.preventDefault();
+  }
+
+  function onDpadPointerUp(event) {
+    if (event.pointerId !== activeDpadPointerId) {
+      return;
+    }
+    try {
+      dpadEl.releasePointerCapture(event.pointerId);
+    } catch {
+      // Ignore.
+    }
+    resetDpad();
+  }
+
   function onTouchPointerDown(event) {
     const btn = event.currentTarget;
     const control = btn.dataset.touchControl;
@@ -1426,7 +1612,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     } catch {
       // Ignore if pointer capture is unavailable.
     }
-    applyTouchInputFromPointers();
+    syncTouchInput();
     event.preventDefault();
   }
 
@@ -1435,7 +1621,7 @@ export function mountFollowTheStarGame(container, options = {}) {
       return;
     }
     activeTouchPointers.delete(event.pointerId);
-    applyTouchInputFromPointers();
+    syncTouchInput();
   }
 
   function onWindowBlur() {
@@ -1445,6 +1631,13 @@ export function mountFollowTheStarGame(container, options = {}) {
   root.addEventListener('click', onRootClick);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('blur', onWindowBlur);
+
+  if (dpadEl) {
+    dpadEl.addEventListener('pointerdown', onDpadPointerDown);
+    dpadEl.addEventListener('pointermove', onDpadPointerMove);
+    dpadEl.addEventListener('pointerup', onDpadPointerUp);
+    dpadEl.addEventListener('pointercancel', onDpadPointerUp);
+  }
 
   for (const btn of touchControlButtons) {
     btn.addEventListener('pointerdown', onTouchPointerDown);
@@ -1513,6 +1706,13 @@ export function mountFollowTheStarGame(container, options = {}) {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('blur', onWindowBlur);
       root.removeEventListener('click', onRootClick);
+
+      if (dpadEl) {
+        dpadEl.removeEventListener('pointerdown', onDpadPointerDown);
+        dpadEl.removeEventListener('pointermove', onDpadPointerMove);
+        dpadEl.removeEventListener('pointerup', onDpadPointerUp);
+        dpadEl.removeEventListener('pointercancel', onDpadPointerUp);
+      }
 
       for (const btn of touchControlButtons) {
         btn.removeEventListener('pointerdown', onTouchPointerDown);

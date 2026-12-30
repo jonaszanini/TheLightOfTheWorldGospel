@@ -1,0 +1,23 @@
+{
+  "appId": "com.thelightoftheworldgospel.app",
+  "appName": "The Light of the World Gospel",
+  "webDir": "app-dist",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "backgroundColor": "#FAF5EA",
+      "launchAutoHide": true,
+      "launchShowDuration": 1400,
+      "showSpinner": false,
+      "androidScaleType": "CENTER_INSIDE"
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#FAF5EA",
+      "overlaysWebView": false
+    }
+  }
+}

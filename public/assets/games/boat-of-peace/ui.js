@@ -45,6 +45,7 @@ const ICONS = {
   pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/></svg>`,
   play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="#E09F3E"/></svg>`,
   quit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  menu: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
   lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A4638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" fill="#E5D3B3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
   sticker: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.7 6.3.9-4.5 4.4 1 6.3L12 16.8l-5.6 3 1-6.3-4.5-4.4 6.3-.9L12 2.5z"/></svg>`,
 };
@@ -297,6 +298,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   let settingsPopoverOpen = false;
   let pauseModalOpen = false;
   let guideModalOpen = false;
+  let mobileMenuOpen = false;
   let pausedBeforeGuide = false;
   let touchUiVisible = detectTouchDevice();
   let toastTimer = null;
@@ -318,11 +320,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   root.innerHTML = `
     <header class="bop-hud" data-role="hud" role="toolbar" aria-label="Game controls">
       <div class="bop-hud-left">
-        <button type="button" class="bop-btn bop-btn-quit" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
+        <button type="button" class="bop-btn bop-btn-quit bop-desktop-only" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
           ${ICONS.quit}
           <span class="bop-hud-back-text">Quit</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-map" data-action="open-map" aria-label="Open Stage Map">
+        <button type="button" class="bop-btn bop-btn-map bop-desktop-only" data-action="open-map" aria-label="Open Stage Map">
           ${ICONS.map}
           <span class="bop-hud-map-text">Map</span>
         </button>
@@ -344,28 +346,32 @@ export function mountBoatOfPeaceGame(container, options = {}) {
           ${starSvg(true, 16)}
           <span data-role="star-count">0</span>
         </div>
-        <button type="button" class="bop-hud-peace-btn is-ready" data-action="peace-wave" aria-label="Send Peace Wave (Spacebar)" title="Peace Wave (Spacebar)">
+        <button type="button" class="bop-hud-peace-btn is-ready bop-desktop-only" data-action="peace-wave" aria-label="Send Peace Wave (Spacebar)" title="Peace Wave (Spacebar)">
           <svg class="bop-peace-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
             <circle class="bop-peace-ring-bg" cx="22" cy="22" r="${HUD_RING_RADIUS}" />
             <circle class="bop-peace-ring-fg" data-role="hud-peace-ring" cx="22" cy="22" r="${HUD_RING_RADIUS}" stroke-dasharray="${HUD_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="0" />
           </svg>
           ${ICONS.peaceWave}
         </button>
-        <button type="button" class="bop-btn bop-btn-guide" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G)">
+        <button type="button" class="bop-btn bop-btn-guide bop-desktop-only" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G)">
           ${ICONS.guide}
           <span class="bop-guide-label">Guide</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-pause bop-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle bop-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="bop-btn bop-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
+        </button>
+        <button type="button" class="bop-btn bop-btn-menu bop-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+          ${ICONS.menu}
+          <span>Menu</span>
         </button>
       </div>
     </header>
@@ -376,19 +382,13 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       <div class="bop-toast" data-role="toast" role="status" aria-live="polite"></div>
 
       <div class="bop-touch-controls" aria-label="Touch steering controls">
-        <div class="bop-steer-pad" role="group" aria-label="Direction pad">
-          <button type="button" class="bop-touch-steer bop-touch-up" data-touch-steer-y="-1" data-touch-steer-x="0" aria-label="Steer Up">
-            ${ICONS.arrowUp}
-          </button>
-          <button type="button" class="bop-touch-steer bop-touch-left" data-touch-steer-y="0" data-touch-steer-x="-1" aria-label="Steer Left">
-            ${ICONS.arrowLeft}
-          </button>
-          <button type="button" class="bop-touch-steer bop-touch-right" data-touch-steer-y="0" data-touch-steer-x="1" aria-label="Steer Right">
-            ${ICONS.arrowRight}
-          </button>
-          <button type="button" class="bop-touch-steer bop-touch-down" data-touch-steer-y="1" data-touch-steer-x="0" aria-label="Steer Down">
-            ${ICONS.arrowDown}
-          </button>
+        <div class="bop-dpad" data-role="dpad" role="group" aria-label="Steering joystick">
+          <div class="bop-dpad-cross" aria-hidden="true"></div>
+          <span class="bop-dpad-arrow is-up" aria-hidden="true">▲</span>
+          <span class="bop-dpad-arrow is-down" aria-hidden="true">▼</span>
+          <span class="bop-dpad-arrow is-left" aria-hidden="true">◀</span>
+          <span class="bop-dpad-arrow is-right" aria-hidden="true">▶</span>
+          <div class="bop-dpad-knob" data-role="dpad-knob" aria-hidden="true"></div>
         </div>
 
         <button type="button" class="bop-touch-peace is-ready" data-action="peace-wave-touch" aria-label="Send Peace Wave">
@@ -539,6 +539,39 @@ export function mountBoatOfPeaceGame(container, options = {}) {
           </div>
         </div>
       </div>
+
+      <div class="bop-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
+        <div class="bop-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+          <button type="button" class="bop-btn bop-btn-primary bop-menu-item bop-menu-resume" data-action="close-mobile-menu">
+            ${ICONS.play}
+            <span>Resume</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item" data-action="open-map">
+            ${ICONS.map}
+            <span>Stage Map</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item" data-action="open-guide">
+            ${ICONS.guide}
+            <span>Game Guide</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
+            <span>${ICONS.gamepad} Touch Controls</span>
+            <span class="bop-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="mute-music" aria-pressed="false">
+            <span>${ICONS.musicOn} Music</span>
+            <span class="bop-menu-state" data-role="menu-music-state">On</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="mute-sfx" aria-pressed="false">
+            <span>${ICONS.speakerOn} Sound Effects</span>
+            <span class="bop-menu-state" data-role="menu-sfx-state">On</span>
+          </button>
+          <button type="button" class="bop-btn bop-menu-item bop-menu-quit" data-action="back">
+            ${ICONS.quit}
+            <span>Quit to Games</span>
+          </button>
+        </div>
+      </div>
     </div>
 
     <section class="bop-map-screen" data-role="map-screen" aria-label="Stage Map" hidden>
@@ -603,6 +636,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   const completeOverlay = root.querySelector('[data-role="complete-overlay"]');
   const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
   const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
+  const mobileMenuOverlay = root.querySelector('[data-role="mobile-menu-overlay"]');
+  const mobileMenuBtn = root.querySelector('[data-action="toggle-mobile-menu"]');
+  const menuTouchStateEl = root.querySelector('[data-role="menu-touch-state"]');
+  const menuMusicStateEl = root.querySelector('[data-role="menu-music-state"]');
+  const menuSfxStateEl = root.querySelector('[data-role="menu-sfx-state"]');
   const completeBadgeEl = root.querySelector('[data-role="complete-badge"]');
   const completeTitleEl = root.querySelector('#bop-complete-title');
   const completeStarsEl = root.querySelector('[data-role="complete-stars"]');
@@ -615,13 +653,14 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   const mapSummaryEl = root.querySelector('[data-role="map-summary"]');
   const mapDiffPillsEl = root.querySelector('[data-role="map-diff-pills"]');
   const chaptersGridEl = root.querySelector('[data-role="chapters-grid"]');
-  const steerButtons = Array.from(root.querySelectorAll('[data-touch-steer-y]'));
+  const dpadEl = root.querySelector('[data-role="dpad"]');
+  const dpadKnobEl = root.querySelector('[data-role="dpad-knob"]');
 
   const audio = createBoatAudio();
   const renderer = createBoatRenderer(canvasEl);
 
   function syncPauseUi() {
-    const isPaused = pauseModalOpen || guideModalOpen;
+    const isPaused = pauseModalOpen || guideModalOpen || mobileMenuOpen;
     root.setAttribute('data-paused', isPaused ? 'true' : 'false');
     if (pauseIconEl) {
       pauseIconEl.innerHTML = isPaused ? ICONS.play : ICONS.pause;
@@ -630,6 +669,39 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
       pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
     }
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
+    }
+  }
+
+  function openMobileMenu() {
+    if (mobileMenuOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    mobileMenuOpen = true;
+    mobileMenuOverlay.hidden = false;
+    resetDpad();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    audio.stopOceanAmbience?.();
+    audio.pauseBackgroundMusic?.();
+    syncPauseUi();
+  }
+
+  function closeMobileMenu({ resume = true } = {}) {
+    if (!mobileMenuOpen) {
+      return;
+    }
+    mobileMenuOpen = false;
+    mobileMenuOverlay.hidden = true;
+    if (resume && engine && screen === 'playing' && !pauseModalOpen && !guideModalOpen) {
+      engine.setPaused(false);
+      audio.startOceanAmbience?.();
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
   }
 
   function openPauseModal() {
@@ -639,8 +711,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     audio.stopNarration?.();
     pauseModalOpen = true;
     pauseOverlay.hidden = false;
-    activeSteerPointers.clear();
-    applyTouchSteerFromPointers();
+    resetDpad();
     if (engine) {
       engine.setPaused(true);
     }
@@ -667,6 +738,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (guideModalOpen) {
       return;
     }
+    closeMobileMenu({ resume: false });
     audio.stopNarration?.();
     pausedBeforeGuide = pauseModalOpen;
     if (pauseModalOpen) {
@@ -674,8 +746,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     guideModalOpen = true;
     guideOverlay.hidden = false;
-    activeSteerPointers.clear();
-    applyTouchSteerFromPointers();
+    resetDpad();
     if (engine) {
       engine.setPaused(true);
     }
@@ -714,6 +785,8 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (screen !== 'playing') {
       pauseModalOpen = false;
       pauseOverlay.hidden = true;
+      mobileMenuOpen = false;
+      mobileMenuOverlay.hidden = true;
     }
     syncPauseUi();
   }
@@ -728,6 +801,12 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     mapMusicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
     sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    if (menuMusicStateEl) {
+      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+    }
+    if (menuSfxStateEl) {
+      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+    }
     root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
       btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
@@ -999,8 +1078,10 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     guideModalOpen = false;
     pauseModalOpen = false;
+    mobileMenuOpen = false;
     guideOverlay.hidden = true;
     pauseOverlay.hidden = true;
+    mobileMenuOverlay.hidden = true;
     syncStageHeader();
     setScreen('playing');
     updateStageSize();
@@ -1023,8 +1104,10 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     pauseModalOpen = false;
     guideModalOpen = false;
+    mobileMenuOpen = false;
     pauseOverlay.hidden = true;
     guideOverlay.hidden = true;
+    mobileMenuOverlay.hidden = true;
     renderMap();
     setScreen('map');
   }
@@ -1048,6 +1131,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   }
 
   function onRootClick(event) {
+    if (event.target === mobileMenuOverlay) {
+      closeMobileMenu({ resume: true });
+      return;
+    }
+
     const btn = event.target.closest('[data-action]');
     if (!btn || btn.disabled) {
       return;
@@ -1150,10 +1238,31 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       return;
     }
 
+    if (action === 'toggle-mobile-menu') {
+      audio.unlock();
+      if (mobileMenuOpen) {
+        closeMobileMenu({ resume: true });
+      } else {
+        openMobileMenu();
+      }
+      return;
+    }
+
+    if (action === 'close-mobile-menu') {
+      audio.unlock();
+      closeMobileMenu({ resume: true });
+      return;
+    }
+
     if (action === 'touch-toggle') {
       touchUiVisible = !touchUiVisible;
       root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
-      touchToggleBtn.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      root.querySelectorAll('[data-action="touch-toggle"]').forEach((el) => {
+        el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      });
+      if (menuTouchStateEl) {
+        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+      }
       return;
     }
 
@@ -1208,7 +1317,9 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
 
     if (event.key === 'Escape') {
-      if (guideModalOpen) {
+      if (mobileMenuOpen) {
+        closeMobileMenu({ resume: true });
+      } else if (guideModalOpen) {
         closeGuideModal();
       } else if (pauseModalOpen) {
         closePauseModal();
@@ -1220,69 +1331,101 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
   }
 
-  // Multi-touch safe 4-way steering buttons (Up / Down / Left / Right)
-  const activeSteerPointers = new Map();
+  // Smooth circular virtual joystick (pointer drag, multi-touch safe)
+  let activeDpadPointerId = null;
 
-  function applyTouchSteerFromPointers() {
+  function updateDpadFromPointer(clientX, clientY) {
+    if (!dpadEl || !dpadKnobEl) {
+      return;
+    }
+    const rect = dpadEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const maxRadius = rect.width * 0.34;
+    const rawX = clientX - cx;
+    const rawY = clientY - cy;
+    const dist = Math.hypot(rawX, rawY);
+    const clampedDist = Math.min(dist, maxRadius);
+    const angle = Math.atan2(rawY, rawX);
+    const knobX = dist > 0.001 ? Math.cos(angle) * clampedDist : 0;
+    const knobY = dist > 0.001 ? Math.sin(angle) * clampedDist : 0;
+
+    dpadKnobEl.style.transform = `translate(${knobX}px, ${knobY}px)`;
+
+    const norm = maxRadius > 0 ? clampedDist / maxRadius : 0;
     if (!engine) {
       return;
     }
-    let dirY = 0;
-    let dirX = 0;
-    for (const value of activeSteerPointers.values()) {
-      dirY += value.y;
-      dirX += value.x;
+    if (norm < 0.18) {
+      engine.setTouchSteer(0, 0);
+      return;
     }
-    dirY = clamp(dirY, -1, 1);
-    dirX = clamp(dirX, -1, 1);
-    engine.setTouchSteer(dirY, dirX);
-    const activeValues = Array.from(activeSteerPointers.values());
-    for (const btn of steerButtons) {
-      const btnY = Number(btn.dataset.touchSteerY);
-      const btnX = Number(btn.dataset.touchSteerX);
-      btn.classList.toggle(
-        'is-pressed',
-        activeValues.some((v) => v.y === btnY && v.x === btnX),
-      );
+
+    engine.setTouchSteer(clamp(knobY / maxRadius, -1, 1), clamp(knobX / maxRadius, -1, 1));
+  }
+
+  function resetDpad() {
+    activeDpadPointerId = null;
+    if (dpadEl) {
+      dpadEl.classList.remove('is-active');
+    }
+    if (dpadKnobEl) {
+      dpadKnobEl.style.transform = 'translate(0px, 0px)';
+    }
+    if (engine) {
+      engine.setTouchSteer(0, 0);
     }
   }
 
-  function onSteerPointerDown(event) {
-    const btn = event.currentTarget;
-    const dirY = Number(btn.dataset.touchSteerY) || 0;
-    const dirX = Number(btn.dataset.touchSteerX) || 0;
+  function onDpadPointerDown(event) {
+    if (activeDpadPointerId !== null) {
+      return;
+    }
     audio.unlock();
-    activeSteerPointers.set(event.pointerId, { y: dirY, x: dirX });
+    activeDpadPointerId = event.pointerId;
+    dpadEl.classList.add('is-active');
     try {
-      btn.setPointerCapture(event.pointerId);
+      dpadEl.setPointerCapture(event.pointerId);
     } catch {
       // Ignore if pointer capture is unavailable.
     }
-    applyTouchSteerFromPointers();
+    updateDpadFromPointer(event.clientX, event.clientY);
     event.preventDefault();
   }
 
-  function onSteerPointerUp(event) {
-    if (!activeSteerPointers.has(event.pointerId)) {
+  function onDpadPointerMove(event) {
+    if (event.pointerId !== activeDpadPointerId) {
       return;
     }
-    activeSteerPointers.delete(event.pointerId);
-    applyTouchSteerFromPointers();
+    updateDpadFromPointer(event.clientX, event.clientY);
+    event.preventDefault();
+  }
+
+  function onDpadPointerUp(event) {
+    if (event.pointerId !== activeDpadPointerId) {
+      return;
+    }
+    try {
+      dpadEl.releasePointerCapture(event.pointerId);
+    } catch {
+      // Ignore.
+    }
+    resetDpad();
   }
 
   function onWindowBlur() {
-    activeSteerPointers.clear();
-    applyTouchSteerFromPointers();
+    resetDpad();
   }
 
   root.addEventListener('click', onRootClick);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('blur', onWindowBlur);
 
-  for (const btn of steerButtons) {
-    btn.addEventListener('pointerdown', onSteerPointerDown);
-    btn.addEventListener('pointerup', onSteerPointerUp);
-    btn.addEventListener('pointercancel', onSteerPointerUp);
+  if (dpadEl) {
+    dpadEl.addEventListener('pointerdown', onDpadPointerDown);
+    dpadEl.addEventListener('pointermove', onDpadPointerMove);
+    dpadEl.addEventListener('pointerup', onDpadPointerUp);
+    dpadEl.addEventListener('pointercancel', onDpadPointerUp);
   }
 
   let resizeObserver = null;
@@ -1346,10 +1489,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       window.removeEventListener('blur', onWindowBlur);
       root.removeEventListener('click', onRootClick);
 
-      for (const btn of steerButtons) {
-        btn.removeEventListener('pointerdown', onSteerPointerDown);
-        btn.removeEventListener('pointerup', onSteerPointerUp);
-        btn.removeEventListener('pointercancel', onSteerPointerUp);
+      if (dpadEl) {
+        dpadEl.removeEventListener('pointerdown', onDpadPointerDown);
+        dpadEl.removeEventListener('pointermove', onDpadPointerMove);
+        dpadEl.removeEventListener('pointerup', onDpadPointerUp);
+        dpadEl.removeEventListener('pointercancel', onDpadPointerUp);
       }
 
       if (engine) {

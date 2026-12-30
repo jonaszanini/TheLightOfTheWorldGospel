@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\App\AuthController as AppAuthController;
+use App\Http\Controllers\Api\V1\App\BootstrapController as AppBootstrapController;
+use App\Http\Controllers\Api\V1\App\CatalogController as AppCatalogController;
+use App\Http\Controllers\Api\V1\App\EntitlementsController as AppEntitlementsController;
+use App\Http\Controllers\Api\V1\App\ProgressController as AppProgressController;
 use App\Http\Controllers\Api\V1\Ingest\AudioIngestController;
 use App\Http\Controllers\Api\V1\Ingest\BookIngestController;
 use App\Http\Controllers\Api\V1\Ingest\CopyIngestController;
@@ -47,4 +52,41 @@ Route::prefix('v1/ingest')
 
         Route::post('links', [LinkIngestController::class, 'store'])
             ->middleware('ingest.ability:ingest:links');
+    });
+
+Route::prefix('v1/app')
+    ->name('api.v1.app.')
+    ->group(function () {
+        Route::get('bootstrap', AppBootstrapController::class)
+            ->name('bootstrap');
+
+        Route::get('episodes', [AppCatalogController::class, 'episodes'])
+            ->name('episodes');
+
+        Route::get('stories', [AppCatalogController::class, 'stories'])
+            ->name('stories');
+
+        Route::get('audio', [AppCatalogController::class, 'audio'])
+            ->name('audio');
+
+        Route::get('printables', [AppCatalogController::class, 'printables'])
+            ->name('printables');
+
+        Route::get('entitlements', AppEntitlementsController::class)
+            ->name('entitlements');
+
+        Route::post('auth/login', [AppAuthController::class, 'login'])
+            ->middleware('throttle:login')
+            ->name('auth.login');
+
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::post('auth/logout', [AppAuthController::class, 'logout'])
+                ->name('auth.logout');
+
+            Route::get('progress', [AppProgressController::class, 'show'])
+                ->name('progress.show');
+
+            Route::post('progress', [AppProgressController::class, 'store'])
+                ->name('progress.store');
+        });
     });
