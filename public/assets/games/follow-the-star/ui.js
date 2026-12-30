@@ -732,9 +732,9 @@ export function mountFollowTheStarGame(container, options = {}) {
   const renderer = createStarRenderer(canvasEl);
   let engine = null;
 
-  // Multi-touch safe circular slide joystick (horizontal drag) + Jump button
+  // Multi-touch safe circular slide joystick (continuous analog horizontal drag) + Jump button
   let activeDpadPointerId = null;
-  let joystickDir = { left: false, right: false };
+  let joystickMoveX = 0;
   const activeTouchPointers = new Map();
 
   function syncTouchInput() {
@@ -747,7 +747,7 @@ export function mountFollowTheStarGame(container, options = {}) {
         jump = true;
       }
     }
-    engine.setTouchInput({ left: joystickDir.left, right: joystickDir.right, jump });
+    engine.setTouchInput({ moveX: joystickMoveX, left: false, right: false, jump });
     for (const btn of touchControlButtons) {
       const control = btn.dataset.touchControl;
       btn.classList.toggle('is-pressed', control === 'jump' && jump);
@@ -772,18 +772,23 @@ export function mountFollowTheStarGame(container, options = {}) {
 
     dpadKnobEl.style.transform = `translate(${knobX}px, ${knobY}px)`;
 
-    const normX = maxRadius > 0 ? knobX / maxRadius : 0;
-    const deadZone = 0.22;
-    joystickDir = {
-      left: normX <= -deadZone,
-      right: normX >= deadZone,
-    };
+    const normX = maxRadius > 0 ? clamp(knobX / maxRadius, -1, 1) : 0;
+    const absX = Math.abs(normX);
+    const deadZone = 0.18;
+    if (absX <= deadZone) {
+      joystickMoveX = 0;
+    } else {
+      // Smooth proportional speed scaling with gentle quadratic easing.
+      const scaled = clamp((absX - deadZone) / (1 - deadZone), 0, 1);
+      const eased = scaled * (0.45 + 0.55 * scaled);
+      joystickMoveX = Math.sign(normX) * eased;
+    }
     syncTouchInput();
   }
 
   function resetDpad() {
     activeDpadPointerId = null;
-    joystickDir = { left: false, right: false };
+    joystickMoveX = 0;
     if (dpadEl) {
       dpadEl.classList.remove('is-active');
     }
@@ -1577,6 +1582,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
     updateDpadFromPointer(event.clientX, event.clientY);
     event.preventDefault();
+    event.stopPropagation();
   }
 
   function onDpadPointerMove(event) {
@@ -1585,6 +1591,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
     updateDpadFromPointer(event.clientX, event.clientY);
     event.preventDefault();
+    event.stopPropagation();
   }
 
   function onDpadPointerUp(event) {
@@ -1596,6 +1603,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     } catch {
       // Ignore.
     }
+    event.stopPropagation();
     resetDpad();
   }
 
@@ -1614,6 +1622,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
     syncTouchInput();
     event.preventDefault();
+    event.stopPropagation();
   }
 
   function onTouchPointerUp(event) {
@@ -1621,6 +1630,7 @@ export function mountFollowTheStarGame(container, options = {}) {
       return;
     }
     activeTouchPointers.delete(event.pointerId);
+    event.stopPropagation();
     syncTouchInput();
   }
 

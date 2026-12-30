@@ -259,6 +259,7 @@ export function createStarEngine({
     const touchInput = {
         left: false,
         right: false,
+        moveX: 0,
         jump: false,
     };
 
@@ -765,12 +766,16 @@ export function createStarEngine({
             rollerBumpCooldown = Math.max(0, rollerBumpCooldown - dt);
         }
 
-        const moveLeft = Boolean(keys.left || touchInput.left);
-        const moveRight = Boolean(keys.right || touchInput.right);
-        const moveDir = (moveRight ? 1 : 0) - (moveLeft ? 1 : 0);
+        const keyDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        const discreteTouchDir = (touchInput.right ? 1 : 0) - (touchInput.left ? 1 : 0);
+        const moveDir = keyDir !== 0
+            ? keyDir
+            : Math.abs(touchInput.moveX) > 0.001
+                ? clamp(touchInput.moveX, -1, 1)
+                : discreteTouchDir;
 
         if (moveDir !== 0) {
-            player.facing = moveDir;
+            player.facing = moveDir > 0 ? 1 : -1;
         }
 
         const waterSpeedFactor = player.inShallowWater ? SHALLOW_WATER_SPEED_FACTOR : 1;
@@ -1181,6 +1186,9 @@ export function createStarEngine({
         }
         if (typeof input.right === 'boolean') {
             touchInput.right = input.right;
+        }
+        if (typeof input.moveX === 'number' && Number.isFinite(input.moveX)) {
+            touchInput.moveX = Math.abs(input.moveX) < 0.001 ? 0 : clamp(input.moveX, -1, 1);
         }
         if (typeof input.jump === 'boolean') {
             const wasHeld = touchInput.jump;

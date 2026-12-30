@@ -1198,13 +1198,18 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       return;
     }
 
-    if (action === 'peace-wave' || action === 'peace-wave-touch') {
+    if (action === 'peace-wave') {
       audio.unlock();
-      if (screen !== 'playing' || pauseModalOpen || guideModalOpen || !engine) {
+      if (screen !== 'playing' || pauseModalOpen || guideModalOpen || mobileMenuOpen || !engine) {
         return;
       }
       engine.triggerPeaceWave();
       syncHudFromSnapshot(engine.getSnapshot());
+      return;
+    }
+
+    if (action === 'peace-wave-touch') {
+      // Handled immediately via independent pointerdown for reliable multi-touch.
       return;
     }
 
@@ -1356,12 +1361,19 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (!engine) {
       return;
     }
-    if (norm < 0.18) {
+    const deadZone = 0.18;
+    if (norm <= deadZone) {
       engine.setTouchSteer(0, 0);
       return;
     }
 
-    engine.setTouchSteer(clamp(knobY / maxRadius, -1, 1), clamp(knobX / maxRadius, -1, 1));
+    // Proportional analog scaling with gentle easing curve for smooth low-stress sailing.
+    const scaled = clamp((norm - deadZone) / (1 - deadZone), 0, 1);
+    const eased = scaled * (0.45 + 0.55 * scaled);
+    const mobileSpeedScale = 0.78;
+    const vx = Math.cos(angle) * eased * mobileSpeedScale;
+    const vy = Math.sin(angle) * eased * mobileSpeedScale;
+    engine.setTouchSteer(clamp(vy, -1, 1), clamp(vx, -1, 1));
   }
 
   function resetDpad() {
@@ -1391,6 +1403,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     updateDpadFromPointer(event.clientX, event.clientY);
     event.preventDefault();
+    event.stopPropagation();
   }
 
   function onDpadPointerMove(event) {
@@ -1399,6 +1412,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     updateDpadFromPointer(event.clientX, event.clientY);
     event.preventDefault();
+    event.stopPropagation();
   }
 
   function onDpadPointerUp(event) {
@@ -1410,7 +1424,20 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     } catch {
       // Ignore.
     }
+    event.stopPropagation();
     resetDpad();
+  }
+
+  // Independent multi-touch pointerdown for Peace Wave (fires immediately even while steering).
+  function onPeaceTouchPointerDown(event) {
+    audio.unlock();
+    event.preventDefault();
+    event.stopPropagation();
+    if (screen !== 'playing' || pauseModalOpen || guideModalOpen || mobileMenuOpen || !engine) {
+      return;
+    }
+    engine.triggerPeaceWave();
+    syncHudFromSnapshot(engine.getSnapshot());
   }
 
   function onWindowBlur() {
@@ -1426,6 +1453,9 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     dpadEl.addEventListener('pointermove', onDpadPointerMove);
     dpadEl.addEventListener('pointerup', onDpadPointerUp);
     dpadEl.addEventListener('pointercancel', onDpadPointerUp);
+  }
+  if (touchPeaceBtn) {
+    touchPeaceBtn.addEventListener('pointerdown', onPeaceTouchPointerDown);
   }
 
   let resizeObserver = null;
@@ -1494,6 +1524,9 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         dpadEl.removeEventListener('pointermove', onDpadPointerMove);
         dpadEl.removeEventListener('pointerup', onDpadPointerUp);
         dpadEl.removeEventListener('pointercancel', onDpadPointerUp);
+      }
+      if (touchPeaceBtn) {
+        touchPeaceBtn.removeEventListener('pointerdown', onPeaceTouchPointerDown);
       }
 
       if (engine) {

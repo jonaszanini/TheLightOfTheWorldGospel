@@ -3,8 +3,7 @@
   "appName": "The Light of the World Gospel",
   "webDir": "app-dist",
   "server": {
-    "androidScheme": "https",
-    "cleartext": true
+    "androidScheme": "https"
   },
   "plugins": {
     "SplashScreen": {

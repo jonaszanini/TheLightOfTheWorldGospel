@@ -934,22 +934,25 @@ export function createBoatEngine({
     }
 
     function updateBoatPhysics(dt) {
-        const upHeld = keys.has('ArrowUp') || keys.has('KeyW') || touchSteerY < 0;
-        const downHeld = keys.has('ArrowDown') || keys.has('KeyS') || touchSteerY > 0;
-        const leftHeld = keys.has('ArrowLeft') || keys.has('KeyA') || touchSteerX < 0;
-        const rightHeld = keys.has('ArrowRight') || keys.has('KeyD') || touchSteerX > 0;
+        const keyUp = keys.has('ArrowUp') || keys.has('KeyW');
+        const keyDown = keys.has('ArrowDown') || keys.has('KeyS');
+        const keyLeft = keys.has('ArrowLeft') || keys.has('KeyA');
+        const keyRight = keys.has('ArrowRight') || keys.has('KeyD');
 
-        const inputY = (downHeld ? 1 : 0) - (upHeld ? 1 : 0);
-        const inputX = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0);
+        const keyY = (keyDown ? 1 : 0) - (keyUp ? 1 : 0);
+        const keyX = (keyRight ? 1 : 0) - (keyLeft ? 1 : 0);
 
-        // Smooth aquatic acceleration and buoyancy damping.
+        const inputY = keyY !== 0 ? keyY : touchSteerY;
+        const inputX = keyX !== 0 ? keyX : touchSteerX;
+
+        // Smooth aquatic acceleration and buoyancy damping with proportional analog scaling.
         const maxVy = 0.72; // laneY units/sec (~280 px/s vertically)
-        const accelY = 3.2;
         const dampY = 5.4;
 
         if (inputY !== 0) {
-            boat.vy += inputY * accelY * dt;
-            boat.vy = clamp(boat.vy, -maxVy, maxVy);
+            const targetVy = clamp(inputY, -1, 1) * maxVy;
+            const blendY = clamp(dt * 7.5, 0, 1);
+            boat.vy = lerp(boat.vy, targetVy, blendY);
         } else {
             const factor = Math.exp(-dampY * dt);
             boat.vy *= factor;
@@ -973,12 +976,12 @@ export function createBoatEngine({
 
         // Smooth full-screen horizontal navigation across the entire Sea of Galilee!
         const maxVx = 320;
-        const accelX = 1150;
         const dampX = 5.8;
 
         if (inputX !== 0) {
-            boat.vx += inputX * accelX * dt;
-            boat.vx = clamp(boat.vx, -maxVx, maxVx);
+            const targetVx = clamp(inputX, -1, 1) * maxVx;
+            const blendX = clamp(dt * 7.2, 0, 1);
+            boat.vx = lerp(boat.vx, targetVx, blendX);
         } else {
             const factor = Math.exp(-dampX * dt);
             boat.vx *= factor;
@@ -1455,20 +1458,10 @@ export function createBoatEngine({
 
     function setTouchSteer(dirY, dirX = 0) {
         unlockAudioOnce();
-        if (dirY < 0) {
-            touchSteerY = -1;
-        } else if (dirY > 0) {
-            touchSteerY = 1;
-        } else {
-            touchSteerY = 0;
-        }
-        if (dirX < 0) {
-            touchSteerX = -1;
-        } else if (dirX > 0) {
-            touchSteerX = 1;
-        } else {
-            touchSteerX = 0;
-        }
+        const nextY = Number.isFinite(Number(dirY)) ? clamp(Number(dirY), -1, 1) : 0;
+        const nextX = Number.isFinite(Number(dirX)) ? clamp(Number(dirX), -1, 1) : 0;
+        touchSteerY = Math.abs(nextY) < 0.001 ? 0 : nextY;
+        touchSteerX = Math.abs(nextX) < 0.001 ? 0 : nextX;
     }
 
     function handleKeyDown(e) {
