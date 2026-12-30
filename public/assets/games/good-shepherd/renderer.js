@@ -483,6 +483,9 @@ export function drawSheep(ctx, sheep, time = 0) {
   const blinkTimer = sheep.blinkTimer || 0;
   const happyTimer = sheep.happyTimer || 0;
 
+  const LINE = '#4A3525';
+  const LINE_SOFT = 'rgba(74, 53, 37, 0.28)';
+
   let bounceY = 0;
   let legSwing = 0;
   let headDip = 0;
@@ -530,9 +533,9 @@ export function drawSheep(ctx, sheep, time = 0) {
 
   // Ground contact shadow
   const shadowScale = clamp(1 + bounceY * 0.032, 0.72, 1.05);
-  ctx.fillStyle = 'rgba(43, 29, 20, 0.2)';
+  ctx.fillStyle = 'rgba(74, 53, 37, 0.2)';
   ctx.beginPath();
-  ctx.ellipse(0, 5, 19 * shadowScale, 6.8 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 5, 19 * shadowScale, 6.6 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Mirror cleanly by facing direction
@@ -542,73 +545,89 @@ export function drawSheep(ctx, sheep, time = 0) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // Little legs (#4A3525)
+  // Tapered soft little legs with gentle espresso outlines
   const legDefs = [
-    { lx: -9, ly: -5, swing: -legSwing },
-    { lx: -3.5, ly: -4, swing: legSwing * 0.7 },
-    { lx: 4.5, ly: -5, swing: legSwing },
-    { lx: 9.5, ly: -4, swing: -legSwing * 0.75 },
+    { lx: -9, ly: -5, swing: -legSwing, far: true },
+    { lx: -3.5, ly: -4.2, swing: legSwing * 0.7, far: false },
+    { lx: 4.5, ly: -5, swing: legSwing, far: true },
+    { lx: 9.5, ly: -4.2, swing: -legSwing * 0.75, far: false },
   ];
   for (let i = 0; i < legDefs.length; i += 1) {
     const l = legDefs[i];
     ctx.save();
     ctx.translate(l.lx, l.ly);
     ctx.rotate(l.swing);
-    ctx.fillStyle = i % 2 === 0 ? SHEEP_DARK : '#3D2B1E';
-    ctx.strokeStyle = INK;
+    ctx.fillStyle = l.far ? '#7D5C43' : '#967256';
+    ctx.strokeStyle = LINE;
     ctx.lineWidth = 1.6;
-    drawRoundedRectPath(ctx, -2.5, 0, 5, 10.5, 2.2);
+    ctx.beginPath();
+    ctx.moveTo(-2.4, 0);
+    ctx.quadraticCurveTo(-2.6, 6, -1.9, 10.2);
+    ctx.quadraticCurveTo(0, 11.4, 1.9, 10.2);
+    ctx.quadraticCurveTo(2.6, 6, 2.4, 0);
+    ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Cute tiny dark hoof tip
+    ctx.fillStyle = '#523A28';
+    ctx.beginPath();
+    ctx.ellipse(0.3, 9.8, 2.2, 1.4, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
   // Fluffy wool tail puff
   ctx.fillStyle = WOOL_SHADE;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.65;
   ctx.beginPath();
-  ctx.arc(-19, -14, 5.6, 0, Math.PI * 2);
+  ctx.arc(-18.5, -14, 5.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Fluffy wool cloud body (#FAF5EA)
-  ctx.fillStyle = WOOL;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+  // Fluffy wool cloud body with soft cream gradient (#FAF5EA -> #EAE0CC)
+  const woolGrad = ctx.createLinearGradient(0, -26, 0, -4);
+  woolGrad.addColorStop(0, WOOL_BRIGHT);
+  woolGrad.addColorStop(0.55, WOOL);
+  woolGrad.addColorStop(1, WOOL_SHADE);
+
+  ctx.fillStyle = woolGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.75;
   ctx.beginPath();
-  ctx.moveTo(-14, -6);
-  ctx.arc(-11, -13, 8.2, Math.PI * 0.65, Math.PI * 1.48);
-  ctx.arc(-4, -20.5, 8.6, Math.PI * 0.92, Math.PI * 1.85);
-  ctx.arc(5.5, -20, 8.4, Math.PI * 1.15, Math.PI * 2.02);
-  ctx.arc(12, -13.5, 7.6, Math.PI * 1.45, Math.PI * 0.32);
-  ctx.arc(6.5, -7.5, 7.2, Math.PI * 1.9, Math.PI * 0.85);
-  ctx.arc(-3.5, -6.5, 7.4, Math.PI * 0.05, Math.PI * 0.95);
+  ctx.moveTo(-14, -6.5);
+  ctx.arc(-11, -13, 8.1, Math.PI * 0.65, Math.PI * 1.48);
+  ctx.arc(-4, -20.5, 8.5, Math.PI * 0.92, Math.PI * 1.85);
+  ctx.arc(5.5, -20, 8.3, Math.PI * 1.15, Math.PI * 2.02);
+  ctx.arc(12, -13.5, 7.5, Math.PI * 1.45, Math.PI * 0.32);
+  ctx.arc(6.5, -7.5, 7.1, Math.PI * 1.9, Math.PI * 0.85);
+  ctx.arc(-3.5, -6.5, 7.3, Math.PI * 0.05, Math.PI * 0.95);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
   // Soft warm shade curve on lower wool belly
-  ctx.fillStyle = WOOL_SHADE;
+  ctx.fillStyle = 'rgba(222, 208, 184, 0.65)';
   ctx.beginPath();
-  ctx.ellipse(-1, -8.5, 13.5, 4.4, 0, 0.08, Math.PI - 0.08);
+  ctx.ellipse(-1, -8.8, 13, 4.0, 0, 0.08, Math.PI - 0.08);
   ctx.fill();
 
-  // Gentle sunlit highlight curls on top
-  ctx.fillStyle = WOOL_BRIGHT;
+  // Sunlit wool highlight curls on top
+  ctx.fillStyle = 'rgba(255, 253, 247, 0.88)';
   ctx.beginPath();
-  ctx.arc(-3, -21, 4.6, 0, Math.PI * 2);
-  ctx.arc(5, -20.5, 4.2, 0, Math.PI * 2);
+  ctx.arc(-3, -21, 4.5, 0, Math.PI * 2);
+  ctx.arc(5, -20.5, 4.1, 0, Math.PI * 2);
   ctx.fill();
 
-  // Inner storybook wool scallop hints
-  ctx.strokeStyle = 'rgba(74, 53, 37, 0.25)';
-  ctx.lineWidth = 1.4;
+  // Delicate storybook wool curl scallops
+  ctx.strokeStyle = LINE_SOFT;
+  ctx.lineWidth = 1.25;
   ctx.beginPath();
-  ctx.arc(-6.5, -14, 3.8, 0.3, Math.PI * 0.9);
+  ctx.arc(-6.5, -14.2, 3.8, 0.3, Math.PI * 0.9);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(2.5, -13.5, 4.1, 0.2, Math.PI * 0.95);
+  ctx.arc(2.5, -13.4, 4.0, 0.2, Math.PI * 0.95);
   ctx.stroke();
 
   // Head assembly (gently dips when nibbling)
@@ -616,116 +635,113 @@ export function drawSheep(ctx, sheep, time = 0) {
   ctx.translate(12, -16 + headDip * 0.65);
   ctx.rotate(headDip * 0.085);
 
-  // Back ear (subtle)
+  // Back ear (subtle depth)
   ctx.save();
   ctx.translate(2, -4);
   ctx.rotate(-0.4 + Math.sin(earWagPhase + 0.8) * 0.14);
-  ctx.fillStyle = '#3C2A1E';
-  ctx.strokeStyle = INK;
+  ctx.fillStyle = '#7A5B44';
+  ctx.strokeStyle = LINE;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(2, -4, 3.4, 6.2, 0.45, 0, Math.PI * 2);
+  ctx.ellipse(2, -4, 3.3, 5.8, 0.45, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.restore();
 
-  // Warm brown face oval
-  ctx.fillStyle = SHEEP_DARK;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+  // Soft warm lamb face gradient (matching cozy cover art lambs)
+  const faceGrad = ctx.createRadialGradient(3, -3, 1.5, 4.5, 0, 10.5);
+  faceGrad.addColorStop(0, '#8A674C');
+  faceGrad.addColorStop(1, '#5D4330');
+
+  ctx.fillStyle = faceGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.75;
   ctx.beginPath();
-  ctx.ellipse(4.5, 0, 9.6, 7.6, 0.16, 0, Math.PI * 2);
+  ctx.ellipse(4.5, 0.2, 9.4, 7.6, 0.14, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Slight warm forehead highlight
-  ctx.fillStyle = SHEEP_MID;
+  // Fluffy wool crown tuft on top of head
+  ctx.fillStyle = WOOL_BRIGHT;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(3.5, -2.5, 5.2, 3.1, 0.1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Cute fluffy wool crown tuft on top of head
-  ctx.fillStyle = WOOL;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.7;
-  ctx.beginPath();
-  ctx.arc(1.2, -7.2, 4.5, 0, Math.PI * 2);
-  ctx.arc(5.5, -6.4, 3.5, 0, Math.PI * 2);
+  ctx.arc(1.0, -7.2, 4.4, 0, Math.PI * 2);
+  ctx.arc(5.4, -6.5, 3.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  // Clean interior wool merge
   ctx.fillStyle = WOOL;
   ctx.beginPath();
-  ctx.ellipse(3.4, -6.2, 4.3, 2.5, 0, 0, Math.PI * 2);
+  ctx.ellipse(3.3, -6.2, 4.2, 2.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Cute floppy wagging front ear
   ctx.save();
-  ctx.translate(-2.2, -2.8);
+  ctx.translate(-2.2, -2.6);
   ctx.rotate(-0.35 + Math.sin(earWagPhase) * 0.22);
-  ctx.fillStyle = SHEEP_DARK;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.7;
+  ctx.fillStyle = '#6B4E38';
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(-4.2, 1.5, 5.6, 3.1, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(-4.2, 1.5, 5.5, 3.0, -0.35, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = SHEEP_PINK;
-  ctx.globalAlpha = 0.45;
+  ctx.globalAlpha = 0.48;
   ctx.beginPath();
-  ctx.ellipse(-4.2, 1.6, 3.2, 1.4, -0.35, 0, Math.PI * 2);
+  ctx.ellipse(-4.2, 1.6, 3.1, 1.4, -0.35, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.restore();
 
-  // Gentle blinking eye
+  // Expressive eye with white shine dot (or gentle blink)
   const isBlinking = blinkTimer > 0 && blinkTimer < 0.18;
   if (isBlinking) {
     ctx.strokeStyle = WOOL_BRIGHT;
-    ctx.lineWidth = 1.7;
+    ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.arc(6.5, -1.2, 2.2, 0.15, Math.PI - 0.15);
+    ctx.arc(6.6, -1.0, 2.2, 0.15, Math.PI - 0.15);
     ctx.stroke();
   } else {
-    ctx.fillStyle = '#1E140E';
+    ctx.fillStyle = '#2B1B12';
     ctx.beginPath();
-    ctx.arc(6.8, -1.2, 2.1, 0, Math.PI * 2);
+    ctx.arc(6.8, -1.1, 2.15, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#FFFDF7';
     ctx.beginPath();
-    ctx.arc(7.4, -1.9, 0.85, 0, Math.PI * 2);
+    ctx.arc(7.45, -1.85, 0.85, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Rosy cheek
   ctx.fillStyle = SHEEP_PINK;
-  ctx.globalAlpha = 0.55;
+  ctx.globalAlpha = 0.52;
   ctx.beginPath();
   ctx.ellipse(5.8, 2.2, 2.4, 1.4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
   // Soft pink nose & gentle smile
-  ctx.fillStyle = SHEEP_PINK;
+  ctx.fillStyle = '#EFA9A0';
   ctx.beginPath();
-  ctx.ellipse(12.2, 1.2, 1.9, 1.4, 0, 0, Math.PI * 2);
+  ctx.ellipse(12.0, 1.2, 1.9, 1.35, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = WOOL_SHADE;
-  ctx.lineWidth = 1.2;
+  ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.arc(10.8, 2.6, 2, 0.2, Math.PI * 0.85);
+  ctx.arc(10.6, 2.6, 1.9, 0.2, Math.PI * 0.85);
   ctx.stroke();
 
   // Golden collar on Level 20's special golden-collared lost lamb!
   if (sheep.isGoldenLamb) {
     ctx.strokeStyle = '#FFD166';
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.0;
     ctx.beginPath();
     ctx.arc(-1, 6, 6.2, 0.3, Math.PI - 0.35);
     ctx.stroke();
     ctx.fillStyle = '#E09F3E';
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = LINE;
     ctx.lineWidth = 1.1;
     ctx.beginPath();
     ctx.arc(1.5, 11.2, 2.6, 0, Math.PI * 2);
@@ -761,8 +777,8 @@ export function drawSheep(ctx, sheep, time = 0) {
     ctx.save();
     ctx.translate(x, y - 42 - Math.abs(Math.sin(time * 9)) * 4);
     ctx.fillStyle = '#FFF3D1';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(0, 0, 10, 0, Math.PI * 2);
     ctx.fill();
@@ -781,13 +797,13 @@ export function drawSheep(ctx, sheep, time = 0) {
     const bob = Math.sin(time * 4.2 + (sheep.earWagPhase || 0)) * 3;
     ctx.translate(x + 12, y - 38 + bob);
     ctx.fillStyle = '#FFF3D1';
-    ctx.strokeStyle = INK;
+    ctx.strokeStyle = LINE;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.arc(0, 0, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    ctx.fillStyle = '#2B1D14';
+    ctx.fillStyle = LINE;
     ctx.font = '800 11px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -797,8 +813,8 @@ export function drawSheep(ctx, sheep, time = 0) {
 }
 
 /**
- * Draws the warm storybook Good Shepherd character facing right (+1) or left (-1).
- * Exported standalone so custom sprites can swap in later without touching engine logic.
+ * Draws the warm storybook young Good Shepherd boy matching cover.jpg,
+ * facing right (+1) or left (-1). Exported standalone for easy sprite swap.
  */
 export function drawShepherd(ctx, shepherd, time = 0) {
   const x = shepherd.x || 0;
@@ -809,27 +825,47 @@ export function drawShepherd(ctx, shepherd, time = 0) {
   const fluteTimer = shepherd.fluteTimer || 0;
   const isPlayingFlute = fluteTimer > 0;
 
+  // Cover-art storybook palette
+  const LINE = '#4A3525';
+  const LINE_SOFT = 'rgba(74, 53, 37, 0.36)';
+  const HAIR_DARK = '#5C3A21';
+  const HAIR_HIGHLIGHT = '#7A5033';
+  const SKIN_LIGHT = '#F6CBA5';
+  const SKIN_MID = '#F3C299';
+  const SKIN_SHADE = '#DFAA80';
+  const TUNIC_TOP = '#FAF3E3';
+  const TUNIC_MID = '#F5ECD8';
+  const TUNIC_SHADE = '#E3D4B8';
+  const CLOAK_TOP = '#6C8FA9';
+  const CLOAK_MID = '#5A7D9A';
+  const CLOAK_DEEP = '#426078';
+  const ROPE = '#8C6239';
+  const ROPE_LIGHT = '#AC7E52';
+  const SANDAL = '#7C502B';
+
   const stride = isWalking ? Math.sin(walkPhase) : 0;
-  const bobY = isWalking ? -Math.abs(Math.sin(walkPhase)) * 3.8 : Math.sin(time * 2.1) * 0.9;
-  const lean = isPlayingFlute ? 0.08 : isWalking ? stride * 0.04 : 0;
-  const cloakSway = isWalking ? -stride * 2.8 : Math.sin(time * 1.6) * 1.2;
+  const stepLiftA = isWalking ? Math.max(0, Math.sin(walkPhase)) * 2.8 : 0;
+  const stepLiftB = isWalking ? Math.max(0, -Math.sin(walkPhase)) * 2.8 : 0;
+  const bobY = isWalking ? -Math.abs(Math.sin(walkPhase)) * 3.4 : Math.sin(time * 2.0) * 0.85;
+  const lean = isPlayingFlute ? 0.06 : isWalking ? stride * 0.032 : 0;
+  const cloakSway = isWalking ? -stride * 3.2 - 1.6 : Math.sin(time * 1.5) * 1.1;
 
   ctx.save();
   ctx.translate(x, y);
 
   // Soft warm presence glow underfoot
-  const aura = ctx.createRadialGradient(0, 2, 4, 0, 2, 30);
-  aura.addColorStop(0, 'rgba(255, 243, 209, 0.26)');
+  const aura = ctx.createRadialGradient(0, 2, 4, 0, 2, 32);
+  aura.addColorStop(0, 'rgba(255, 243, 209, 0.28)');
   aura.addColorStop(1, 'rgba(255, 243, 209, 0)');
   ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.ellipse(0, 2, 30, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 2, 32, 14, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Contact shadow
-  ctx.fillStyle = 'rgba(43, 29, 20, 0.23)';
+  ctx.fillStyle = 'rgba(74, 53, 37, 0.22)';
   ctx.beginPath();
-  ctx.ellipse(0, 4, 17, 6.4, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 4, 17, 6.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.scale(facing, 1);
@@ -839,289 +875,401 @@ export function drawShepherd(ctx, shepherd, time = 0) {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
 
-  // Back foot / sandal
-  ctx.save();
-  ctx.translate(-3 - stride * 5.2, -1);
-  ctx.fillStyle = WOOD_DARK;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.7;
-  ctx.beginPath();
-  ctx.ellipse(1, 0, 5.4, 3.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+  // Alternating little warm-brown leather sandals & ankles
+  function drawSandalFoot(fx, fy, shade) {
+    ctx.save();
+    ctx.translate(fx, fy);
+    // Warm ankle peek
+    ctx.fillStyle = SKIN_SHADE;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-2.4, -5);
+    ctx.lineTo(2.4, -5);
+    ctx.lineTo(2.8, -0.5);
+    ctx.lineTo(-2.8, -0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-  // Front foot / sandal
-  ctx.save();
-  ctx.translate(4 + stride * 5.2, 0.5);
-  ctx.fillStyle = WOOD_MID;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.7;
-  ctx.beginPath();
-  ctx.ellipse(1, 0, 5.6, 3.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
+    // Sandal sole & rounded toe
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(-4.6, 0.5);
+    ctx.quadraticCurveTo(0, -3.2, 5.8, -0.6);
+    ctx.quadraticCurveTo(6.4, 2.2, 2.2, 2.5);
+    ctx.quadraticCurveTo(-3.8, 2.6, -4.6, 0.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-  // Flowing back cloak edge (warm terracotta-rust storybook cloak)
-  ctx.fillStyle = '#8F5134';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+    // Simple leather strap
+    ctx.strokeStyle = ROPE_LIGHT;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(-1.2, -1.8);
+    ctx.lineTo(2.6, 0.6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawSandalFoot(-3.8 - stride * 5.2, -1.2 - stepLiftB, '#6A4223');
+  drawSandalFoot(4.0 + stride * 5.2, 0.2 - stepLiftA, SANDAL);
+
+  // Flowing back edge of dusty-blue shepherd's cloak
+  const backCloakGrad = ctx.createLinearGradient(-16, -34, -4, -3);
+  backCloakGrad.addColorStop(0, CLOAK_DEEP);
+  backCloakGrad.addColorStop(1, '#365066');
+  ctx.fillStyle = backCloakGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.85;
   ctx.beginPath();
   ctx.moveTo(-6, -34);
-  ctx.quadraticCurveTo(-18 + cloakSway * 0.6, -18, -16 + cloakSway, -4);
-  ctx.lineTo(-4, -3);
+  ctx.bezierCurveTo(-15, -24, -18 + cloakSway * 0.7, -12, -16 + cloakSway, -4.5);
+  ctx.quadraticCurveTo(-10, -2.5, -3.5, -4);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Flowing cream/parchment inner tunic
-  ctx.fillStyle = WOOL;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+  // Flowing cream tunic (#F5ECD8) with gentle draped hem
+  const tunicGrad = ctx.createLinearGradient(-10, -37, 10, -2);
+  tunicGrad.addColorStop(0, TUNIC_TOP);
+  tunicGrad.addColorStop(0.62, TUNIC_MID);
+  tunicGrad.addColorStop(1, TUNIC_SHADE);
+
+  ctx.fillStyle = tunicGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.85;
   ctx.beginPath();
-  ctx.moveTo(-8, -36);
-  ctx.lineTo(8, -36);
-  ctx.quadraticCurveTo(11, -18, 11.5 + cloakSway * 0.3, -4);
-  ctx.quadraticCurveTo(0, -1, -11.5 + cloakSway * 0.3, -4);
-  ctx.quadraticCurveTo(-11, -18, -8, -36);
+  ctx.moveTo(-7.5, -36);
+  ctx.quadraticCurveTo(0, -38.5, 7.5, -36);
+  ctx.bezierCurveTo(10.5, -26, 12.2, -13, 11.6 + cloakSway * 0.22, -4.5);
+  ctx.bezierCurveTo(5, -1.2, -5, -1.2, -11.4 + cloakSway * 0.22, -4.5);
+  ctx.bezierCurveTo(-12.0, -13, -10.5, -26, -7.5, -36);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Tunic warm lower shading
-  ctx.fillStyle = WOOL_SHADE;
+  // Soft tunic fold creases
+  ctx.strokeStyle = LINE_SOFT;
+  ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(-10.5 + cloakSway * 0.25, -10);
-  ctx.quadraticCurveTo(0, -6.5, 10.5 + cloakSway * 0.25, -10);
-  ctx.lineTo(11 + cloakSway * 0.3, -4.5);
-  ctx.quadraticCurveTo(0, -1.5, -11 + cloakSway * 0.3, -4.5);
-  ctx.closePath();
-  ctx.fill();
-
-  // Outer warm terracotta/amber cloak mantle draped over shoulders
-  ctx.fillStyle = '#B56B45';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-9, -37);
-  ctx.quadraticCurveTo(0, -40, 8.5, -36);
-  ctx.quadraticCurveTo(10, -24, 5.5, -14);
-  ctx.lineTo(-1, -17);
-  ctx.quadraticCurveTo(-6, -24, -10, -10);
-  ctx.quadraticCurveTo(-15.5 + cloakSway * 0.45, -16, -13 + cloakSway * 0.25, -32);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(-3.2, -20);
+  ctx.quadraticCurveTo(-4.8, -11, -3.8 + cloakSway * 0.14, -4.2);
+  ctx.moveTo(3.4, -20);
+  ctx.quadraticCurveTo(4.8, -11, 4.2 + cloakSway * 0.14, -4.2);
   ctx.stroke();
 
-  // Soft gold cloak trim highlight
-  ctx.strokeStyle = GOLD_LIGHT;
-  ctx.globalAlpha = 0.72;
-  ctx.lineWidth = 1.6;
+  // Woven brown rope belt (#8C6239) with soft tied knot & dangling ends
+  ctx.fillStyle = ROPE;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(-9.5, -32.5);
-  ctx.quadraticCurveTo(-1, -35.2, 6.5, -32);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
-
-  // Woven sash belt
-  ctx.fillStyle = GOLD;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.6;
-  drawRoundedRectPath(ctx, -9.2, -23, 18.4, 4.8, 2.2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Shepherd's sash tail
-  ctx.fillStyle = GOLD_DEEP;
-  ctx.beginPath();
-  ctx.moveTo(4, -18.5);
-  ctx.lineTo(6.5 + cloakSway * 0.18, -11);
-  ctx.lineTo(2.5 + cloakSway * 0.18, -12.5);
+  ctx.moveTo(-9.0, -23.5);
+  ctx.quadraticCurveTo(0, -21.2, 9.0, -23.5);
+  ctx.lineTo(9.4, -19.8);
+  ctx.quadraticCurveTo(0, -17.4, -9.4, -19.8);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Shepherd's crook (when not raising flute) OR raised wooden flute
+  // Twisted rope highlight dashes
+  ctx.strokeStyle = ROPE_LIGHT;
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(-5.5, -21.8);
+  ctx.lineTo(-3.5, -20.2);
+  ctx.moveTo(-1.0, -21.0);
+  ctx.lineTo(1.2, -19.4);
+  ctx.moveTo(3.8, -21.4);
+  ctx.lineTo(5.8, -20.0);
+  ctx.stroke();
+
+  // Tied rope knot + gentle dangling ends
+  ctx.fillStyle = ROPE_LIGHT;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.ellipse(2.6, -20.1, 2.2, 1.8, 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.moveTo(1.8, -18.6);
+  ctx.quadraticCurveTo(0.8 + cloakSway * 0.15, -14, 0.4 + cloakSway * 0.22, -10.5);
+  ctx.moveTo(3.6, -18.6);
+  ctx.quadraticCurveTo(5.2 + cloakSway * 0.15, -14.5, 5.8 + cloakSway * 0.22, -11.4);
+  ctx.stroke();
+  ctx.strokeStyle = ROPE;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Open dusty-blue shepherd's cloak draped over shoulders (open in front!)
+  const cloakGrad = ctx.createLinearGradient(-14, -38, 10, -8);
+  cloakGrad.addColorStop(0, CLOAK_TOP);
+  cloakGrad.addColorStop(0.55, CLOAK_MID);
+  cloakGrad.addColorStop(1, CLOAK_DEEP);
+
+  // Left draped panel
+  ctx.fillStyle = cloakGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.85;
+  ctx.beginPath();
+  ctx.moveTo(-7.8, -36.5);
+  ctx.quadraticCurveTo(-1, -38.8, 6.2, -36.2);
+  ctx.quadraticCurveTo(3.2, -33.2, -2.5, -32.2);
+  ctx.bezierCurveTo(-4.8, -24, -6.5, -15, -8.8 + cloakSway * 0.45, -7.2);
+  ctx.quadraticCurveTo(-14.2 + cloakSway * 0.65, -8.2, -15.4 + cloakSway * 0.55, -13.5);
+  ctx.bezierCurveTo(-15.8 + cloakSway * 0.35, -24, -13.2, -32.5, -7.8, -36.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Right shoulder open lapel fold
+  ctx.fillStyle = CLOAK_MID;
+  ctx.beginPath();
+  ctx.moveTo(5.2, -36.2);
+  ctx.quadraticCurveTo(10.5, -34.2, 10.8, -25.2);
+  ctx.bezierCurveTo(10.2, -18, 9.2, -12, 8.0 + cloakSway * 0.25, -7.6);
+  ctx.quadraticCurveTo(6.2, -8.8, 5.4, -12.5);
+  ctx.bezierCurveTo(5.2, -20, 4.6, -28.5, 5.2, -36.2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Soft blue cloak shading fold
+  ctx.strokeStyle = 'rgba(42, 66, 86, 0.42)';
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-9.2, -31.5);
+  ctx.bezierCurveTo(-11.4, -24, -11.6 + cloakSway * 0.35, -16, -11.2 + cloakSway * 0.5, -9.2);
+  ctx.stroke();
+
+  // Cozy cloak clasp button on collar
+  ctx.fillStyle = ROPE_LIGHT;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(1.2, -33.6, 1.9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Shepherd's crook (held at side when playing flute or walking)
   if (isPlayingFlute) {
-    // Relaxed crook resting against back shoulder
+    // Staff resting calmly at his side
     ctx.save();
-    ctx.translate(-11, -6);
-    ctx.rotate(-0.22);
+    ctx.translate(-11.5, -4);
+    ctx.rotate(-0.18);
     drawShepherdCrook(ctx);
     ctx.restore();
 
-    // Raised warm wooden flute at mouth
-    ctx.save();
-    ctx.translate(7.5, -39.5);
-    const fluteBob = Math.sin(time * 10) * 0.06;
-    ctx.rotate(-0.18 + fluteBob);
-
-    // Flute pipe
-    ctx.fillStyle = WOOD_LIGHT;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    drawRoundedRectPath(ctx, 0, -2.2, 22, 4.4, 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // Flute finger holes
-    ctx.fillStyle = INK;
+    // Soft raised dusty-blue sleeve reaching toward wooden flute
+    ctx.fillStyle = CLOAK_MID;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
-    ctx.arc(8, 0, 0.9, 0, Math.PI * 2);
-    ctx.arc(12, 0, 0.9, 0, Math.PI * 2);
-    ctx.arc(16, 0, 0.9, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Hands holding flute
-    ctx.fillStyle = '#E8BE96';
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(5.5, 2.2, 3, 0, Math.PI * 2);
-    ctx.arc(13.5, 2, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Sleeve reaching up to flute
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
-    ctx.fillStyle = WOOL;
-    ctx.beginPath();
-    ctx.moveTo(4, -33);
-    ctx.quadraticCurveTo(9, -32, 12, -37.5);
-    ctx.lineTo(15, -34.5);
-    ctx.quadraticCurveTo(10, -28, 3.5, -28);
+    ctx.moveTo(4.0, -33.2);
+    ctx.quadraticCurveTo(9.5, -31.8, 12.2, -37.2);
+    ctx.lineTo(14.8, -34.2);
+    ctx.quadraticCurveTo(10.0, -27.8, 3.2, -28.2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Raised wooden flute at lips
+    ctx.save();
+    ctx.translate(7.4, -40.2);
+    const fluteBob = Math.sin(time * 9.5) * 0.05;
+    ctx.rotate(-0.16 + fluteBob);
+
+    ctx.fillStyle = '#B88456';
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.7;
+    drawRoundedRectPath(ctx, 0, -2.1, 21.5, 4.2, 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = LINE;
+    ctx.beginPath();
+    ctx.arc(8.2, 0, 0.85, 0, Math.PI * 2);
+    ctx.arc(12.2, 0, 0.85, 0, Math.PI * 2);
+    ctx.arc(16.2, 0, 0.85, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = SKIN_MID;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.45;
+    ctx.beginPath();
+    ctx.arc(5.5, 2.2, 2.8, 0, Math.PI * 2);
+    ctx.arc(13.2, 2.0, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
   } else {
-    // Iconic wooden shepherd's crook staff held in front hand
-    const staffSwing = isWalking ? Math.sin(walkPhase) * 0.09 : Math.sin(time * 1.5) * 0.02;
+    // Organic curved wooden shepherd's staff held in front hand
+    const staffSwing = isWalking ? Math.sin(walkPhase) * 0.08 : Math.sin(time * 1.4) * 0.018;
     ctx.save();
-    ctx.translate(12.5, -2);
-    ctx.rotate(0.06 + staffSwing);
+    ctx.translate(13.0, -2);
+    ctx.rotate(0.05 + staffSwing);
     drawShepherdCrook(ctx);
     ctx.restore();
 
-    // Front arm & hand gripping staff
-    ctx.fillStyle = WOOL;
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
+    // Front dusty-blue sleeve & warm hand gripping staff
+    ctx.fillStyle = CLOAK_MID;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.75;
     ctx.beginPath();
-    ctx.moveTo(4.5, -33);
-    ctx.quadraticCurveTo(11, -30, 12.5, -24.5);
-    ctx.lineTo(9.5, -22);
-    ctx.quadraticCurveTo(6.5, -26.5, 3, -27.5);
+    ctx.moveTo(4.2, -32.8);
+    ctx.quadraticCurveTo(10.8, -29.8, 12.6, -24.5);
+    ctx.lineTo(9.8, -21.8);
+    ctx.quadraticCurveTo(6.2, -26.2, 2.8, -27.2);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#E8BE96';
+    ctx.fillStyle = SKIN_MID;
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.55;
     ctx.beginPath();
-    ctx.arc(11.6, -24, 3.3, 0, Math.PI * 2);
+    ctx.arc(11.8, -24.0, 3.1, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
 
-  // Head
+  // Friendly young shepherd boy head (matches cover.jpg — no headscarf, no beard!)
   ctx.save();
-  ctx.translate(0.5, -45.5);
+  ctx.translate(0.5, -45.8);
 
-  // Back flow of headcloth (keffiyeh / storybook wrap)
-  ctx.fillStyle = '#EFE4CF';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.9;
+  // Back fluffy curly hair silhouette peeking behind head
+  ctx.fillStyle = HAIR_DARK;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.8;
   ctx.beginPath();
-  ctx.moveTo(-4, -8);
-  ctx.quadraticCurveTo(-13.5, -4, -14.5 + cloakSway * 0.3, 12);
-  ctx.quadraticCurveTo(-9, 13.5, -4.5, 9.5);
-  ctx.lineTo(-2, 0);
+  ctx.moveTo(-8.5, -4);
+  ctx.bezierCurveTo(-13.8, -3, -14.2, 4.5, -9.8, 7.6);
+  ctx.bezierCurveTo(-7.2, 9.2, -3.5, 7.8, -2.5, 5.2);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Warm friendly face
-  ctx.fillStyle = '#F0C79E';
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+  // Warm rounded boy face (#F3C299)
+  const faceGrad = ctx.createRadialGradient(2.2, -2.5, 1.5, 1.2, 0, 10.6);
+  faceGrad.addColorStop(0, SKIN_LIGHT);
+  faceGrad.addColorStop(1, SKIN_MID);
+  ctx.fillStyle = faceGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.85;
   ctx.beginPath();
-  ctx.ellipse(1.2, 0, 9.2, 9.6, 0, 0, Math.PI * 2);
+  ctx.ellipse(1.2, 0.2, 9.4, 9.6, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Gentle soft hair/beard curve along jaw for warm storybook look
-  ctx.fillStyle = '#5D402C';
+  // Cute small ear peeking out on left side
+  ctx.fillStyle = SKIN_SHADE;
   ctx.beginPath();
-  ctx.moveTo(-6.2, 1.5);
-  ctx.quadraticCurveTo(-5, 9.5, 2.5, 9.5);
-  ctx.quadraticCurveTo(8, 9.2, 9, 3.2);
-  ctx.quadraticCurveTo(6.2, 6.2, 1.8, 6.2);
-  ctx.quadraticCurveTo(-3.2, 6.2, -4.5, 1.8);
+  ctx.ellipse(-7.8, 0.6, 2.2, 2.8, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Fluffy layered curly warm-brown hair crown & bangs framing forehead cleanly
+  const hairGrad = ctx.createLinearGradient(-10, -14, 10, -2);
+  hairGrad.addColorStop(0, HAIR_HIGHLIGHT);
+  hairGrad.addColorStop(0.55, HAIR_DARK);
+  hairGrad.addColorStop(1, '#4A2D18');
+
+  ctx.fillStyle = hairGrad;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.85;
+  ctx.beginPath();
+  ctx.moveTo(-8.8, 0.8);
+  ctx.bezierCurveTo(-12.2, -3.5, -11.4, -10.2, -6.2, -11.4);
+  ctx.bezierCurveTo(-4.4, -14.8, 1.6, -15.2, 4.4, -12.6);
+  ctx.bezierCurveTo(9.8, -13.0, 12.6, -8.5, 10.8, -4.0);
+  // Soft curly fringe tufts sitting well ABOVE eyebrows
+  ctx.quadraticCurveTo(9.0, -5.8, 6.8, -4.6);
+  ctx.quadraticCurveTo(5.0, -6.8, 2.4, -5.2);
+  ctx.quadraticCurveTo(0.2, -7.2, -2.6, -5.0);
+  ctx.quadraticCurveTo(-5.8, -5.2, -6.8, -1.6);
+  ctx.quadraticCurveTo(-7.6, -0.2, -8.8, 0.8);
   ctx.closePath();
   ctx.fill();
+  ctx.stroke();
 
-  // Headcloth wrap crown
-  ctx.fillStyle = WOOL;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.9;
+  // Warm sunlit hair curl highlight arcs (#7A5033)
+  ctx.strokeStyle = HAIR_HIGHLIGHT;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(0.4, -3.2, 10.2, Math.PI * 0.96, Math.PI * 2.02);
-  ctx.quadraticCurveTo(2, -5.8, -9.8, -2.5);
-  ctx.closePath();
-  ctx.fill();
+  ctx.arc(-3.5, -9.2, 3.2, Math.PI * 1.1, Math.PI * 1.85);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(3.0, -10.0, 3.4, Math.PI * 1.15, Math.PI * 1.88);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(7.4, -7.2, 2.4, Math.PI * 1.2, Math.PI * 1.9);
   ctx.stroke();
 
-  // Woven headband (golden-brown cord)
-  ctx.fillStyle = GOLD_DEEP;
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.6;
-  drawRoundedRectPath(ctx, -9.6, -7.8, 19.6, 4.2, 2.1);
-  ctx.fill();
+  // Soft arched eyebrows
+  ctx.strokeStyle = HAIR_DARK;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.moveTo(-1.8, -3.5);
+  ctx.quadraticCurveTo(0.2, -4.8, 2.0, -3.7);
+  ctx.moveTo(4.0, -3.7);
+  ctx.quadraticCurveTo(6.0, -4.8, 7.8, -3.4);
   ctx.stroke();
 
-  // Kind eyes
-  if (isPlayingFlute) {
-    // Gentle happy squinted eyes while playing flute
-    ctx.strokeStyle = INK;
-    ctx.lineWidth = 1.8;
+  // Big expressive warm-brown eyes with tiny white shine dots
+  const periodicBlink = !isPlayingFlute && Math.sin(time * 0.8) > 0.985;
+  if (isPlayingFlute || periodicBlink) {
+    ctx.strokeStyle = LINE;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.arc(0.2, -0.4, 2, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.arc(0.2, -0.3, 2.0, Math.PI * 1.12, Math.PI * 1.88);
     ctx.stroke();
     ctx.beginPath();
-    ctx.arc(5.8, -0.4, 2, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.arc(5.8, -0.3, 2.0, Math.PI * 1.12, Math.PI * 1.88);
     ctx.stroke();
   } else {
-    ctx.fillStyle = INK;
+    ctx.fillStyle = '#3B2416';
     ctx.beginPath();
-    ctx.arc(0.4, -0.5, 1.75, 0, Math.PI * 2);
-    ctx.arc(5.8, -0.5, 1.75, 0, Math.PI * 2);
+    ctx.ellipse(0.3, -0.4, 1.9, 2.15, 0, 0, Math.PI * 2);
+    ctx.ellipse(5.8, -0.4, 1.9, 2.15, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#FFFDF7';
     ctx.beginPath();
-    ctx.arc(0.95, -1.1, 0.65, 0, Math.PI * 2);
-    ctx.arc(6.35, -1.1, 0.65, 0, Math.PI * 2);
+    ctx.arc(0.9, -1.15, 0.78, 0, Math.PI * 2);
+    ctx.arc(6.4, -1.15, 0.78, 0, Math.PI * 2);
     ctx.fill();
   }
 
   // Rosy cheeks
-  ctx.fillStyle = SHEEP_PINK;
-  ctx.globalAlpha = 0.55;
+  ctx.fillStyle = '#EFA193';
+  ctx.globalAlpha = 0.5;
   ctx.beginPath();
-  ctx.ellipse(-1.4, 2.3, 2.2, 1.3, 0, 0, Math.PI * 2);
-  ctx.ellipse(7.2, 2.3, 2.1, 1.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(-2.0, 2.6, 2.2, 1.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(7.4, 2.6, 2.0, 1.25, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.globalAlpha = 1;
 
+  // Tiny soft nose
+  ctx.strokeStyle = 'rgba(138, 86, 54, 0.45)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(3.4, -0.2);
+  ctx.quadraticCurveTo(4.2, 1.4, 3.0, 1.8);
+  ctx.stroke();
+
   // Warm gentle smile
-  ctx.strokeStyle = INK;
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = LINE;
+  ctx.lineWidth = 1.45;
   ctx.beginPath();
   if (isPlayingFlute) {
-    ctx.arc(6.2, 3.8, 1.6, 0, Math.PI * 2);
+    ctx.arc(6.2, 4.1, 1.4, 0, Math.PI * 2);
   } else {
-    ctx.arc(3.2, 2.4, 2.8, 0.25, Math.PI - 0.25);
+    ctx.moveTo(0.8, 3.6);
+    ctx.quadraticCurveTo(3.4, 5.8, 5.8, 3.5);
   }
   ctx.stroke();
 
@@ -1130,30 +1278,35 @@ export function drawShepherd(ctx, shepherd, time = 0) {
 }
 
 function drawShepherdCrook(ctx) {
-  ctx.strokeStyle = INK;
+  const LINE = '#4A3525';
+  const STAFF_WOOD = '#7C502B';
+  const STAFF_LIGHT = '#AA7A4F';
+
+  // Soft espresso outline along curved organic crook
+  ctx.strokeStyle = LINE;
   ctx.lineWidth = 6.2;
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(0, 2);
-  ctx.lineTo(0, -48);
-  ctx.arc(6.5, -48, 6.5, Math.PI, Math.PI * 0.16, false);
+  ctx.bezierCurveTo(-0.8, -14, 0.6, -32, 0, -47);
+  ctx.bezierCurveTo(-0.4, -55.5, 11.5, -56.5, 12.2, -48.5);
+  ctx.quadraticCurveTo(12.5, -45.2, 9.6, -44.2);
   ctx.stroke();
 
-  ctx.strokeStyle = CROOK_WOOD;
+  // Warm wood body (#7C502B)
+  ctx.strokeStyle = STAFF_WOOD;
   ctx.lineWidth = 3.2;
-  ctx.beginPath();
-  ctx.moveTo(0, 2);
-  ctx.lineTo(0, -48);
-  ctx.arc(6.5, -48, 6.5, Math.PI, Math.PI * 0.16, false);
   ctx.stroke();
 
-  // Warm sunlit wood highlight
-  ctx.strokeStyle = WOOD_LIGHT;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = 1.1;
+  // Subtle sunlit wood highlight
+  ctx.strokeStyle = STAFF_LIGHT;
+  ctx.globalAlpha = 0.6;
+  ctx.lineWidth = 1.15;
   ctx.beginPath();
-  ctx.moveTo(-0.8, -6);
-  ctx.lineTo(-0.8, -46);
+  ctx.moveTo(-0.7, -4);
+  ctx.bezierCurveTo(-1.2, -18, 0, -34, -0.5, -46);
+  ctx.bezierCurveTo(-0.7, -53, 8.8, -54, 10.6, -48.5);
   ctx.stroke();
   ctx.globalAlpha = 1;
 }

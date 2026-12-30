@@ -65,6 +65,38 @@ export const STICKER_CATALOG = [
     icon: 'dove',
     accent: 'olive',
   },
+  {
+    id: 'star-oasis-traveler',
+    title: 'Oasis Traveler',
+    subtitle: 'Follow the Star • Stage 5',
+    description: 'Journeyed peacefully across Eastern Oasis & Golden Dunes.',
+    icon: 'palm',
+    accent: 'amber',
+  },
+  {
+    id: 'star-canyon-seeker',
+    title: 'Canyon Seeker',
+    subtitle: 'Follow the Star • Stage 10',
+    description: 'Followed the shining Star through Starlit Desert Canyon.',
+    icon: 'canyon',
+    accent: 'dusk',
+  },
+  {
+    id: 'star-hillside-guide',
+    title: 'Hillside Guide',
+    subtitle: 'Follow the Star • Stage 15',
+    description: 'Walked gently over Judean Olive Hills under the silver moon.',
+    icon: 'olive',
+    accent: 'olive',
+  },
+  {
+    id: 'star-bethlehem-joy',
+    title: 'Star of Bethlehem',
+    subtitle: 'Follow the Star • Stage 20',
+    description: 'Completed all 20 stages and arrived at Bethlehem with joy!',
+    icon: 'star',
+    accent: 'amber',
+  },
 ];
 
 const CATALOG_BY_ID = Object.fromEntries(

@@ -32,4 +32,13 @@ class PlayController extends Controller
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/boat-of-peace',
         ]);
     }
+
+    public function followTheStar(): Response
+    {
+        return $this->renderInertiaWithSeo('Play/FollowTheStar', [], [
+            'title' => 'Follow the Star | '.config('app.name'),
+            'description' => 'A calm, low-stimulation 2D Bible platforming journey inspired by Matthew 2:10 (NIrV). Ride gently under the bright Star to Bethlehem and gather Gold, Frankincense, and Myrrh.',
+            'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/follow-the-star',
+        ]);
+    }
 }

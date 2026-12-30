@@ -1636,7 +1636,7 @@ export function createBoatRenderer(canvas) {
     }
 
     function drawBoat(boat, stage, time, theme) {
-        const s = entityScale * 1.04;
+        const s = entityScale * 1.06;
         const px = sx(boat.x);
         const py = sy(boat.laneY);
         const bobPhase = boat.bobPhase || 0;
@@ -1646,231 +1646,479 @@ export function createBoatRenderer(canvas) {
             : 0;
         const tilt = clamp((boat.pitch || 0) + Math.sin(bobPhase * 0.85) * 0.028 + rockWobble, -0.26, 0.26);
 
-        // Gentle wake foam V-trail behind the stern
+        // Warm 2D children's storybook palette matching cover.jpg
+        const LINE = '#4A3525';
+        const LINE_SOFT = 'rgba(74, 53, 37, 0.34)';
+        const HULL_LIGHT = '#C48F5A';
+        const HULL_MID = '#A87241';
+        const HULL_DEEP = '#8C5A32';
+        const TRIM = '#EBD0A4';
+        const SAIL_BRIGHT = '#FAF5EA';
+        const SAIL_SHADE = '#E5D8C0';
+        const HAIR_DARK = '#5C3A21';
+        const HAIR_HIGHLIGHT = '#7A5033';
+        const SKIN_LIGHT = '#F6CBA5';
+        const SKIN_MID = '#F3C299';
+        const TUNIC = '#F5ECD8';
+        const VEST = '#9C6B3B';
+        const VEST_DEEP = '#7A5129';
+
+        // Soft curved water wake ripples trailing behind the boat & steering oar
         ctx.save();
-        const wakeLen = 84 * s;
-        const wakeWave = Math.sin(time * 5.2) * 3 * s;
-        ctx.strokeStyle = theme.id === 3 ? 'rgba(218, 236, 252, 0.34)' : 'rgba(250, 245, 234, 0.62)';
-        ctx.lineWidth = Math.max(1.8, 3.2 * s);
         ctx.lineCap = 'round';
+        const wakeLen = 96 * s;
+        const wakeWave = Math.sin(time * 4.8) * 3.2 * s;
+        ctx.strokeStyle = theme.id === 3 ? 'rgba(218, 236, 252, 0.36)' : 'rgba(250, 245, 234, 0.66)';
+        ctx.lineWidth = Math.max(1.6, 2.8 * s);
         ctx.beginPath();
-        ctx.moveTo(px - 38 * s, py + 14 * s);
-        ctx.quadraticCurveTo(px - 38 * s - wakeLen * 0.5, py + 16 * s + wakeWave, px - 38 * s - wakeLen, py + 28 * s);
-        ctx.moveTo(px - 38 * s, py + 10 * s);
-        ctx.quadraticCurveTo(px - 38 * s - wakeLen * 0.45, py + 7 * s - wakeWave, px - 38 * s - wakeLen * 0.88, py + 1 * s);
+        ctx.moveTo(px - 42 * s, py + 14 * s);
+        ctx.bezierCurveTo(px - 66 * s, py + 15 * s + wakeWave, px - 92 * s, py + 24 * s - wakeWave * 0.5, px - 42 * s - wakeLen, py + 29 * s);
+        ctx.moveTo(px - 42 * s, py + 9 * s);
+        ctx.bezierCurveTo(px - 66 * s, py + 6 * s - wakeWave, px - 90 * s, py + 2 * s + wakeWave * 0.4, px - 38 * s - wakeLen * 0.85, py - 1 * s);
         ctx.stroke();
 
-        // Soft inner wake ripples
-        ctx.strokeStyle = theme.id === 3 ? 'rgba(218, 236, 252, 0.20)' : 'rgba(250, 245, 234, 0.38)';
-        ctx.lineWidth = Math.max(1.2, 2 * s);
+        // Soft curling bow ripple ahead & inner hull ripples
+        ctx.strokeStyle = theme.id === 3 ? 'rgba(218, 236, 252, 0.28)' : 'rgba(250, 245, 234, 0.52)';
+        ctx.lineWidth = Math.max(1.2, 2.0 * s);
         ctx.beginPath();
-        ctx.ellipse(px - 22 * s, py + 15 * s, 26 * s, 5.5 * s, 0, 0, TAU);
+        ctx.ellipse(px - 22 * s, py + 15 * s, 30 * s, 6.2 * s, 0, 0, TAU);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(px + 28 * s, py + 17 * s);
+        ctx.quadraticCurveTo(px + 48 * s, py + 13 * s + wakeWave * 0.4, px + 56 * s, py + 9 * s);
         ctx.stroke();
         ctx.restore();
 
         // Waterline shadow beneath keel
-        ctx.fillStyle = theme.id === 3 ? 'rgba(8, 16, 26, 0.48)' : 'rgba(24, 48, 66, 0.28)';
+        ctx.fillStyle = theme.id === 3 ? 'rgba(10, 18, 30, 0.46)' : 'rgba(42, 62, 78, 0.26)';
         ctx.beginPath();
-        ctx.ellipse(px, py + 18 * s, 46 * s, 9.5 * s, 0, 0, TAU);
+        ctx.ellipse(px, py + 18 * s, 50 * s, 9.5 * s, 0, 0, TAU);
         ctx.fill();
 
         ctx.save();
         ctx.translate(px, py + bobY);
         ctx.rotate(tilt);
-
-        // Tall wooden mast
-        ctx.fillStyle = WOOD_DARK;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.4, 2 * s);
-        drawRoundedRectPath(ctx, -4 * s, -78 * s, 7.5 * s, 82 * s, 3 * s);
-        ctx.fill();
-        ctx.stroke();
-
-        // Tiny fluttering golden/terracotta pennant flag at masthead
-        const flagWave = Math.sin(time * 5.6) * 3.5 * s;
-        ctx.beginPath();
-        ctx.moveTo(0, -78 * s);
-        ctx.quadraticCurveTo(-11 * s, -81 * s + flagWave, -22 * s, -74 * s + flagWave * 0.7);
-        ctx.quadraticCurveTo(-11 * s, -70 * s + flagWave * 0.5, 0, -68 * s);
-        ctx.closePath();
-        ctx.fillStyle = TERRACOTTA;
-        ctx.fill();
-        ctx.stroke();
-
-        // Billowing cream sail (#FAF5EA)
-        const billow = Math.sin(time * 2.8) * 3.5 * s;
-        ctx.beginPath();
-        ctx.moveTo(2 * s, -66 * s);
-        ctx.quadraticCurveTo(30 * s + billow, -42 * s, 26 * s + billow * 0.6, -15 * s);
-        ctx.quadraticCurveTo(8 * s, -12 * s, -2 * s, -18 * s);
-        ctx.quadraticCurveTo(10 * s + billow * 0.4, -42 * s, 2 * s, -66 * s);
-        ctx.closePath();
-
-        const sailGrad = ctx.createLinearGradient(-2 * s, -64 * s, 28 * s, -16 * s);
-        sailGrad.addColorStop(0, CREAM);
-        sailGrad.addColorStop(0.65, '#F5ECD8');
-        sailGrad.addColorStop(1, '#E3D3B3');
-        ctx.fillStyle = sailGrad;
-        ctx.fill();
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.4, 2.1 * s);
         ctx.lineJoin = 'round';
-        ctx.stroke();
-
-        // Warm terracotta decorative stripe on the sail
-        ctx.beginPath();
-        ctx.moveTo(6 * s, -54 * s);
-        ctx.quadraticCurveTo(17 * s + billow * 0.5, -52 * s, 20 * s + billow * 0.6, -46 * s);
-        ctx.strokeStyle = TERRACOTTA;
-        ctx.lineWidth = Math.max(2, 3.8 * s);
         ctx.lineCap = 'round';
-        ctx.stroke();
 
-        // Cross-yard spar rope
-        ctx.strokeStyle = WOOD_MID;
-        ctx.lineWidth = Math.max(2, 3.5 * s);
+        const billow = Math.sin(time * 2.5) * 4.2 * s;
+        const oarSwing = Math.sin(time * 2.1 + bobPhase * 0.4) * 0.08;
+
+        // 1. Subtle rigging stays behind sail (delicate warm espresso rope lines)
+        ctx.strokeStyle = 'rgba(74, 53, 37, 0.52)';
+        ctx.lineWidth = Math.max(1.0, 1.35 * s);
         ctx.beginPath();
-        ctx.moveTo(-6 * s, -66 * s);
-        ctx.lineTo(10 * s, -66 * s);
+        ctx.moveTo(2 * s, -77 * s);
+        ctx.lineTo(-42 * s, -4 * s); // back stay to stern
+        ctx.moveTo(2 * s, -77 * s);
+        ctx.lineTo(44 * s, -8 * s); // forestay to prow
+        ctx.moveTo(24 * s, -65 * s);
+        ctx.lineTo(39 * s, -7 * s); // forward yard brace
         ctx.stroke();
 
-        // Smiling little storybook sailor seated warmly amidships
-        const sailorX = -15 * s;
+        // 2. Textured wooden mast & yardarms
+        const mastGrad = ctx.createLinearGradient(-4 * s, 0, 4 * s, 0);
+        mastGrad.addColorStop(0, HULL_DEEP);
+        mastGrad.addColorStop(0.45, HULL_LIGHT);
+        mastGrad.addColorStop(1, HULL_DEEP);
+
+        ctx.fillStyle = mastGrad;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.4, 1.9 * s);
+        ctx.beginPath();
+        ctx.moveTo(-2.8 * s, 4 * s);
+        ctx.lineTo(-2.0 * s, -81 * s);
+        ctx.quadraticCurveTo(1.4 * s, -84 * s, 4.6 * s, -81 * s);
+        ctx.lineTo(5.2 * s, 4 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Upper cross yardarm spar (slightly angled like cover.jpg)
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(3.6, 5.4 * s);
+        ctx.beginPath();
+        ctx.moveTo(-14 * s, -67 * s);
+        ctx.quadraticCurveTo(6 * s, -69 * s, 26 * s, -64 * s);
+        ctx.stroke();
+        ctx.strokeStyle = HULL_MID;
+        ctx.lineWidth = Math.max(2.0, 3.0 * s);
+        ctx.stroke();
+
+        // Lower horizontal boom spar
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(3.0, 4.6 * s);
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, -17 * s);
+        ctx.quadraticCurveTo(10 * s, -14 * s, 28 * s + billow * 0.45, -16 * s);
+        ctx.stroke();
+        ctx.strokeStyle = HULL_MID;
+        ctx.lineWidth = Math.max(1.6, 2.4 * s);
+        ctx.stroke();
+
+        // 3. Fuller, gracefully billowing cream canvas sail (#FAF5EA -> #E5D8C0)
+        const sailGrad = ctx.createLinearGradient(-12 * s, -66 * s, 36 * s, -15 * s);
+        sailGrad.addColorStop(0, SAIL_BRIGHT);
+        sailGrad.addColorStop(0.58, '#F6EEDF');
+        sailGrad.addColorStop(1, SAIL_SHADE);
+
+        ctx.fillStyle = sailGrad;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.4, 1.9 * s);
+        ctx.beginPath();
+        ctx.moveTo(-10 * s, -66 * s);
+        ctx.quadraticCurveTo(8 * s, -68 * s, 22 * s, -63.5 * s);
+        // Full graceful billowing leading edge
+        ctx.bezierCurveTo(38 * s + billow, -48 * s, 40 * s + billow * 1.1, -30 * s, 26 * s + billow * 0.45, -16 * s);
+        // Soft curved bottom foot along boom
+        ctx.quadraticCurveTo(9 * s, -12.5 * s, -8 * s, -17 * s);
+        // Back concave curve catching wind
+        ctx.bezierCurveTo(4 * s + billow * 0.35, -34 * s, 1 * s + billow * 0.25, -52 * s, -10 * s, -66 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Soft curved fabric shading folds inside sail
+        ctx.strokeStyle = 'rgba(182, 160, 128, 0.55)';
+        ctx.lineWidth = Math.max(1.0, 1.6 * s);
+        ctx.beginPath();
+        ctx.moveTo(4 * s, -65 * s);
+        ctx.bezierCurveTo(16 * s + billow * 0.6, -48 * s, 18 * s + billow * 0.65, -31 * s, 10 * s + billow * 0.2, -15.5 * s);
+        ctx.moveTo(13 * s, -63.5 * s);
+        ctx.bezierCurveTo(26 * s + billow * 0.85, -47 * s, 27 * s + billow * 0.85, -30 * s, 19 * s + billow * 0.3, -15.5 * s);
+        ctx.stroke();
+
+        // Rope lashings tying sail to mast & yardarm
+        ctx.strokeStyle = '#B89566';
+        ctx.lineWidth = Math.max(1.0, 1.4 * s);
+        for (let r = 0; r < 3; r++) {
+            const ry = (-56 + r * 16) * s;
+            ctx.beginPath();
+            ctx.moveTo(-2.5 * s, ry);
+            ctx.lineTo(5 * s, ry + 1.5 * s);
+            ctx.stroke();
+        }
+
+        // Tiny graceful warm pennant flag at masthead
+        const flagWave = Math.sin(time * 5.2) * 3.0 * s;
+        ctx.fillStyle = TERRACOTTA;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.1, 1.5 * s);
+        ctx.beginPath();
+        ctx.moveTo(-1 * s, -81 * s);
+        ctx.quadraticCurveTo(-12 * s, -84 * s + flagWave, -22 * s, -77.5 * s + flagWave * 0.7);
+        ctx.quadraticCurveTo(-11 * s, -74 * s + flagWave * 0.5, -1 * s, -72.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 4. Inner hull deck edge & wooden bow shelf behind sailor
+        ctx.fillStyle = HULL_DEEP;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.2, 1.6 * s);
+        ctx.beginPath();
+        ctx.moveTo(-43 * s, -4 * s);
+        ctx.quadraticCurveTo(0, -10 * s, 45 * s, -10 * s);
+        ctx.lineTo(42 * s, 2 * s);
+        ctx.lineTo(-40 * s, 2 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 5. Wooden steering oar / tiller trailing into the water at the stern
+        ctx.save();
+        ctx.translate(-22 * s, -11 * s);
+        ctx.rotate(oarSwing);
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(3.6, 5.2 * s);
+        ctx.beginPath();
+        ctx.moveTo(6 * s, -1 * s);
+        ctx.lineTo(-34 * s, 14 * s);
+        ctx.stroke();
+        ctx.strokeStyle = HULL_LIGHT;
+        ctx.lineWidth = Math.max(1.8, 2.8 * s);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Expressive Sailor Boy seated at stern facing forward (matches cover.jpg!)
+        const sailorX = -19 * s;
         const sailorY = -8 * s;
 
-        // Cozy tunic body
-        ctx.fillStyle = CREAM;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.2, 1.8 * s);
+        ctx.save();
+        ctx.translate(sailorX, sailorY);
+
+        // Cream tunic body (#F5ECD8)
+        ctx.fillStyle = TUNIC;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.3, 1.8 * s);
         ctx.beginPath();
-        ctx.moveTo(sailorX - 9 * s, sailorY + 12 * s);
-        ctx.quadraticCurveTo(sailorX - 8 * s, sailorY - 2 * s, sailorX, sailorY - 2 * s);
-        ctx.quadraticCurveTo(sailorX + 8 * s, sailorY - 2 * s, sailorX + 9 * s, sailorY + 12 * s);
+        ctx.moveTo(-8.8 * s, 11 * s);
+        ctx.bezierCurveTo(-9.2 * s, 1 * s, -6.2 * s, -5 * s, 0, -5 * s);
+        ctx.bezierCurveTo(6.2 * s, -5 * s, 9.2 * s, 1 * s, 8.8 * s, 11 * s);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Terracotta woven sash across tunic
-        ctx.strokeStyle = TERRACOTTA;
-        ctx.lineWidth = Math.max(2.2, 3.6 * s);
+        // Warm brown open vest (#9C6B3B)
+        const vestGrad = ctx.createLinearGradient(-8 * s, -5 * s, 8 * s, 10 * s);
+        vestGrad.addColorStop(0, VEST);
+        vestGrad.addColorStop(1, VEST_DEEP);
+        ctx.fillStyle = vestGrad;
         ctx.beginPath();
-        ctx.moveTo(sailorX - 6 * s, sailorY + 2 * s);
-        ctx.lineTo(sailorX + 7 * s, sailorY + 10 * s);
-        ctx.stroke();
-
-        // Head
-        ctx.fillStyle = '#F0C49B';
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.2, 1.8 * s);
-        ctx.beginPath();
-        ctx.arc(sailorX + 1 * s, sailorY - 9 * s, 7.6 * s, 0, TAU);
-        ctx.fill();
-        ctx.stroke();
-
-        // Cozy espresso hair cap & little curl
-        ctx.fillStyle = '#4A2F1D';
-        ctx.beginPath();
-        ctx.arc(sailorX + 0.5 * s, sailorY - 11.2 * s, 7.6 * s, Math.PI * 0.92, Math.PI * 2.02);
-        ctx.quadraticCurveTo(sailorX + 4 * s, sailorY - 10 * s, sailorX - 6.5 * s, sailorY - 9.5 * s);
+        ctx.moveTo(-7.8 * s, 10.5 * s);
+        ctx.bezierCurveTo(-8.5 * s, 1 * s, -5.8 * s, -4.6 * s, -1.6 * s, -4.8 * s);
+        ctx.lineTo(-1.0 * s, 10.5 * s);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // Friendly blinking eye & warm smile
+        ctx.beginPath();
+        ctx.moveTo(2.4 * s, -4.8 * s);
+        ctx.bezierCurveTo(6.2 * s, -4.6 * s, 8.6 * s, 1 * s, 8.0 * s, 10.5 * s);
+        ctx.lineTo(3.6 * s, 10.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Reaching cream sleeve & hand holding wooden tiller/oar
+        ctx.fillStyle = TUNIC;
+        ctx.beginPath();
+        ctx.moveTo(-4.8 * s, -1.5 * s);
+        ctx.quadraticCurveTo(-9.5 * s, 2.5 * s, -6.5 * s, 6.2 * s);
+        ctx.lineTo(2.8 * s, 1.5 * s);
+        ctx.quadraticCurveTo(1.8 * s, -2.5 * s, -4.8 * s, -1.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = SKIN_MID;
+        ctx.beginPath();
+        ctx.arc(3.4 * s, -1.2 * s, 2.6 * s, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+
+        // Head with warm skin gradient (#F3C299)
+        const headX = 1.0 * s;
+        const headY = -12.6 * s;
+        const skinGrad = ctx.createRadialGradient(headX + 1.5 * s, headY - 2 * s, 1 * s, headX, headY, 9.5 * s);
+        skinGrad.addColorStop(0, SKIN_LIGHT);
+        skinGrad.addColorStop(1, SKIN_MID);
+
+        // Back curly hair silhouette
+        ctx.fillStyle = HAIR_DARK;
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.3, 1.8 * s);
+        ctx.beginPath();
+        ctx.moveTo(headX - 6.8 * s, headY - 3 * s);
+        ctx.bezierCurveTo(headX - 11.4 * s, headY - 1.5 * s, headX - 11.2 * s, headY + 4.8 * s, headX - 6.5 * s, headY + 6.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = skinGrad;
+        ctx.beginPath();
+        ctx.ellipse(headX, headY, 8.2 * s, 8.5 * s, 0, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cute ear
+        ctx.fillStyle = '#E1AA80';
+        ctx.beginPath();
+        ctx.ellipse(headX - 7.6 * s, headY + 0.5 * s, 1.9 * s, 2.4 * s, -0.15, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+
+        // Fluffy layered curly warm-brown hair (#5C3A21 with #7A5033 highlights)
+        const hairGrad = ctx.createLinearGradient(headX - 8 * s, headY - 12 * s, headX + 8 * s, headY - 2 * s);
+        hairGrad.addColorStop(0, HAIR_HIGHLIGHT);
+        hairGrad.addColorStop(0.6, HAIR_DARK);
+        hairGrad.addColorStop(1, '#4A2D18');
+
+        ctx.fillStyle = hairGrad;
+        ctx.beginPath();
+        ctx.moveTo(headX - 7.8 * s, headY + 0.5 * s);
+        ctx.bezierCurveTo(headX - 10.6 * s, headY - 3.6 * s, headX - 9.8 * s, headY - 9.6 * s, headX - 5.2 * s, headY - 10.6 * s);
+        ctx.bezierCurveTo(headX - 3.2 * s, headY - 13.6 * s, headX + 2.2 * s, headY - 13.6 * s, headX + 4.6 * s, headY - 11.2 * s);
+        ctx.bezierCurveTo(headX + 9.4 * s, headY - 11.4 * s, headX + 11.2 * s, headY - 7.2 * s, headX + 9.4 * s, headY - 3.4 * s);
+        ctx.quadraticCurveTo(headX + 7.2 * s, headY - 5.2 * s, headX + 5.2 * s, headY - 4.0 * s);
+        ctx.quadraticCurveTo(headX + 3.4 * s, headY - 6.0 * s, headX + 1.0 * s, headY - 4.4 * s);
+        ctx.quadraticCurveTo(headX - 1.4 * s, headY - 6.2 * s, headX - 3.8 * s, headY - 4.2 * s);
+        ctx.quadraticCurveTo(headX - 6.2 * s, headY - 4.4 * s, headX - 7.8 * s, headY + 0.5 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm hair curl highlights
+        ctx.strokeStyle = HAIR_HIGHLIGHT;
+        ctx.lineWidth = Math.max(1.0, 1.4 * s);
+        ctx.beginPath();
+        ctx.arc(headX - 2.6 * s, headY - 8.2 * s, 2.8 * s, Math.PI * 1.1, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(headX + 3.2 * s, headY - 8.8 * s, 2.8 * s, Math.PI * 1.15, Math.PI * 1.88);
+        ctx.stroke();
+
+        // Soft eyebrows
+        ctx.strokeStyle = HAIR_DARK;
+        ctx.lineWidth = Math.max(0.9, 1.2 * s);
+        ctx.beginPath();
+        ctx.moveTo(headX - 0.8 * s, headY - 3.2 * s);
+        ctx.quadraticCurveTo(headX + 0.8 * s, headY - 4.2 * s, headX + 2.2 * s, headY - 3.3 * s);
+        ctx.moveTo(headX + 3.8 * s, headY - 3.3 * s);
+        ctx.quadraticCurveTo(headX + 5.4 * s, headY - 4.2 * s, headX + 6.8 * s, headY - 3.1 * s);
+        ctx.stroke();
+
+        // Expressive brown eyes with white shine dots (periodic blink)
         const blinking = Math.sin(time * 0.85) > 0.985;
-        ctx.strokeStyle = INK;
-        ctx.fillStyle = INK;
-        ctx.lineWidth = Math.max(1, 1.3 * s);
         if (blinking) {
+            ctx.strokeStyle = LINE;
+            ctx.lineWidth = Math.max(1.1, 1.5 * s);
             ctx.beginPath();
-            ctx.moveTo(sailorX + 2.8 * s, sailorY - 8.4 * s);
-            ctx.lineTo(sailorX + 5.6 * s, sailorY - 8.4 * s);
+            ctx.arc(headX + 0.6 * s, headY - 0.4 * s, 1.7 * s, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(headX + 5.3 * s, headY - 0.4 * s, 1.7 * s, Math.PI * 1.12, Math.PI * 1.88);
             ctx.stroke();
         } else {
+            ctx.fillStyle = '#3B2416';
             ctx.beginPath();
-            ctx.arc(sailorX + 4.3 * s, sailorY - 8.4 * s, 1.15 * s, 0, TAU);
+            ctx.ellipse(headX + 0.7 * s, headY - 0.5 * s, 1.55 * s, 1.8 * s, 0, 0, TAU);
+            ctx.ellipse(headX + 5.3 * s, headY - 0.5 * s, 1.55 * s, 1.8 * s, 0, 0, TAU);
+            ctx.fill();
+            ctx.fillStyle = '#FFFDF7';
+            ctx.beginPath();
+            ctx.arc(headX + 1.2 * s, headY - 1.15 * s, 0.65 * s, 0, TAU);
+            ctx.arc(headX + 5.8 * s, headY - 1.15 * s, 0.65 * s, 0, TAU);
             ctx.fill();
         }
+
+        // Rosy cheeks & calm warm smile
+        ctx.fillStyle = 'rgba(232, 146, 134, 0.48)';
         ctx.beginPath();
-        ctx.arc(sailorX + 3.2 * s, sailorY - 6.2 * s, 2.7 * s, 0.15, Math.PI * 0.78);
+        ctx.ellipse(headX - 1.2 * s, headY + 2.0 * s, 1.9 * s, 1.1 * s, 0, 0, TAU);
+        ctx.ellipse(headX + 6.4 * s, headY + 2.0 * s, 1.8 * s, 1.05 * s, 0, 0, TAU);
+        ctx.fill();
+
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.0, 1.35 * s);
+        ctx.beginPath();
+        ctx.moveTo(headX + 1.4 * s, headY + 3.0 * s);
+        ctx.quadraticCurveTo(headX + 3.5 * s, headY + 4.9 * s, headX + 5.6 * s, headY + 2.9 * s);
         ctx.stroke();
 
-        // Wooden fishing boat hull (classic curved Galilean silhouette)
-        ctx.beginPath();
-        ctx.moveTo(-45 * s, -4 * s); // raised stern tip
-        ctx.quadraticCurveTo(-22 * s, 2 * s, 0, 2 * s);
-        ctx.quadraticCurveTo(28 * s, 2 * s, 48 * s, -10 * s); // graceful rising prow
-        ctx.quadraticCurveTo(44 * s, 13 * s, 25 * s, 18 * s);
-        ctx.lineTo(-26 * s, 18 * s);
-        ctx.quadraticCurveTo(-41 * s, 14 * s, -45 * s, -4 * s);
-        ctx.closePath();
+        ctx.restore(); // sailor boy
 
-        const hullGrad = ctx.createLinearGradient(0, -6 * s, 0, 19 * s);
-        hullGrad.addColorStop(0, WOOD_LIGHT);
-        hullGrad.addColorStop(0.5, WOOD_MID);
-        hullGrad.addColorStop(1, WOOD_DARK);
+        // 7. Detailed curved wooden sailboat hull (#C48F5A -> #8C5A32)
+        const hullGrad = ctx.createLinearGradient(0, -10 * s, 0, 19 * s);
+        hullGrad.addColorStop(0, HULL_LIGHT);
+        hullGrad.addColorStop(0.52, HULL_MID);
+        hullGrad.addColorStop(1, HULL_DEEP);
+
         ctx.fillStyle = hullGrad;
-        ctx.fill();
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.6, 2.3 * s);
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-
-        // Curved horizontal plank seam line
-        ctx.strokeStyle = 'rgba(43, 29, 20, 0.55)';
-        ctx.lineWidth = Math.max(1, 1.4 * s);
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.5, 2.0 * s);
         ctx.beginPath();
-        ctx.moveTo(-38 * s, 6 * s);
-        ctx.quadraticCurveTo(0, 10 * s, 40 * s, 3 * s);
-        ctx.stroke();
-
-        // Cream upper gunwale rim accent
-        ctx.strokeStyle = '#E5BE8A';
-        ctx.lineWidth = Math.max(1.5, 2.4 * s);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-40 * s, -1.5 * s);
-        ctx.quadraticCurveTo(0, 4 * s, 42 * s, -6.5 * s);
-        ctx.stroke();
-
-        // Warm glowing bow lantern projecting gently forward!
-        const lanternGlow = clamp(typeof stage?.lanternGlow === 'number' ? stage.lanternGlow : 0.35, 0.15, 1.0);
-        const hookX = 46 * s;
-        const hookY = -10 * s;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.6, 2.2 * s);
-        ctx.beginPath();
-        ctx.moveTo(hookX - 2 * s, hookY + 2 * s);
-        ctx.quadraticCurveTo(hookX + 5 * s, hookY - 12 * s, hookX + 12 * s, hookY - 8 * s);
-        ctx.stroke();
-
-        const lxLocal = hookX + 12 * s;
-        const lyLocal = hookY - 1 * s;
-        const flicker = 0.92 + 0.08 * Math.sin(time * 5.2 + 0.7);
-        drawLanternGlow(lxLocal, lyLocal, (38 + lanternGlow * 78) * s * flicker, (0.35 + lanternGlow * 0.65) * flicker);
-
-        // Lantern housing
-        ctx.fillStyle = GOLD_BRIGHT;
-        ctx.strokeStyle = INK;
-        ctx.lineWidth = Math.max(1.1, 1.6 * s);
-        drawRoundedRectPath(ctx, lxLocal - 4.8 * s, lyLocal - 5.5 * s, 9.6 * s, 11.5 * s, 2.8 * s);
-        ctx.fill();
-        ctx.stroke();
-
-        // Flame core
-        ctx.fillStyle = '#FFFDF2';
-        ctx.beginPath();
-        ctx.arc(lxLocal, lyLocal + 0.8 * s, 2.5 * s, 0, TAU);
-        ctx.fill();
-
-        // Lantern brass cap
-        ctx.fillStyle = WOOD_DARK;
-        ctx.beginPath();
-        ctx.moveTo(lxLocal - 6.8 * s, lyLocal - 5.2 * s);
-        ctx.lineTo(lxLocal, lyLocal - 9.8 * s);
-        ctx.lineTo(lxLocal + 6.8 * s, lyLocal - 5.2 * s);
+        ctx.moveTo(-47 * s, -6 * s); // gracefully raised stern
+        ctx.bezierCurveTo(-24 * s, 0.5 * s, 8 * s, 2.5 * s, 50 * s, -12 * s); // rising curved prow
+        ctx.bezierCurveTo(46 * s, 12 * s, 32 * s, 18.5 * s, 18 * s, 19 * s);
+        ctx.lineTo(-28 * s, 18.5 * s);
+        ctx.bezierCurveTo(-40 * s, 16 * s, -45 * s, 8 * s, -47 * s, -6 * s);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
+
+        // Warm curved plank seam lines
+        ctx.strokeStyle = LINE_SOFT;
+        ctx.lineWidth = Math.max(0.9, 1.3 * s);
+        ctx.beginPath();
+        ctx.moveTo(-42 * s, 2 * s);
+        ctx.bezierCurveTo(-16 * s, 7.5 * s, 18 * s, 7.5 * s, 44 * s, -2.5 * s);
+        ctx.moveTo(-37 * s, 9.5 * s);
+        ctx.bezierCurveTo(-14 * s, 13.5 * s, 16 * s, 13.5 * s, 39 * s, 6.5 * s);
+        ctx.stroke();
+
+        // Gentle cream-wood gunwale trim rim (#EBD0A4)
+        ctx.strokeStyle = TRIM;
+        ctx.lineWidth = Math.max(1.8, 2.8 * s);
+        ctx.beginPath();
+        ctx.moveTo(-44 * s, -3.5 * s);
+        ctx.bezierCurveTo(-20 * s, 2.2 * s, 10 * s, 3.8 * s, 46 * s, -9.2 * s);
+        ctx.stroke();
+
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.0, 1.2 * s);
+        ctx.beginPath();
+        ctx.moveTo(-44 * s, -4.9 * s);
+        ctx.bezierCurveTo(-20 * s, 0.8 * s, 10 * s, 2.4 * s, 46 * s, -10.6 * s);
+        ctx.stroke();
+
+        // 8. Refined lantern seated cleanly on the bow deck shelf with glowing core & multi-layer halo!
+        const lanternGlow = clamp(typeof stage?.lanternGlow === 'number' ? stage.lanternGlow : 0.42, 0.25, 1.0);
+        const lxLocal = 34 * s;
+        const lyLocal = -14.2 * s;
+        const flicker = 0.93 + 0.07 * Math.sin(time * 4.8 + 0.7);
+
+        // Multi-layered soft golden radial halo illuminating the water ahead
+        drawLanternGlow(
+            lxLocal + 6 * s,
+            lyLocal + 4 * s,
+            (58 + lanternGlow * 102) * s * flicker,
+            (0.28 + lanternGlow * 0.48) * flicker,
+        );
+        drawLanternGlow(
+            lxLocal,
+            lyLocal,
+            (28 + lanternGlow * 46) * s * flicker,
+            (0.45 + lanternGlow * 0.5) * flicker,
+        );
+
+        // Lantern brass base sitting cleanly on the bow gunwale
+        ctx.fillStyle = '#6B482C';
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.1, 1.5 * s);
+        drawRoundedRectPath(ctx, lxLocal - 6.2 * s, lyLocal + 5.2 * s, 12.4 * s, 3.4 * s, 1.5 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Warm glowing lantern glass (#FFF3C4 core)
+        ctx.fillStyle = '#FFD97A';
+        drawRoundedRectPath(ctx, lxLocal - 5.0 * s, lyLocal - 6.2 * s, 10.0 * s, 11.8 * s, 2.6 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        // Vertical brass cage bars
+        ctx.strokeStyle = 'rgba(74, 53, 37, 0.55)';
+        ctx.lineWidth = Math.max(0.8, 1.0 * s);
+        ctx.beginPath();
+        ctx.moveTo(lxLocal - 1.8 * s, lyLocal - 6.0 * s);
+        ctx.lineTo(lxLocal - 1.8 * s, lyLocal + 5.4 * s);
+        ctx.moveTo(lxLocal + 1.8 * s, lyLocal - 6.0 * s);
+        ctx.lineTo(lxLocal + 1.8 * s, lyLocal + 5.4 * s);
+        ctx.stroke();
+
+        // Glowing cream flame core (#FFF3C4)
+        ctx.fillStyle = '#FFF3C4';
+        ctx.beginPath();
+        ctx.ellipse(lxLocal, lyLocal + 0.6 * s, 2.8 * s, 3.8 * s, 0, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(lxLocal, lyLocal + 1.2 * s, 1.4 * s, 0, TAU);
+        ctx.fill();
+
+        // Domed brass lantern cap & tiny carry loop
+        ctx.fillStyle = '#6B482C';
+        ctx.strokeStyle = LINE;
+        ctx.lineWidth = Math.max(1.1, 1.5 * s);
+        ctx.beginPath();
+        ctx.moveTo(lxLocal - 6.8 * s, lyLocal - 6.0 * s);
+        ctx.quadraticCurveTo(lxLocal, lyLocal - 12.2 * s, lxLocal + 6.8 * s, lyLocal - 6.0 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(lxLocal, lyLocal - 10.6 * s, 2.1 * s, Math.PI, TAU);
         ctx.stroke();
 
         // Compute world screen coords of lantern & masthead for night mask + ribbon.

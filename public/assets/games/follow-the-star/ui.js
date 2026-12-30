@@ -1,0 +1,1533 @@
+import { SCENERIES, DIFFICULTIES, STAGES, getSceneryById, getDifficultyById, getStageById } from './levels.js';
+import { createStarAudio } from './audio.js';
+import { createStarEngine } from './engine.js';
+import { createStarRenderer } from './renderer.js';
+
+const SETTINGS_KEY = 'lotw_follow_star_settings';
+const PROGRESS_KEY = 'lotw_follow_star_progress';
+const STICKER_BOOK_KEY = 'lotw_sticker_book';
+
+const GUIDE_NARRATION =
+  'How to Play Follow the Star. Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh. Use Left and Right arrows or A and D to walk. Press Spacebar, Up arrow, or W for a gentle camel jump. Press P or Escape to pause, G or H for this guide, and Q to take a break. On a tablet or phone, use the Left, Right, and Jump buttons at the bottom of the screen.';
+
+const STICKER_TITLES = {
+  'star-oasis-traveler': 'Oasis Traveler',
+  'star-canyon-seeker': 'Canyon Seeker',
+  'star-hillside-guide': 'Hillside Guide',
+  'star-bethlehem-joy': 'Star of Bethlehem',
+};
+
+const DIFFICULTY_ORDER = ['easy', 'normal', 'challenge'];
+
+const ICONS = {
+  back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
+  map: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="#FFF3D1"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+  gear: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#FFF3D1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+  speakerOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFF3D1"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`,
+  speakerOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#ECE3D2"/><path d="M16 9l6 6"/><path d="M22 9l-6 6"/></svg>`,
+  musicOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.6" fill="#FFF3D1"/><circle cx="17.5" cy="16" r="2.6" fill="#FFF3D1"/></svg>`,
+  musicOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12" opacity="0.45"/><circle cx="6.5" cy="18" r="2.6" fill="#ECE3D2" opacity="0.55"/><circle cx="17.5" cy="16" r="2.6" fill="#ECE3D2" opacity="0.55"/><line x1="3" y1="3" x2="21" y2="21" stroke="#A63A32" stroke-width="2.4"/></svg>`,
+  gamepad: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#FFF3D1"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="0.9" fill="#2B1D14"/><circle cx="17.5" cy="13" r="0.9" fill="#2B1D14"/></svg>`,
+  guide: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="#FFF3D1"/><circle cx="12" cy="9" r="0.8" fill="#2B1D14"/><path d="M12 12v3"/></svg>`,
+  pause: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/><rect x="14" y="4" width="4" height="16" rx="1.2" fill="#FFF3D1"/></svg>`,
+  play: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" fill="#E09F3E"/></svg>`,
+  quit: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  lock: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5A4638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" fill="#E5D3B3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  sticker: `<svg width="13" height="13" viewBox="0 0 24 24" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.8 5.7 6.3.9-4.5 4.4 1 6.3L12 16.8l-5.6 3 1-6.3-4.5-4.4 6.3-.9L12 2.5z"/></svg>`,
+  arrowLeft: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
+  arrowRight: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>`,
+  arrowUp: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"/></svg>`,
+  miniCamel: `<svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5 17C5 13 8 11 10 13C11.5 10 15 10 16.5 13.5L19.5 12.5C21 10 22.5 9.5 23.5 11C24.5 12 24 14 22.5 14.5L20 15.5V22H18V18H11V22H9V17.5L6.5 19V22H5V17Z" fill="#C9975F" stroke="#2B1D14" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.5 13H16V15.5H9.5Z" fill="#8C5368" stroke="#2B1D14" stroke-width="1.2"/></svg>`,
+  starOfBethlehem: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.5L13.9 8.6L21 6.5L15.8 11.4L22.5 12L15.8 12.8L20 18.2L13.8 15.3L12 22.5L10.2 15.3L4 18.2L8.2 12.8L1.5 12L8.2 11.4L3 6.5L10.1 8.6Z" fill="#FFD166" stroke="#2B1D14" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+};
+
+function giftSvg(type, collected = false, size = 22) {
+  const stroke = collected ? '#2B1D14' : '#7D6A5A';
+  if (type === 'gold') {
+    const body = collected ? '#E09F3E' : '#DDD3C2';
+    const lid = collected ? '#FFD166' : '#E9E0D1';
+    const latch = collected ? '#FFF3D1' : '#C8BEB0';
+    return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect x="4" y="11" width="20" height="12" rx="2.5" fill="${body}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M4 11Q14 4 24 11Z" fill="${lid}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="11.5" y="11" width="5" height="5" rx="1" fill="${latch}" stroke="${stroke}" stroke-width="1.6"/>
+      ${collected ? '<circle cx="14" cy="4" r="1.8" fill="#FFF3D1"/>' : ''}
+    </svg>`;
+  }
+  if (type === 'frankincense') {
+    const jar = collected ? '#FFF3D1' : '#E3DACB';
+    const band = collected ? '#E09F3E' : '#C4B8A8';
+    const wisp = collected ? '#FFD166' : '#BFB3A2';
+    return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <path d="M12 7Q10 4 13 2.5M16 7.5Q18 4.5 16 3" stroke="${wisp}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M9.5 10H18.5L20 20Q14 24.5 8 20Z" fill="${jar}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+      <rect x="9" y="8" width="10" height="3.2" rx="1.4" fill="${band}" stroke="${stroke}" stroke-width="1.8"/>
+      <path d="M9.2 15.5H18.8" stroke="${band}" stroke-width="2.2"/>
+    </svg>`;
+  }
+  const bottle = collected ? '#9B5A6E' : '#D9CFC0';
+  const ribbon = collected ? '#FFD166' : '#BDB1A0';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+    <path d="M11.5 6H16.5L16 11L20 17.5Q20 23 14 23Q8 23 8 17.5L12 11Z" fill="${bottle}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="10.5" y="4.5" width="7" height="2.8" rx="1.2" fill="${ribbon}" stroke="${stroke}" stroke-width="1.6"/>
+    <path d="M10.5 11.5H17.5" stroke="${ribbon}" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function starSvg(filled, size = 14) {
+  const fill = filled ? '#FFD166' : '#E5D3B3';
+  const stroke = filled ? '#2B1D14' : '#8A7868';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>`;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function detectTouchDevice() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const coarse = Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  const touchEvents = 'ontouchstart' in window;
+  return coarse || touchEvents;
+}
+
+function readSettings() {
+  const fallback = { difficulty: 'normal', unlockAll: false };
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (!raw) {
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    const diffId = typeof parsed?.difficulty === 'string' && DIFFICULTIES[parsed.difficulty]
+      ? parsed.difficulty
+      : 'normal';
+    return {
+      difficulty: diffId,
+      unlockAll: Boolean(parsed?.unlockAll),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeSettings(settings) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      difficulty: DIFFICULTIES[settings.difficulty] ? settings.difficulty : 'normal',
+      unlockAll: Boolean(settings.unlockAll),
+    }));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function readProgress() {
+  const fallback = { unlockedUpTo: 1, stars: {} };
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return fallback;
+  }
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    if (!raw) {
+      return fallback;
+    }
+    const parsed = JSON.parse(raw);
+    const unlockedRaw = Number(parsed?.unlockedUpTo);
+    const unlockedUpTo = Number.isFinite(unlockedRaw)
+      ? clamp(Math.floor(unlockedRaw), 1, STAGES.length)
+      : 1;
+    const stars = {};
+    if (parsed?.stars && typeof parsed.stars === 'object' && !Array.isArray(parsed.stars)) {
+      for (const [key, value] of Object.entries(parsed.stars)) {
+        const stageNum = Number(key);
+        const earned = Number(value);
+        if (stageNum >= 1 && stageNum <= STAGES.length && earned >= 1) {
+          stars[String(stageNum)] = clamp(Math.floor(earned), 1, 3);
+        }
+      }
+    }
+    return { unlockedUpTo, stars };
+  } catch {
+    return fallback;
+  }
+}
+
+function writeProgress(progress) {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+  try {
+    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function recordStickerUnlocked(stickerReward, stageId) {
+  if (!stickerReward?.id || typeof window === 'undefined' || !window.localStorage) {
+    return;
+  }
+
+  const stickerId = String(stickerReward.id).trim();
+  if (!stickerId) {
+    return;
+  }
+  const stickerTitle = stickerReward.title || STICKER_TITLES[stickerId] || stickerId;
+  const numericStageId = Number(stageId || 1);
+
+  let book = { unlocked: [], stickers: {} };
+
+  try {
+    const raw = window.localStorage.getItem(STICKER_BOOK_KEY);
+    if (raw && raw.trim() !== '') {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          if (typeof item === 'string' && item.trim() !== '') {
+            const id = item.trim();
+            book.unlocked.push(id);
+            book.stickers[id] = {
+              id,
+              title: STICKER_TITLES[id] || id,
+              unlockedAt: null,
+              levelsCompleted: [],
+            };
+          } else if (item && typeof item === 'object' && item.id) {
+            const id = String(item.id).trim();
+            book.unlocked.push(id);
+            book.stickers[id] = {
+              id,
+              title: item.title || STICKER_TITLES[id] || id,
+              unlockedAt: item.unlockedAt || null,
+              levelsCompleted: Array.isArray(item.levelsCompleted) ? item.levelsCompleted : [],
+            };
+          }
+        }
+      } else if (parsed && typeof parsed === 'object') {
+        book.unlocked = Array.isArray(parsed.unlocked) ? parsed.unlocked.filter(Boolean) : [];
+        book.stickers =
+          parsed.stickers && typeof parsed.stickers === 'object' && !Array.isArray(parsed.stickers)
+            ? { ...parsed.stickers }
+            : {};
+      }
+    }
+  } catch {
+    book = { unlocked: [], stickers: {} };
+  }
+
+  if (!book.unlocked.includes(stickerId)) {
+    book.unlocked.push(stickerId);
+  }
+
+  const existing = book.stickers[stickerId] || {};
+  const existingLevels = Array.isArray(existing.levelsCompleted)
+    ? existing.levelsCompleted.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
+    : [];
+  const levelsCompleted = Array.from(new Set([...existingLevels, numericStageId])).sort((a, b) => a - b);
+
+  book.stickers[stickerId] = {
+    id: stickerId,
+    title: existing.title || stickerTitle,
+    unlockedAt: existing.unlockedAt || new Date().toISOString(),
+    levelsCompleted,
+  };
+
+  try {
+    window.localStorage.setItem(STICKER_BOOK_KEY, JSON.stringify(book));
+  } catch {
+    // Ignore storage quota or private mode failures.
+  }
+}
+
+function buildDifficultyPillsHtml(activeDiffId) {
+  return DIFFICULTY_ORDER.map((id) => {
+    const diff = getDifficultyById(id);
+    const pressed = diff.id === activeDiffId;
+    return `
+      <button
+        type="button"
+        class="fts-diff-pill"
+        data-action="difficulty"
+        data-difficulty-id="${escapeHtml(diff.id)}"
+        aria-pressed="${pressed ? 'true' : 'false'}"
+        title="${escapeHtml(diff.description)}"
+      >
+        <span>${escapeHtml(diff.name)}</span>
+        <span class="fts-diff-age">${escapeHtml(diff.ageLabel || '')}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function buildFloatStarsHtml() {
+  const positions = [
+    { left: '8%', top: '12%', delay: '0s', size: '24px' },
+    { left: '88%', top: '14%', delay: '0.8s', size: '28px' },
+    { left: '12%', top: '76%', delay: '1.3s', size: '22px' },
+    { left: '86%', top: '74%', delay: '0.5s', size: '24px' },
+    { left: '24%', top: '9%', delay: '2.0s', size: '20px' },
+    { left: '76%', top: '9%', delay: '1.1s', size: '20px' },
+  ];
+  return positions
+    .map(
+      (star) =>
+        `<span class="fts-float-star" style="left:${star.left};top:${star.top};font-size:${star.size};animation-delay:${star.delay}" aria-hidden="true">★</span>`,
+    )
+    .join('');
+}
+
+function sceneryHeaderGradient(scenery) {
+  const sky = Array.isArray(scenery?.sky) ? scenery.sky : ['#8C6B7A', '#E09F3E', '#F4D06F'];
+  if (sky.length >= 3) {
+    return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1]} 55%, ${sky[2]} 100%)`;
+  }
+  return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 100%)`;
+}
+
+export function mountFollowTheStarGame(container, options = {}) {
+  const backUrl = options.backUrl || '/play';
+  const onNavigateBack =
+    typeof options.onNavigateBack === 'function'
+      ? options.onNavigateBack
+      : () => {
+          window.location.href = backUrl;
+        };
+
+  let settings = readSettings();
+  let progress = readProgress();
+  let currentDifficulty = getDifficultyById(settings.difficulty);
+  let currentStage = getStageById(
+    options.initialStage !== undefined ? options.initialStage : clamp(progress.unlockedUpTo || 1, 1, STAGES.length),
+  );
+  let screen = 'welcome';
+  let prevScreenBeforeMap = 'welcome';
+  let settingsPopoverOpen = false;
+  let pauseModalOpen = false;
+  let guideModalOpen = false;
+  let quitModalOpen = false;
+  let pausedBeforeGuide = false;
+  let pausedBeforeQuit = false;
+  let touchUiVisible = detectTouchDevice();
+  let toastTimer = null;
+  let renderRafId = null;
+  let destroyed = false;
+
+  const totalStages = STAGES.length;
+  const initialScenery = getSceneryById(currentStage.sceneryId);
+
+  const root = document.createElement('div');
+  root.className = 'fts-root';
+  root.setAttribute('data-screen', screen);
+  root.setAttribute('data-stage', String(currentStage.id));
+  root.setAttribute('data-difficulty', currentDifficulty.id);
+  root.setAttribute('data-gifts', '0');
+  root.setAttribute('data-sparkles', '0');
+  root.setAttribute('data-muted', 'false');
+  root.setAttribute('data-paused', 'false');
+  root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
+
+  root.innerHTML = `
+    <header class="fts-hud" data-role="hud" role="toolbar" aria-label="Game controls">
+      <div class="fts-hud-left">
+        <span class="fts-stage-badge" data-role="hud-stage-badge">Stage ${currentStage.id} &bull; ${escapeHtml(initialScenery.shortName || initialScenery.name)}</span>
+        <div class="fts-gifts-row" data-role="hud-gifts" aria-label="Royal Gifts collected">
+          <span class="fts-gift-pill" data-gift-slot="gold" title="Gold">
+            <span data-gift-icon="gold">${giftSvg('gold', false, 20)}</span>
+            <span class="fts-gift-label">Gold</span>
+          </span>
+          <span class="fts-gift-pill" data-gift-slot="frankincense" title="Frankincense">
+            <span data-gift-icon="frankincense">${giftSvg('frankincense', false, 20)}</span>
+            <span class="fts-gift-label">Incense</span>
+          </span>
+          <span class="fts-gift-pill" data-gift-slot="myrrh" title="Myrrh">
+            <span data-gift-icon="myrrh">${giftSvg('myrrh', false, 20)}</span>
+            <span class="fts-gift-label">Myrrh</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="fts-hud-center">
+        <div class="fts-journey" aria-label="Journey progress toward Bethlehem">
+          <div class="fts-journey-track">
+            <div class="fts-journey-fill" data-role="journey-fill"></div>
+            <span class="fts-journey-camel" data-role="journey-camel">${ICONS.miniCamel}</span>
+          </div>
+          <span class="fts-journey-star" aria-hidden="true">${ICONS.starOfBethlehem}</span>
+        </div>
+      </div>
+
+      <div class="fts-hud-right">
+        <div class="fts-star-counter" data-role="star-counter" aria-live="polite" aria-label="Collected star sparkles">
+          ${starSvg(true, 16)}
+          <span data-role="star-count">0</span>
+        </div>
+        <button type="button" class="fts-btn fts-btn-guide" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G or H)">
+          ${ICONS.guide}
+          <span class="fts-guide-label">Guide</span>
+        </button>
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-pause" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P or Escape)">
+          <span data-role="pause-icon">${ICONS.pause}</span>
+        </button>
+        <button type="button" class="fts-btn fts-btn-quit" data-action="open-quit" aria-label="Quit stage (Q)" title="Quit stage (Q)">
+          ${ICONS.quit}
+          <span class="fts-quit-label">Quit</span>
+        </button>
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-toggle fts-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+          ${ICONS.gamepad}
+        </button>
+        <button type="button" class="fts-btn fts-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+          <span data-role="music-mute-icon">${ICONS.musicOn}</span>
+        </button>
+        <button type="button" class="fts-btn fts-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+          <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="fts-stage" data-role="stage">
+      <canvas class="fts-canvas" data-role="canvas" aria-label="Follow the Star interactive desert journey"></canvas>
+
+      <div class="fts-toast" data-role="toast" role="status" aria-live="polite"></div>
+
+      <div class="fts-touch-controls" aria-label="Touch movement controls">
+        <div class="fts-move-pad" role="group" aria-label="Walk buttons">
+          <button type="button" class="fts-touch-btn fts-touch-left" data-touch-control="left" aria-label="Walk Left">
+            ${ICONS.arrowLeft}
+            <span>Left</span>
+          </button>
+          <button type="button" class="fts-touch-btn fts-touch-right" data-touch-control="right" aria-label="Walk Right">
+            ${ICONS.arrowRight}
+            <span>Right</span>
+          </button>
+        </div>
+
+        <button type="button" class="fts-touch-jump" data-touch-control="jump" aria-label="Jump">
+          ${ICONS.arrowUp}
+          <span>Jump</span>
+        </button>
+      </div>
+
+      <div class="fts-overlay fts-overlay-welcome" data-role="welcome-overlay">
+        <div class="fts-card" role="dialog" aria-modal="true" aria-labelledby="fts-welcome-title">
+          <div class="fts-card-eyebrow">
+            ${ICONS.starOfBethlehem}
+            <span data-role="welcome-eyebrow">Stage ${currentStage.id} of ${totalStages} &bull; ${escapeHtml(currentStage.name)}</span>
+          </div>
+          <h1 id="fts-welcome-title" class="fts-card-title">Follow the Star</h1>
+          <p class="fts-card-subtitle">Matthew 2:10 (NIrV) &bull; ${totalStages} Stages &bull; ${SCENERIES.length} Sceneries</p>
+
+          <div class="fts-controls-grid fts-welcome-controls">
+            <div class="fts-control-badge">
+              <span class="fts-control-key">Left / Right</span>
+              <span class="fts-control-desc">Walk</span>
+            </div>
+            <div class="fts-control-badge">
+              <span class="fts-control-key">Space / Up</span>
+              <span class="fts-control-desc">Jump</span>
+            </div>
+            <div class="fts-control-badge">
+              <span class="fts-control-key">G</span>
+              <span class="fts-control-desc">Guide</span>
+            </div>
+            <div class="fts-control-badge">
+              <span class="fts-control-key">P</span>
+              <span class="fts-control-desc">Pause</span>
+            </div>
+          </div>
+
+          <div class="fts-diff-group" role="group" aria-label="Choose difficulty mode">
+            <span class="fts-diff-label">Travel Mode</span>
+            <div class="fts-diff-pills" data-role="welcome-diff-pills">
+              ${buildDifficultyPillsHtml(currentDifficulty.id)}
+            </div>
+          </div>
+
+          <div class="fts-welcome-actions">
+            <button type="button" class="fts-btn fts-speaker-btn" data-action="hear-story" aria-label="Hear Story narration">
+              ${ICONS.speakerOn}
+              <span>Hear Story</span>
+            </button>
+            <button type="button" class="fts-btn fts-btn-primary" data-action="start">
+              Start Journey
+            </button>
+            <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">
+              Stage Map
+            </button>
+            <button type="button" class="fts-btn fts-btn-guide-soft" data-action="open-guide">
+              ${ICONS.guide}
+              <span>How to Play / Guide</span>
+            </button>
+          </div>
+
+          <div class="fts-welcome-back-row">
+            <button type="button" class="fts-link-subtle" data-action="navigate-back">
+              &larr; Back to Games
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="fts-map-screen" data-role="map-screen" aria-label="Stage Map" hidden>
+      <header class="fts-map-header">
+        <div class="fts-map-header-left">
+          <button type="button" class="fts-btn" data-action="navigate-back" aria-label="Back to Games">
+            ${ICONS.back}
+            <span>Back to Games</span>
+          </button>
+          <div class="fts-map-title-wrap">
+            <h2 class="fts-map-title">Follow the Star</h2>
+            <p class="fts-map-summary" data-role="map-summary">0 / 20 Stages &bull; 0 / 60 Stars</p>
+          </div>
+        </div>
+
+        <div class="fts-map-header-right">
+          <div class="fts-diff-pills" data-role="map-diff-pills" role="group" aria-label="Difficulty mode">
+            ${buildDifficultyPillsHtml(currentDifficulty.id)}
+          </div>
+
+          <button type="button" class="fts-btn fts-btn-guide" data-action="open-guide" aria-label="How to Play / Guide">
+            ${ICONS.guide}
+            <span>Guide</span>
+          </button>
+
+          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+            <span data-role="map-music-mute-icon">${ICONS.musicOn}</span>
+          </button>
+          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+            <span data-role="map-sfx-mute-icon">${ICONS.speakerOn}</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="fts-map-scroll">
+        <div class="fts-sceneries-grid" data-role="sceneries-grid"></div>
+      </div>
+    </section>
+
+    <div class="fts-overlay fts-overlay-complete" data-role="complete-overlay" hidden>
+      <div class="fts-stars-layer" aria-hidden="true">${buildFloatStarsHtml()}</div>
+      <div class="fts-card" role="dialog" aria-modal="true" aria-labelledby="fts-complete-title">
+        <div class="fts-card-eyebrow" data-role="complete-badge">Stage ${currentStage.id} Complete</div>
+        <h2 id="fts-complete-title" class="fts-card-title">Joy Under the Star!</h2>
+
+        <div class="fts-complete-gifts" data-role="complete-gifts" aria-label="Royal gifts collected"></div>
+        <div class="fts-earned-stars" data-role="complete-stars" aria-label="Earned stars"></div>
+
+        <div class="fts-verse-box">
+          <p class="fts-verse-text" data-role="complete-verse"></p>
+          <p class="fts-verse-ref" data-role="complete-verse-ref"></p>
+        </div>
+
+        <div class="fts-family-box">
+          <span class="fts-family-label">Family Talk Question</span>
+          <p class="fts-family-text" data-role="complete-question"></p>
+        </div>
+
+        <div class="fts-sticker-badge" data-role="complete-sticker" hidden></div>
+
+        <div class="fts-modal-actions">
+          <button type="button" class="fts-btn fts-btn-primary" data-action="next-stage">Next Stage</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">Replay</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">Stage Map</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fts-overlay fts-overlay-pause" data-role="pause-overlay" hidden>
+      <div class="fts-card fts-card-compact" role="dialog" aria-modal="true" aria-labelledby="fts-pause-title">
+        <div class="fts-card-eyebrow">Rest by the Star</div>
+        <h2 id="fts-pause-title" class="fts-card-title">Game Paused</h2>
+        <p class="fts-card-subtitle">Take a gentle breath &mdash; your camel is safe and waiting.</p>
+        <div class="fts-modal-actions fts-modal-actions-stack">
+          <button type="button" class="fts-btn fts-btn-primary" data-action="resume">Resume</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-guide">Open Guide</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">Restart Stage</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">Stage Map</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fts-overlay fts-overlay-guide" data-role="guide-overlay" hidden>
+      <div class="fts-card fts-card-guide" role="dialog" aria-modal="true" aria-labelledby="fts-guide-title">
+        <div class="fts-card-eyebrow">Traveler&rsquo;s Handbook</div>
+        <h2 id="fts-guide-title" class="fts-card-title">How to Play: Follow the Star</h2>
+
+        <div class="fts-guide-section">
+          <h3 class="fts-guide-heading">Game Objective</h3>
+          <p class="fts-guide-text">
+            Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh.
+          </p>
+        </div>
+
+        <div class="fts-guide-section">
+          <h3 class="fts-guide-heading">Controls &amp; Commands</h3>
+          <div class="fts-guide-table" role="table" aria-label="Game controls">
+            <div class="fts-guide-row" role="row">
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Left / Right Arrows</span> or <span class="fts-control-key">A / D</span></span>
+              <span class="fts-guide-desc-cell" role="cell">Walk forward or step back</span>
+            </div>
+            <div class="fts-guide-row" role="row">
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Spacebar</span> / <span class="fts-control-key">Up Arrow</span> / <span class="fts-control-key">W</span></span>
+              <span class="fts-guide-desc-cell" role="cell">Gentle Camel Jump (hold slightly for a higher hop)</span>
+            </div>
+            <div class="fts-guide-row" role="row">
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">P</span> or <span class="fts-control-key">Escape</span></span>
+              <span class="fts-guide-desc-cell" role="cell">Pause / Resume the game</span>
+            </div>
+            <div class="fts-guide-row" role="row">
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">G</span> or <span class="fts-control-key">H</span></span>
+              <span class="fts-guide-desc-cell" role="cell">Open / Close this Game Guide</span>
+            </div>
+            <div class="fts-guide-row" role="row">
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Q</span></span>
+              <span class="fts-guide-desc-cell" role="cell">Quit current stage</span>
+            </div>
+          </div>
+          <p class="fts-guide-touch-note">
+            <strong>Tablet &amp; Phone:</strong> Use Left / Right and Jump touch buttons shown at the bottom of the screen.
+          </p>
+        </div>
+
+        <div class="fts-modal-actions">
+          <button type="button" class="fts-btn fts-speaker-btn" data-action="read-guide">
+            ${ICONS.speakerOn}
+            <span>Read Aloud</span>
+          </button>
+          <button type="button" class="fts-btn fts-btn-primary" data-action="close-guide">
+            Got It! Resume Game
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="fts-overlay fts-overlay-quit" data-role="quit-overlay" hidden>
+      <div class="fts-card fts-card-compact" role="dialog" aria-modal="true" aria-labelledby="fts-quit-title">
+        <div class="fts-card-eyebrow">Gentle Pause</div>
+        <h2 id="fts-quit-title" class="fts-card-title">Take a break from this stage?</h2>
+        <p class="fts-card-subtitle">Your stars and unlocked stickers are saved safely on this device.</p>
+        <div class="fts-modal-actions fts-modal-actions-stack">
+          <button type="button" class="fts-btn fts-btn-primary" data-action="quit-keep-playing">Keep Playing</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="quit-to-map">Back to Stage Map</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="navigate-back">Back to Play Hub</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = '';
+  container.appendChild(root);
+
+  const hudEl = root.querySelector('[data-role="hud"]');
+  const hudStageBadgeEl = root.querySelector('[data-role="hud-stage-badge"]');
+  const starCounterEl = root.querySelector('[data-role="star-counter"]');
+  const starCountEl = root.querySelector('[data-role="star-count"]');
+  const journeyFillEl = root.querySelector('[data-role="journey-fill"]');
+  const journeyCamelEl = root.querySelector('[data-role="journey-camel"]');
+  const pauseBtn = root.querySelector('[data-action="toggle-pause"]');
+  const pauseIconEl = root.querySelector('[data-role="pause-icon"]');
+  const touchToggleBtn = root.querySelector('[data-action="touch-toggle"]');
+  const musicMuteIconEl = root.querySelector('[data-role="music-mute-icon"]');
+  const mapMusicMuteIconEl = root.querySelector('[data-role="map-music-mute-icon"]');
+  const sfxMuteIconEl = root.querySelector('[data-role="sfx-mute-icon"]');
+  const mapSfxMuteIconEl = root.querySelector('[data-role="map-sfx-mute-icon"]');
+  const stageEl = root.querySelector('[data-role="stage"]');
+  const canvasEl = root.querySelector('[data-role="canvas"]');
+  const toastEl = root.querySelector('[data-role="toast"]');
+  const welcomeOverlay = root.querySelector('[data-role="welcome-overlay"]');
+  const welcomeEyebrowEl = root.querySelector('[data-role="welcome-eyebrow"]');
+  const welcomeDiffPillsEl = root.querySelector('[data-role="welcome-diff-pills"]');
+  const completeOverlay = root.querySelector('[data-role="complete-overlay"]');
+  const completeBadgeEl = root.querySelector('[data-role="complete-badge"]');
+  const completeTitleEl = root.querySelector('#fts-complete-title');
+  const completeGiftsEl = root.querySelector('[data-role="complete-gifts"]');
+  const completeStarsEl = root.querySelector('[data-role="complete-stars"]');
+  const completeVerseEl = root.querySelector('[data-role="complete-verse"]');
+  const completeVerseRefEl = root.querySelector('[data-role="complete-verse-ref"]');
+  const completeQuestionEl = root.querySelector('[data-role="complete-question"]');
+  const completeStickerEl = root.querySelector('[data-role="complete-sticker"]');
+  const nextStageBtn = root.querySelector('[data-action="next-stage"]');
+  const pauseOverlay = root.querySelector('[data-role="pause-overlay"]');
+  const guideOverlay = root.querySelector('[data-role="guide-overlay"]');
+  const quitOverlay = root.querySelector('[data-role="quit-overlay"]');
+  const mapScreenEl = root.querySelector('[data-role="map-screen"]');
+  const mapSummaryEl = root.querySelector('[data-role="map-summary"]');
+  const mapDiffPillsEl = root.querySelector('[data-role="map-diff-pills"]');
+  const sceneriesGridEl = root.querySelector('[data-role="sceneries-grid"]');
+  const touchControlButtons = Array.from(root.querySelectorAll('[data-touch-control]'));
+
+  const giftSlots = {
+    gold: root.querySelector('[data-gift-slot="gold"]'),
+    frankincense: root.querySelector('[data-gift-slot="frankincense"]'),
+    myrrh: root.querySelector('[data-gift-slot="myrrh"]'),
+  };
+  const giftIcons = {
+    gold: root.querySelector('[data-gift-icon="gold"]'),
+    frankincense: root.querySelector('[data-gift-icon="frankincense"]'),
+    myrrh: root.querySelector('[data-gift-icon="myrrh"]'),
+  };
+  let lastGiftState = { gold: false, frankincense: false, myrrh: false };
+
+  const audio = createStarAudio();
+  const renderer = createStarRenderer(canvasEl);
+  let engine = null;
+
+  // Multi-touch safe pointer tracking for Left / Right / Jump
+  const activeTouchPointers = new Map();
+
+  function applyTouchInputFromPointers() {
+    if (!engine) {
+      return;
+    }
+    let left = false;
+    let right = false;
+    let jump = false;
+    for (const control of activeTouchPointers.values()) {
+      if (control === 'left') {
+        left = true;
+      } else if (control === 'right') {
+        right = true;
+      } else if (control === 'jump') {
+        jump = true;
+      }
+    }
+    engine.setTouchInput({ left, right, jump });
+    for (const btn of touchControlButtons) {
+      const control = btn.dataset.touchControl;
+      const isPressed = (control === 'left' && left) || (control === 'right' && right) || (control === 'jump' && jump);
+      btn.classList.toggle('is-pressed', isPressed);
+    }
+  }
+
+  function clearTouchInputs() {
+    activeTouchPointers.clear();
+    applyTouchInputFromPointers();
+  }
+
+  function syncPauseUi() {
+    const isPaused = pauseModalOpen || guideModalOpen || quitModalOpen;
+    root.setAttribute('data-paused', isPaused ? 'true' : 'false');
+    if (pauseIconEl) {
+      pauseIconEl.innerHTML = isPaused ? ICONS.play : ICONS.pause;
+    }
+    if (pauseBtn) {
+      pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
+      pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
+    }
+  }
+
+  function openPauseModal() {
+    if (screen !== 'playing' || guideModalOpen || quitModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    pauseModalOpen = true;
+    pauseOverlay.hidden = false;
+    clearTouchInputs();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncPauseUi();
+  }
+
+  function closePauseModal() {
+    if (!pauseModalOpen) {
+      return;
+    }
+    pauseModalOpen = false;
+    pauseOverlay.hidden = true;
+    if (engine && screen === 'playing' && !guideModalOpen && !quitModalOpen) {
+      engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
+  }
+
+  function openGuideModal() {
+    if (guideModalOpen || quitModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    pausedBeforeGuide = pauseModalOpen;
+    if (pauseModalOpen) {
+      pauseOverlay.hidden = true;
+    }
+    guideModalOpen = true;
+    guideOverlay.hidden = false;
+    clearTouchInputs();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncPauseUi();
+  }
+
+  function closeGuideModal() {
+    if (!guideModalOpen) {
+      return;
+    }
+    audio.stopNarration?.();
+    guideModalOpen = false;
+    guideOverlay.hidden = true;
+    if (pausedBeforeGuide && screen === 'playing') {
+      pauseModalOpen = true;
+      pauseOverlay.hidden = false;
+    } else if (screen === 'playing') {
+      pauseModalOpen = false;
+      if (engine) {
+        engine.setPaused(false);
+      }
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
+  }
+
+  function openQuitModal() {
+    if (quitModalOpen) {
+      return;
+    }
+    if (screen !== 'playing' && screen !== 'complete') {
+      audio.stopBackgroundMusic?.();
+      onNavigateBack();
+      return;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    pausedBeforeQuit = pauseModalOpen;
+    if (pauseModalOpen) {
+      pauseOverlay.hidden = true;
+    }
+    if (guideModalOpen) {
+      guideModalOpen = false;
+      guideOverlay.hidden = true;
+    }
+    quitModalOpen = true;
+    quitOverlay.hidden = false;
+    clearTouchInputs();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncPauseUi();
+  }
+
+  function closeQuitModal() {
+    if (!quitModalOpen) {
+      return;
+    }
+    quitModalOpen = false;
+    quitOverlay.hidden = true;
+    if (pausedBeforeQuit && screen === 'playing') {
+      pauseModalOpen = true;
+      pauseOverlay.hidden = false;
+    } else if (screen === 'playing') {
+      pauseModalOpen = false;
+      if (engine) {
+        engine.setPaused(false);
+      }
+      audio.resumeBackgroundMusic?.();
+    }
+    syncPauseUi();
+  }
+
+  function setScreen(nextScreen) {
+    screen = nextScreen;
+    root.setAttribute('data-screen', screen);
+    welcomeOverlay.hidden = screen !== 'welcome';
+    completeOverlay.hidden = screen !== 'complete';
+    mapScreenEl.hidden = screen !== 'map';
+    hudEl.hidden = screen === 'map';
+    if (screen !== 'playing') {
+      pauseModalOpen = false;
+      pauseOverlay.hidden = true;
+    }
+    syncPauseUi();
+  }
+
+  function syncMuteUi() {
+    const musicMuted = Boolean(audio.isMusicMuted());
+    const sfxMuted = Boolean(audio.isSfxMuted());
+    root.setAttribute('data-music-muted', musicMuted ? 'true' : 'false');
+    root.setAttribute('data-sfx-muted', sfxMuted ? 'true' : 'false');
+    root.setAttribute('data-muted', musicMuted && sfxMuted ? 'true' : 'false');
+    musicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
+    mapMusicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
+    sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+      btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+    });
+    root.querySelectorAll('[data-action="mute-sfx"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+      btn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
+    });
+  }
+
+  function syncDifficultyUi() {
+    root.setAttribute('data-difficulty', currentDifficulty.id);
+    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id);
+    welcomeDiffPillsEl.innerHTML = pillsHtml;
+    mapDiffPillsEl.innerHTML = pillsHtml;
+  }
+
+  function syncStageHeader() {
+    const scenery = getSceneryById(currentStage.sceneryId);
+    root.setAttribute('data-stage', String(currentStage.id));
+    hudStageBadgeEl.textContent = `Stage ${currentStage.id} • ${scenery.shortName || scenery.name}`;
+    welcomeEyebrowEl.textContent = `Stage ${currentStage.id} of ${totalStages} • ${currentStage.name}`;
+  }
+
+  function syncGiftIcons(giftsFound, force = false) {
+    const state = {
+      gold: Boolean(giftsFound?.gold),
+      frankincense: Boolean(giftsFound?.frankincense),
+      myrrh: Boolean(giftsFound?.myrrh),
+    };
+    const collectedCount = Number(state.gold) + Number(state.frankincense) + Number(state.myrrh);
+    root.setAttribute('data-gifts', String(collectedCount));
+    for (const key of ['gold', 'frankincense', 'myrrh']) {
+      if (force || lastGiftState[key] !== state[key]) {
+        lastGiftState[key] = state[key];
+        giftSlots[key]?.classList.toggle('is-collected', state[key]);
+        if (giftIcons[key]) {
+          giftIcons[key].innerHTML = giftSvg(key, state[key], 20);
+        }
+      }
+    }
+  }
+
+  function isStageUnlocked(stageId) {
+    if (stageId <= 1) {
+      return true;
+    }
+    return stageId <= (progress.unlockedUpTo || 1);
+  }
+
+  function findRecommendedStageId() {
+    for (const stage of STAGES) {
+      const unlocked = isStageUnlocked(stage.id);
+      const earned = Number(progress.stars[String(stage.id)] || 0);
+      if (unlocked && earned === 0) {
+        return stage.id;
+      }
+    }
+    return clamp(progress.unlockedUpTo || 1, 1, totalStages);
+  }
+
+  function renderMap() {
+    const totalStarsEarned = Object.values(progress.stars).reduce(
+      (sum, val) => sum + (Number.isFinite(Number(val)) ? Number(val) : 0),
+      0,
+    );
+    const completedCount = Object.values(progress.stars).filter((v) => Number(v) >= 1).length;
+    mapSummaryEl.textContent = `${completedCount} / ${totalStages} Stages • ${totalStarsEarned} / ${totalStages * 3} Stars`;
+
+    const recommendedId = findRecommendedStageId();
+
+    const html = SCENERIES.map((scenery) => {
+      const sceneryStages = STAGES.filter((s) => s.sceneryId === scenery.id);
+      const isDark = Boolean(scenery.isDark || scenery.id >= 2);
+      const stagesHtml = sceneryStages
+        .map((stage) => {
+          const unlocked = isStageUnlocked(stage.id);
+          const earned = Number(progress.stars[String(stage.id)] || 0);
+          const isRecommended = unlocked && stage.id === recommendedId;
+          const classes = ['fts-stage-tile'];
+          if (!unlocked) {
+            classes.push('is-locked');
+          }
+          if (earned > 0) {
+            classes.push('is-done');
+          }
+          if (isRecommended) {
+            classes.push('is-recommended');
+          }
+
+          const starsRowHtml = unlocked
+            ? `<span class="fts-stage-stars" aria-label="${earned} of 3 stars">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
+            : `<span class="fts-stage-lock" aria-hidden="true">${ICONS.lock}</span>`;
+
+          const stickerDotHtml = stage.stickerReward
+            ? `<span class="fts-stage-sticker-dot" title="Sticker: ${escapeHtml(stage.stickerReward.title)}">${ICONS.sticker}</span>`
+            : '';
+
+          return `
+            <button
+              type="button"
+              class="${classes.join(' ')}"
+              data-action="select-stage"
+              data-stage-id="${stage.id}"
+              ${unlocked ? '' : 'disabled'}
+              aria-label="Stage ${stage.id}: ${escapeHtml(stage.name)}${unlocked ? `, ${earned} of 3 stars` : ' (locked)'}"
+            >
+              ${stickerDotHtml}
+              <span class="fts-stage-num">${stage.id}</span>
+              <span class="fts-stage-name">${escapeHtml(stage.name)}</span>
+              ${starsRowHtml}
+            </button>
+          `;
+        })
+        .join('');
+
+      return `
+        <article class="fts-scenery-card">
+          <div class="fts-scenery-header ${isDark ? 'is-dark' : ''}" style="background:${sceneryHeaderGradient(scenery)}">
+            <div>
+              <span class="fts-scenery-eyebrow">Scenery ${scenery.id}</span>
+              <h3 class="fts-scenery-name">${escapeHtml(scenery.name)}</h3>
+            </div>
+            <span class="fts-scenery-ref">${escapeHtml(scenery.verse?.reference || '')}</span>
+          </div>
+          <div class="fts-stages-row">${stagesHtml}</div>
+        </article>
+      `;
+    }).join('');
+
+    sceneriesGridEl.innerHTML = html;
+  }
+
+  function showToast(message) {
+    if (!message || destroyed) {
+      return;
+    }
+    toastEl.textContent = message;
+    toastEl.classList.add('is-visible');
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
+    }
+    toastTimer = window.setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+      toastTimer = null;
+    }, 3000);
+  }
+
+  function syncHudFromSnapshot(snapshot) {
+    if (!snapshot) {
+      return;
+    }
+    const pct = clamp(Number(snapshot.progress) || 0, 0, 1) * 100;
+    const sparkles = Math.max(0, Math.floor(Number(snapshot.sparklesCollected) || 0));
+    root.setAttribute('data-sparkles', String(sparkles));
+    if (starCountEl) {
+      starCountEl.textContent = String(sparkles);
+    }
+    if (starCounterEl) {
+      starCounterEl.classList.toggle('is-losing', Number(snapshot.player?.starLossTimer || 0) > 0);
+    }
+    journeyFillEl.style.width = `${pct.toFixed(1)}%`;
+    journeyCamelEl.style.left = `${pct.toFixed(1)}%`;
+    syncGiftIcons(snapshot.giftsFound);
+  }
+
+  function handleStageComplete(payload) {
+    const completedStage = payload?.stage || currentStage;
+    const giftsFound = payload?.giftsFound || { gold: false, frankincense: false, myrrh: false };
+    const giftsCollected = Math.max(0, Math.floor(Number(payload?.giftsCollected) || 0));
+    const earnedStars = clamp(Math.floor(Number(payload?.earnedStars) || Math.max(1, giftsCollected)), 1, 3);
+    const scenery = getSceneryById(completedStage.sceneryId);
+
+    currentStage = completedStage;
+
+    const prevStars = Number(progress.stars[String(completedStage.id)] || 0);
+    if (earnedStars > prevStars) {
+      progress.stars[String(completedStage.id)] = earnedStars;
+    }
+    progress.unlockedUpTo = Math.max(
+      progress.unlockedUpTo || 1,
+      Math.min(totalStages, completedStage.id + 1),
+    );
+    writeProgress(progress);
+
+    if (completedStage.stickerReward) {
+      recordStickerUnlocked(completedStage.stickerReward, completedStage.id);
+    }
+
+    completeBadgeEl.textContent = completedStage.isGrandFinale
+      ? 'Grand Finale Complete • All 20 Stages!'
+      : `Scenery ${completedStage.sceneryId} • Stage ${completedStage.id} Complete`;
+    completeTitleEl.textContent = completedStage.isGrandFinale
+      ? 'Welcome to Bethlehem!'
+      : 'Joy Under the Star!';
+
+    completeGiftsEl.innerHTML = [
+      { key: 'gold', label: 'Gold' },
+      { key: 'frankincense', label: 'Frankincense' },
+      { key: 'myrrh', label: 'Myrrh' },
+    ]
+      .map(({ key, label }) => {
+        const found = Boolean(giftsFound[key]);
+        return `<span class="fts-complete-gift ${found ? 'is-collected' : ''}">${giftSvg(key, found, 26)}<span>${label}</span></span>`;
+      })
+      .join('');
+
+    completeStarsEl.innerHTML = [1, 2, 3]
+      .map(
+        (idx) =>
+          `<span class="fts-earned-star ${idx <= earnedStars ? 'is-lit' : ''}" style="animation-delay:${(idx - 1) * 140}ms">${starSvg(idx <= earnedStars, 44)}</span>`,
+      )
+      .join('');
+    completeStarsEl.setAttribute(
+      'aria-label',
+      `Earned ${earnedStars} of 3 stars (${giftsCollected} of 3 royal gifts gathered)`,
+    );
+
+    const verse = completedStage.verse || scenery?.verse || {
+      text: 'When they saw the star, they were filled with joy.',
+      reference: 'Matthew 2:10 (NIrV)',
+    };
+    completeVerseEl.innerHTML = `&ldquo;${escapeHtml(verse.text)}&rdquo;`;
+    completeVerseRefEl.textContent = verse.reference || 'Matthew 2:10 (NIrV)';
+
+    completeQuestionEl.textContent =
+      completedStage.familyTalkQuestion ||
+      'What bright blessing or kindness makes your heart feel filled with joy today?';
+
+    if (completedStage.stickerReward) {
+      completeStickerEl.hidden = false;
+      completeStickerEl.innerHTML = `${ICONS.sticker}<span>Sticker Unlocked: &ldquo;${escapeHtml(completedStage.stickerReward.title)}&rdquo;</span>`;
+    } else {
+      completeStickerEl.hidden = true;
+      completeStickerEl.innerHTML = '';
+    }
+
+    const hasNext = completedStage.id < totalStages;
+    nextStageBtn.hidden = !hasNext;
+
+    clearTouchInputs();
+    syncGiftIcons(giftsFound, true);
+    setScreen('complete');
+    if (engine) {
+      engine.setPaused(true);
+    }
+    syncStageHeader();
+  }
+
+  engine = createStarEngine({
+    stage: currentStage,
+    difficulty: currentDifficulty,
+    audio,
+    onStateChange: () => {
+      if (!destroyed && engine) {
+        syncHudFromSnapshot(engine.getSnapshot());
+      }
+    },
+    onToast: (message) => {
+      showToast(message);
+    },
+    onStageComplete: (payload) => {
+      if (!destroyed) {
+        handleStageComplete(payload);
+      }
+    },
+  });
+
+  function updateStageSize() {
+    if (destroyed) {
+      return;
+    }
+    const rect = stageEl.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    renderer.resize(width, height);
+    if (engine) {
+      renderer.render(engine.getSnapshot());
+    }
+  }
+
+  function startStage(stageId) {
+    currentStage = getStageById(stageId);
+    audio.unlock();
+    audio.stopNarration?.();
+    audio.startBackgroundMusic?.(currentStage.sceneryId);
+    if (engine) {
+      engine.loadStage(currentStage, currentDifficulty);
+      engine.setTouchInput({ left: false, right: false, jump: false });
+      engine.setPaused(false);
+    }
+    guideModalOpen = false;
+    pauseModalOpen = false;
+    quitModalOpen = false;
+    guideOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    quitOverlay.hidden = true;
+    syncGiftIcons({ gold: false, frankincense: false, myrrh: false }, true);
+    syncStageHeader();
+    setScreen('playing');
+    updateStageSize();
+    if (engine) {
+      syncHudFromSnapshot(engine.getSnapshot());
+    }
+    showToast(`Stage ${currentStage.id}: ${currentStage.name}`);
+  }
+
+  function openMap() {
+    if (screen !== 'map') {
+      prevScreenBeforeMap = screen;
+    }
+    audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
+    clearTouchInputs();
+    if (engine) {
+      engine.setPaused(true);
+    }
+    pauseModalOpen = false;
+    guideModalOpen = false;
+    quitModalOpen = false;
+    pauseOverlay.hidden = true;
+    guideOverlay.hidden = true;
+    quitOverlay.hidden = true;
+    renderMap();
+    setScreen('map');
+  }
+
+  function setDifficulty(diffId) {
+    if (!DIFFICULTIES[diffId]) {
+      return;
+    }
+    currentDifficulty = getDifficultyById(diffId);
+    settings.difficulty = currentDifficulty.id;
+    writeSettings(settings);
+    syncDifficultyUi();
+    if (engine) {
+      engine.setDifficulty(currentDifficulty);
+      if (screen === 'welcome') {
+        engine.loadStage(currentStage, currentDifficulty);
+        renderer.render(engine.getSnapshot());
+      }
+      syncHudFromSnapshot(engine.getSnapshot());
+    }
+  }
+
+  function onRootClick(event) {
+    const btn = event.target.closest('[data-action]');
+    if (!btn || btn.disabled) {
+      return;
+    }
+
+    const action = btn.dataset.action;
+
+    if (action === 'navigate-back') {
+      audio.unlock();
+      audio.stopNarration?.();
+      audio.stopBackgroundMusic?.();
+      onNavigateBack();
+      return;
+    }
+
+    if (action === 'open-quit') {
+      audio.unlock();
+      openQuitModal();
+      return;
+    }
+
+    if (action === 'quit-keep-playing') {
+      audio.unlock();
+      closeQuitModal();
+      return;
+    }
+
+    if (action === 'quit-to-map') {
+      audio.unlock();
+      openMap();
+      return;
+    }
+
+    if (action === 'start' || action === 'replay') {
+      startStage(currentStage.id);
+      return;
+    }
+
+    if (action === 'next-stage') {
+      if (currentStage.id < totalStages) {
+        startStage(currentStage.id + 1);
+      } else {
+        openMap();
+      }
+      return;
+    }
+
+    if (action === 'open-map') {
+      audio.unlock();
+      openMap();
+      return;
+    }
+
+    if (action === 'select-stage') {
+      const targetId = Number(btn.dataset.stageId);
+      if (!isStageUnlocked(targetId)) {
+        return;
+      }
+      startStage(targetId);
+      return;
+    }
+
+    if (action === 'difficulty') {
+      setDifficulty(btn.dataset.difficultyId);
+      return;
+    }
+
+    if (action === 'hear-story') {
+      audio.unlock();
+      audio.playStoryNarration?.(GUIDE_NARRATION);
+      return;
+    }
+
+    if (action === 'read-guide') {
+      audio.unlock();
+      audio.playGuideNarration?.(GUIDE_NARRATION);
+      return;
+    }
+
+    if (action === 'toggle-pause') {
+      audio.unlock();
+      if (quitModalOpen) {
+        closeQuitModal();
+      } else if (guideModalOpen) {
+        closeGuideModal();
+      } else if (pauseModalOpen) {
+        closePauseModal();
+      } else {
+        openPauseModal();
+      }
+      return;
+    }
+
+    if (action === 'resume') {
+      audio.unlock();
+      closePauseModal();
+      return;
+    }
+
+    if (action === 'open-guide') {
+      audio.unlock();
+      openGuideModal();
+      return;
+    }
+
+    if (action === 'close-guide') {
+      audio.unlock();
+      closeGuideModal();
+      return;
+    }
+
+    if (action === 'touch-toggle') {
+      touchUiVisible = !touchUiVisible;
+      root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
+      touchToggleBtn.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
+      return;
+    }
+
+    if (action === 'mute-music') {
+      audio.unlock();
+      audio.toggleMusicMute();
+      syncMuteUi();
+      return;
+    }
+
+    if (action === 'mute-sfx') {
+      audio.unlock();
+      audio.toggleSfxMute();
+      syncMuteUi();
+    }
+  }
+
+  function onKeyDown(event) {
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) {
+      return;
+    }
+
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+      return;
+    }
+
+    if (event.code === 'KeyG' || event.code === 'KeyH' || event.key === '?') {
+      event.preventDefault();
+      if (guideModalOpen) {
+        closeGuideModal();
+      } else if (!quitModalOpen) {
+        openGuideModal();
+      }
+      return;
+    }
+
+    if (event.code === 'KeyP') {
+      if (screen === 'playing' && !guideModalOpen && !quitModalOpen) {
+        event.preventDefault();
+        if (pauseModalOpen) {
+          closePauseModal();
+        } else {
+          openPauseModal();
+        }
+      }
+      return;
+    }
+
+    if (event.code === 'KeyQ') {
+      if (quitModalOpen) {
+        event.preventDefault();
+        closeQuitModal();
+      } else if (screen === 'playing') {
+        event.preventDefault();
+        openQuitModal();
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      if (quitModalOpen) {
+        event.preventDefault();
+        closeQuitModal();
+      } else if (guideModalOpen) {
+        event.preventDefault();
+        closeGuideModal();
+      } else if (pauseModalOpen) {
+        event.preventDefault();
+        closePauseModal();
+      } else if (screen === 'map' && prevScreenBeforeMap === 'welcome') {
+        event.preventDefault();
+        setScreen('welcome');
+      } else if (screen === 'playing') {
+        event.preventDefault();
+        openPauseModal();
+      }
+    }
+  }
+
+  function onTouchPointerDown(event) {
+    const btn = event.currentTarget;
+    const control = btn.dataset.touchControl;
+    if (!control) {
+      return;
+    }
+    audio.unlock();
+    activeTouchPointers.set(event.pointerId, control);
+    try {
+      btn.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer capture is unavailable.
+    }
+    applyTouchInputFromPointers();
+    event.preventDefault();
+  }
+
+  function onTouchPointerUp(event) {
+    if (!activeTouchPointers.has(event.pointerId)) {
+      return;
+    }
+    activeTouchPointers.delete(event.pointerId);
+    applyTouchInputFromPointers();
+  }
+
+  function onWindowBlur() {
+    clearTouchInputs();
+  }
+
+  root.addEventListener('click', onRootClick);
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('blur', onWindowBlur);
+
+  for (const btn of touchControlButtons) {
+    btn.addEventListener('pointerdown', onTouchPointerDown);
+    btn.addEventListener('pointerup', onTouchPointerUp);
+    btn.addEventListener('pointercancel', onTouchPointerUp);
+  }
+
+  let resizeObserver = null;
+  if (typeof window.ResizeObserver === 'function') {
+    resizeObserver = new window.ResizeObserver(() => {
+      updateStageSize();
+    });
+    resizeObserver.observe(stageEl);
+  }
+  window.addEventListener('resize', updateStageSize);
+
+  syncMuteUi();
+  syncDifficultyUi();
+  syncStageHeader();
+  syncGiftIcons({ gold: false, frankincense: false, myrrh: false }, true);
+  setScreen('welcome');
+  updateStageSize();
+
+  if (engine) {
+    engine.setPaused(true);
+    engine.start();
+    syncHudFromSnapshot(engine.getSnapshot());
+  }
+
+  function renderLoop() {
+    if (destroyed) {
+      return;
+    }
+    if (engine) {
+      const snap = engine.getSnapshot();
+      renderer.render(snap);
+      if (screen === 'playing') {
+        syncHudFromSnapshot(snap);
+      }
+    }
+    renderRafId = window.requestAnimationFrame(renderLoop);
+  }
+  renderRafId = window.requestAnimationFrame(renderLoop);
+
+  return {
+    destroy() {
+      if (destroyed) {
+        return;
+      }
+      destroyed = true;
+
+      if (renderRafId !== null) {
+        window.cancelAnimationFrame(renderRafId);
+        renderRafId = null;
+      }
+      if (toastTimer) {
+        window.clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+
+      window.removeEventListener('resize', updateStageSize);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('blur', onWindowBlur);
+      root.removeEventListener('click', onRootClick);
+
+      for (const btn of touchControlButtons) {
+        btn.removeEventListener('pointerdown', onTouchPointerDown);
+        btn.removeEventListener('pointerup', onTouchPointerUp);
+        btn.removeEventListener('pointercancel', onTouchPointerUp);
+      }
+
+      if (engine) {
+        engine.destroy();
+      }
+      audio.destroy();
+
+      if (root.parentNode === container) {
+        container.removeChild(root);
+      }
+    },
+  };
+}

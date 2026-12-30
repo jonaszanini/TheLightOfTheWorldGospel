@@ -30,6 +30,8 @@ const ICONS = {
   gear: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="#FFF3D1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   speakerOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#FFF3D1"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9.5 9.5 0 0 1 0 14"/></svg>`,
   speakerOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="#ECE3D2"/><path d="M16 9l6 6"/><path d="M22 9l-6 6"/></svg>`,
+  musicOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.6" fill="#FFF3D1"/><circle cx="17.5" cy="16" r="2.6" fill="#FFF3D1"/></svg>`,
+  musicOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12" opacity="0.45"/><circle cx="6.5" cy="18" r="2.6" fill="#ECE3D2" opacity="0.55"/><circle cx="17.5" cy="16" r="2.6" fill="#ECE3D2" opacity="0.55"/><line x1="3" y1="3" x2="21" y2="21" stroke="#A63A32" stroke-width="2.4"/></svg>`,
   gamepad: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#FFF3D1"/><path d="M8 10v4M6 12h4"/><circle cx="15.5" cy="11" r="0.9" fill="#2B1D14"/><circle cx="17.5" cy="13" r="0.9" fill="#2B1D14"/></svg>`,
   peaceWave: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#C68324" stroke-width="2" opacity="0.6"/><circle cx="12" cy="12" r="5" fill="#FFD166" stroke="#2B1D14" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="#FFF3D1"/></svg>`,
   peaceWaveLg: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke="#2B1D14" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.55"/><circle cx="12" cy="12" r="5.5" fill="#FFF3D1" stroke="#2B1D14" stroke-width="2"/><circle cx="12" cy="12" r="2" fill="#E09F3E"/></svg>`,
@@ -359,8 +361,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="bop-btn bop-btn-icon" data-action="mute" aria-pressed="false" aria-label="Mute sound" title="Sound On/Off">
-          <span data-role="mute-icon">${ICONS.speakerOn}</span>
+        <button type="button" class="bop-btn bop-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+          <span data-role="music-mute-icon">${ICONS.musicOn}</span>
+        </button>
+        <button type="button" class="bop-btn bop-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+          <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
         </button>
       </div>
     </header>
@@ -554,37 +559,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
             ${buildDifficultyPillsHtml(currentDifficulty.id)}
           </div>
 
-          <div class="bop-settings-wrap">
-            <button
-              type="button"
-              class="bop-btn bop-btn-icon"
-              data-action="toggle-settings"
-              aria-expanded="false"
-              aria-haspopup="true"
-              aria-label="Map settings"
-              title="Settings"
-            >
-              ${ICONS.gear}
-            </button>
-            <div class="bop-settings-popover" data-role="settings-popover" hidden>
-              <p class="bop-popover-title">Grown-Up Settings</p>
-              <button
-                type="button"
-                class="bop-setting-row"
-                data-action="toggle-unlock-all"
-                aria-pressed="${settings.unlockAll ? 'true' : 'false'}"
-              >
-                <span>
-                  Unlock All 20 Stages
-                  <span class="bop-setting-desc">Visit any chapter in any order</span>
-                </span>
-                <span class="bop-switch" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-
-          <button type="button" class="bop-btn bop-btn-icon" data-action="mute" aria-pressed="false" aria-label="Mute sound" title="Sound On/Off">
-            <span data-role="map-mute-icon">${ICONS.speakerOn}</span>
+          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+            <span data-role="map-music-mute-icon">${ICONS.musicOn}</span>
+          </button>
+          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+            <span data-role="map-sfx-mute-icon">${ICONS.speakerOn}</span>
           </button>
         </div>
       </header>
@@ -611,8 +590,10 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   const touchPeaceBtn = root.querySelector('[data-action="peace-wave-touch"]');
   const touchPeaceRingEl = root.querySelector('[data-role="touch-peace-ring"]');
   const touchToggleBtn = root.querySelector('[data-action="touch-toggle"]');
-  const muteIconEl = root.querySelector('[data-role="mute-icon"]');
-  const mapMuteIconEl = root.querySelector('[data-role="map-mute-icon"]');
+  const musicMuteIconEl = root.querySelector('[data-role="music-mute-icon"]');
+  const mapMusicMuteIconEl = root.querySelector('[data-role="map-music-mute-icon"]');
+  const sfxMuteIconEl = root.querySelector('[data-role="sfx-mute-icon"]');
+  const mapSfxMuteIconEl = root.querySelector('[data-role="map-sfx-mute-icon"]');
   const stageEl = root.querySelector('[data-role="stage"]');
   const canvasEl = root.querySelector('[data-role="canvas"]');
   const toastEl = root.querySelector('[data-role="toast"]');
@@ -634,9 +615,6 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   const mapSummaryEl = root.querySelector('[data-role="map-summary"]');
   const mapDiffPillsEl = root.querySelector('[data-role="map-diff-pills"]');
   const chaptersGridEl = root.querySelector('[data-role="chapters-grid"]');
-  const settingsBtn = root.querySelector('[data-action="toggle-settings"]');
-  const settingsPopoverEl = root.querySelector('[data-role="settings-popover"]');
-  const unlockAllBtn = root.querySelector('[data-action="toggle-unlock-all"]');
   const steerButtons = Array.from(root.querySelectorAll('[data-touch-steer-y]'));
 
   const audio = createBoatAudio();
@@ -667,6 +645,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       engine.setPaused(true);
     }
     audio.stopOceanAmbience?.();
+    audio.pauseBackgroundMusic?.();
     syncPauseUi();
   }
 
@@ -679,6 +658,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (engine && screen === 'playing' && !guideModalOpen) {
       engine.setPaused(false);
       audio.startOceanAmbience?.();
+      audio.resumeBackgroundMusic?.();
     }
     syncPauseUi();
   }
@@ -700,6 +680,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       engine.setPaused(true);
     }
     audio.stopOceanAmbience?.();
+    audio.pauseBackgroundMusic?.();
     syncPauseUi();
   }
 
@@ -718,6 +699,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         engine.setPaused(false);
       }
       audio.startOceanAmbience?.();
+      audio.resumeBackgroundMusic?.();
     }
     syncPauseUi();
   }
@@ -733,20 +715,26 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       pauseModalOpen = false;
       pauseOverlay.hidden = true;
     }
-    if (screen !== 'map') {
-      closeSettingsPopover();
-    }
     syncPauseUi();
   }
 
   function syncMuteUi() {
-    const muted = Boolean(audio.isMuted());
-    root.setAttribute('data-muted', muted ? 'true' : 'false');
-    muteIconEl.innerHTML = muted ? ICONS.speakerOff : ICONS.speakerOn;
-    mapMuteIconEl.innerHTML = muted ? ICONS.speakerOff : ICONS.speakerOn;
-    root.querySelectorAll('[data-action="mute"]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-      btn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    const musicMuted = Boolean(audio.isMusicMuted());
+    const sfxMuted = Boolean(audio.isSfxMuted());
+    root.setAttribute('data-music-muted', musicMuted ? 'true' : 'false');
+    root.setAttribute('data-sfx-muted', sfxMuted ? 'true' : 'false');
+    root.setAttribute('data-muted', musicMuted && sfxMuted ? 'true' : 'false');
+    musicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
+    mapMusicMuteIconEl.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
+    sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
+    root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+      btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+    });
+    root.querySelectorAll('[data-action="mute-sfx"]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+      btn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
     });
   }
 
@@ -763,21 +751,8 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     welcomeEyebrowEl.textContent = `Stage ${currentStage.id} of ${totalStages} • ${currentStage.name}`;
   }
 
-  function closeSettingsPopover() {
-    settingsPopoverOpen = false;
-    settingsPopoverEl.hidden = true;
-    settingsBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  function toggleSettingsPopover() {
-    settingsPopoverOpen = !settingsPopoverOpen;
-    settingsPopoverEl.hidden = !settingsPopoverOpen;
-    settingsBtn.setAttribute('aria-expanded', settingsPopoverOpen ? 'true' : 'false');
-    unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
-  }
-
   function isStageUnlocked(stageId) {
-    if (settings.unlockAll || stageId <= 1) {
+    if (stageId <= 1) {
       return true;
     }
     return stageId <= (progress.unlockedUpTo || 1);
@@ -801,7 +776,6 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     );
     const completedCount = Object.values(progress.stars).filter((v) => Number(v) >= 1).length;
     mapSummaryEl.textContent = `${completedCount} / ${totalStages} Stages • ${totalStarsEarned} / ${totalStages * 3} Stars`;
-    unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
 
     const recommendedId = findRecommendedStageId();
 
@@ -971,6 +945,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     nextStageBtn.hidden = !hasNext;
 
     audio.stopOceanAmbience?.();
+    audio.pauseBackgroundMusic?.();
     setScreen('complete');
     if (engine) {
       engine.setPaused(true);
@@ -1016,6 +991,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     audio.unlock();
     audio.stopNarration?.();
     audio.startOceanAmbience?.();
+    audio.startBackgroundMusic?.(currentStage.chapterId);
     if (engine) {
       engine.loadStage(currentStage, currentDifficulty);
       engine.setTouchSteer(0, 0);
@@ -1038,9 +1014,9 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (screen !== 'map') {
       prevScreenBeforeMap = screen;
     }
-    closeSettingsPopover();
     audio.stopNarration?.();
     audio.stopOceanAmbience?.();
+    audio.pauseBackgroundMusic?.();
     if (engine) {
       engine.setTouchSteer(0, 0);
       engine.setPaused(true);
@@ -1072,10 +1048,6 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   }
 
   function onRootClick(event) {
-    if (settingsPopoverOpen && !event.target.closest('.bop-settings-wrap')) {
-      closeSettingsPopover();
-    }
-
     const btn = event.target.closest('[data-action]');
     if (!btn || btn.disabled) {
       return;
@@ -1087,6 +1059,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       audio.unlock();
       audio.stopNarration?.();
       audio.stopOceanAmbience?.();
+      audio.stopBackgroundMusic?.();
       onNavigateBack();
       return;
     }
@@ -1128,19 +1101,6 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (action === 'difficulty') {
       const diffId = btn.dataset.difficultyId;
       setDifficulty(diffId);
-      return;
-    }
-
-    if (action === 'toggle-settings') {
-      toggleSettingsPopover();
-      return;
-    }
-
-    if (action === 'toggle-unlock-all') {
-      settings.unlockAll = !settings.unlockAll;
-      writeSettings(settings);
-      unlockAllBtn.setAttribute('aria-pressed', settings.unlockAll ? 'true' : 'false');
-      renderMap();
       return;
     }
 
@@ -1197,9 +1157,16 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       return;
     }
 
-    if (action === 'mute') {
+    if (action === 'mute-music') {
       audio.unlock();
-      audio.toggleMute();
+      audio.toggleMusicMute();
+      syncMuteUi();
+      return;
+    }
+
+    if (action === 'mute-sfx') {
+      audio.unlock();
+      audio.toggleSfxMute();
       syncMuteUi();
     }
   }
@@ -1235,6 +1202,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (event.code === 'KeyQ' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       event.preventDefault();
       audio.stopOceanAmbience?.();
+      audio.stopBackgroundMusic?.();
       onNavigateBack();
       return;
     }
@@ -1244,8 +1212,6 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         closeGuideModal();
       } else if (pauseModalOpen) {
         closePauseModal();
-      } else if (settingsPopoverOpen) {
-        closeSettingsPopover();
       } else if (screen === 'map' && prevScreenBeforeMap === 'welcome') {
         setScreen('welcome');
       } else if (screen === 'playing') {

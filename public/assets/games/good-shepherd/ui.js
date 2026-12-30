@@ -43,6 +43,17 @@ const ICONS = {
     <path d="M16 9l6 6"/>
     <path d="M22 9l-6 6"/>
   </svg>`,
+  musicOn: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 18V6l11-2v12"/>
+    <circle cx="6.5" cy="18" r="2.6" fill="#FFF3D1"/>
+    <circle cx="17.5" cy="16" r="2.6" fill="#FFF3D1"/>
+  </svg>`,
+  musicOff: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M9 18V6l11-2v12" opacity="0.45"/>
+    <circle cx="6.5" cy="18" r="2.6" fill="#ECE3D2" opacity="0.55"/>
+    <circle cx="17.5" cy="16" r="2.6" fill="#ECE3D2" opacity="0.55"/>
+    <line x1="3" y1="3" x2="21" y2="21" stroke="#A63A32" stroke-width="2.4"/>
+  </svg>`,
   gamepad: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <rect x="2.5" y="6.5" width="19" height="11" rx="5" fill="#FFF3D1"/>
     <path d="M8 10v4M6 12h4"/>
@@ -294,8 +305,11 @@ export function mountGoodShepherdGame(container, options = {}) {
         <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-touch-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Toggle Touch Controls">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="gs-btn gs-btn-icon" data-action="mute" aria-pressed="false" aria-label="Mute sound" title="Sound On/Off">
-          <span data-role="mute-icon">${ICONS.speakerOn}</span>
+        <button type="button" class="gs-btn gs-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+          <span data-role="music-mute-icon">${ICONS.musicOn}</span>
+        </button>
+        <button type="button" class="gs-btn gs-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+          <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
         </button>
       </div>
     </header>
@@ -372,9 +386,6 @@ export function mountGoodShepherdGame(container, options = {}) {
               <p class="gs-levels-subtitle" data-role="levels-summary">0 / ${totalLevels} Levels Complete</p>
             </div>
             <div class="gs-levels-header-actions">
-              <button type="button" class="gs-btn gs-unlock-toggle" data-action="toggle-sequential" aria-pressed="${progress.sequentialUnlock ? 'true' : 'false'}">
-                <span data-role="unlock-mode-label">${progress.sequentialUnlock ? 'Play in Order' : 'All Levels Open'}</span>
-              </button>
               <button type="button" class="gs-btn gs-btn-icon" data-action="close-levels" aria-label="Close level selector">
                 ${ICONS.close}
               </button>
@@ -518,8 +529,10 @@ export function mountGoodShepherdGame(container, options = {}) {
   const completeQuestion = root.querySelector('[data-role="complete-question"]');
   const completeSticker = root.querySelector('[data-role="complete-sticker"]');
   const nextLevelBtn = root.querySelector('[data-action="next-level"]');
-  const muteBtn = root.querySelector('[data-action="mute"]');
-  const muteIcon = root.querySelector('[data-role="mute-icon"]');
+  const musicMuteBtn = root.querySelector('[data-action="mute-music"]');
+  const musicMuteIcon = root.querySelector('[data-role="music-mute-icon"]');
+  const sfxMuteBtn = root.querySelector('[data-action="mute-sfx"]');
+  const sfxMuteIcon = root.querySelector('[data-role="sfx-mute-icon"]');
   const touchToggleBtn = root.querySelector('[data-action="touch-toggle"]');
   const dpadEl = root.querySelector('[data-role="dpad"]');
   const dpadKnobEl = root.querySelector('[data-role="dpad-knob"]');
@@ -532,18 +545,24 @@ export function mountGoodShepherdGame(container, options = {}) {
   let lastLevelIdRendered = null;
 
   function isLevelUnlocked(levelId) {
-    if (!progress.sequentialUnlock || levelId <= 1) {
+    if (levelId <= 1) {
       return true;
     }
     return progress.completedLevels.includes(levelId - 1) || progress.completedLevels.includes(levelId);
   }
 
   function syncMuteUi() {
-    const muted = Boolean(audio.isMuted());
-    root.setAttribute('data-muted', muted ? 'true' : 'false');
-    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
-    muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
-    muteIcon.innerHTML = muted ? ICONS.speakerOff : ICONS.speakerOn;
+    const musicMuted = Boolean(audio.isMusicMuted());
+    const sfxMuted = Boolean(audio.isSfxMuted());
+    root.setAttribute('data-music-muted', musicMuted ? 'true' : 'false');
+    root.setAttribute('data-sfx-muted', sfxMuted ? 'true' : 'false');
+    root.setAttribute('data-muted', musicMuted && sfxMuted ? 'true' : 'false');
+    musicMuteBtn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
+    musicMuteBtn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+    musicMuteIcon.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
+    sfxMuteBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
+    sfxMuteBtn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
+    sfxMuteIcon.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
   }
 
   function syncMinimapSize() {
@@ -578,8 +597,6 @@ export function mountGoodShepherdGame(container, options = {}) {
 
   function renderLevelsModal() {
     levelsSummaryEl.textContent = `${progress.completedLevels.length} / ${totalLevels} Levels Complete`;
-    unlockToggleBtn.setAttribute('aria-pressed', progress.sequentialUnlock ? 'true' : 'false');
-    unlockModeLabelEl.textContent = progress.sequentialUnlock ? 'Play in Order' : 'All Levels Open';
 
     const html = CHAPTERS.map((chapter) => {
       const cardsHtml = chapter.levels
@@ -639,6 +656,7 @@ export function mountGoodShepherdGame(container, options = {}) {
       return;
     }
     audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
     pauseModalOpen = true;
     pauseOverlay.hidden = false;
     engine.setPaused(true);
@@ -650,12 +668,14 @@ export function mountGoodShepherdGame(container, options = {}) {
     pauseOverlay.hidden = true;
     if (gameState === 'playing' && !guideModalOpen && !levelModalOpen) {
       engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
     }
     syncPauseUi();
   }
 
   function openGuideModal() {
     audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
     if (guideModalOpen) {
       return;
     }
@@ -674,12 +694,14 @@ export function mountGoodShepherdGame(container, options = {}) {
     guideOverlay.hidden = true;
     if (gameState === 'playing' && !pausedBeforeGuide && !levelModalOpen) {
       engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
     }
     syncPauseUi();
   }
 
   function openLevelsModal() {
     audio.stopNarration?.();
+    audio.pauseBackgroundMusic?.();
     if (!levelModalOpen) {
       if (!completeOverlay.hidden) {
         overlayBeforeLevels = 'complete';
@@ -718,6 +740,7 @@ export function mountGoodShepherdGame(container, options = {}) {
       welcomeOverlay.hidden = false;
     } else if (gameState === 'playing' && !pauseModalOpen && !guideModalOpen) {
       engine.setPaused(false);
+      audio.resumeBackgroundMusic?.();
     }
     syncPauseUi();
   }
@@ -791,6 +814,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     setGameState('complete');
     engine.setPaused(true);
+    audio.pauseBackgroundMusic?.();
 
     completeLevelBadge.textContent = lvl.isGrandFinale
       ? 'Grand Finale Complete • All 20 Levels!'
@@ -870,6 +894,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     if (autoPlay) {
       audio.unlock();
+      audio.startBackgroundMusic?.(nextLevel.id);
       welcomeOverlay.hidden = true;
       setGameState('playing');
       engine.setPaused(false);
@@ -910,6 +935,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     if (action === 'back') {
       audio.stopNarration?.();
+      audio.stopBackgroundMusic?.();
       audio.unlock();
       onNavigateBack();
       return;
@@ -918,6 +944,7 @@ export function mountGoodShepherdGame(container, options = {}) {
     if (action === 'start') {
       audio.stopNarration?.();
       audio.unlock();
+      audio.startBackgroundMusic?.(currentLevel.id);
       welcomeOverlay.hidden = true;
       completeOverlay.hidden = true;
       pauseOverlay.hidden = true;
@@ -981,9 +1008,16 @@ export function mountGoodShepherdGame(container, options = {}) {
       return;
     }
 
-    if (action === 'mute') {
+    if (action === 'mute-music') {
       audio.unlock();
-      audio.toggleMute();
+      audio.toggleMusicMute();
+      syncMuteUi();
+      return;
+    }
+
+    if (action === 'mute-sfx') {
+      audio.unlock();
+      audio.toggleSfxMute();
       syncMuteUi();
       return;
     }
@@ -1017,14 +1051,6 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     if (action === 'close-levels') {
       closeLevelsModal();
-      return;
-    }
-
-    if (action === 'toggle-sequential') {
-      progress.sequentialUnlock = !progress.sequentialUnlock;
-      writeProgress(progress);
-      renderLevelsModal();
-      syncLevelHeader();
       return;
     }
 
@@ -1118,6 +1144,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     if (code === 'KeyQ') {
       audio.stopNarration?.();
+      audio.stopBackgroundMusic?.();
       onNavigateBack();
     }
   }

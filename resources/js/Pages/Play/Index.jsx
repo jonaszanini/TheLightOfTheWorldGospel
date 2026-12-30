@@ -136,6 +136,65 @@ function StickerIcon({ type, unlocked }) {
     );
   }
 
+  if (type === 'palm') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <ellipse cx="32" cy="52" rx="18" ry="5" fill={unlocked ? '#E09F3E' : '#C8BEB2'} stroke={stroke} strokeWidth="2.4" />
+        <path d="M31 50 Q29 36 33 24" fill="none" stroke={unlocked ? '#8D5524' : '#A89888'} strokeWidth="6" strokeLinecap="round" />
+        <path d="M31 50 Q29 36 33 24" fill="none" stroke={stroke} strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M33 24 Q22 14 11 22" fill="none" stroke={unlocked ? '#6B8058' : '#9B8F83'} strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M33 24 Q24 24 14 34" fill="none" stroke={unlocked ? '#4F6342' : '#A89888'} strokeWidth="4.8" strokeLinecap="round" />
+        <path d="M33 24 Q42 12 53 20" fill="none" stroke={unlocked ? '#6B8058' : '#9B8F83'} strokeWidth="5.5" strokeLinecap="round" />
+        <path d="M33 24 Q44 24 52 33" fill="none" stroke={unlocked ? '#4F6342' : '#A89888'} strokeWidth="4.8" strokeLinecap="round" />
+        <circle cx="33" cy="24" r="3" fill={unlocked ? '#C86D51' : '#B8AAA0'} stroke={stroke} strokeWidth="1.6" />
+        <circle cx="46" cy="12" r="4" fill={unlocked ? '#FFD166' : '#E7DFD2'} stroke={stroke} strokeWidth="1.6" />
+      </svg>
+    );
+  }
+
+  if (type === 'canyon') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <rect x="8" y="10" width="48" height="44" rx="10" fill={unlocked ? '#355570' : '#DFD7CD'} stroke={stroke} strokeWidth="2.8" />
+        <circle cx="45" cy="20" r="3.5" fill={unlocked ? '#FFD166' : '#FAF5EA'} />
+        <circle cx="20" cy="19" r="1.8" fill={unlocked ? '#FFF3D1' : '#FAF5EA'} />
+        <path d="M8 46 L16 26 H28 L34 38 L42 29 H50 L56 46 Z" fill={unlocked ? '#C86D51' : '#B8AAA0'} stroke={stroke} strokeWidth="2.4" strokeLinejoin="round" />
+        <path d="M10 47 H54" stroke={unlocked ? '#D6986A' : '#C8BEB2'} strokeWidth="4" strokeLinecap="round" />
+        <path d="M26 52 Q32 41 38 52" fill={unlocked ? '#1E3145' : '#9B8F83'} stroke={stroke} strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (type === 'olive') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <path d="M16 48 Q30 34 48 16" fill="none" stroke={unlocked ? '#6B8058' : '#8A7868'} strokeWidth="3.6" strokeLinecap="round" />
+        <ellipse cx="24" cy="30" rx="8" ry="4.5" transform="rotate(-38 24 30)" fill={unlocked ? '#8AA678' : '#C8BEB2'} stroke={stroke} strokeWidth="2.2" />
+        <ellipse cx="38" cy="19" rx="8" ry="4.5" transform="rotate(-24 38 19)" fill={unlocked ? '#8AA678' : '#C8BEB2'} stroke={stroke} strokeWidth="2.2" />
+        <ellipse cx="42" cy="34" rx="8" ry="4.5" transform="rotate(28 42 34)" fill={unlocked ? '#6B8058' : '#B8AAA0'} stroke={stroke} strokeWidth="2.2" />
+        <ellipse cx="28" cy="43" rx="7.5" ry="4.2" transform="rotate(20 28 43)" fill={unlocked ? '#6B8058' : '#B8AAA0'} stroke={stroke} strokeWidth="2.2" />
+        <circle cx="32" cy="31" r="4.8" fill={unlocked ? '#8C5368' : '#A89888'} stroke={stroke} strokeWidth="2" />
+        <circle cx="36" cy="39" r="4.2" fill={unlocked ? '#4F6342' : '#9B8F83'} stroke={stroke} strokeWidth="2" />
+      </svg>
+    );
+  }
+
+  if (type === 'star') {
+    return (
+      <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
+        <circle cx="32" cy="32" r="22" fill={unlocked ? '#FFF3D1' : 'none'} opacity="0.85" />
+        <path
+          d="M32 6 L37 24 L54 19 L41 32 L58 32 L41 34 L50 49 L35 40 L32 58 L29 40 L14 49 L23 34 L6 32 L23 32 L10 19 L27 24 Z"
+          fill={unlocked ? '#FFD166' : '#E7DFD2'}
+          stroke={stroke}
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        <circle cx="32" cy="32" r="6" fill={unlocked ? '#FFF3D1' : '#FAF5EA'} stroke={stroke} strokeWidth="2" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden="true">
       <rect x="14" y="10" width="36" height="44" rx="5" fill={unlocked ? '#B6763E' : '#C8BEB2'} stroke={stroke} strokeWidth="3" />
@@ -402,6 +461,157 @@ function GoodShepherdIllustration() {
   );
 }
 
+function FollowTheStarIllustration() {
+  return (
+    <svg
+      viewBox="0 0 520 340"
+      className="h-auto w-full rounded-2xl border-2 border-bark bg-[#1E3145]"
+      role="img"
+      aria-label="Warm storybook illustration of a friendly Wise Man riding a camel across golden desert dunes under the radiant Star of Bethlehem with an oasis palm and three royal gifts"
+    >
+      <defs>
+        <linearGradient id="ftsHubSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1A2A3D" />
+          <stop offset="50%" stopColor="#355570" />
+          <stop offset="82%" stopColor="#8C6B7A" />
+          <stop offset="100%" stopColor="#E09F3E" />
+        </linearGradient>
+        <radialGradient id="ftsStarGlow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#FFF3D1" stopOpacity="0.95" />
+          <stop offset="45%" stopColor="#FFD166" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#FFD166" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="ftsBeam" x1="0.8" y1="0.1" x2="0.3" y2="0.9">
+          <stop offset="0%" stopColor="#FFF3D1" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="#FFD166" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* Twilight desert sky */}
+      <rect width="520" height="340" fill="url(#ftsHubSky)" />
+
+      {/* Gentle twinkling stars */}
+      {[
+        [52, 42, 2.2],
+        [118, 80, 1.8],
+        [176, 36, 2.5],
+        [258, 62, 1.9],
+        [312, 34, 2.1],
+        [462, 54, 2.3],
+        [482, 126, 1.8],
+        [72, 134, 1.6],
+      ].map(([cx, cy, r], i) => (
+        <circle key={i} cx={cx} cy={cy} r={r} fill="#FFF3D1" opacity="0.85" />
+      ))}
+
+      {/* Star of Bethlehem halo & gentle diagonal light beam */}
+      <polygon points="396,76 196,300 320,300 416,84" fill="url(#ftsBeam)" />
+      <circle cx="404" cy="76" r="78" fill="url(#ftsStarGlow)" />
+      <g transform="translate(404, 76)">
+        <path
+          d="M0 -42 L7 -11 L30 -24 L13 -5 L42 0 L13 6 L28 24 L6 12 L0 44 L-6 12 L-28 24 L-13 6 L-42 0 L-13 -5 L-30 -24 L-7 -11 Z"
+          fill="#FFD166"
+          stroke="#2B1D14"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <circle cx="0" cy="0" r="9" fill="#FFF3D1" />
+      </g>
+
+      {/* Distant golden dunes */}
+      <path d="M0 212 Q118 158 248 206 Q388 150 520 198 L520 340 L0 340 Z" fill="#C88A4B" stroke="#2B1D14" strokeWidth="2.4" />
+      <path d="M0 242 Q155 196 312 246 Q430 208 520 238 L520 340 L0 340 Z" fill="#E0A958" stroke="#2B1D14" strokeWidth="2.4" />
+
+      {/* Oasis palm tree silhouette on left */}
+      <g transform="translate(64, 152)">
+        <path d="M22 108 Q18 66 28 26" fill="none" stroke="#6F4729" strokeWidth="10" strokeLinecap="round" />
+        <path d="M22 108 Q18 66 28 26" fill="none" stroke="#2B1D14" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M28 26 Q8 8 -14 28" fill="none" stroke="#4F6342" strokeWidth="9" strokeLinecap="round" />
+        <path d="M28 26 Q10 26 -8 46" fill="none" stroke="#6B8058" strokeWidth="7.5" strokeLinecap="round" />
+        <path d="M28 26 Q48 4 70 22" fill="none" stroke="#4F6342" strokeWidth="9" strokeLinecap="round" />
+        <path d="M28 26 Q54 24 68 44" fill="none" stroke="#6B8058" strokeWidth="7.5" strokeLinecap="round" />
+        <circle cx="28" cy="26" r="5" fill="#C86D51" stroke="#2B1D14" strokeWidth="1.8" />
+      </g>
+
+      {/* Warm foreground dune */}
+      <path d="M0 278 Q170 248 340 276 Q430 290 520 268 L520 340 L0 340 Z" fill="#E5C083" stroke="#2B1D14" strokeWidth="2.5" />
+
+      {/* Wise Man riding camel */}
+      <g transform="translate(152, 166)">
+        <ellipse cx="66" cy="116" rx="52" ry="9" fill="#2B1D14" opacity="0.22" />
+
+        {/* Camel legs */}
+        <path d="M36 74 L30 112" stroke="#A87643" strokeWidth="11" strokeLinecap="round" />
+        <path d="M36 74 L30 112" stroke="#2B1D14" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M52 74 L56 112" stroke="#C9975F" strokeWidth="11" strokeLinecap="round" />
+        <path d="M52 74 L56 112" stroke="#2B1D14" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M84 74 L80 112" stroke="#A87643" strokeWidth="11" strokeLinecap="round" />
+        <path d="M84 74 L80 112" stroke="#2B1D14" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M98 74 L106 112" stroke="#C9975F" strokeWidth="11" strokeLinecap="round" />
+        <path d="M98 74 L106 112" stroke="#2B1D14" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Camel tail */}
+        <path d="M26 56 Q12 68 18 82" fill="none" stroke="#8D5524" strokeWidth="4" strokeLinecap="round" />
+
+        {/* Camel body, hump, neck & head */}
+        <path
+          d="M26 58 Q30 38 48 40 Q64 20 82 40 Q98 42 110 52 L122 24 Q126 14 140 16 Q150 18 148 28 Q144 36 132 34 L120 66 Q110 82 84 82 L44 82 Q24 80 26 58 Z"
+          fill="#C9975F"
+          stroke="#2B1D14"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <circle cx="136" cy="22" r="2" fill="#2B1D14" />
+        <path d="M138 28 Q143 30 146 27" fill="none" stroke="#2B1D14" strokeWidth="1.8" strokeLinecap="round" />
+
+        {/* Woven plum & gold saddle blanket */}
+        <rect x="44" y="39" width="44" height="28" rx="6" fill="#8C5368" stroke="#2B1D14" strokeWidth="2.4" />
+        <path d="M46 52 H86" stroke="#FFD166" strokeWidth="4" />
+        <path d="M52 60 L58 65 L64 60 L70 65 L76 60" fill="none" stroke="#FFF3D1" strokeWidth="2" />
+
+        {/* Friendly Wise Man */}
+        <path d="M52 38 L58 10 Q66 5 74 10 L82 38 Z" fill="#355570" stroke="#2B1D14" strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M56 26 H78" stroke="#FFD166" strokeWidth="3.5" />
+        <circle cx="67" cy="2" r="11" fill="#F1C9A5" stroke="#2B1D14" strokeWidth="2.4" />
+        <path d="M55 1 Q67 -14 79 1 Q75 -4 67 -4 Q59 -4 55 1 Z" fill="#FAF5EA" stroke="#2B1D14" strokeWidth="2.2" />
+        <path d="M56 -4 Q67 -8 78 -4" fill="none" stroke="#E09F3E" strokeWidth="3.2" strokeLinecap="round" />
+        <circle cx="64" cy="2" r="1.4" fill="#2B1D14" />
+        <circle cx="71" cy="2" r="1.4" fill="#2B1D14" />
+        <path d="M64 7 Q67.5 10 71 7" fill="none" stroke="#2B1D14" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Small warm lantern */}
+        <circle cx="96" cy="22" r="14" fill="#FFF3D1" opacity="0.58" />
+        <rect x="91" y="16" width="10" height="12" rx="3" fill="#FFD166" stroke="#2B1D14" strokeWidth="2" />
+      </g>
+
+      {/* Three twinkling Royal Gifts ahead */}
+      {/* Gold Chest */}
+      <g transform="translate(332, 232)">
+        <circle cx="18" cy="18" r="22" fill="#FFF3D1" opacity="0.45" />
+        <rect x="4" y="14" width="28" height="18" rx="3.5" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2.2" />
+        <path d="M4 14 Q18 3 32 14 Z" fill="#FFD166" stroke="#2B1D14" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="14" y="14" width="8" height="7" rx="1.5" fill="#FFF3D1" stroke="#2B1D14" strokeWidth="1.8" />
+      </g>
+
+      {/* Frankincense Jar */}
+      <g transform="translate(388, 212)">
+        <circle cx="16" cy="18" r="22" fill="#FFF3D1" opacity="0.42" />
+        <path d="M13 6 Q11 2 15 0M19 6 Q21 2 18 0" stroke="#FFF3D1" strokeWidth="2" strokeLinecap="round" />
+        <path d="M9 11 H23 L25 26 Q16 32 7 26 Z" fill="#FFF3D1" stroke="#2B1D14" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="8" y="8" width="16" height="4" rx="2" fill="#E09F3E" stroke="#2B1D14" strokeWidth="1.8" />
+      </g>
+
+      {/* Myrrh Bottle */}
+      <g transform="translate(442, 230)">
+        <circle cx="16" cy="18" r="21" fill="#FFF3D1" opacity="0.38" />
+        <path d="M13 6 H19 L18 12 L24 22 Q24 30 16 30 Q8 30 8 22 L14 12 Z" fill="#8C5368" stroke="#2B1D14" strokeWidth="2.2" strokeLinejoin="round" />
+        <rect x="11" y="4" width="10" height="3.5" rx="1.5" fill="#FFD166" stroke="#2B1D14" strokeWidth="1.8" />
+        <path d="M11 13 H21" stroke="#FFD166" strokeWidth="2.5" strokeLinecap="round" />
+      </g>
+    </svg>
+  );
+}
+
 export default function PlayIndex() {
   const [activeTab, setActiveTab] = useState('adventures');
   const [stickerBook, setStickerBook] = useState({ unlocked: [], stickers: {} });
@@ -454,6 +664,15 @@ export default function PlayIndex() {
     'boat-peace-captain',
   ];
   const boatStickersEarned = boatStickerIds.filter((id) =>
+    stickerBook.unlocked.includes(id),
+  ).length;
+  const starStickerIds = [
+    'star-oasis-traveler',
+    'star-canyon-seeker',
+    'star-hillside-guide',
+    'star-bethlehem-joy',
+  ];
+  const starStickersEarned = starStickerIds.filter((id) =>
     stickerBook.unlocked.includes(id),
   ).length;
 
@@ -795,6 +1014,82 @@ export default function PlayIndex() {
                     <div className="flex flex-wrap items-center gap-3 pt-1">
                       <Link
                         href={route('play.boat-of-peace')}
+                        className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
+                      >
+                        <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
+                        <span>Play Now</span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          refreshStickers();
+                          setStickerModalOpen(true);
+                        }}
+                        className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
+                      >
+                        <Award className="h-4 w-4" aria-hidden="true" />
+                        <span>View Stickers</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+                <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    <img
+                      src="/assets/games/follow-the-star/cover.jpg"
+                      alt="Follow the Star — a joyful Wise Man riding a camel across golden dunes beneath the glowing Star of Bethlehem"
+                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                    />
+                  </div>
+
+                  <div className="space-y-4 lg:col-span-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
+                        Starlit Desert Journey
+                      </span>
+                      {starStickersEarned > 0 ? (
+                        <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
+                          {starStickersEarned} / {starStickerIds.length} Stickers Earned
+                        </span>
+                      ) : null}
+                    </div>
+
+                    <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
+                      Follow the Star
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        Zero Timers
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        20 Stages • 4 Sceneries
+                      </span>
+                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        3 Royal Gifts
+                      </span>
+                    </div>
+
+                    <p className="text-base font-semibold leading-relaxed text-barksoft">
+                      Ride gently across golden dunes, starlit canyons, and olive hills following the bright Star to Bethlehem. Hop over rocks, gather Star Sparkles, and collect Gold, Frankincense, and Myrrh!
+                    </p>
+
+                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                      <span className="font-story italic">
+                        &ldquo;When they saw the star, they were filled with joy.&rdquo;
+                      </span>{' '}
+                      <span className="text-xs font-extrabold text-barksoft">
+                        — Matthew 2:10 (NIrV)
+                      </span>
+                    </blockquote>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <Link
+                        href={route('play.follow-the-star')}
                         className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
                       >
                         <Play className="h-5 w-5 fill-bark" aria-hidden="true" />

@@ -4,6 +4,8 @@
  */
 
 const MUTE_STORAGE_KEY = 'lotw_boat_peace_muted';
+const MUSIC_MUTE_STORAGE_KEY = 'lotw_boat_peace_music_muted';
+const SFX_MUTE_STORAGE_KEY = 'lotw_boat_peace_sfx_muted';
 
 const PENTATONIC_STARS = [
   523.25, // C5
@@ -16,31 +18,46 @@ const PENTATONIC_STARS = [
   1318.51, // E6
 ];
 
-function readStoredMute() {
+function readStoredFlag(key, fallback = false) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return false;
+      return fallback;
     }
-    return window.localStorage.getItem(MUTE_STORAGE_KEY) === 'true';
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) {
+      return fallback;
+    }
+    return raw === 'true';
   } catch {
-    return false;
+    return fallback;
   }
 }
 
-function writeStoredMute(muted) {
+function writeStoredFlag(key, value) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return;
     }
-    window.localStorage.setItem(MUTE_STORAGE_KEY, muted ? 'true' : 'false');
+    window.localStorage.setItem(key, value ? 'true' : 'false');
   } catch {
     // Ignore storage quota or privacy mode errors safely.
   }
 }
 
+function readStoredMute() {
+  return readStoredFlag(MUTE_STORAGE_KEY, false);
+}
+
+function writeStoredMute(muted) {
+  writeStoredFlag(MUTE_STORAGE_KEY, muted);
+}
+
 export class BoatOfPeaceAudio {
   constructor(options = {}) {
-    this._muted = readStoredMute();
+    const legacyMuted = readStoredMute();
+    this._musicMuted = readStoredFlag(MUSIC_MUTE_STORAGE_KEY, legacyMuted);
+    this._sfxMuted = readStoredFlag(SFX_MUTE_STORAGE_KEY, legacyMuted);
+    this._muted = this._sfxMuted;
     this._ctx = null;
     this._soundOverrides = { ...(options.soundOverrides || {}) };
     this._narrationAudio = null;
@@ -48,6 +65,23 @@ export class BoatOfPeaceAudio {
     this._destroyed = false;
     this._ambience = null;
     this._ambienceWanted = false;
+    this._bgmTracks = {
+      1: options.bgmTracks?.[1] || '/assets/games/boat-of-peace/bgm-1.mp3',
+      2: options.bgmTracks?.[2] || '/assets/games/boat-of-peace/bgm-2.mp3',
+      3: options.bgmTracks?.[3] || '/assets/games/boat-of-peace/bgm-3.mp3',
+      4: options.bgmTracks?.[4] || '/assets/games/boat-of-peace/bgm-4.mp3',
+    };
+    this._bgmAudio = null;
+    this._bgmChapterId = null;
+    this._bgmWanted = false;
+    this._bgmPaused = false;
+    this._bgmVolume = 0.11;
+    this._bgmBufferCache = new Map();
+    this._bgmSource = null;
+    this._bgmGain = null;
+    this._bgmOffset = 0;
+    this._bgmStartedAt = 0;
+    this._bgmRequestId = 0;
   }
 
   _getAudioContextConstructor() {
@@ -181,7 +215,15 @@ export class BoatOfPeaceAudio {
   }
 
   isMuted() {
-    return this._muted;
+    return this._musicMuted && this._sfxMuted;
+  }
+
+  isMusicMuted() {
+    return this._musicMuted;
+  }
+
+  isSfxMuted() {
+    return this._sfxMuted;
   }
 
   stopNarration() {
@@ -197,16 +239,236 @@ export class BoatOfPeaceAudio {
     this._cancelSpeech();
   }
 
-  setMuted(muted) {
-    this._muted = Boolean(muted);
-    writeStoredMute(this._muted);
-    if (this._muted) {
+  _detectBgmLoopBounds(buffer) {
+    const sampleRate = buffer.sampleRate;
+    const length = buffer.length;
+    const channels = buffer.numberOfChannels;
+    const threshold = 0.005;
+    let startSample = 0;
+    let endSample = length - 1;
+
+    for (let i = 0; i < length; i += 1) {
+      let loud = false;
+      for (let c = 0; c < channels; c += 1) {
+        if (Math.abs(buffer.getChannelData(c)[i]) > threshold) {
+          loud = true;
+          break;
+        }
+      }
+      if (loud) {
+        startSample = i;
+        break;
+      }
+    }
+
+    for (let i = length - 1; i > startSample; i -= 1) {
+      let loud = false;
+      for (let c = 0; c < channels; c += 1) {
+        if (Math.abs(buffer.getChannelData(c)[i]) > threshold) {
+          loud = true;
+          break;
+        }
+      }
+      if (loud) {
+        endSample = i;
+        break;
+      }
+    }
+
+    const loopStart = startSample / sampleRate;
+    const loopEnd = Math.max(loopStart + 0.5, (endSample + 1) / sampleRate);
+    return { loopStart, loopEnd: Math.min(buffer.duration, loopEnd) };
+  }
+
+  _stopBgmSource(recordOffset = false) {
+    if (recordOffset && this._bgmSource && this._ctx) {
+      const entry = this._bgmBufferCache.get(this._bgmTracks[this._bgmChapterId]);
+      if (entry) {
+        const span = Math.max(0.1, entry.loopEnd - entry.loopStart);
+        const elapsed = Math.max(0, this._ctx.currentTime - this._bgmStartedAt);
+        const rawOffset = this._bgmOffset + elapsed;
+        this._bgmOffset = entry.loopStart + ((rawOffset - entry.loopStart) % span + span) % span;
+      }
+    }
+    if (this._bgmSource) {
+      try {
+        this._bgmSource.stop();
+        this._bgmSource.disconnect();
+      } catch {
+        // Ignore already-stopped source errors.
+      }
+      this._bgmSource = null;
+    }
+    if (this._bgmGain) {
+      try {
+        this._bgmGain.disconnect();
+      } catch {
+        // Ignore disconnect errors.
+      }
+      this._bgmGain = null;
+    }
+  }
+
+  async _playBgmGapless(url, chapterId, requestId) {
+    const ctx = this._ensureContext();
+    if (!ctx || typeof fetch !== 'function') {
+      return;
+    }
+    try {
+      let entry = this._bgmBufferCache.get(url);
+      if (!entry) {
+        const response = await fetch(url);
+        if (!response.ok) {
+          return;
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(arrayBuffer);
+        const { loopStart, loopEnd } = this._detectBgmLoopBounds(buffer);
+        entry = { buffer, loopStart, loopEnd };
+        this._bgmBufferCache.set(url, entry);
+      }
+
+      if (
+        this._destroyed ||
+        !this._bgmWanted ||
+        this._bgmPaused ||
+        this._musicMuted ||
+        this._bgmChapterId !== chapterId ||
+        this._bgmRequestId !== requestId
+      ) {
+        return;
+      }
+
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+
+      this._stopBgmSource(false);
+
+      const source = ctx.createBufferSource();
+      source.buffer = entry.buffer;
+      source.loop = true;
+      source.loopStart = entry.loopStart;
+      source.loopEnd = entry.loopEnd;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(this._bgmVolume, ctx.currentTime);
+
+      source.connect(gain);
+      gain.connect(ctx.destination);
+
+      const span = Math.max(0.1, entry.loopEnd - entry.loopStart);
+      const startOffset =
+        this._bgmOffset >= entry.loopStart && this._bgmOffset < entry.loopEnd
+          ? this._bgmOffset
+          : entry.loopStart;
+
+      this._bgmOffset = startOffset;
+      this._bgmStartedAt = ctx.currentTime;
+      this._bgmSource = source;
+      this._bgmGain = gain;
+      source.start(0, startOffset);
+      if (span < 0.1) {
+        source.loop = false;
+      }
+    } catch {
+      // Ignore fetch/decode errors gracefully.
+    }
+  }
+
+  startBackgroundMusic(chapterId = 1) {
+    const id = [1, 2, 3, 4].includes(Number(chapterId)) ? Number(chapterId) : 1;
+    const url = this._bgmTracks[id];
+    if (!url || this._destroyed) {
+      return;
+    }
+    this._bgmWanted = true;
+    this._bgmPaused = false;
+
+    if (this._bgmChapterId !== id) {
+      this._stopBgmSource(false);
+      this._bgmOffset = 0;
+      this._bgmChapterId = id;
+    } else if (this._bgmSource && !this._musicMuted) {
+      return;
+    }
+
+    if (this._musicMuted) {
+      return;
+    }
+
+    const requestId = ++this._bgmRequestId;
+    this._playBgmGapless(url, id, requestId);
+  }
+
+  pauseBackgroundMusic() {
+    this._bgmPaused = true;
+    this._bgmRequestId += 1;
+    this._stopBgmSource(true);
+  }
+
+  resumeBackgroundMusic() {
+    this._bgmPaused = false;
+    if (!this._bgmWanted || this._musicMuted || this._destroyed || !this._bgmChapterId) {
+      return;
+    }
+    const url = this._bgmTracks[this._bgmChapterId];
+    if (!url || this._bgmSource) {
+      return;
+    }
+    const requestId = ++this._bgmRequestId;
+    this._playBgmGapless(url, this._bgmChapterId, requestId);
+  }
+
+  stopBackgroundMusic() {
+    this._bgmWanted = false;
+    this._bgmPaused = false;
+    this._bgmRequestId += 1;
+    this._stopBgmSource(false);
+    this._bgmOffset = 0;
+    this._bgmChapterId = null;
+  }
+
+  setMusicMuted(muted) {
+    this._musicMuted = Boolean(muted);
+    writeStoredFlag(MUSIC_MUTE_STORAGE_KEY, this._musicMuted);
+    writeStoredMute(this._musicMuted && this._sfxMuted);
+    if (this._musicMuted) {
+      this._bgmRequestId += 1;
+      this._stopBgmSource(true);
+    } else if (this._bgmWanted && !this._bgmPaused && !this._destroyed) {
+      this.resumeBackgroundMusic();
+    }
+    return this._musicMuted;
+  }
+
+  toggleMusicMute() {
+    return this.setMusicMuted(!this._musicMuted);
+  }
+
+  setSfxMuted(muted) {
+    this._sfxMuted = Boolean(muted);
+    this._muted = this._sfxMuted;
+    writeStoredFlag(SFX_MUTE_STORAGE_KEY, this._sfxMuted);
+    writeStoredMute(this._musicMuted && this._sfxMuted);
+    if (this._sfxMuted) {
       this.stopNarration();
       this._teardownAmbienceNodes(false);
     } else if (this._ambienceWanted && !this._destroyed) {
       this.startOceanAmbience();
     }
-    return this._muted;
+    return this._sfxMuted;
+  }
+
+  toggleSfxMute() {
+    return this.setSfxMuted(!this._sfxMuted);
+  }
+
+  setMuted(muted) {
+    const next = Boolean(muted);
+    this.setMusicMuted(next);
+    this.setSfxMuted(next);
+    return this.isMuted();
   }
 
   toggleMute() {
@@ -698,6 +960,8 @@ export class BoatOfPeaceAudio {
     }
 
     this.stopNarration();
+    this._bgmRequestId += 1;
+    this._stopBgmSource(true);
 
     if (this._narrationUrl && typeof Audio !== 'undefined') {
       try {
@@ -742,6 +1006,7 @@ export class BoatOfPeaceAudio {
     this._destroyed = true;
     this._ambienceWanted = false;
     this._teardownAmbienceNodes(true);
+    this.stopBackgroundMusic();
     this.stopNarration();
     if (this._ctx) {
       try {

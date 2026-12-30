@@ -4,36 +4,67 @@
  */
 
 const MUTE_STORAGE_KEY = 'lotw_good_shepherd_muted';
+const MUSIC_MUTE_STORAGE_KEY = 'lotw_good_shepherd_music_muted';
+const SFX_MUTE_STORAGE_KEY = 'lotw_good_shepherd_sfx_muted';
 
-function readStoredMute() {
+function readStoredFlag(key, fallback = false) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
-      return false;
+      return fallback;
     }
-    return window.localStorage.getItem(MUTE_STORAGE_KEY) === 'true';
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) {
+      return fallback;
+    }
+    return raw === 'true';
   } catch {
-    return false;
+    return fallback;
   }
 }
 
-function writeStoredMute(muted) {
+function writeStoredFlag(key, value) {
   try {
     if (typeof window === 'undefined' || !window.localStorage) {
       return;
     }
-    window.localStorage.setItem(MUTE_STORAGE_KEY, muted ? 'true' : 'false');
+    window.localStorage.setItem(key, value ? 'true' : 'false');
   } catch {
     // Ignore storage quota or privacy mode errors safely.
   }
 }
 
+function readStoredMute() {
+  return readStoredFlag(MUTE_STORAGE_KEY, false);
+}
+
+function writeStoredMute(muted) {
+  writeStoredFlag(MUTE_STORAGE_KEY, muted);
+}
+
 export class GoodShepherdAudio {
   constructor(options = {}) {
-    this._muted = readStoredMute();
+    const legacyMuted = readStoredMute();
+    this._musicMuted = readStoredFlag(MUSIC_MUTE_STORAGE_KEY, legacyMuted);
+    this._sfxMuted = readStoredFlag(SFX_MUTE_STORAGE_KEY, legacyMuted);
+    this._muted = this._sfxMuted;
     this._ctx = null;
     this._soundOverrides = { ...(options.soundOverrides || {}) };
     this._narrationAudio = null;
     this._narrationUrl = options.narrationUrl || '/assets/games/good-shepherd/intro.mp3';
+    this._bgmTracks = Array.isArray(options.bgmTracks) && options.bgmTracks.length > 0
+      ? options.bgmTracks
+      : ['/assets/games/good-shepherd/bgm-1.mp3', '/assets/games/good-shepherd/bgm-2.mp3'];
+    this._bgmAudio = null;
+    this._bgmTrackIndex = -1;
+    this._bgmWanted = false;
+    this._bgmPaused = false;
+    this._bgmVolume = 0.13;
+    this._bgmBufferCache = new Map();
+    this._bgmSource = null;
+    this._bgmGain = null;
+    this._bgmOffset = 0;
+    this._bgmStartedAt = 0;
+    this._bgmRequestId = 0;
     this._activeBuffers = [];
     this._destroyed = false;
   }
@@ -112,16 +143,255 @@ export class GoodShepherdAudio {
   }
 
   isMuted() {
-    return this._muted;
+    return this._musicMuted && this._sfxMuted;
+  }
+
+  isMusicMuted() {
+    return this._musicMuted;
+  }
+
+  isSfxMuted() {
+    return this._sfxMuted;
+  }
+
+  getTrackIndexForLevel(levelId = 1) {
+    const count = this._bgmTracks.length;
+    if (count === 0) {
+      return -1;
+    }
+    return Math.abs(Math.floor(Number(levelId) || 1) - 1) % count;
+  }
+
+  _detectBgmLoopBounds(buffer) {
+    const sampleRate = buffer.sampleRate;
+    const length = buffer.length;
+    const channels = buffer.numberOfChannels;
+    const threshold = 0.005;
+    let startSample = 0;
+    let endSample = length - 1;
+
+    for (let i = 0; i < length; i += 1) {
+      let loud = false;
+      for (let c = 0; c < channels; c += 1) {
+        if (Math.abs(buffer.getChannelData(c)[i]) > threshold) {
+          loud = true;
+          break;
+        }
+      }
+      if (loud) {
+        startSample = i;
+        break;
+      }
+    }
+
+    for (let i = length - 1; i > startSample; i -= 1) {
+      let loud = false;
+      for (let c = 0; c < channels; c += 1) {
+        if (Math.abs(buffer.getChannelData(c)[i]) > threshold) {
+          loud = true;
+          break;
+        }
+      }
+      if (loud) {
+        endSample = i;
+        break;
+      }
+    }
+
+    const loopStart = startSample / sampleRate;
+    const loopEnd = Math.max(loopStart + 0.5, (endSample + 1) / sampleRate);
+    return { loopStart, loopEnd: Math.min(buffer.duration, loopEnd) };
+  }
+
+  _stopBgmSource(recordOffset = false) {
+    if (recordOffset && this._bgmSource && this._ctx) {
+      const entry = this._bgmBufferCache.get(this._bgmTracks[this._bgmTrackIndex]);
+      if (entry) {
+        const span = Math.max(0.1, entry.loopEnd - entry.loopStart);
+        const elapsed = Math.max(0, this._ctx.currentTime - this._bgmStartedAt);
+        const rawOffset = this._bgmOffset + elapsed;
+        this._bgmOffset = entry.loopStart + ((rawOffset - entry.loopStart) % span + span) % span;
+      }
+    }
+    if (this._bgmSource) {
+      try {
+        this._bgmSource.stop();
+        this._bgmSource.disconnect();
+      } catch {
+        // Ignore already-stopped source errors.
+      }
+      this._bgmSource = null;
+    }
+    if (this._bgmGain) {
+      try {
+        this._bgmGain.disconnect();
+      } catch {
+        // Ignore disconnect errors.
+      }
+      this._bgmGain = null;
+    }
+  }
+
+  async _playBgmGapless(url, trackIndex, requestId) {
+    const ctx = this._ensureContext();
+    if (!ctx || typeof fetch !== 'function') {
+      return;
+    }
+    try {
+      let entry = this._bgmBufferCache.get(url);
+      if (!entry) {
+        const response = await fetch(url);
+        if (!response.ok) {
+          return;
+        }
+        const arrayBuffer = await response.arrayBuffer();
+        const buffer = await ctx.decodeAudioData(arrayBuffer);
+        const { loopStart, loopEnd } = this._detectBgmLoopBounds(buffer);
+        entry = { buffer, loopStart, loopEnd };
+        this._bgmBufferCache.set(url, entry);
+      }
+
+      if (
+        this._destroyed ||
+        !this._bgmWanted ||
+        this._bgmPaused ||
+        this._musicMuted ||
+        this._bgmTrackIndex !== trackIndex ||
+        this._bgmRequestId !== requestId
+      ) {
+        return;
+      }
+
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+
+      this._stopBgmSource(false);
+
+      const source = ctx.createBufferSource();
+      source.buffer = entry.buffer;
+      source.loop = true;
+      source.loopStart = entry.loopStart;
+      source.loopEnd = entry.loopEnd;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(this._bgmVolume, ctx.currentTime);
+
+      source.connect(gain);
+      gain.connect(ctx.destination);
+
+      const span = Math.max(0.1, entry.loopEnd - entry.loopStart);
+      const startOffset =
+        this._bgmOffset >= entry.loopStart && this._bgmOffset < entry.loopEnd
+          ? this._bgmOffset
+          : entry.loopStart;
+
+      this._bgmOffset = startOffset;
+      this._bgmStartedAt = ctx.currentTime;
+      this._bgmSource = source;
+      this._bgmGain = gain;
+      source.start(0, startOffset);
+      if (span < 0.1) {
+        source.loop = false;
+      }
+    } catch {
+      // Ignore fetch/decode errors gracefully.
+    }
+  }
+
+  startBackgroundMusic(levelId = 1) {
+    if (this._destroyed || this._bgmTracks.length === 0) {
+      return;
+    }
+    const nextIndex = this.getTrackIndexForLevel(levelId);
+    const nextUrl = this._bgmTracks[nextIndex];
+    if (!nextUrl) {
+      return;
+    }
+    this._bgmWanted = true;
+    this._bgmPaused = false;
+
+    if (this._bgmTrackIndex !== nextIndex) {
+      this._stopBgmSource(false);
+      this._bgmOffset = 0;
+      this._bgmTrackIndex = nextIndex;
+    } else if (this._bgmSource && !this._musicMuted) {
+      return;
+    }
+
+    if (this._musicMuted) {
+      return;
+    }
+
+    const requestId = ++this._bgmRequestId;
+    this._playBgmGapless(nextUrl, nextIndex, requestId);
+  }
+
+  pauseBackgroundMusic() {
+    this._bgmPaused = true;
+    this._bgmRequestId += 1;
+    this._stopBgmSource(true);
+  }
+
+  resumeBackgroundMusic() {
+    this._bgmPaused = false;
+    if (!this._bgmWanted || this._musicMuted || this._destroyed || this._bgmTrackIndex < 0) {
+      return;
+    }
+    const url = this._bgmTracks[this._bgmTrackIndex];
+    if (!url || this._bgmSource) {
+      return;
+    }
+    const requestId = ++this._bgmRequestId;
+    this._playBgmGapless(url, this._bgmTrackIndex, requestId);
+  }
+
+  stopBackgroundMusic() {
+    this._bgmWanted = false;
+    this._bgmPaused = false;
+    this._bgmRequestId += 1;
+    this._stopBgmSource(false);
+    this._bgmOffset = 0;
+    this._bgmTrackIndex = -1;
+  }
+
+  setMusicMuted(muted) {
+    this._musicMuted = Boolean(muted);
+    writeStoredFlag(MUSIC_MUTE_STORAGE_KEY, this._musicMuted);
+    writeStoredMute(this._musicMuted && this._sfxMuted);
+    if (this._musicMuted) {
+      this._bgmRequestId += 1;
+      this._stopBgmSource(true);
+    } else if (this._bgmWanted && !this._bgmPaused && !this._destroyed) {
+      this.resumeBackgroundMusic();
+    }
+    return this._musicMuted;
+  }
+
+  toggleMusicMute() {
+    return this.setMusicMuted(!this._musicMuted);
+  }
+
+  setSfxMuted(muted) {
+    this._sfxMuted = Boolean(muted);
+    this._muted = this._sfxMuted;
+    writeStoredFlag(SFX_MUTE_STORAGE_KEY, this._sfxMuted);
+    writeStoredMute(this._musicMuted && this._sfxMuted);
+    if (this._sfxMuted) {
+      this.stopNarration();
+    }
+    return this._sfxMuted;
+  }
+
+  toggleSfxMute() {
+    return this.setSfxMuted(!this._sfxMuted);
   }
 
   setMuted(muted) {
-    this._muted = Boolean(muted);
-    writeStoredMute(this._muted);
-    if (this._muted) {
-      this.stopNarration();
-    }
-    return this._muted;
+    const next = Boolean(muted);
+    this.setMusicMuted(next);
+    this.setSfxMuted(next);
+    return this.isMuted();
   }
 
   toggleMute() {
@@ -677,6 +947,8 @@ export class GoodShepherdAudio {
     }
 
     this.stopNarration();
+    this._bgmRequestId += 1;
+    this._stopBgmSource(true);
 
     if (this._narrationUrl && typeof Audio !== 'undefined') {
       try {
@@ -720,6 +992,7 @@ export class GoodShepherdAudio {
   destroy() {
     this._destroyed = true;
     this.stopNarration();
+    this.stopBackgroundMusic();
     if (this._ctx) {
       try {
         if (this._ctx.state !== 'closed' && typeof this._ctx.close === 'function') {
