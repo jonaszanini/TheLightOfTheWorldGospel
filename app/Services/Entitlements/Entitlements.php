@@ -18,11 +18,11 @@ class Entitlements
 
     public function hasActiveMembership(): bool
     {
-        if ($this->user === null) {
+        if ($this->user === null || ! $this->user->isActive()) {
             return false;
         }
 
-        if ($this->user->isAdmin()) {
+        if ($this->user->isAdmin() || ($this->user->plan ?? 'free') === 'family') {
             return true;
         }
 

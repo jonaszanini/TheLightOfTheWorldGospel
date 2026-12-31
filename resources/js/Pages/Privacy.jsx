@@ -127,7 +127,7 @@ export default function Privacy() {
                 <strong className="text-bark">Email Delivery (Resend):</strong> Delivers transactional account emails and double opt-in parent newsletters.
               </li>
               <li>
-                <strong className="text-bark">Embedded Video (YouTube):</strong> On the website, public video embeds use privacy-enhanced <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">youtube-nocookie.com</code> and load only after you press play. Inside the Android app, videos play through the official YouTube IFrame Player API; links that open YouTube externally are protected behind the Parental Gate.
+                <strong className="text-bark">Embedded Video (YouTube):</strong> Bible story videos on our website and app are embedded from YouTube using privacy-enhanced mode (<code className="rounded bg-limestone px-1.5 py-0.5 text-bark">youtube-nocookie.com</code>) with <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">rel=0</code> to reduce third-party tracking cookies and keep suggested videos at the end limited to our own channel. Videos are free to watch without displaying our own ads. On the website, embeds load only after you press play; links that open YouTube externally are protected behind the Parental Gate.
               </li>
             </ul>
             <p className="rounded-xl border border-olive/30 bg-olivelight px-4 py-3 text-sm font-bold text-bark">

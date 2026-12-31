@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\PrintableAdminController;
 use App\Http\Controllers\Admin\PublishController;
 use App\Http\Controllers\Admin\SeriesAdminController;
 use App\Http\Controllers\Admin\StoryAdminController;
+use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\Admin\YoutubeChannelAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -58,6 +59,12 @@ Route::middleware(['web', 'admin.noindex'])->prefix('admin')->name('admin.')->gr
 
             Route::post('revisions/{revision}/apply', [ContentRevisionController::class, 'apply'])->name('revisions.apply');
             Route::post('revisions/{revision}/discard', [ContentRevisionController::class, 'discard'])->name('revisions.discard');
+
+            Route::get('users', [UserAdminController::class, 'index'])->name('users.index');
+            Route::post('users', [UserAdminController::class, 'store'])->name('users.store');
+            Route::patch('users/{user}/plan', [UserAdminController::class, 'updatePlan'])->name('users.update-plan');
+            Route::patch('users/{user}/status', [UserAdminController::class, 'toggleStatus'])->name('users.toggle-status');
+            Route::patch('users/{user}/password', [UserAdminController::class, 'resetPassword'])->name('users.reset-password');
         });
     });
 });

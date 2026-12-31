@@ -11,6 +11,7 @@ import {
   Menu,
   PlaySquare,
   UserCircle2,
+  Users,
   X,
   Youtube,
 } from 'lucide-react';
@@ -92,6 +93,21 @@ export default function AdminLayout({ children, title }) {
             Workspace &amp; Site
           </p>
           <div className="space-y-1">
+            <Link
+              href={route('admin.users.index')}
+              onClick={onNavigate}
+              className={`flex items-center gap-2.5 rounded-xl border-2 px-3.5 py-2 text-sm font-extrabold transition ${
+                isActive('admin.users.*')
+                  ? 'border-bark bg-dusk text-parchment shadow-[0_3px_0_#2B1D14]'
+                  : 'border-transparent text-bark hover:border-bark/20 hover:bg-parchment'
+              }`}
+            >
+              <Users
+                className={`h-4 w-4 shrink-0 ${isActive('admin.users.*') ? 'text-amberglow' : 'text-dusk'}`}
+                aria-hidden="true"
+              />
+              <span>Family Accounts</span>
+            </Link>
             <Link
               href={route('account.show')}
               onClick={onNavigate}

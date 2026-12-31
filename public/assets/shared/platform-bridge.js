@@ -405,7 +405,7 @@ export function mountYouTubePlayer(
     params.set('autoplay', '1');
   }
 
-  const embedUrl = `https://www.youtube.com/embed/${encodeURIComponent(cleanId)}?${params.toString()}`;
+  const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(cleanId)}?${params.toString()}`;
 
   // Clear previous children safely.
   while (containerEl.firstChild) {

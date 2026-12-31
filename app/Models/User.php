@@ -46,6 +46,24 @@ class User extends Authenticatable implements MustVerifyEmail
         return (bool) $this->is_ingest_service;
     }
 
+    public function isActive(): bool
+    {
+        return ($this->status ?? 'active') === 'active';
+    }
+
+    public function effectivePlan(): string
+    {
+        if ($this->isAdmin()) {
+            return 'admin';
+        }
+
+        if (($this->plan ?? 'free') === 'family' || $this->subscribed('default')) {
+            return 'family';
+        }
+
+        return 'free';
+    }
+
     public function hasActiveMembership(): bool
     {
         return Entitlements::for($this)->hasActiveMembership();

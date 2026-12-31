@@ -35,6 +35,12 @@ class AuthController extends Controller
             ], 401);
         }
 
+        if (! $user->isActive()) {
+            return response()->json([
+                'message' => 'This account has been deactivated.',
+            ], 403);
+        }
+
         $deviceName = isset($validated['device_name']) && trim($validated['device_name']) !== ''
             ? trim($validated['device_name'])
             : 'lotw-family-app';

@@ -167,3 +167,17 @@ Before relying on a package's API, confirm its installed version:
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
 
 </laravel-boost-guidelines>
+
+=== android release rules ===
+
+# Android Release Rules (`com.thelightoftheworldgospel.app`)
+
+1. Do not bump the Android version or run Gradle builds for web-only changes (such as server-side PHP pages or standalone website pages like `/privacy`) unless the user explicitly asks for a new Android release.
+2. Whenever the user asks to prepare a new Android release or publish changes to the Google Play app:
+   - Keep `minSdkVersion = 24`, `compileSdkVersion = 36`, and `targetSdkVersion = 36` in `android/variables.gradle`.
+   - Open `android/app/build.gradle` (never the root `android/build.gradle`) and increment `versionCode` by `1` inside `defaultConfig` (currently at `versionCode 2`).
+   - Increment `versionName` accordingly (currently `"1.0.1"`, for example to `"1.0.2"`).
+   - If web assets bundled in the app were modified, run Capacitor sync (`npx cap sync android` or `npm run sync:android`) before compiling.
+   - From `C:\xampp\htdocs\TheLightOfTheWorldGospel\android`, run `.\gradlew.bat bundleRelease` (use JDK 21 at `C:\Users\jonas\.jdks\jbr-21.0.13.1` if Java 25 causes `Unsupported class file major version 69`).
+   - Confirm `BUILD SUCCESSFUL` and report the updated `versionCode`, `versionName`, and the path/timestamp of `android\app\build\outputs\bundle\release\app-release.aab`.
+3. Never overwrite or reset signing configs, `applicationId`, or existing Play Store settings without explicit permission.
