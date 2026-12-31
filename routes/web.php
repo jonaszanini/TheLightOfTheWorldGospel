@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\AudioTrackStreamController;
 use App\Http\Controllers\BedtimeAudioPlaybackController;
 use App\Http\Controllers\BedtimeAudioTeaserController;
@@ -79,6 +80,7 @@ Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Route::get('/privacy', [LegalController::class, 'privacy'])->name('privacy');
 Route::get('/terms', [LegalController::class, 'terms'])->name('terms');
+Route::get('/account/delete', [AccountDeletionController::class, 'show'])->name('account.delete.show');
 
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
 Route::post('/contact', [ContactController::class, 'store'])

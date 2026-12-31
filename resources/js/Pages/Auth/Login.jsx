@@ -1,10 +1,12 @@
+import GoogleAuthButton from '@/Components/GoogleAuthButton';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
 export default function Login({ status, canResetPassword }) {
+  const { googleAuth } = usePage().props;
   const { data, setData, post, processing, errors, reset } = useForm({
     email: '',
     password: '',
@@ -88,6 +90,15 @@ export default function Login({ status, canResetPassword }) {
             </StorybookButton>
           </div>
         </form>
+
+        {googleAuth?.enabled && googleAuth?.webClientId ? (
+          <div className="mt-5 space-y-3 border-t-2 border-sanddark pt-5">
+            <p className="text-center text-xs font-extrabold uppercase tracking-wider text-barksoft">
+              Or continue with
+            </p>
+            <GoogleAuthButton label="Continue with Google" />
+          </div>
+        ) : null}
       </StorybookCard>
     </AuthStorybookLayout>
   );

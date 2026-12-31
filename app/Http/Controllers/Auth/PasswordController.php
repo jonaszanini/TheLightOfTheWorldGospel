@@ -15,14 +15,23 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
-        ]);
+        $user = $request->user();
 
-        $request->user()->update([
+        if ($user->hasPassword()) {
+            $validated = $request->validate([
+                'current_password' => ['required', 'current_password'],
+                'password' => ['required', Password::defaults(), 'confirmed'],
+            ]);
+        } else {
+            $validated = $request->validate([
+                'password' => ['required', Password::defaults(), 'confirmed'],
+            ]);
+        }
+
+        $user->forceFill([
             'password' => Hash::make($validated['password']),
-        ]);
+            'auth_provider' => $user->hasGoogleLinked() ? 'local_and_google' : 'local',
+        ])->save();
 
         return back();
     }

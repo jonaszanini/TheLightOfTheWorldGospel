@@ -82,7 +82,7 @@ export default function Privacy() {
             </p>
             <ul className="ml-5 list-disc space-y-2 font-semibold leading-relaxed">
               <li>
-                <strong className="text-bark">Adult account information (optional):</strong> When a parent, guardian, or educator creates an account, we store your name, email address, country (US or Canada), and a securely hashed password. On the Android app, an authentication token is stored locally to keep your parent session signed in.
+                <strong className="text-bark">Adult account information (optional):</strong> When a parent, guardian, or educator creates an account, we store your name, email address, country (US or Canada), and a securely hashed password. If you choose optional <strong>Sign in with Google</strong> (18+ adults only, behind the Parental Gate, when enabled), we receive only your basic Google account identifier, verified email address, and display name using the minimal scopes <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">openid</code>, <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">email</code>, and <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">profile</code>. We do <strong>not</strong> access Google Drive, Gmail, Contacts, Calendar, or YouTube account data, and we do <strong>not</strong> fetch or store Google profile photos. On the Android app, your authentication token is stored in encrypted device storage (Android Keystore).
               </li>
               <li>
                 <strong className="text-bark">Subscription &amp; membership status:</strong> If you subscribe to a paid plan on the website, payments are handled by <strong>Stripe</strong>. We receive only your subscription status and reference IDs — we never see or store credit card numbers. On Android, future optional paid plans will be processed through Google Play Billing behind the Parental Gate.
@@ -127,6 +127,9 @@ export default function Privacy() {
                 <strong className="text-bark">Email Delivery (Resend):</strong> Delivers transactional account emails and double opt-in parent newsletters.
               </li>
               <li>
+                <strong className="text-bark">Google Sign-In (optional, adults only):</strong> When enabled, parents and guardians aged 18+ may optionally sign in or link their account using Google Identity Services (web, loaded only on adult sign-in/account pages) or Android Credential Manager (app, behind the Parental Gate). We verify Google&apos;s cryptographic ID token on our server and request only <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">openid</code>, <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">email</code>, and <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">profile</code>. You may revoke access anytime from your Google Account settings or unlink Google inside your Family Account.
+              </li>
+              <li>
                 <strong className="text-bark">Embedded Video (YouTube):</strong> Bible story videos on our website and app are embedded from YouTube using privacy-enhanced mode (<code className="rounded bg-limestone px-1.5 py-0.5 text-bark">youtube-nocookie.com</code>) with <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">rel=0</code> to reduce third-party tracking cookies and keep suggested videos at the end limited to our own channel. Videos are free to watch without displaying our own ads. On the website, embeds load only after you press play; links that open YouTube externally are protected behind the Parental Gate.
               </li>
             </ul>
@@ -151,7 +154,17 @@ export default function Privacy() {
               Parents, guardians, and adult users in Canada, the United States, and elsewhere may request access to, correction of, or complete deletion of their account and personal data at any time.
             </p>
             <p className="font-semibold leading-relaxed text-bark">
-              To submit a request, please email{' '}
+              You can permanently delete your account yourself at any time on our{' '}
+              <Link
+                href={route('account.delete.show')}
+                className="font-extrabold text-dusk underline decoration-amberlamp decoration-2 underline-offset-2 hover:text-amberdeep"
+              >
+                Account Deletion page (/account/delete)
+              </Link>{' '}
+              or inside the Android app under the <strong>Parents</strong> tab. Deletion immediately revokes active sessions and tokens, removes your linked Google identifier (if connected), and deletes synced family progress.
+            </p>
+            <p className="font-semibold leading-relaxed text-bark">
+              You may also email{' '}
               <a
                 href="mailto:Jonaszanini@gmail.com?subject=Privacy%20%2F%20Data%20Deletion%20Request"
                 className="font-extrabold text-dusk underline decoration-amberlamp decoration-2 underline-offset-2 hover:text-amberdeep"

@@ -31,6 +31,9 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $isAuthSurface = $request->is('login', 'register', 'account', 'account/*', 'profile', 'profile/*');
+        $googleEnabled = $isAuthSurface && config('services.google_auth.enabled') === true;
+
         return [
             ...parent::share($request),
             'auth' => [
@@ -42,7 +45,14 @@ class HandleInertiaRequests extends Middleware
                     'country' => $request->user()->country,
                     'hasVerifiedEmail' => $request->user()->hasVerifiedEmail(),
                     'subscriptionActive' => $request->user()->hasActiveMembership(),
+                    'authProvider' => $request->user()->authProvider(),
+                    'hasPassword' => $request->user()->hasPassword(),
+                    'hasGoogleLinked' => $request->user()->hasGoogleLinked(),
                 ] : null,
+            ],
+            'googleAuth' => [
+                'enabled' => $googleEnabled,
+                'webClientId' => $googleEnabled ? (config('services.google_auth.web_client_id') ?: null) : null,
             ],
             'adultGatePassed' => fn () => AdultGate::passed($request),
             'checkoutEnabled' => fn () => StripeBillingConfig::checkoutIsEnabled(),

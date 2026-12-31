@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AccountDeletionController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
@@ -43,6 +45,14 @@ Route::middleware(['guest', 'private.noindex'])->group(function () {
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->middleware('throttle:password-reset')
         ->name('password.store');
+
+    Route::post('auth/google/nonce', [GoogleAuthController::class, 'nonce'])
+        ->middleware(['payload.max', 'throttle:google-nonce'])
+        ->name('auth.google.nonce');
+
+    Route::post('auth/google', [GoogleAuthController::class, 'authenticate'])
+        ->middleware(['payload.max', 'throttle:google-auth'])
+        ->name('auth.google');
 });
 
 Route::middleware(['auth', 'private.noindex'])->group(function () {
@@ -82,4 +92,20 @@ Route::middleware(['auth', 'private.noindex'])->group(function () {
     Route::delete('profile', [ProfileController::class, 'destroy'])
         ->middleware('verified')
         ->name('profile.destroy');
+
+    Route::post('account/google/nonce', [GoogleAuthController::class, 'nonce'])
+        ->middleware(['payload.max', 'throttle:google-nonce'])
+        ->name('account.google.nonce');
+
+    Route::post('account/google/link', [GoogleAuthController::class, 'link'])
+        ->middleware(['payload.max', 'throttle:google-auth'])
+        ->name('account.google.link');
+
+    Route::post('account/google/unlink', [GoogleAuthController::class, 'unlink'])
+        ->middleware(['payload.max', 'throttle:google-auth'])
+        ->name('account.google.unlink');
+
+    Route::post('account/delete', [AccountDeletionController::class, 'destroy'])
+        ->middleware(['payload.max', 'throttle:password-reset'])
+        ->name('account.delete.destroy');
 });

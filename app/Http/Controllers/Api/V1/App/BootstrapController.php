@@ -16,8 +16,14 @@ class BootstrapController extends Controller
     {
         $user = $request->user('sanctum');
 
+        $googleEnabled = config('services.google_auth.enabled') === true;
+
         return response()->json([
             'launchConfig' => $this->launchConfig(),
+            'googleAuth' => [
+                'enabled' => $googleEnabled,
+                'webClientId' => $googleEnabled ? (config('services.google_auth.web_client_id') ?: null) : null,
+            ],
             'user' => $this->userPayload($user),
             'entitlements' => $this->entitlementsPayload($user),
             'catalog' => [

@@ -24,6 +24,9 @@
 *.jks
 *.keystore
 keystore.properties
+client_secret*.json
+google-services.json
+*oauth*.json
 /auth.json
 /node_modules
 /public/build

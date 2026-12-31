@@ -21,15 +21,19 @@ class AddSecurityHeaders
         $hotWsOrigins = $isHot ? ' ws://localhost:5173 ws://127.0.0.1:5173' : '';
         $evalDirective = $isHot ? " 'unsafe-eval'" : '';
 
+        $allowGoogleAuth = config('services.google_auth.enabled') === true
+            && $request->is('login', 'register', 'account', 'account/*', 'profile', 'profile/*');
+        $googleOrigin = $allowGoogleAuth ? ' https://accounts.google.com' : '';
+
         $csp = implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline'{$hotOrigins}{$evalDirective}",
-            "style-src 'self' 'unsafe-inline'{$hotOrigins}",
+            "script-src 'self' 'unsafe-inline'{$hotOrigins}{$evalDirective}{$googleOrigin}",
+            "style-src 'self' 'unsafe-inline'{$hotOrigins}{$googleOrigin}",
             "img-src 'self' data: blob:",
             "font-src 'self' data:",
             "media-src 'self' blob:",
-            'frame-src https://www.youtube-nocookie.com',
-            "connect-src 'self'{$hotOrigins}{$hotWsOrigins}",
+            "frame-src https://www.youtube-nocookie.com{$googleOrigin}",
+            "connect-src 'self'{$hotOrigins}{$hotWsOrigins}{$googleOrigin}",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self' https://checkout.stripe.com https://billing.stripe.com",

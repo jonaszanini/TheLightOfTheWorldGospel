@@ -1,12 +1,14 @@
+import GoogleAuthButton from '@/Components/GoogleAuthButton';
 import InputError from '@/Components/InputError';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
 import { formControlClass, formLabelClass, formPanelClass } from '@/lib/formControls';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 
 export default function Register() {
+  const { googleAuth } = usePage().props;
   const { data, setData, post, processing, errors, reset } = useForm({
     name: '',
     email: '',
@@ -118,6 +120,18 @@ export default function Register() {
             Create account
           </StorybookButton>
         </form>
+
+        {googleAuth?.enabled && googleAuth?.webClientId ? (
+          <div className="mt-5 space-y-3 border-t-2 border-sanddark pt-5">
+            <p className="text-center text-xs font-extrabold uppercase tracking-wider text-barksoft">
+              Or sign up with
+            </p>
+            <GoogleAuthButton
+              label="Continue with Google"
+              parentConfirmation={data.adult_acknowledgement}
+            />
+          </div>
+        ) : null}
       </StorybookCard>
     </AuthStorybookLayout>
   );

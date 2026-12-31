@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -42,6 +43,20 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $email = mb_strtolower(trim($this->string('email')->toString()));
+        $existingUser = User::query()
+            ->where('email', $this->string('email')->toString())
+            ->orWhere('email', $email)
+            ->first();
+
+        if ($existingUser !== null && ! $existingUser->hasPassword()) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
+        }
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
@@ -56,6 +71,11 @@ class LoginRequest extends FormRequest
             throw ValidationException::withMessages([
                 'email' => 'This account has been deactivated.',
             ]);
+        }
+
+        $user = Auth::user();
+        if ($user instanceof User) {
+            $user->forceFill(['last_login_at' => now()])->save();
         }
 
         RateLimiter::clear($this->throttleKey());

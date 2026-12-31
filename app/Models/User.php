@@ -15,7 +15,7 @@ use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['name', 'email', 'password', 'adult_confirmed_at', 'country', 'locale'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_sub'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -29,6 +29,8 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'adult_confirmed_at' => 'datetime',
+            'google_linked_at' => 'datetime',
+            'last_login_at' => 'datetime',
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_ingest_service' => 'boolean',
@@ -49,6 +51,29 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isActive(): bool
     {
         return ($this->status ?? 'active') === 'active';
+    }
+
+    public function hasPassword(): bool
+    {
+        return is_string($this->password) && $this->password !== '';
+    }
+
+    public function hasGoogleLinked(): bool
+    {
+        return is_string($this->google_sub) && $this->google_sub !== '';
+    }
+
+    public function authProvider(): string
+    {
+        if (is_string($this->auth_provider) && $this->auth_provider !== '') {
+            return $this->auth_provider;
+        }
+
+        if ($this->hasPassword() && $this->hasGoogleLinked()) {
+            return 'local_and_google';
+        }
+
+        return $this->hasGoogleLinked() ? 'google' : 'local';
     }
 
     public function effectivePlan(): string

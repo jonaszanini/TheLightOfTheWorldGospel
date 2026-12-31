@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\App\AuthController as AppAuthController;
 use App\Http\Controllers\Api\V1\App\BootstrapController as AppBootstrapController;
 use App\Http\Controllers\Api\V1\App\CatalogController as AppCatalogController;
 use App\Http\Controllers\Api\V1\App\EntitlementsController as AppEntitlementsController;
+use App\Http\Controllers\Api\V1\App\GoogleAuthController as AppGoogleAuthController;
 use App\Http\Controllers\Api\V1\App\ProgressController as AppProgressController;
 use App\Http\Controllers\Api\V1\Ingest\AudioIngestController;
 use App\Http\Controllers\Api\V1\Ingest\BookIngestController;
@@ -79,9 +80,29 @@ Route::prefix('v1/app')
             ->middleware('throttle:login')
             ->name('auth.login');
 
-        Route::middleware('auth:sanctum')->group(function () {
+        Route::post('auth/google/nonce', [AppGoogleAuthController::class, 'nonce'])
+            ->middleware(['payload.max', 'throttle:google-nonce'])
+            ->name('auth.google.nonce');
+
+        Route::post('auth/google', [AppGoogleAuthController::class, 'authenticate'])
+            ->middleware(['payload.max', 'throttle:google-auth'])
+            ->name('auth.google');
+
+        Route::middleware(['auth:sanctum', 'active'])->group(function () {
             Route::post('auth/logout', [AppAuthController::class, 'logout'])
                 ->name('auth.logout');
+
+            Route::post('auth/google/link', [AppGoogleAuthController::class, 'link'])
+                ->middleware(['payload.max', 'throttle:google-auth'])
+                ->name('auth.google.link');
+
+            Route::post('auth/google/unlink', [AppGoogleAuthController::class, 'unlink'])
+                ->middleware(['payload.max', 'throttle:google-auth'])
+                ->name('auth.google.unlink');
+
+            Route::post('auth/account/delete', [AppGoogleAuthController::class, 'deleteAccount'])
+                ->middleware(['payload.max', 'throttle:password-reset'])
+                ->name('auth.account.delete');
 
             Route::get('progress', [AppProgressController::class, 'show'])
                 ->name('progress.show');

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -54,6 +55,10 @@ class UserAdminController extends Controller
                 'hasStripeSubscription' => $user->subscribed('default'),
                 'isAdmin' => $user->isAdmin(),
                 'status' => $user->status ?? 'active',
+                'authProvider' => $user->authProvider(),
+                'createdVia' => $user->created_via,
+                'hasPassword' => $user->hasPassword(),
+                'hasGoogleLinked' => $user->hasGoogleLinked(),
                 'createdAt' => $user->created_at?->toIso8601String(),
                 'isCurrentUser' => $user->id === $currentUserId,
             ]);
@@ -103,6 +108,8 @@ class UserAdminController extends Controller
         $user->plan = $validated['plan'];
         $user->is_admin = $validated['plan'] === 'admin';
         $user->status = $validated['status'];
+        $user->auth_provider = 'local';
+        $user->created_via = 'admin_studio';
         $user->save();
 
         return back()->with('status', 'User account created.');
@@ -147,6 +154,12 @@ class UserAdminController extends Controller
 
         if ($nextStatus === 'inactive') {
             $user->tokens()->delete();
+
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
         }
 
         $message = $nextStatus === 'active'
@@ -163,6 +176,9 @@ class UserAdminController extends Controller
         ]);
 
         $user->password = $validated['password'];
+        if ($user->hasGoogleLinked()) {
+            $user->auth_provider = 'local_and_google';
+        }
         $user->save();
         $user->tokens()->delete();
 

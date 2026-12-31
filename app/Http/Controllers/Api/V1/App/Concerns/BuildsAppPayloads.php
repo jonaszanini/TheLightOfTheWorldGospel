@@ -30,7 +30,7 @@ trait BuildsAppPayloads
     }
 
     /**
-     * @return array{id: int, name: string, email: string}|null
+     * @return array{id: int, name: string, email: string, authProvider: string, hasPassword: bool, hasGoogleLinked: bool}|null
      */
     protected function userPayload(?User $user): ?array
     {
@@ -42,6 +42,9 @@ trait BuildsAppPayloads
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
+            'authProvider' => $user->authProvider(),
+            'hasPassword' => $user->hasPassword(),
+            'hasGoogleLinked' => $user->hasGoogleLinked(),
         ];
     }
 

@@ -51,5 +51,27 @@ class AppServiceProvider extends ServiceProvider
         ));
 
         RateLimiter::for('bonus-download', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        RateLimiter::for('google-nonce', function (Request $request) {
+            $ipHash = hash_hmac('sha256', (string) ($request->ip() ?? ''), (string) config('app.key'));
+
+            return Limit::perMinute(20)->by('gn:'.$ipHash);
+        });
+
+        RateLimiter::for('google-auth', function (Request $request) {
+            $key = (string) config('app.key');
+            $ipHash = hash_hmac('sha256', (string) ($request->ip() ?? ''), $key);
+            $limits = [
+                Limit::perMinute(10)->by('ga-ip:'.$ipHash),
+            ];
+
+            $email = $request->input('email');
+            if (is_string($email) && trim($email) !== '') {
+                $emailHash = hash_hmac('sha256', mb_strtolower(trim($email)), $key);
+                $limits[] = Limit::perMinute(10)->by('ga-em:'.$emailHash);
+            }
+
+            return $limits;
+        });
     }
 }

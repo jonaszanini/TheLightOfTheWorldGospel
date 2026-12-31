@@ -35,6 +35,31 @@ function planLabel(plan) {
   return 'Free';
 }
 
+function authProviderLabel(provider) {
+  if (provider === 'local_and_google') {
+    return 'Email + Google';
+  }
+  if (provider === 'google') {
+    return 'Google';
+  }
+  return 'Email';
+}
+
+function createdViaLabel(via) {
+  switch (via) {
+    case 'google_web':
+      return 'via Google Web';
+    case 'google_android':
+      return 'via Google Android';
+    case 'admin_studio':
+      return 'via Admin Studio';
+    case 'site_local':
+      return 'via Website';
+    default:
+      return null;
+  }
+}
+
 function formatDate(iso) {
   if (!iso) {
     return '—';
@@ -290,6 +315,16 @@ export default function AdminUsersIndex({ users, stats, filters }) {
                           ) : null}
                         </div>
                         <p className="text-xs font-semibold text-barksoft">{user.email}</p>
+                        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-full border border-bark/20 bg-parchment px-2 py-0.5 text-[10px] font-extrabold text-barksoft">
+                            {authProviderLabel(user.authProvider)}
+                          </span>
+                          {createdViaLabel(user.createdVia) ? (
+                            <span className="text-[10px] font-bold text-barksoft/80">
+                              {createdViaLabel(user.createdVia)}
+                            </span>
+                          ) : null}
+                        </div>
                       </td>
                       <td className="px-4 py-4">
                         <span
@@ -340,7 +375,7 @@ export default function AdminUsersIndex({ users, stats, filters }) {
                             className="storybook-btn inline-flex items-center gap-1 rounded-full bg-dusklight px-3 py-1.5 text-xs font-extrabold text-bark hover:bg-parchment"
                           >
                             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-                            Password
+                            {user.hasPassword === false ? 'Set Password' : 'Password'}
                           </button>
 
                           <button
@@ -525,7 +560,7 @@ export default function AdminUsersIndex({ users, stats, filters }) {
             <div className="mb-4 flex items-center justify-between border-b-2 border-sanddark pb-3">
               <div>
                 <h2 id="resetPasswordHeading" className="font-story text-xl font-bold text-bark">
-                  Reset Password
+                  {resetTarget.hasPassword === false ? 'Set Password' : 'Reset Password'}
                 </h2>
                 <p className="text-xs font-semibold text-barksoft">{resetTarget.email}</p>
               </div>

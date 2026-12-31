@@ -8,7 +8,15 @@
  * with our own backend origin.
  */
 
-import { isNativeApp, isOnline, getPlatform } from './platform-bridge.js';
+import {
+  isNativeApp,
+  isOnline,
+  getPlatform,
+  secureStorageGet,
+  secureStorageSet,
+  secureStorageRemove,
+  nativeGoogleSignOut,
+} from './platform-bridge.js';
 
 export const DEFAULT_NATIVE_API_BASE = 'https://thelightoftheworldgospel.com';
 
@@ -318,6 +326,35 @@ export function createApiClient(options = {}) {
 
   let explicitBaseUrl =
     typeof options.baseUrl === 'string' ? normalizeBaseUrl(options.baseUrl) : null;
+  let memoryToken = null;
+  let secureHydrated = !isNativeApp();
+
+  async function initSecureToken() {
+    if (!isNativeApp()) {
+      secureHydrated = true;
+      return getToken();
+    }
+
+    const legacyToken = readRaw(storage, STORAGE_KEYS.AUTH_TOKEN);
+    const secureToken = await secureStorageGet(STORAGE_KEYS.AUTH_TOKEN);
+
+    if (secureToken && secureToken.trim() !== '') {
+      memoryToken = secureToken.trim();
+      if (legacyToken) {
+        writeRaw(storage, STORAGE_KEYS.AUTH_TOKEN, null);
+      }
+    } else if (legacyToken && legacyToken.trim() !== '') {
+      // Migrate any legacy plaintext token into Android Keystore and delete plaintext copy.
+      memoryToken = legacyToken.trim();
+      await secureStorageSet(STORAGE_KEYS.AUTH_TOKEN, memoryToken);
+      writeRaw(storage, STORAGE_KEYS.AUTH_TOKEN, null);
+    } else {
+      memoryToken = null;
+    }
+
+    secureHydrated = true;
+    return memoryToken;
+  }
 
   function getBaseUrl() {
     if (explicitBaseUrl !== null) {
@@ -339,12 +376,29 @@ export function createApiClient(options = {}) {
   }
 
   function getToken() {
+    if (isNativeApp()) {
+      return memoryToken && memoryToken.trim() !== '' ? memoryToken.trim() : null;
+    }
     const token = readRaw(storage, STORAGE_KEYS.AUTH_TOKEN);
     return token && token.trim() !== '' ? token.trim() : null;
   }
 
   function setToken(token) {
-    writeRaw(storage, STORAGE_KEYS.AUTH_TOKEN, token ? String(token).trim() : null);
+    const clean = token ? String(token).trim() : null;
+    memoryToken = clean;
+
+    if (isNativeApp()) {
+      // Never persist bearer tokens in plaintext localStorage on native Android.
+      writeRaw(storage, STORAGE_KEYS.AUTH_TOKEN, null);
+      if (clean) {
+        void secureStorageSet(STORAGE_KEYS.AUTH_TOKEN, clean);
+      } else {
+        void secureStorageRemove(STORAGE_KEYS.AUTH_TOKEN);
+      }
+      return;
+    }
+
+    writeRaw(storage, STORAGE_KEYS.AUTH_TOKEN, clean);
   }
 
   function getCachedUser() {
@@ -547,6 +601,10 @@ export function createApiClient(options = {}) {
   }
 
   async function logout() {
+    if (!secureHydrated) {
+      await initSecureToken();
+    }
+
     const token = getToken();
     if (token && isOnline()) {
       try {
@@ -559,11 +617,179 @@ export function createApiClient(options = {}) {
       }
     }
 
+    await nativeGoogleSignOut();
     setToken(null);
     setCachedUser(null);
     writeRaw(storage, STORAGE_KEYS.ENTITLEMENTS, null);
 
     return { ok: true };
+  }
+
+  async function requestGoogleNonce(purpose = 'google_auth') {
+    const res = await requestJson('/api/v1/app/auth/google/nonce', {
+      method: 'POST',
+      body: { purpose },
+    });
+
+    if (!res.ok || !res.data?.nonce) {
+      return {
+        ok: false,
+        status: res.status,
+        code: res.data?.code || res.error || 'nonce_failed',
+        message: res.message || 'Google sign-in is temporarily unavailable.',
+      };
+    }
+
+    return {
+      ok: true,
+      nonce: res.data.nonce,
+      expiresAt: res.data.expires_at,
+    };
+  }
+
+  async function loginWithGoogle({
+    idToken,
+    nonce,
+    parentConfirmation = false,
+    pendingConfirmationToken = null,
+    deviceName,
+  } = {}) {
+    const platform = getPlatform();
+    const resolvedDeviceName =
+      String(deviceName || '').trim() || `lotw-${platform}-google`;
+
+    const body = pendingConfirmationToken
+      ? {
+          pending_confirmation_token: pendingConfirmationToken,
+          parent_confirmation: Boolean(parentConfirmation),
+          device_name: resolvedDeviceName,
+        }
+      : {
+          id_token: idToken,
+          nonce,
+          parent_confirmation: Boolean(parentConfirmation),
+          device_name: resolvedDeviceName,
+        };
+
+    const res = await requestJson('/api/v1/app/auth/google', {
+      method: 'POST',
+      body,
+    });
+
+    if (res.status === 428 && res.data?.code === 'PARENT_CONFIRMATION_REQUIRED') {
+      return {
+        ok: false,
+        status: 428,
+        code: 'PARENT_CONFIRMATION_REQUIRED',
+        pendingConfirmationToken: res.data.pending_confirmation_token,
+        emailHint: res.data.email_hint || '',
+        message: res.data.message || 'Please confirm that you are 18 or older to create a parent account.',
+      };
+    }
+
+    if (!res.ok || !res.data?.token) {
+      return {
+        ok: false,
+        status: res.status,
+        code: res.data?.code || res.error || 'google_login_failed',
+        message: res.message || 'Unable to sign in with Google right now.',
+      };
+    }
+
+    setToken(res.data.token);
+    setCachedUser(res.data.user || null);
+    if (res.data.entitlements) {
+      cacheEntitlementsSnapshot(res.data.entitlements);
+    }
+
+    return {
+      ok: true,
+      token: res.data.token,
+      user: res.data.user || null,
+      entitlements: res.data.entitlements || null,
+      isNewUser: Boolean(res.data.is_new_user),
+    };
+  }
+
+  async function linkGoogle({ idToken, nonce } = {}) {
+    const res = await requestJson('/api/v1/app/auth/google/link', {
+      method: 'POST',
+      requireAuth: true,
+      body: { id_token: idToken, nonce },
+    });
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        code: res.data?.code || res.error || 'google_link_failed',
+        message: res.message || 'Unable to link Google account.',
+      };
+    }
+
+    if (res.data?.user) {
+      setCachedUser(res.data.user);
+    }
+
+    return {
+      ok: true,
+      user: res.data?.user || getCachedUser(),
+      message: res.data?.message || 'Google account linked.',
+    };
+  }
+
+  async function unlinkGoogle() {
+    const res = await requestJson('/api/v1/app/auth/google/unlink', {
+      method: 'POST',
+      requireAuth: true,
+    });
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        code: res.data?.code || res.error || 'google_unlink_failed',
+        message: res.message || 'Unable to unlink Google account.',
+      };
+    }
+
+    if (res.data?.user) {
+      setCachedUser(res.data.user);
+    }
+
+    return {
+      ok: true,
+      user: res.data?.user || getCachedUser(),
+      message: res.data?.message || 'Google sign-in unlinked.',
+    };
+  }
+
+  async function deleteAccount({ password = '', confirmText = '' } = {}) {
+    const body = password ? { password } : { confirm_text: confirmText };
+    const res = await requestJson('/api/v1/app/auth/account/delete', {
+      method: 'POST',
+      requireAuth: true,
+      body,
+    });
+
+    if (!res.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        message: res.message || 'Could not delete your account.',
+        errors: res.errors || null,
+      };
+    }
+
+    await nativeGoogleSignOut();
+    setToken(null);
+    setCachedUser(null);
+    writeRaw(storage, STORAGE_KEYS.ENTITLEMENTS, null);
+
+    return {
+      ok: true,
+      message: res.data?.message || 'Your account has been permanently deleted.',
+    };
   }
 
   async function fetchBootstrap() {
@@ -771,12 +997,18 @@ export function createApiClient(options = {}) {
   }
 
   return {
+    initSecureToken,
     setBaseUrl,
     getBaseUrl,
     getToken,
     getCachedUser,
     login,
     logout,
+    requestGoogleNonce,
+    loginWithGoogle,
+    linkGoogle,
+    unlinkGoogle,
+    deleteAccount,
     fetchBootstrap,
     fetchEpisodes,
     fetchStories,

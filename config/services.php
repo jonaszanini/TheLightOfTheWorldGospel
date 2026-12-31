@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    'google_auth' => [
+        'enabled' => filter_var(env('GOOGLE_AUTH_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+        'web_client_id' => env('GOOGLE_WEB_CLIENT_ID'),
+        'android_client_id' => env('GOOGLE_ANDROID_CLIENT_ID'),
+        'jwks_uri' => env('GOOGLE_JWKS_URI', 'https://www.googleapis.com/oauth2/v3/certs'),
+    ],
+
 ];

@@ -1,16 +1,59 @@
+import GoogleAuthButton from '@/Components/GoogleAuthButton';
 import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import AuthStorybookLayout from '@/Layouts/AuthStorybookLayout';
-import { Head, Link, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { useState } from 'react';
+
+function authMethodLabel(provider) {
+  if (provider === 'local_and_google') {
+    return 'Email & Password + Google';
+  }
+  if (provider === 'google') {
+    return 'Google';
+  }
+  return 'Email & Password';
+}
 
 export default function AccountShow({
   subscriptionActive,
   billingPortalAvailable,
   canManageBilling,
 }) {
-  const { auth } = usePage().props;
+  const { auth, googleAuth } = usePage().props;
   const user = auth?.user;
+  const [unlinkBusy, setUnlinkBusy] = useState(false);
+  const [googleNotice, setGoogleNotice] = useState('');
+
+  const handleUnlinkGoogle = async () => {
+    setUnlinkBusy(true);
+    setGoogleNotice('');
+    try {
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      const response = await fetch(route('account.google.unlink'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrf,
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        setGoogleNotice(data?.message || 'Could not unlink Google sign-in right now.');
+        return;
+      }
+      setGoogleNotice(data?.message || 'Google sign-in unlinked.');
+      router.reload({ preserveScroll: true });
+    } catch {
+      setGoogleNotice('Could not unlink Google sign-in right now.');
+    } finally {
+      setUnlinkBusy(false);
+    }
+  };
 
   return (
     <AuthStorybookLayout wide>
@@ -44,12 +87,58 @@ export default function AccountShow({
             Signed in as <span className="text-dusk">{user?.email}</span>
           </p>
           <p className="mt-1">
+            Sign-in method:{' '}
+            <strong className="text-bark">{authMethodLabel(user?.authProvider)}</strong>
+          </p>
+          <p className="mt-1">
             Membership status:{' '}
             <strong className={subscriptionActive ? 'text-olive' : 'text-amberdeep'}>
               {subscriptionActive ? 'Active' : 'Not active yet'}
             </strong>
           </p>
         </div>
+
+        {googleAuth?.enabled && googleAuth?.webClientId && !user?.isAdmin ? (
+          <div className="space-y-3 rounded-2xl border-2 border-bark/20 bg-parchment p-4">
+            <h2 className="font-story text-lg font-bold text-bark">Google Sign-In</h2>
+            {user?.hasGoogleLinked ? (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-barksoft">
+                  {user?.hasPassword
+                    ? 'Your Google account is linked. You can sign in with either method.'
+                    : 'Your account currently uses Google only. Please set a password in Profile before unlinking Google.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={!user?.hasPassword || unlinkBusy}
+                  onClick={handleUnlinkGoogle}
+                  className="storybook-btn rounded-xl bg-limestone px-4 py-2 text-xs font-extrabold text-bark hover:bg-sanddark disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {unlinkBusy ? 'Unlinking…' : 'Unlink Google'}
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-barksoft">
+                  Optionally link your Google account for faster adult sign-in.
+                </p>
+                <div className="max-w-xs">
+                  <GoogleAuthButton
+                    mode="link"
+                    label="Link Google Account"
+                    onLinked={(data) => {
+                      setGoogleNotice(data?.message || 'Google account linked.');
+                      router.reload({ preserveScroll: true });
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+            {googleNotice ? (
+              <p className="text-xs font-bold text-dusk">{googleNotice}</p>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="flex flex-wrap gap-3">
           <StorybookButton href={route('profile.edit')} variant="dusk" className="px-5 py-2.5 text-sm">

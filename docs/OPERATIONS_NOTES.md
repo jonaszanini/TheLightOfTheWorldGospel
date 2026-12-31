@@ -18,7 +18,9 @@ Reference notes for **The Light of the World** (`https://thelightoftheworldgospe
 - **Database Backups:** Stored outside the public web root at `~/backups/lotw-db/`.
   - Last verified full gzip dump: `lotw-20261231T210725Z.sql.gz` (28 tables, tested with `gzip`).
 - **Hard Production Safety Prohibition:** **NEVER** run `migrate:fresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`, `DROP TABLE`, or `TRUNCATE` on production. For manual SSH migrations, take a backup first and inspect `migrate:status` plus `migrate --pretend --force` before applying changes.
-- **Web-Only Changes:** Must **NOT** bump Android `versionCode` / `versionName` and must **NOT** run Gradle builds or compile release `.aab` bundles (see `AGENTS.md`).
+- **Conditional Android Build Rule (see `AGENTS.md`):**
+  - **Web-only changes** (Laravel/PHP, Inertia/React UI, `/admin`, CSS, docs, or migrations without native plugin changes): do **NOT** run `npm run sync:android`, do **NOT** bump Android `versionCode` / `versionName`, and do **NOT** run Gradle builds or compile release `.aab` bundles.
+  - **Native / Capacitor changes** (adding/updating Capacitor or native Android plugins in `package.json`, editing `capacitor.config.*`, editing anything under `android/**`, native permissions, Gradle, R8/ProGuard, or native bridge JS tied to newly installed native plugins): automatically treat a new Android release build as required before those features work inside the installed app. Flag **`ANDROID_BUILD_REQUIRED: YES`** prominently at the top of the final report, list the triggering native changes, check Gradle / AndroidX / target API 36 / R8 compatibility notes, and include the release checklist (`npm run sync:android`, bump `versionCode` / `versionName`, `.\gradlew.bat bundleRelease`, smoke test on Galaxy S25 Ultra). Do **NOT** bump versions or compile a signed `.aab` until Jonas explicitly confirms (`"prepare Android release"`).
 
 ---
 

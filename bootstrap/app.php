@@ -7,8 +7,10 @@ use App\Http\Middleware\EnsureActiveMember;
 use App\Http\Middleware\EnsureAdultGatePassed;
 use App\Http\Middleware\EnsureIngestAbility;
 use App\Http\Middleware\EnsureIngestServiceUser;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LimitRequestPayloadSize;
 use App\Services\Billing\StripeBillingConfig;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,17 +38,20 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             AddSecurityHeaders::class,
+            EnsureUserIsActive::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
         $middleware->alias([
+            'active' => EnsureUserIsActive::class,
             'admin' => EnsureUserIsAdmin::class,
             'admin.noindex' => AddAdminNoIndexHeaders::class,
             'ingest.ability' => EnsureIngestAbility::class,
             'ingest.service' => EnsureIngestServiceUser::class,
             'adult.gate' => EnsureAdultGatePassed::class,
             'member' => EnsureActiveMember::class,
+            'payload.max' => LimitRequestPayloadSize::class,
             'private.noindex' => AddPrivatePageNoIndexHeaders::class,
         ]);
 

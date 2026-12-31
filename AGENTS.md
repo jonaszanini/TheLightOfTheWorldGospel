@@ -172,15 +172,20 @@ Before relying on a package's API, confirm its installed version:
 
 # Android Release Rules (`com.thelightoftheworldgospel.app`)
 
-1. Do not bump the Android version or run Gradle builds for web-only changes (such as server-side PHP pages or standalone website pages like `/privacy`) unless the user explicitly asks for a new Android release.
-2. Whenever the user asks to prepare a new Android release or publish changes to the Google Play app:
+1. **Web-only changes** (Laravel/PHP, Inertia/React UI, `/admin`, CSS, docs, or migrations without native plugin changes):
+   - Do **NOT** run `npm run sync:android`, do **NOT** bump `versionCode` / `versionName`, and do **NOT** run Gradle builds or compile `.aab` bundles unless the user explicitly asks for a new Android release.
+2. **Native / Capacitor changes** (adding/updating Capacitor or native Android plugins in `package.json`, editing `capacitor.config.*`, editing anything under `android/**`, native permissions, Gradle, R8/ProGuard, or native bridge JS tied to newly installed native plugins):
+   - Automatically treat a new Android release build as required before those features work inside the installed app.
+   - Flag **`ANDROID_BUILD_REQUIRED: YES`** prominently at the top of the final report, list which native changes triggered it, check Gradle / AndroidX / target API 36 / R8 compatibility notes, and include the exact release checklist (`npm run sync:android`, bump `versionCode` and `versionName` as needed, `.\gradlew.bat bundleRelease`, smoke test on Galaxy S25 Ultra).
+   - Do **NOT** bump `versionCode` / `versionName` or compile a signed release `.aab` until Jonas explicitly confirms the batch of changes is ready for a new Play Console release (so multiple native edits can be bundled into a single release).
+3. **When Jonas says `"prepare Android release"`** (or explicitly asks to publish changes to the Google Play app), run sync + bump + release checklist cleanly:
    - Keep `minSdkVersion = 24`, `compileSdkVersion = 36`, and `targetSdkVersion = 36` in `android/variables.gradle`.
    - Open `android/app/build.gradle` (never the root `android/build.gradle`) and increment `versionCode` by `1` inside `defaultConfig` (currently at `versionCode 2`).
    - Increment `versionName` accordingly (currently `"1.0.1"`, for example to `"1.0.2"`).
-   - If web assets bundled in the app were modified, run Capacitor sync (`npx cap sync android` or `npm run sync:android`) before compiling.
+   - Run Capacitor sync (`npm run sync:android` or `npx cap sync android`) before compiling.
    - From `C:\xampp\htdocs\TheLightOfTheWorldGospel\android`, run `.\gradlew.bat bundleRelease` (use JDK 21 at `C:\Users\jonas\.jdks\jbr-21.0.13.1` if Java 25 causes `Unsupported class file major version 69`).
-   - Confirm `BUILD SUCCESSFUL` and report the updated `versionCode`, `versionName`, and the path/timestamp of `android\app\build\outputs\bundle\release\app-release.aab`.
-3. Never overwrite or reset signing configs, `applicationId`, or existing Play Store settings without explicit permission.
+   - Confirm `BUILD SUCCESSFUL`, report the updated `versionCode`, `versionName`, and the path/timestamp of `android\app\build\outputs\bundle\release\app-release.aab`, and note the Galaxy S25 Ultra smoke-test checklist.
+4. Never overwrite or reset signing configs, `applicationId`, or existing Play Store settings without explicit permission.
 
 === operations, security & roadmap rules ===
 

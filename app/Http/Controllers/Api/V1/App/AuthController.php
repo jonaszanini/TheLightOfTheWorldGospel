@@ -29,7 +29,7 @@ class AuthController extends Controller
             ->orWhere('email', mb_strtolower($email))
             ->first();
 
-        if ($user === null || $user->isIngestService() || ! Hash::check($validated['password'], $user->password)) {
+        if ($user === null || $user->isIngestService() || ! $user->hasPassword() || ! Hash::check($validated['password'], $user->password)) {
             return response()->json([
                 'message' => 'Invalid email or password.',
             ], 401);
@@ -40,6 +40,8 @@ class AuthController extends Controller
                 'message' => 'This account has been deactivated.',
             ], 403);
         }
+
+        $user->forceFill(['last_login_at' => now()])->save();
 
         $deviceName = isset($validated['device_name']) && trim($validated['device_name']) !== ''
             ? trim($validated['device_name'])

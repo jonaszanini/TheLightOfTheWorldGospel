@@ -963,6 +963,235 @@ export async function restoreGooglePlayPurchases() {
   }
 }
 
+let socialLoginInitializedForClient = null;
+
+/**
+ * Reads a secret value from Android Keystore / iOS Keychain on native apps,
+ * or falls back to localStorage on web.
+ *
+ * @param {string} key
+ * @returns {Promise<string | null>}
+ */
+export async function secureStorageGet(key) {
+  const cleanKey = String(key || '').trim();
+  if (!cleanKey) {
+    return null;
+  }
+
+  if (isNativeApp()) {
+    const plugin = getCapacitor()?.Plugins?.SecureStorage;
+    if (plugin) {
+      try {
+        if (typeof plugin.getItem === 'function') {
+          return await plugin.getItem(cleanKey);
+        }
+        if (typeof plugin.get === 'function') {
+          const res = await plugin.get(cleanKey);
+          return typeof res === 'string' ? res : res?.value ?? null;
+        }
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  try {
+    return hasWindow() && window.localStorage ? window.localStorage.getItem(cleanKey) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Stores a secret value in Android Keystore / iOS Keychain on native apps,
+ * or falls back to localStorage on web.
+ *
+ * @param {string} key
+ * @param {string} value
+ * @returns {Promise<boolean>}
+ */
+export async function secureStorageSet(key, value) {
+  const cleanKey = String(key || '').trim();
+  if (!cleanKey) {
+    return false;
+  }
+
+  const strValue = String(value ?? '');
+
+  if (isNativeApp()) {
+    const plugin = getCapacitor()?.Plugins?.SecureStorage;
+    if (plugin) {
+      try {
+        if (typeof plugin.setItem === 'function') {
+          await plugin.setItem(cleanKey, strValue);
+          return true;
+        }
+        if (typeof plugin.set === 'function') {
+          await plugin.set(cleanKey, strValue);
+          return true;
+        }
+      } catch {
+        return false;
+      }
+    }
+  }
+
+  try {
+    if (hasWindow() && window.localStorage) {
+      window.localStorage.setItem(cleanKey, strValue);
+      return true;
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+  return false;
+}
+
+/**
+ * Removes a secret value from Android Keystore / iOS Keychain on native apps,
+ * or falls back to localStorage on web.
+ *
+ * @param {string} key
+ * @returns {Promise<boolean>}
+ */
+export async function secureStorageRemove(key) {
+  const cleanKey = String(key || '').trim();
+  if (!cleanKey) {
+    return false;
+  }
+
+  if (isNativeApp()) {
+    const plugin = getCapacitor()?.Plugins?.SecureStorage;
+    if (plugin) {
+      try {
+        if (typeof plugin.removeItem === 'function') {
+          await plugin.removeItem(cleanKey);
+          return true;
+        }
+        if (typeof plugin.remove === 'function') {
+          await plugin.remove(cleanKey);
+          return true;
+        }
+      } catch {
+        return false;
+      }
+    }
+  }
+
+  try {
+    if (hasWindow() && window.localStorage) {
+      window.localStorage.removeItem(cleanKey);
+      return true;
+    }
+  } catch {
+    // Ignore storage errors.
+  }
+  return false;
+}
+
+/**
+ * Launches native Android Credential Manager Google Sign-In via
+ * `@capgo/capacitor-social-login` (never uses WebView OAuth popups).
+ *
+ * @param {{ webClientId: string, nonce: string }} params
+ * @returns {Promise<{ ok: boolean, idToken?: string, code?: string, message?: string }>}
+ */
+export async function nativeGoogleSignIn({ webClientId, nonce } = {}) {
+  const cleanClientId = String(webClientId || '').trim();
+  const cleanNonce = String(nonce || '').trim();
+
+  if (!isNativeApp()) {
+    return {
+      ok: false,
+      code: 'UNSUPPORTED_PLATFORM',
+      message: 'Native Google Sign-In is only available inside the mobile app.',
+    };
+  }
+
+  if (!cleanClientId || !cleanNonce) {
+    return {
+      ok: false,
+      code: 'INVALID_PARAMS',
+      message: 'Google Sign-In is not configured right now.',
+    };
+  }
+
+  const socialLogin = getCapacitor()?.Plugins?.SocialLogin;
+  if (!socialLogin || typeof socialLogin.initialize !== 'function' || typeof socialLogin.login !== 'function') {
+    return {
+      ok: false,
+      code: 'PLUGIN_UNAVAILABLE',
+      message: 'Google Sign-In is not available in this app build yet.',
+    };
+  }
+
+  try {
+    if (socialLoginInitializedForClient !== cleanClientId) {
+      await socialLogin.initialize({
+        google: {
+          webClientId: cleanClientId,
+          mode: 'online',
+        },
+      });
+      socialLoginInitializedForClient = cleanClientId;
+    }
+
+    const response = await socialLogin.login({
+      provider: 'google',
+      options: {
+        scopes: ['openid', 'email', 'profile'],
+        nonce: cleanNonce,
+        style: 'standard',
+        filterByAuthorizedAccounts: false,
+        autoSelectEnabled: false,
+      },
+    });
+
+    const idToken = response?.result?.idToken || response?.idToken || null;
+    if (!idToken || typeof idToken !== 'string') {
+      return {
+        ok: false,
+        code: 'MISSING_ID_TOKEN',
+        message: 'Could not retrieve Google sign-in token. Please try again.',
+      };
+    }
+
+    return { ok: true, idToken };
+  } catch (error) {
+    const rawMessage = String(error?.message || '').toLowerCase();
+    if (rawMessage.includes('cancel') || rawMessage.includes('dismiss')) {
+      return { ok: false, code: 'CANCELLED', message: 'Google sign-in was cancelled.' };
+    }
+    return {
+      ok: false,
+      code: 'NATIVE_GOOGLE_ERROR',
+      message: 'Could not complete Google sign-in right now. Please try again.',
+    };
+  }
+}
+
+/**
+ * Clears native Google Credential Manager state on sign-out.
+ *
+ * @returns {Promise<void>}
+ */
+export async function nativeGoogleSignOut() {
+  if (!isNativeApp()) {
+    return;
+  }
+
+  const socialLogin = getCapacitor()?.Plugins?.SocialLogin;
+  if (!socialLogin || typeof socialLogin.logout !== 'function') {
+    return;
+  }
+
+  try {
+    await socialLogin.logout({ provider: 'google' });
+  } catch {
+    // Clearing native credential state is best-effort.
+  }
+}
+
 export const platformBridge = {
   isNativeApp,
   getPlatform,
@@ -980,6 +1209,11 @@ export const platformBridge = {
   triggerHaptic,
   purchaseGooglePlayPlan,
   restoreGooglePlayPurchases,
+  secureStorageGet,
+  secureStorageSet,
+  secureStorageRemove,
+  nativeGoogleSignIn,
+  nativeGoogleSignOut,
 };
 
 export default platformBridge;
