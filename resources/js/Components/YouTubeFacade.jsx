@@ -19,6 +19,8 @@ export default function YouTubeFacade({ youtubeId, title, thumbnailUrl, summary 
             title={title}
             src={embedUrl}
             className="h-full w-full"
+            sandbox="allow-scripts allow-same-origin allow-presentation"
+            referrerPolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />

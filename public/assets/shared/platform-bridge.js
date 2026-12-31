@@ -390,16 +390,8 @@ export function mountYouTubePlayer(
 
   const params = new URLSearchParams({
     rel: '0',
-    modestbranding: '1',
     playsinline: '1',
-    enablejsapi: '1',
   });
-
-  const protocol = window.location?.protocol || '';
-  const origin = window.location?.origin || '';
-  if ((protocol === 'http:' || protocol === 'https:') && origin && origin !== 'null') {
-    params.set('origin', origin);
-  }
 
   if (autoplay) {
     params.set('autoplay', '1');
@@ -415,9 +407,10 @@ export function mountYouTubePlayer(
   const iframe = document.createElement('iframe');
   iframe.id = `lotw-yt-player-${cleanId}-${Math.random().toString(36).slice(2, 8)}`;
   iframe.title = String(title || 'Video Episode');
+  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation');
   iframe.referrerPolicy = 'strict-origin-when-cross-origin';
   iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
   iframe.allowFullscreen = true;
   iframe.setAttribute('allowfullscreen', '');
   iframe.setAttribute('frameborder', '0');
@@ -429,71 +422,20 @@ export function mountYouTubePlayer(
 
   containerEl.appendChild(iframe);
 
-  let player = null;
-  let destroyed = false;
-
-  if (isOnline()) {
-    loadYouTubeIframeApi()
-      .then((YT) => {
-        if (destroyed || !iframe.isConnected || !YT || typeof YT.Player !== 'function') {
-          return;
-        }
-        try {
-          player = new YT.Player(iframe, {
-            events: {
-              onReady: (event) => {
-                if (!destroyed && typeof onReady === 'function') {
-                  onReady(event);
-                }
-              },
-              onStateChange: (event) => {
-                if (!destroyed && typeof onStateChange === 'function') {
-                  onStateChange(event);
-                }
-              },
-              onError: (event) => {
-                if (!destroyed && typeof onError === 'function') {
-                  onError(event);
-                }
-              },
-            },
-          });
-        } catch {
-          // Keep clean iframe fallback active.
-        }
-      })
-      .catch(() => {
-        // Keep clean iframe fallback active without throwing.
-      });
+  if (typeof onReady === 'function') {
+    try {
+      onReady({ target: iframe });
+    } catch {
+      // Ignore callback errors.
+    }
   }
 
   return {
     iframe,
-    getPlayer: () => player,
-    play: () => {
-      try {
-        player?.playVideo?.();
-      } catch {
-        // Ignore if player not yet attached.
-      }
-    },
-    pause: () => {
-      try {
-        player?.pauseVideo?.();
-      } catch {
-        // Ignore if player not yet attached.
-      }
-    },
+    getPlayer: () => null,
+    play: () => {},
+    pause: () => {},
     destroy: () => {
-      destroyed = true;
-      if (player && typeof player.destroy === 'function') {
-        try {
-          player.destroy();
-        } catch {
-          // Ignore teardown errors.
-        }
-      }
-      player = null;
       if (iframe.parentNode === containerEl) {
         containerEl.removeChild(iframe);
       }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, Lock, WifiOff } from 'lucide-react';
+import { BookOpen, ExternalLink, Lock, Play, ShieldCheck, WifiOff } from 'lucide-react';
 import {
   isOnline,
   mountYouTubePlayer,
@@ -15,6 +15,7 @@ export default function YouTubeEmbed({
 }) {
   const playerContainerRef = useRef(null);
   const [online, setOnline] = useState(() => isOnline());
+  const [playing, setPlaying] = useState(autoplay);
   const [gateOpen, setGateOpen] = useState(false);
 
   useEffect(() => {
@@ -23,19 +24,23 @@ export default function YouTubeEmbed({
   }, []);
 
   useEffect(() => {
-    if (!online || !episode?.youtubeId || !playerContainerRef.current) {
+    setPlaying(autoplay);
+  }, [episode?.youtubeId, autoplay]);
+
+  useEffect(() => {
+    if (!playing || !online || !episode?.youtubeId || !playerContainerRef.current) {
       return undefined;
     }
 
     const handle = mountYouTubePlayer(playerContainerRef.current, episode.youtubeId, {
       title: episode.title || 'Bible Story Episode',
-      autoplay,
+      autoplay: true,
     });
 
     return () => {
       handle.destroy();
     };
-  }, [online, episode?.youtubeId, episode?.title, autoplay]);
+  }, [playing, online, episode?.youtubeId, episode?.title]);
 
   if (!episode) {
     return null;
@@ -43,14 +48,74 @@ export default function YouTubeEmbed({
 
   return (
     <div className="space-y-4">
-      {/* 16:9 Embedded Player or Offline Calm Fallback */}
+      {/* 16:9 Click-to-Play Facade / Embedded Player / Offline Fallback */}
       <div className="overflow-hidden rounded-3xl border-[2.5px] border-bark bg-duskdeep shadow-storybook">
         {online && episode.youtubeId ? (
-          <div
-            ref={playerContainerRef}
-            data-testid="youtube-embed-container"
-            className="aspect-video w-full bg-duskdeep"
-          />
+          playing ? (
+            <div className="space-y-0">
+              <div
+                ref={playerContainerRef}
+                data-testid="youtube-embed-container"
+                className="aspect-video w-full bg-duskdeep"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-parchment/15 bg-bark px-4 py-2 text-[11px] font-extrabold text-olivelight">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Privacy-Enhanced Embed (youtube-nocookie.com)
+                </span>
+                <span className="text-dusklight">Auto-Play Next: OFF (Calm Stop)</span>
+              </div>
+            </div>
+          ) : (
+            <div
+              data-testid="youtube-facade"
+              className="relative flex aspect-video w-full flex-col justify-between overflow-hidden bg-dusk p-4 text-parchment sm:p-6"
+              role="group"
+              aria-label={`Video: ${episode.title}`}
+            >
+              {episode.thumbnailUrl ? (
+                <img
+                  src={episode.thumbnailUrl}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover opacity-50"
+                />
+              ) : (
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-duskdeep via-dusk to-olive/70 opacity-90" />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-bark/40" aria-hidden="true" />
+
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-parchment/30 bg-bark/75 px-3 py-1 text-xs font-extrabold text-amberglow">
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  Privacy-Enhanced Embed (youtube-nocookie.com)
+                </span>
+                <span className="hidden text-xs font-bold text-dusklight sm:inline">
+                  Tap Play to Load
+                </span>
+              </div>
+
+              <div className="relative z-10 mx-auto my-auto max-w-lg space-y-3 text-center">
+                <button
+                  type="button"
+                  data-testid="youtube-facade-play-btn"
+                  onClick={() => setPlaying(true)}
+                  aria-label={`Play ${episode.title}`}
+                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-bark bg-amberlamp text-bark shadow-[0_4px_0_#2B1D14] transition hover:scale-105 hover:bg-amberdeep focus:outline-none focus-visible:ring-2 focus-visible:ring-amberglow"
+                >
+                  <Play className="ml-1 h-9 w-9 fill-bark" aria-hidden="true" />
+                </button>
+                <p className="font-story text-lg font-bold text-amberglow sm:text-xl">
+                  Tap Play to begin peaceful 2D playback
+                </p>
+              </div>
+
+              <div className="relative z-10 flex items-center justify-between text-[11px] font-bold text-dusklight">
+                <span>Zero Pre-Roll Ads • Calm Theater</span>
+                <span>Auto-Play Next: OFF (Calm Stop)</span>
+              </div>
+            </div>
+          )
         ) : (
           <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-dusk p-6 text-center text-parchment">
             <WifiOff className="h-9 w-9 text-amberglow" aria-hidden="true" />
