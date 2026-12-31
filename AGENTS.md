@@ -181,3 +181,30 @@ Before relying on a package's API, confirm its installed version:
    - From `C:\xampp\htdocs\TheLightOfTheWorldGospel\android`, run `.\gradlew.bat bundleRelease` (use JDK 21 at `C:\Users\jonas\.jdks\jbr-21.0.13.1` if Java 25 causes `Unsupported class file major version 69`).
    - Confirm `BUILD SUCCESSFUL` and report the updated `versionCode`, `versionName`, and the path/timestamp of `android\app\build\outputs\bundle\release\app-release.aab`.
 3. Never overwrite or reset signing configs, `applicationId`, or existing Play Store settings without explicit permission.
+
+=== operations, security & roadmap rules ===
+
+# Operations, Security & Roadmap Rules
+
+Full reference: [docs/OPERATIONS_NOTES.md](docs/OPERATIONS_NOTES.md).
+
+## Hostinger Production & Database Safety
+- Production Laravel path: `~/domains/thelightoftheworldgospel.com/laravel` (domain `https://thelightoftheworldgospel.com`).
+- Always use `/opt/alt/php83/usr/bin/php` (8.3.38) for Artisan commands over SSH (default SSH `php` is 8.2.37).
+- Prefer `php artisan migrate --force` (GitHub Actions deploy or SSH) over manual phpMyAdmin SQL so `migrations` stays synchronized. Backups live in `~/backups/lotw-db/`.
+- **NEVER** run `migrate:fresh`, `migrate:reset`, `migrate:rollback`, `db:wipe`, `DROP TABLE`, or `TRUNCATE` on production. For manual SSH migrations, back up first and check `migrate:status` + `migrate --pretend --force`.
+
+## Auth, Admin & Security Invariants
+- Admin Studio user management lives at `/admin/users` (**Family Accounts**, under **WORKSPACE & SITE** above **Account & Profile** in `resources/js/Layouts/AdminLayout.jsx`).
+- Keep `plan`, `status`, and `is_admin` outside `#[Fillable]` in `app/Models/User.php`; preserve self-demotion and self-deactivation guards in `app/Http/Controllers/Admin/UserAdminController.php`.
+- `app/Services/Entitlements/Entitlements.php` denies inactive users and grants `hasActiveMembership()` to admins, `plan === 'family'`, and active Stripe subscribers. Inactive login blocking is enforced on web (`app/Http/Requests/Auth/LoginRequest.php`) and API (`app/Http/Controllers/Api/V1/App/AuthController.php`, HTTP 403).
+- Play Console reviewers must use a dedicated non-admin `Family Plan` (`active`, no 2FA) account created in `/admin/users` — never share `Site Admin` credentials.
+
+## Compliance, YouTube Embeds & Pricing
+- Target ages 3–8, COPPA & PIPEDA compliant: zero ads, zero timers, zero tracking/AD_ID. Display prices in `CAD$`.
+- All embedded YouTube story videos must use `youtube-nocookie.com/embed/...` with `rel=0` (preserving existing query params) and be documented on `/privacy` (`resources/js/Pages/Privacy.jsx`).
+- Android in-app subscriptions generally require Google Play Billing; Stripe covers web subscriptions.
+
+## Deferred Paywall & Google SSO Backlog
+- **Do NOT** build paywall or chapter gates piecemeal; wait until remaining Play & Learn games and illustrator assets (`bloco_id_slug_type.png` + `manifest.json`) are ready so all gates, Parental Gate screens, and Sticker Book rules ship together.
+- Any future "Continue with Google" SSO stays behind `GOOGLE_AUTH_ENABLED=false` until configured, using native Android Credential Manager (no WebView popups), server-side RS256 JWT + nonce verification, immutable `google_sub`, no auto-linking, hard block for admins, zero `accounts.google.com/gsi/client` on kids' pages, and a mandatory `/account/delete` flow + Data safety update before enabling.
