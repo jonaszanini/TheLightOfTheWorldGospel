@@ -1,10 +1,7 @@
 import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
-import { Head } from '@inertiajs/react';
-
-const prose =
-  'space-y-5 text-barksoft font-semibold leading-relaxed [&_h1]:font-story [&_h1]:text-3xl sm:[&_h1]:text-4xl [&_h1]:font-bold [&_h1]:text-bark [&_h2]:font-story [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-bark [&_h2]:pt-2 [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-2 [&_strong]:text-bark [&_code]:rounded [&_code]:bg-limestone [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-bark';
+import { Head, Link } from '@inertiajs/react';
 
 export default function Privacy() {
   return (
@@ -12,71 +9,175 @@ export default function Privacy() {
       <Head title="Privacy Policy" />
 
       <div className="mx-auto max-w-4xl space-y-6">
-        <StorybookCard as="article" className={`bg-white p-7 sm:p-10 ${prose}`}>
-          <StorybookBadge tone="olive">COPPA &amp; PIPEDA Safe</StorybookBadge>
-          <h1>Privacy Policy</h1>
-          <p className="text-base text-bark sm:text-lg">
-            This policy describes how The Light of the World, The Gospel Animated (&quot;we&quot;, &quot;us&quot;) handles information on our official website. We serve families and teachers in the United States and Canada.
-          </p>
+        <StorybookCard as="article" className="space-y-6 bg-white p-6 text-barksoft sm:p-10">
+          <header className="space-y-3 border-b-2 border-sanddark pb-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <StorybookBadge tone="olive">COPPA &amp; PIPEDA Compliant</StorybookBadge>
+              <StorybookBadge tone="amber">Effective Date: December 31, 2026</StorybookBadge>
+            </div>
+            <h1 className="font-story text-3xl font-bold text-bark sm:text-4xl">Privacy Policy</h1>
+            <p className="text-base font-semibold leading-relaxed text-bark sm:text-lg">
+              Welcome to <strong>The Light of the World</strong>. This Privacy Policy explains how we handle information on our official website (
+              <a
+                href="https://thelightoftheworldgospel.com/"
+                className="font-bold text-dusk underline decoration-amberlamp decoration-2 underline-offset-2 hover:text-amberdeep"
+              >
+                https://thelightoftheworldgospel.com/
+              </a>
+              ) and our Android mobile app (package ID:{' '}
+              <code className="rounded bg-limestone px-1.5 py-0.5 text-sm font-bold text-bark">
+                com.thelightoftheworldgospel.app
+              </code>
+              ).
+            </p>
+          </header>
 
-          <h2>Children and parental rights</h2>
-          <p>
-            Our videos are for children ages 3 to 8 when a parent, guardian, or teacher is present. The website itself is for <strong>adults only</strong>. We do not knowingly collect personal information from children under 13, consistent with the U.S. Children&apos;s Online Privacy Protection Act (COPPA).
-          </p>
-          <p>
-            We also follow Canadian privacy principles under the Personal Information Protection and Electronic Documents Act (PIPEDA) where they apply. We do not ask children to create accounts, subscribe to email, or submit forms.
-          </p>
+          <section className="space-y-3 rounded-2xl border-2 border-bark/15 bg-limestone p-5">
+            <h2 className="font-story text-xl font-bold text-bark">1. Overview</h2>
+            <p className="font-semibold leading-relaxed">
+              The Light of the World provides calm Bible stories, gentle educational games, audio stories, printable resources, and family-friendly videos for parents, guardians, homeschoolers, Sunday School leaders, and children. Our mission is to offer a safe, low-stimulation space rooted in Scripture without ads or intrusive tracking.
+            </p>
+            <div className="grid grid-cols-1 gap-3 pt-1 text-sm font-bold text-bark sm:grid-cols-2">
+              <div className="rounded-xl border border-bark/15 bg-parchment px-3.5 py-2.5">
+                <span className="block text-[11px] uppercase tracking-wider text-barksoft">App &amp; Website</span>
+                The Light of the World
+              </div>
+              <div className="rounded-xl border border-bark/15 bg-parchment px-3.5 py-2.5">
+                <span className="block text-[11px] uppercase tracking-wider text-barksoft">Contact Email</span>
+                <a
+                  href="mailto:Jonaszanini@gmail.com"
+                  className="text-dusk underline decoration-amberlamp underline-offset-2 hover:text-amberdeep"
+                >
+                  Jonaszanini@gmail.com
+                </a>
+              </div>
+            </div>
+          </section>
 
-          <h2>What we collect</h2>
-          <ul>
-            <li>
-              <strong>Contact form (adults only):</strong> name, email address, optional subject, and message text when you choose to write to us. We store this so Jonas and the team can respond.
-            </li>
-            <li>
-              <strong>Technical data:</strong> standard server logs and the IP address attached to a contact message for abuse prevention. We do not build behavioral profiles.
-            </li>
-          </ul>
-          <p>
-            We do <strong>not</strong> collect children&apos;s names, photos, voices, precise location, or advertising identifiers. We do not offer child profiles.
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">2. Children&apos;s Privacy (COPPA &amp; PIPEDA Compliance)</h2>
+            <p className="font-semibold leading-relaxed">
+              Our website and mobile app are designed to be safe for families and children (ages 3 to 8 with parent, guardian, or teacher guidance). We follow the principles of Canada&apos;s <strong>Personal Information Protection and Electronic Documents Act (PIPEDA)</strong> and the U.S. <strong>Children&apos;s Online Privacy Protection Act (COPPA)</strong>.
+            </p>
+            <ul className="ml-5 list-disc space-y-2 font-semibold leading-relaxed">
+              <li>
+                We do <strong>not</strong> display third-party behavioral advertising or ad networks anywhere in the app or website.
+              </li>
+              <li>
+                We do <strong>not</strong> knowingly collect personal information directly from children under 13 without parental involvement and consent.
+              </li>
+              <li>
+                We do <strong>not</strong> offer child accounts or collect children&apos;s names, photos, voices, precise location, or advertising identifiers.
+              </li>
+              <li>
+                A math-based <strong>Parental Gate</strong> protects account sign-in, registration, subscription/purchase screens, printable downloads, and external links (such as opening YouTube externally) so children cannot access them accidentally.
+              </li>
+            </ul>
+          </section>
 
-          <h2>What we do not use</h2>
-          <ul>
-            <li>No advertising or ad networks.</li>
-            <li>No third-party analytics pixels or social tracking widgets on kids&apos; pages.</li>
-            <li>No third-party font or script hosts. Typography is self-hosted on our domain.</li>
-          </ul>
-          <p>
-            Public video embeds use <code>youtube-nocookie.com</code> only, and only after a user chooses to press play.
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">3. Information We Collect</h2>
+            <p className="font-semibold leading-relaxed">
+              We collect only the minimum information required to operate the website and app:
+            </p>
+            <ul className="ml-5 list-disc space-y-2 font-semibold leading-relaxed">
+              <li>
+                <strong className="text-bark">Adult account information (optional):</strong> When a parent, guardian, or educator creates an account, we store your name, email address, country (US or Canada), and a securely hashed password. On the Android app, an authentication token is stored locally to keep your parent session signed in.
+              </li>
+              <li>
+                <strong className="text-bark">Subscription &amp; membership status:</strong> If you subscribe to a paid plan on the website, payments are handled by <strong>Stripe</strong>. We receive only your subscription status and reference IDs — we never see or store credit card numbers. On Android, future optional paid plans will be processed through Google Play Billing behind the Parental Gate.
+              </li>
+              <li>
+                <strong className="text-bark">Local device storage &amp; optional progress sync:</strong> To support offline play, the app and website store game progress, sticker book unlocks, audio mute settings, and difficulty preferences locally in your browser/app storage (<code className="rounded bg-limestone px-1.5 py-0.5 text-bark">localStorage</code>). If an adult signs in, this non-personal game/sticker progress may be synced to that adult account.
+              </li>
+              <li>
+                <strong className="text-bark">Contact form messages (adults only):</strong> Name, email address, optional subject, and message content when you choose to contact us.
+              </li>
+              <li>
+                <strong className="text-bark">Essential cookies &amp; technical logs:</strong> Essential session/CSRF cookies for secure login and forms, plus standard server logs (such as IP address for basic security and abuse prevention). We do <strong>not</strong> use third-party analytics pixels, social tracking widgets, or behavioral profiling.
+              </li>
+            </ul>
+          </section>
 
-          <h2>Email and accounts</h2>
-          <p>
-            Adult accounts (registration, login, and profile settings) are for parents, guardians, and teachers only. Before registration, checkout, or any email capture, you must pass a simple parental gate. We store your name, email, country (US or Canada), and password hash. We do not collect information about a child when you create an account.
-          </p>
-          <p>
-            Paid membership uses <strong>Stripe</strong> as the payment processor (hosted checkout). Stripe receives billing details you enter on their pages. We do not load Stripe scripts on children&apos;s content pages.
-          </p>
-          <p>
-            Newsletter sends use double opt-in and never run automatically.
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">4. How We Use Information</h2>
+            <ul className="ml-5 list-disc space-y-2 font-semibold leading-relaxed">
+              <li>Operating and maintaining the website, offline game assets, and Android app.</li>
+              <li>Delivering Bible stories, games, audio content, and printable family resources.</li>
+              <li>Managing optional adult accounts, parental access, and subscription entitlements.</li>
+              <li>Syncing family game progress and sticker albums when a parent chooses to sign in.</li>
+              <li>Responding to customer support, privacy, or account deletion requests.</li>
+              <li>Sending optional double opt-in parent newsletters only when explicitly requested.</li>
+            </ul>
+          </section>
 
-          <h2>Retention and security</h2>
-          <p>
-            Contact messages are kept until handled, then archived according to our internal practices. We use HTTPS, access controls, and server hardening appropriate for our hosting provider. No personal data is written to application logs.
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">5. Data Sharing &amp; Third-Party Services</h2>
+            <p className="font-semibold leading-relaxed">
+              We do <strong>not</strong> sell, rent, or trade personal information to third parties. We rely only on the essential infrastructure services listed below:
+            </p>
+            <ul className="ml-5 list-disc space-y-2 font-semibold leading-relaxed">
+              <li>
+                <strong className="text-bark">Web Hosting (Hostinger):</strong> Hosts our website, database, and backend API over encrypted HTTPS.
+              </li>
+              <li>
+                <strong className="text-bark">Payment Processing (Stripe):</strong> Processes optional paid memberships on the website via hosted checkout. Stripe scripts are not loaded on children&apos;s content pages.
+              </li>
+              <li>
+                <strong className="text-bark">Email Delivery (Resend):</strong> Delivers transactional account emails and double opt-in parent newsletters.
+              </li>
+              <li>
+                <strong className="text-bark">Embedded Video (YouTube):</strong> On the website, public video embeds use privacy-enhanced <code className="rounded bg-limestone px-1.5 py-0.5 text-bark">youtube-nocookie.com</code> and load only after you press play. Inside the Android app, videos play through the official YouTube IFrame Player API; links that open YouTube externally are protected behind the Parental Gate.
+              </li>
+            </ul>
+            <p className="rounded-xl border border-olive/30 bg-olivelight px-4 py-3 text-sm font-bold text-bark">
+              All fonts are self-hosted on our domain. We do not use Google Analytics, Meta Pixel, ad SDKs, or third-party behavioral trackers.
+            </p>
+          </section>
 
-          <h2>Your rights</h2>
-          <p>
-            Adults in the US and Canada may request access, correction, or deletion of contact information you submitted. Email us using the contact form and we will respond within a reasonable time.
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">6. Data Security &amp; Retention</h2>
+            <p className="font-semibold leading-relaxed">
+              We use reasonable administrative and technical safeguards to protect your information, including encrypted HTTPS connections, hashed passwords, token-based authentication for the mobile app, and restricted server access.
+            </p>
+            <p className="font-semibold leading-relaxed">
+              We keep account and contact information only as long as necessary to provide the service, manage active subscriptions, respond to inquiries, or comply with legal obligations. Local device progress stays on your device until cleared by you or by uninstalling the app.
+            </p>
+          </section>
 
-          <h2>Changes</h2>
-          <p>We will post updates on this page with a revised effective date when our practices change.</p>
+          <section className="space-y-3 rounded-2xl border-2 border-olive/30 bg-olivelight p-5">
+            <h2 className="font-story text-xl font-bold text-bark">7. Parental Rights &amp; Data Deletion</h2>
+            <p className="font-semibold leading-relaxed text-bark">
+              Parents, guardians, and adult users in Canada, the United States, and elsewhere may request access to, correction of, or complete deletion of their account and personal data at any time.
+            </p>
+            <p className="font-semibold leading-relaxed text-bark">
+              To submit a request, please email{' '}
+              <a
+                href="mailto:Jonaszanini@gmail.com?subject=Privacy%20%2F%20Data%20Deletion%20Request"
+                className="font-extrabold text-dusk underline decoration-amberlamp decoration-2 underline-offset-2 hover:text-amberdeep"
+              >
+                Jonaszanini@gmail.com
+              </a>{' '}
+              with the email address associated with your account (or contact submission). We aim to respond within <strong>5 business days</strong> and will send you a confirmation once your personal data has been deleted (within 30 days, except where limited retention is required by law or payment records).
+            </p>
+          </section>
 
-          <p className="border-t border-sanddark pt-4 text-xs font-bold text-barksoft">
-            Effective date: December 2, 2026
-          </p>
+          <section className="space-y-3">
+            <h2 className="font-story text-xl font-bold text-dusk">8. Changes to This Policy</h2>
+            <p className="font-semibold leading-relaxed">
+              If we update our practices or add new features (such as Google Play Billing for optional subscriptions), we will post the revised Privacy Policy on this page with an updated effective date.
+            </p>
+          </section>
+
+          <footer className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-sanddark pt-5 text-xs font-bold text-barksoft">
+            <span>Effective Date: December 31, 2026</span>
+            <Link
+              href={route('contact.create')}
+              className="text-dusk underline decoration-amberlamp underline-offset-2 hover:text-amberdeep"
+            >
+              Contact Form
+            </Link>
+          </footer>
         </StorybookCard>
       </div>
     </SiteLayout>

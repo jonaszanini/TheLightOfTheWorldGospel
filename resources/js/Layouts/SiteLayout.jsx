@@ -323,7 +323,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
               <ul className="space-y-2 text-sm font-semibold text-limestone">
                 <li>
                   <Link href={route('privacy')} className="transition hover:text-amberlamp">
-                    Privacy (COPPA &amp; PIPEDA)
+                    Privacy Policy (COPPA &amp; PIPEDA)
                   </Link>
                 </li>
                 <li>

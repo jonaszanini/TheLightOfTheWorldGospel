@@ -182,7 +182,14 @@ export default function ParentalGateModal({
             ) : null}
 
             <div className="border-t border-sanddark pt-2 text-[11px] font-semibold leading-relaxed text-barksoft">
-              <strong>Privacy Promise:</strong> Children’s personal data is <strong>never</strong> collected, tracked, or stored on thelightoftheworldgospel.com. Only verified parents, guardians, and educators can create accounts or authorize subscriptions.
+              <strong>Privacy Promise:</strong> Children’s personal data is <strong>never</strong> collected, tracked, or stored on thelightoftheworldgospel.com. Only verified parents, guardians, and educators can create accounts or authorize subscriptions.{' '}
+              <Link
+                href={route('privacy')}
+                onClick={onClose}
+                className="font-extrabold text-dusk underline decoration-amberlamp underline-offset-2 hover:text-amberdeep"
+              >
+                Privacy Policy
+              </Link>
             </div>
           </div>
         ) : (
