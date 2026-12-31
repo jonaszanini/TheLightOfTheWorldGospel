@@ -484,6 +484,10 @@ it('reads, saves, and merges family progress for authenticated users without los
                 'goodShepherd' => null,
                 'boatOfPeace' => null,
                 'followTheStar' => null,
+                'hiddenObjects' => null,
+                'coloringStudio' => null,
+                'familyQuiz' => null,
+                'stickerBoard' => null,
                 'updatedAt' => null,
             ],
         ]);

@@ -12,6 +12,7 @@ const appDistDir = path.join(rootDir, 'app-dist');
 const publicDir = path.join(rootDir, 'public');
 const sharedSrcDir = path.join(publicDir, 'assets', 'shared');
 const gamesSrcDir = path.join(publicDir, 'assets', 'games');
+const playLearnSrcDir = path.join(publicDir, 'assets', 'play-learn');
 const staticSrcDir = path.join(appSrcDir, 'public-static');
 
 const GAME_SLUGS = ['good-shepherd', 'boat-of-peace', 'follow-the-star'];
@@ -114,6 +115,7 @@ function verifyOutput() {
         'assets/shared/api-client.js',
         'assets/shared/entitlements.js',
         'assets/shared/platform-bridge.js',
+        'assets/shared/play-learn-catalog.js',
         ...BRAND_FILES.map((item) => path.posix.join('assets/brand', item.destName)),
         // Good Shepherd
         'assets/games/good-shepherd/ui.js',
@@ -171,6 +173,26 @@ function verifyOutput() {
             throw new Error(`Expected relative ./assets/games/${slug}/intro.mp3 path in app-dist/assets/games/${slug}/audio.js`);
         }
     }
+
+    // Verify Play & Learn production asset count (120) and ZERO _answer spoiler files in app-dist/
+    const playLearnDistDir = path.join(appDistDir, 'assets', 'play-learn');
+    ensureExists(playLearnDistDir, 'Play & Learn assets directory in app-dist');
+    const playLearnStats = collectBundleStats(playLearnDistDir);
+    if (playLearnStats.fileCount !== 120) {
+        throw new Error(`Expected 120 Play & Learn production files in app-dist/assets/play-learn/, found ${playLearnStats.fileCount}`);
+    }
+
+    function assertNoAnswerSpoilers(dir) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+            const fullPath = path.join(dir, entry.name);
+            if (entry.isDirectory()) {
+                assertNoAnswerSpoilers(fullPath);
+            } else if (/_answer\b/i.test(entry.name)) {
+                throw new Error(`Spoiler answer image leaked into app-dist/: ${path.relative(appDistDir, fullPath)}`);
+            }
+        }
+    }
+    assertNoAnswerSpoilers(appDistDir);
 }
 
 async function main() {
@@ -208,6 +230,11 @@ async function main() {
     // 5. Rewrite leading '/assets/games/ -> './assets/games/ ONLY inside copied app-dist game JS files
     const { rewrittenFiles, rewrittenMatches } = rewriteCopiedGameAssetPaths(gamesDestDir);
     console.log(`[build:app] Rewrote ${rewrittenMatches} asset URLs across ${rewrittenFiles} copied game JS files (public/assets/games untouched)`);
+
+    // 5b. Copy Play & Learn assets (120 optimized files; zero _answer sheets)
+    ensureExists(playLearnSrcDir, 'Play & Learn source directory');
+    copyDirRecursive(playLearnSrcDir, path.join(appDistDir, 'assets', 'play-learn'));
+    console.log('[build:app] Copied public/assets/play-learn/ -> app-dist/assets/play-learn/');
 
     // 6. Copy brand icons -> app-dist/assets/brand/
     const brandDestDir = path.join(appDistDir, 'assets', 'brand');

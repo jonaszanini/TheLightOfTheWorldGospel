@@ -1,8 +1,22 @@
-import WhoAmIQuiz from '@/Components/WhoAmIQuiz';
+import ColoringStudioModule from '@playlearn/ColoringStudioModule';
+import FamilyQuizModule from '@playlearn/FamilyQuizModule';
+import HiddenObjectsModule from '@playlearn/HiddenObjectsModule';
+import StickerBookModule from '@playlearn/StickerBookModule';
+import {
+  COLORING_SHEETS,
+  evaluatePlayLearnStickerUnlocks,
+  HIDDEN_OBJECT_SCENES,
+  isStickerIdUnlocked,
+  QUIZ_DECKS,
+  readColoringProgress,
+  readFamilyQuizProgress,
+  readHiddenObjectsProgress,
+  STICKER_ITEMS,
+} from '@shared/play-learn-catalog.js';
 import SiteLayout from '@/Layouts/SiteLayout';
-import { readStickerBook, STICKER_CATALOG } from '@/lib/stickerBook';
+import { readStickerBook, unlockSticker } from '@/lib/stickerBook';
 import { Head, Link } from '@inertiajs/react';
-import { Award, CheckCircle2, Compass, Lock, Palette, Play, Search, Sparkles, X } from 'lucide-react';
+import { Award, CheckCircle2, Compass, Palette, Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const TABS = [
@@ -616,9 +630,18 @@ export default function PlayIndex() {
   const [activeTab, setActiveTab] = useState('adventures');
   const [stickerBook, setStickerBook] = useState({ unlocked: [], stickers: {} });
   const [stickerModalOpen, setStickerModalOpen] = useState(false);
+  const [moduleBadges, setModuleBadges] = useState({ hoDone: 0, csDone: 0, qzDone: 0 });
 
   const refreshStickers = () => {
+    evaluatePlayLearnStickerUnlocks(unlockSticker);
     setStickerBook(readStickerBook());
+    const ho = readHiddenObjectsProgress();
+    const cs = readColoringProgress();
+    const qz = readFamilyQuizProgress();
+    const hoDone = HIDDEN_OBJECT_SCENES.filter((s) => (ho.scenes[s.id]?.found?.length || 0) >= s.objects.length).length;
+    const csDone = cs.completedIds.length;
+    const qzDone = QUIZ_DECKS.filter((d) => (qz.decks[d.id]?.solved?.length || 0) >= d.questions.length).length;
+    setModuleBadges({ hoDone, csDone, qzDone });
   };
 
   useEffect(() => {
@@ -653,8 +676,8 @@ export default function PlayIndex() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [stickerModalOpen]);
 
-  const unlockedCount = STICKER_CATALOG.filter((item) =>
-    stickerBook.unlocked.includes(item.id),
+  const unlockedCount = STICKER_ITEMS.filter((item) =>
+    isStickerIdUnlocked(item, stickerBook.unlocked),
   ).length;
   const shepherdRecord = stickerBook.stickers?.['good-shepherd'];
   const boatStickerIds = [
@@ -718,7 +741,7 @@ export default function PlayIndex() {
                 <Award className="h-5 w-5 shrink-0 text-bark" aria-hidden="true" />
                 <span>Sticker Book</span>
                 <span className="inline-flex items-center rounded-full border-2 border-bark bg-parchment px-2.5 py-0.5 text-xs font-extrabold text-bark">
-                  {unlockedCount} / {STICKER_CATALOG.length}
+                  {unlockedCount} / {STICKER_ITEMS.length}
                 </span>
               </button>
             </div>
@@ -751,6 +774,21 @@ export default function PlayIndex() {
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>{label}</span>
+                  {id === 'hidden-objects' && moduleBadges.hoDone > 0 ? (
+                    <span className="rounded-full border border-bark/30 bg-olivelight px-1.5 py-0.5 text-[10px] font-extrabold">
+                      {moduleBadges.hoDone}/{HIDDEN_OBJECT_SCENES.length}
+                    </span>
+                  ) : null}
+                  {id === 'coloring-studio' && moduleBadges.csDone > 0 ? (
+                    <span className="rounded-full border border-bark/30 bg-dusklight px-1.5 py-0.5 text-[10px] font-extrabold">
+                      {moduleBadges.csDone}/{COLORING_SHEETS.length}
+                    </span>
+                  ) : null}
+                  {id === 'family-quiz' && moduleBadges.qzDone > 0 ? (
+                    <span className="rounded-full border border-bark/30 bg-amberglow px-1.5 py-0.5 text-[10px] font-extrabold">
+                      {moduleBadges.qzDone}/{QUIZ_DECKS.length}
+                    </span>
+                  ) : null}
                 </button>
               );
             })}
@@ -762,49 +800,16 @@ export default function PlayIndex() {
               id="panel-hidden-objects"
               role="tabpanel"
               aria-labelledby="tab-hidden-objects"
-              className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9"
+              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
             >
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <div className="rounded-2xl border-2 border-bark bg-olivelight p-6 text-center">
-                    <svg
-                      viewBox="0 0 280 200"
-                      className="mx-auto h-auto w-full max-w-[260px]"
-                      role="img"
-                      aria-label="Calm storybook magnifying glass hovering over meadow flowers and tiny hidden treasures"
-                    >
-                      <rect x="8" y="8" width="264" height="184" rx="18" fill="#FAF5EA" stroke="#2B1D14" strokeWidth="3" />
-                      <path d="M8 140 Q90 112 180 144 Q230 130 272 138 L272 174 Q272 192 254 192 L26 192 Q8 192 8 174 Z" fill="#8AA678" stroke="#2B1D14" strokeWidth="2.5" />
-                      <circle cx="72" cy="148" r="7" fill="#FFF3D1" stroke="#2B1D14" strokeWidth="2" />
-                      <circle cx="218" cy="154" r="6" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2" />
-                      <circle cx="136" cy="100" r="40" fill="#DCE7F0" fillOpacity="0.65" stroke="#2B1D14" strokeWidth="4" />
-                      <circle cx="136" cy="100" r="10" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2.2" />
-                      <path d="M165 129 L204 168" stroke="#8C5832" strokeWidth="11" strokeLinecap="round" />
-                      <path d="M165 129 L204 168" stroke="#2B1D14" strokeWidth="2.5" fill="none" />
-                    </svg>
-                  </div>
-                </div>
-                <div className="space-y-4 lg:col-span-7">
-                  <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
-                    Seek &amp; Find Printables
-                  </span>
-                  <h2 className="font-story text-2xl font-bold text-bark sm:text-3xl">
-                    Quiet Hidden Objects Packs
-                  </h2>
-                  <p className="text-base font-semibold leading-relaxed text-barksoft">
-                    Curl up at the kitchen table with our gentle seek-and-find activity sheets. Spot lanterns, olive branches, scrolls, and little lambs hidden inside peaceful Bible story scenes.
-                  </p>
-                  <div className="pt-1">
-                    <Link
-                      href={route('printables.index')}
-                      className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-amberlamp px-6 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep sm:text-base"
-                    >
-                      <Search className="h-4 w-4" aria-hidden="true" />
-                      <span>Browse Printable Packs</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+              <HiddenObjectsModule
+                unlockSticker={unlockSticker}
+                onProgressChanged={refreshStickers}
+                onOpenStickerBook={() => {
+                  refreshStickers();
+                  setStickerModalOpen(true);
+                }}
+              />
             </div>
           ) : null}
 
@@ -814,52 +819,12 @@ export default function PlayIndex() {
               id="panel-coloring-studio"
               role="tabpanel"
               aria-labelledby="tab-coloring-studio"
-              className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9"
+              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
             >
-              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-                <div className="lg:col-span-5">
-                  <div className="rounded-2xl border-2 border-bark bg-dusklight p-6 text-center">
-                    <svg
-                      viewBox="0 0 280 200"
-                      className="mx-auto h-auto w-full max-w-[260px]"
-                      role="img"
-                      aria-label="Storybook coloring page with warm crayons in olive, gold, and dusk blue"
-                    >
-                      <rect x="34" y="20" width="166" height="160" rx="12" fill="#FAF5EA" stroke="#2B1D14" strokeWidth="3" />
-                      <circle cx="116" cy="82" r="34" fill="#FFF3D1" stroke="#2B1D14" strokeWidth="2.5" strokeDasharray="6 4" />
-                      <path d="M58 148 Q116 112 174 148" fill="none" stroke="#6B8058" strokeWidth="4" strokeLinecap="round" />
-                      <g transform="translate(198, 28) rotate(12)">
-                        <rect width="18" height="122" rx="4" fill="#E09F3E" stroke="#2B1D14" strokeWidth="2.5" />
-                        <polygon points="0,122 18,122 9,140" fill="#FAF5EA" stroke="#2B1D14" strokeWidth="2.5" />
-                      </g>
-                      <g transform="translate(226, 42) rotate(18)">
-                        <rect width="18" height="110" rx="4" fill="#6B8058" stroke="#2B1D14" strokeWidth="2.5" />
-                        <polygon points="0,110 18,110 9,126" fill="#FAF5EA" stroke="#2B1D14" strokeWidth="2.5" />
-                      </g>
-                    </svg>
-                  </div>
-                </div>
-                <div className="space-y-4 lg:col-span-7">
-                  <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
-                    Screen-Free Quiet Time
-                  </span>
-                  <h2 className="font-story text-2xl font-bold text-bark sm:text-3xl">
-                    Storybook Coloring Studio
-                  </h2>
-                  <p className="text-base font-semibold leading-relaxed text-barksoft">
-                    Print crisp, gentle line-art pages from our episodes for calm afternoons, homeschool tables, and Sunday School classrooms. Color together while listening to God&rsquo;s Word!
-                  </p>
-                  <div className="pt-1">
-                    <Link
-                      href={route('printables.index')}
-                      className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-amberlamp px-6 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep sm:text-base"
-                    >
-                      <Palette className="h-4 w-4" aria-hidden="true" />
-                      <span>Open Coloring Printables</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
+              <ColoringStudioModule
+                unlockSticker={unlockSticker}
+                onProgressChanged={refreshStickers}
+              />
             </div>
           ) : null}
 
@@ -869,9 +834,16 @@ export default function PlayIndex() {
               id="panel-family-quiz"
               role="tabpanel"
               aria-labelledby="tab-family-quiz"
-              className="storybook-card overflow-hidden rounded-3xl"
+              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
             >
-              <WhoAmIQuiz id="play-family-quiz" />
+              <FamilyQuizModule
+                unlockSticker={unlockSticker}
+                onProgressChanged={refreshStickers}
+                onOpenStickerBook={() => {
+                  refreshStickers();
+                  setStickerModalOpen(true);
+                }}
+              />
             </div>
           ) : null}
 
@@ -1118,7 +1090,7 @@ export default function PlayIndex() {
       {/* Sticker Book Modal */}
       {stickerModalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-bark/45 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-bark/50 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="sticker-book-title"
@@ -1128,96 +1100,18 @@ export default function PlayIndex() {
             }
           }}
         >
-          <div className="storybook-card relative max-h-[88dvh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-parchment p-6 sm:p-8">
+          <div className="storybook-card relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-5 sm:p-8">
             <button
               type="button"
               onClick={() => setStickerModalOpen(false)}
               aria-label="Close Sticker Book"
-              className="storybook-btn absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-limestone text-bark hover:bg-amberglow"
+              className="storybook-btn sticky float-right right-0 top-0 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-limestone text-bark hover:bg-amberglow"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="mb-6 pr-12">
-              <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                Saved on this device only • {unlockedCount} / {STICKER_CATALOG.length} Collected
-              </span>
-              <h2
-                id="sticker-book-title"
-                className="mt-3 font-story text-3xl font-bold text-bark"
-              >
-                My Sticker Book
-              </h2>
-              <p className="mt-1 text-sm font-semibold text-barksoft">
-                Play calmly and collect joyful Bible storybook stickers — no account needed!
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {STICKER_CATALOG.map((sticker) => {
-                const record = stickerBook.stickers?.[sticker.id];
-                const isUnlocked = stickerBook.unlocked.includes(sticker.id);
-                const levelsCompleted = Array.isArray(record?.levelsCompleted)
-                  ? record.levelsCompleted
-                  : [];
-
-                return (
-                  <div
-                    key={sticker.id}
-                    className={`rounded-2xl border-2 border-bark p-4 transition-colors ${
-                      isUnlocked
-                        ? 'bg-gradient-to-br from-amberglow to-[#F5CF7B] shadow-[0_3px_0_#2B1D14]'
-                        : 'bg-limestone/70 opacity-85'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <div
-                        className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-bark ${
-                          isUnlocked ? 'bg-parchment' : 'bg-parchment/60'
-                        }`}
-                      >
-                        <StickerIcon type={sticker.icon} unlocked={isUnlocked} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          {isUnlocked ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
-                          ) : (
-                            <Lock className="h-3.5 w-3.5 shrink-0 text-barksoft" aria-hidden="true" />
-                          )}
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-barksoft">
-                            {isUnlocked ? 'Unlocked' : 'Locked'}
-                          </span>
-                        </div>
-                        <h3 className="font-story text-lg font-bold text-bark">
-                          {sticker.title}
-                        </h3>
-                        <p className="text-xs font-extrabold text-barksoft">
-                          {sticker.subtitle}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="mt-3 text-xs font-semibold leading-relaxed text-barksoft">
-                      {sticker.description}
-                    </p>
-
-                    {isUnlocked && levelsCompleted.length > 0 ? (
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {levelsCompleted.map((levelNum) => (
-                          <span
-                            key={levelNum}
-                            className="inline-flex items-center rounded-full border border-bark bg-parchment px-2.5 py-0.5 text-[11px] font-extrabold text-bark"
-                          >
-                            Level {levelNum} Complete
-                          </span>
-                        ))}
-                      </div>
-                    ) : null}
-                  </div>
-                );
-              })}
-            </div>
+            <div id="sticker-book-title" className="sr-only">My Sticker Book</div>
+            <StickerBookModule unlockedIds={stickerBook.unlocked} />
 
             <div className="mt-6 flex justify-end">
               <button

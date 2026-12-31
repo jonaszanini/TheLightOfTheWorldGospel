@@ -11,6 +11,7 @@ const __dirname = path.dirname(__filename);
 const appSrcDir = path.resolve(__dirname, 'app-src');
 const appDistDir = path.resolve(__dirname, 'app-dist');
 const sharedAssetsDir = path.resolve(__dirname, 'public/assets/shared');
+const playLearnComponentsDir = path.resolve(__dirname, 'resources/js/Components/PlayLearn');
 const tailwindAppConfigPath = path.resolve(appSrcDir, 'tailwind.app.config.js');
 
 export default defineConfig({
@@ -21,6 +22,7 @@ export default defineConfig({
     resolve: {
         alias: {
             '@shared': sharedAssetsDir,
+            '@playlearn': playLearnComponentsDir,
             '@app': appSrcDir,
         },
     },

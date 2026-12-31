@@ -19,7 +19,13 @@ class ProgressController extends Controller
         'goodShepherd',
         'boatOfPeace',
         'followTheStar',
+        'hiddenObjects',
+        'coloringStudio',
+        'familyQuiz',
+        'stickerBoard',
     ];
+
+    private const MAX_SECTION_JSON_BYTES = 131072;
 
     public function show(Request $request): JsonResponse
     {
@@ -45,8 +51,21 @@ class ProgressController extends Controller
             'goodShepherd' => ['nullable', 'array'],
             'boatOfPeace' => ['nullable', 'array'],
             'followTheStar' => ['nullable', 'array'],
+            'hiddenObjects' => ['nullable', 'array'],
+            'coloringStudio' => ['nullable', 'array'],
+            'familyQuiz' => ['nullable', 'array'],
+            'stickerBoard' => ['nullable', 'array'],
             'updatedAt' => ['nullable', 'string', 'max:64'],
         ])->validate();
+
+        foreach (self::PROGRESS_SECTIONS as $section) {
+            if (isset($validated[$section]) && strlen((string) json_encode($validated[$section])) > self::MAX_SECTION_JSON_BYTES) {
+                return response()->json([
+                    'message' => "The {$section} progress payload is too large.",
+                    'errors' => [$section => ["The {$section} progress payload exceeds the allowed size."]],
+                ], 422);
+            }
+        }
 
         $existing = $this->normalizeProgress($user->family_progress);
         $merged = $this->mergeProgress($existing, $validated);
@@ -67,6 +86,10 @@ class ProgressController extends Controller
      *     goodShepherd: array<mixed>|null,
      *     boatOfPeace: array<mixed>|null,
      *     followTheStar: array<mixed>|null,
+     *     hiddenObjects: array<mixed>|null,
+     *     coloringStudio: array<mixed>|null,
+     *     familyQuiz: array<mixed>|null,
+     *     stickerBoard: array<mixed>|null,
      *     updatedAt: string|null
      * }
      */
@@ -79,6 +102,10 @@ class ProgressController extends Controller
             'goodShepherd' => isset($stored['goodShepherd']) && is_array($stored['goodShepherd']) ? $stored['goodShepherd'] : null,
             'boatOfPeace' => isset($stored['boatOfPeace']) && is_array($stored['boatOfPeace']) ? $stored['boatOfPeace'] : null,
             'followTheStar' => isset($stored['followTheStar']) && is_array($stored['followTheStar']) ? $stored['followTheStar'] : null,
+            'hiddenObjects' => isset($stored['hiddenObjects']) && is_array($stored['hiddenObjects']) ? $stored['hiddenObjects'] : null,
+            'coloringStudio' => isset($stored['coloringStudio']) && is_array($stored['coloringStudio']) ? $stored['coloringStudio'] : null,
+            'familyQuiz' => isset($stored['familyQuiz']) && is_array($stored['familyQuiz']) ? $stored['familyQuiz'] : null,
+            'stickerBoard' => isset($stored['stickerBoard']) && is_array($stored['stickerBoard']) ? $stored['stickerBoard'] : null,
             'updatedAt' => isset($stored['updatedAt']) && is_string($stored['updatedAt']) ? $stored['updatedAt'] : null,
         ];
     }
@@ -91,6 +118,10 @@ class ProgressController extends Controller
      *     goodShepherd: array<mixed>|null,
      *     boatOfPeace: array<mixed>|null,
      *     followTheStar: array<mixed>|null,
+     *     hiddenObjects: array<mixed>|null,
+     *     coloringStudio: array<mixed>|null,
+     *     familyQuiz: array<mixed>|null,
+     *     stickerBoard: array<mixed>|null,
      *     updatedAt: string
      * }
      */

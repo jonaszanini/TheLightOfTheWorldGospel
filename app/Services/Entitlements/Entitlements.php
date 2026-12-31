@@ -132,4 +132,18 @@ class Entitlements
 
         return $story->slug === $demoStory && $game === $demoGame;
     }
+
+    public function canAccessPlayLearnModule(string $moduleKey): bool
+    {
+        if (! config('play_learn.gates_enabled', false)) {
+            return true;
+        }
+
+        $gate = config("play_learn.module_gates.{$moduleKey}", 'free');
+        if ($gate === 'free') {
+            return true;
+        }
+
+        return $this->hasActiveMembership();
+    }
 }

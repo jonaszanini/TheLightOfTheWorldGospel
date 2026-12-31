@@ -17,11 +17,15 @@ import {
   X,
 } from 'lucide-react';
 import { entitlements } from '@shared/entitlements.js';
+import StickerBookModule from '@playlearn/StickerBookModule.jsx';
+import {
+  isStickerIdUnlocked,
+  STICKER_ITEMS,
+} from '@shared/play-learn-catalog.js';
 import { STICKER_CATALOG } from '../data/offlineCatalog.js';
 import HiddenObjectsActivity from '../components/HiddenObjectsActivity.jsx';
 import ColoringStudioActivity from '../components/ColoringStudioActivity.jsx';
 import FamilyQuizActivity from '../components/FamilyQuizActivity.jsx';
-import StickerIcon from '../components/StickerIcon.jsx';
 import ParentalGate from '../components/ParentalGate.jsx';
 
 const ACTIVITY_TABS = [
@@ -131,8 +135,8 @@ export default function ActivitiesView({
     chimeIntervalRef.current = setInterval(playGentleChime, 8500);
   };
 
-  const unlockedCount = STICKER_CATALOG.filter((item) =>
-    stickerBook.unlocked.includes(item.id),
+  const unlockedCount = STICKER_ITEMS.filter((item) =>
+    isStickerIdUnlocked(item, stickerBook.unlocked),
   ).length;
 
   const activeAudioTrack = audioTracks.find((t) => t.slug === playingTrackSlug) || null;
@@ -158,7 +162,7 @@ export default function ActivitiesView({
           <div className="shrink-0">
             <span className="storybook-badge gap-2 bg-amberglow px-4 py-2 text-xs text-bark sm:text-sm">
               <Award className="h-4 w-4 text-amberdeep" aria-hidden="true" />
-              {unlockedCount} / {STICKER_CATALOG.length} Stickers
+              {unlockedCount} / {STICKER_ITEMS.length} Stickers
             </span>
           </div>
         </div>
@@ -194,7 +198,10 @@ export default function ActivitiesView({
       {/* Tab Content Panel */}
       <section className="storybook-card rounded-3xl bg-white p-5 sm:p-8">
         {activeTab === 'hidden-objects' ? (
-          <HiddenObjectsActivity onStickerEarned={onStickersChanged} />
+          <HiddenObjectsActivity
+            onStickerEarned={onStickersChanged}
+            onOpenStickerBook={() => onSelectTab('sticker-album')}
+          />
         ) : null}
 
         {activeTab === 'coloring-studio' ? (
@@ -202,76 +209,14 @@ export default function ActivitiesView({
         ) : null}
 
         {activeTab === 'family-quiz' ? (
-          <FamilyQuizActivity onStickerEarned={onStickersChanged} />
+          <FamilyQuizActivity
+            onStickerEarned={onStickersChanged}
+            onOpenStickerBook={() => onSelectTab('sticker-album')}
+          />
         ) : null}
 
         {activeTab === 'sticker-album' ? (
-          <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                  Live Sticker Collection • Saved on Device
-                </span>
-                <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                  My Storybook Sticker Album
-                </h2>
-                <p className="text-sm font-semibold text-barksoft">
-                  Earn glowing stickers by playing our 3 Bible games and completing activities!
-                </p>
-              </div>
-              <span className="rounded-2xl border-2 border-bark bg-olivelight px-4 py-2 text-sm font-extrabold text-bark">
-                {unlockedCount} of {STICKER_CATALOG.length} Collected
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {STICKER_CATALOG.map((sticker) => {
-                const isUnlocked = stickerBook.unlocked.includes(sticker.id);
-                const accentBg =
-                  sticker.accent === 'olive'
-                    ? 'bg-olivelight'
-                    : sticker.accent === 'dusk'
-                      ? 'bg-dusklight'
-                      : 'bg-amberglow';
-
-                return (
-                  <div
-                    key={sticker.id}
-                    data-testid={`sticker-card-${sticker.id}`}
-                    className={`flex items-start gap-4 rounded-2xl border-2 border-bark p-4 transition ${
-                      isUnlocked ? `${accentBg}/70 shadow-storybook-soft` : 'bg-limestone/60 opacity-85'
-                    }`}
-                  >
-                    <div
-                      className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border-2 border-bark ${
-                        isUnlocked ? 'bg-parchment' : 'bg-limestone'
-                      }`}
-                    >
-                      <StickerIcon type={sticker.icon} unlocked={isUnlocked} />
-                    </div>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="truncate font-story text-base font-bold text-bark">
-                          {sticker.title}
-                        </h3>
-                        {isUnlocked ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-olive" aria-label="Unlocked" />
-                        ) : (
-                          <Lock className="h-4 w-4 shrink-0 text-barksoft" aria-label="Locked" />
-                        )}
-                      </div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-barksoft">
-                        {sticker.subtitle}
-                      </p>
-                      <p className="text-xs font-semibold leading-snug text-barksoft">
-                        {sticker.description}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <StickerBookModule unlockedIds={stickerBook.unlocked} />
         ) : null}
 
         {activeTab === 'stories-audio' ? (

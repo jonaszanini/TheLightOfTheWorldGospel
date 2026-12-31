@@ -30,6 +30,10 @@ export const STORAGE_KEYS = Object.freeze({
   GOOD_SHEPHERD_PROGRESS: 'lotw_good_shepherd_progress',
   BOAT_PEACE_PROGRESS: 'lotw_boat_peace_progress',
   FOLLOW_STAR_PROGRESS: 'lotw_follow_star_progress',
+  HIDDEN_OBJECTS_PROGRESS: 'lotw_hidden_objects_progress',
+  COLORING_PROGRESS: 'lotw_coloring_progress',
+  FAMILY_QUIZ_PROGRESS: 'lotw_family_quiz_progress',
+  STICKER_BOARD: 'lotw_sticker_board',
 });
 
 function getStorage(customStorage) {
@@ -305,8 +309,44 @@ function mergeFamilyProgress(localProgress, remoteProgress) {
     goodShepherd: mergeGoodShepherdProgress(local.goodShepherd, remote.goodShepherd),
     boatOfPeace: mergeStageStarsProgress(local.boatOfPeace, remote.boatOfPeace),
     followTheStar: mergeStageStarsProgress(local.followTheStar, remote.followTheStar),
+    hiddenObjects: mergePlayLearnScenes(local.hiddenObjects, remote.hiddenObjects),
+    coloringStudio: mergeColoringMeta(local.coloringStudio, remote.coloringStudio),
+    familyQuiz: mergeQuizDecks(local.familyQuiz, remote.familyQuiz),
+    stickerBoard: local.stickerBoard || remote.stickerBoard || { backgroundId: 'meadow', items: [] },
     updatedAt: new Date().toISOString(),
   };
+}
+
+function mergePlayLearnScenes(localRaw, remoteRaw) {
+  const localScenes = localRaw?.scenes && typeof localRaw.scenes === 'object' ? localRaw.scenes : {};
+  const remoteScenes = remoteRaw?.scenes && typeof remoteRaw.scenes === 'object' ? remoteRaw.scenes : {};
+  const merged = {};
+  const keys = new Set([...Object.keys(localScenes), ...Object.keys(remoteScenes)]);
+  for (const key of keys) {
+    const a = Array.isArray(localScenes[key]?.found) ? localScenes[key].found : [];
+    const b = Array.isArray(remoteScenes[key]?.found) ? remoteScenes[key].found : [];
+    merged[key] = { found: Array.from(new Set([...a, ...b])) };
+  }
+  return { scenes: merged };
+}
+
+function mergeColoringMeta(localRaw, remoteRaw) {
+  const a = Array.isArray(localRaw?.completedIds) ? localRaw.completedIds : [];
+  const b = Array.isArray(remoteRaw?.completedIds) ? remoteRaw.completedIds : [];
+  return { completedIds: Array.from(new Set([...a, ...b])) };
+}
+
+function mergeQuizDecks(localRaw, remoteRaw) {
+  const localDecks = localRaw?.decks && typeof localRaw.decks === 'object' ? localRaw.decks : {};
+  const remoteDecks = remoteRaw?.decks && typeof remoteRaw.decks === 'object' ? remoteRaw.decks : {};
+  const merged = {};
+  const keys = new Set([...Object.keys(localDecks), ...Object.keys(remoteDecks)]);
+  for (const key of keys) {
+    const a = Array.isArray(localDecks[key]?.solved) ? localDecks[key].solved : [];
+    const b = Array.isArray(remoteDecks[key]?.solved) ? remoteDecks[key].solved : [];
+    merged[key] = { solved: Array.from(new Set([...a, ...b])) };
+  }
+  return { decks: merged };
 }
 
 /**
@@ -844,11 +884,16 @@ export function createApiClient(options = {}) {
   }
 
   function readLocalProgress() {
+    const coloringRaw = readJson(storage, STORAGE_KEYS.COLORING_PROGRESS, null);
     return {
       stickerBook: normalizeStickerBook(readJson(storage, STORAGE_KEYS.STICKER_BOOK, null)),
       goodShepherd: mergeGoodShepherdProgress(readJson(storage, STORAGE_KEYS.GOOD_SHEPHERD_PROGRESS, null), null),
       boatOfPeace: mergeStageStarsProgress(readJson(storage, STORAGE_KEYS.BOAT_PEACE_PROGRESS, null), null),
       followTheStar: mergeStageStarsProgress(readJson(storage, STORAGE_KEYS.FOLLOW_STAR_PROGRESS, null), null),
+      hiddenObjects: mergePlayLearnScenes(readJson(storage, STORAGE_KEYS.HIDDEN_OBJECTS_PROGRESS, null), null),
+      coloringStudio: mergeColoringMeta(coloringRaw, null),
+      familyQuiz: mergeQuizDecks(readJson(storage, STORAGE_KEYS.FAMILY_QUIZ_PROGRESS, null), null),
+      stickerBoard: readJson(storage, STORAGE_KEYS.STICKER_BOARD, { backgroundId: 'meadow', items: [] }),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -868,6 +913,28 @@ export function createApiClient(options = {}) {
     }
     if (progress.followTheStar) {
       writeJson(storage, STORAGE_KEYS.FOLLOW_STAR_PROGRESS, progress.followTheStar);
+    }
+    if (progress.hiddenObjects) {
+      writeJson(storage, STORAGE_KEYS.HIDDEN_OBJECTS_PROGRESS, progress.hiddenObjects);
+    }
+    if (progress.coloringStudio) {
+      // Preserve local canvas thumbnail previews while merging completed IDs from cloud.
+      const existingColoring = readJson(storage, STORAGE_KEYS.COLORING_PROGRESS, { completedIds: [], previews: {} });
+      writeJson(storage, STORAGE_KEYS.COLORING_PROGRESS, {
+        ...existingColoring,
+        completedIds: Array.from(
+          new Set([
+            ...(Array.isArray(existingColoring?.completedIds) ? existingColoring.completedIds : []),
+            ...(Array.isArray(progress.coloringStudio.completedIds) ? progress.coloringStudio.completedIds : []),
+          ]),
+        ),
+      });
+    }
+    if (progress.familyQuiz) {
+      writeJson(storage, STORAGE_KEYS.FAMILY_QUIZ_PROGRESS, progress.familyQuiz);
+    }
+    if (progress.stickerBoard) {
+      writeJson(storage, STORAGE_KEYS.STICKER_BOARD, progress.stickerBoard);
     }
   }
 
