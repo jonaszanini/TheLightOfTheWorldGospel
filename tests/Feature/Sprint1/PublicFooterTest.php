@@ -18,13 +18,17 @@ it('shares site domain and youtube url on inertia pages', function () {
 
 it('includes footer legal links and production domain in the public layout source', function () {
     $layoutSource = file_get_contents(base_path('resources/js/Layouts/SiteLayout.jsx'));
+    $enCommon = json_decode((string) file_get_contents(lang_path('en/common.json')), true);
 
     expect($layoutSource)->toBeString();
     expect($layoutSource)->toContain('thelightoftheworldgospel.com');
-    expect($layoutSource)->toContain('Privacy');
-    expect($layoutSource)->toContain('Terms');
-    expect($layoutSource)->toContain('Contact');
+    expect($layoutSource)->toContain("route('privacy')");
+    expect($layoutSource)->toContain("route('terms')");
+    expect($layoutSource)->toContain("route('contact.create')");
     expect($layoutSource)->not->toContain('lightoftheworldkids.com');
+    expect($enCommon['site']['footer_privacy'] ?? '')->toContain('Privacy');
+    expect($enCommon['site']['footer_terms'] ?? '')->toContain('Terms');
+    expect($enCommon['site']['footer_contact'] ?? '')->toContain('Contact');
 });
 
 it('renders the configured youtube channel url on the home page', function () {

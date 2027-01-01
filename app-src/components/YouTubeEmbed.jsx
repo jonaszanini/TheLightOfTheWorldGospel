@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, ExternalLink, Lock, Play, ShieldCheck, WifiOff } from 'lucide-react';
+import { BookOpen, ExternalLink, Headphones, Lock, Play, ShieldCheck, WifiOff } from 'lucide-react';
 import {
   isOnline,
   mountYouTubePlayer,
   onConnectivityChange,
   openExternalYouTube,
 } from '@shared/platform-bridge.js';
+import { useAppI18n } from '../lib/i18n.jsx';
 import ParentalGate from './ParentalGate.jsx';
 
 export default function YouTubeEmbed({
@@ -13,6 +14,7 @@ export default function YouTubeEmbed({
   autoplay = false,
   onOpenReadAlong,
 }) {
+  const { locale, t } = useAppI18n();
   const playerContainerRef = useRef(null);
   const [online, setOnline] = useState(() => isOnline());
   const [playing, setPlaying] = useState(autoplay);
@@ -33,14 +35,14 @@ export default function YouTubeEmbed({
     }
 
     const handle = mountYouTubePlayer(playerContainerRef.current, episode.youtubeId, {
-      title: episode.title || 'Bible Story Episode',
+      title: episode.title || t('app.videos.embed.fallback_title'),
       autoplay: true,
     });
 
     return () => {
       handle.destroy();
     };
-  }, [playing, online, episode?.youtubeId, episode?.title]);
+  }, [playing, online, episode?.youtubeId, episode?.title, t]);
 
   if (!episode) {
     return null;
@@ -49,7 +51,7 @@ export default function YouTubeEmbed({
   return (
     <div className="space-y-4">
       {/* 16:9 Click-to-Play Facade / Embedded Player / Offline Fallback */}
-      <div className="overflow-hidden rounded-3xl border-[2.5px] border-bark bg-duskdeep shadow-storybook">
+      <div className="overflow-hidden rounded-3xl border border-[#E3D7C3] bg-duskdeep shadow-storybook">
         {online && episode.youtubeId ? (
           playing ? (
             <div className="space-y-0">
@@ -61,17 +63,17 @@ export default function YouTubeEmbed({
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-parchment/15 bg-bark px-4 py-2 text-[11px] font-extrabold text-olivelight">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Privacy-Enhanced Embed (youtube-nocookie.com)
+                  {t('common.youtube.embed_badge')}
                 </span>
-                <span className="text-dusklight">Auto-Play Next: OFF (Calm Stop)</span>
+                <span className="text-dusklight">{t('common.youtube.autoplay_off')}</span>
               </div>
             </div>
           ) : (
             <div
               data-testid="youtube-facade"
-              className="relative flex aspect-video w-full flex-col justify-between overflow-hidden bg-dusk p-4 text-parchment sm:p-6"
+              className="relative flex aspect-video min-h-[216px] w-full flex-col justify-between overflow-hidden bg-dusk p-3 text-parchment sm:min-h-0 sm:p-6"
               role="group"
-              aria-label={`Video: ${episode.title}`}
+              aria-label={t('common.youtube.group_aria', { title: episode.title })}
             >
               {episode.thumbnailUrl ? (
                 <img
@@ -86,33 +88,33 @@ export default function YouTubeEmbed({
               <div className="pointer-events-none absolute inset-0 bg-bark/40" aria-hidden="true" />
 
               <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-parchment/30 bg-bark/75 px-3 py-1 text-xs font-extrabold text-amberglow">
-                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Privacy-Enhanced Embed (youtube-nocookie.com)
+                <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-parchment/30 bg-bark/75 px-2.5 py-0.5 text-[10px] font-extrabold leading-tight text-amberglow sm:px-3 sm:py-1 sm:text-xs">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t('common.youtube.embed_badge')}</span>
                 </span>
                 <span className="hidden text-xs font-bold text-dusklight sm:inline">
-                  Tap Play to Load
+                  {t('common.youtube.low_stim')}
                 </span>
               </div>
 
-              <div className="relative z-10 mx-auto my-auto max-w-lg space-y-3 text-center">
+              <div className="relative z-10 mx-auto my-auto max-w-lg space-y-1.5 py-1 text-center sm:space-y-3 sm:py-0">
                 <button
                   type="button"
                   data-testid="youtube-facade-play-btn"
                   onClick={() => setPlaying(true)}
-                  aria-label={`Play ${episode.title}`}
-                  className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-bark bg-amberlamp text-bark shadow-[0_4px_0_#2B1D14] transition hover:scale-105 hover:bg-amberdeep focus:outline-none focus-visible:ring-2 focus-visible:ring-amberglow"
+                  aria-label={t('common.youtube.play_aria', { title: episode.title })}
+                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#C98A2E] bg-amberlamp text-bark shadow-[0_3px_0_#B87B22] transition hover:scale-105 hover:bg-amberdeep focus:outline-none focus-visible:ring-2 focus-visible:ring-amberglow sm:h-20 sm:w-20"
                 >
-                  <Play className="ml-1 h-9 w-9 fill-bark" aria-hidden="true" />
+                  <Play className="ml-0.5 h-6 w-6 fill-bark sm:ml-1 sm:h-9 sm:w-9" aria-hidden="true" />
                 </button>
-                <p className="font-story text-lg font-bold text-amberglow sm:text-xl">
-                  Tap Play to begin peaceful 2D playback
+                <p className="font-story text-sm font-bold leading-snug text-amberglow sm:text-xl">
+                  {t('common.youtube.tap_to_play')}
                 </p>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between text-[11px] font-bold text-dusklight">
-                <span>Zero Pre-Roll Ads • Calm Theater</span>
-                <span>Auto-Play Next: OFF (Calm Stop)</span>
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold leading-tight text-dusklight sm:text-[11px]">
+                <span>{t('common.youtube.calm_theater')}</span>
+                <span>{t('common.youtube.autoplay_off')}</span>
               </div>
             </div>
           )
@@ -120,10 +122,10 @@ export default function YouTubeEmbed({
           <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 bg-dusk p-6 text-center text-parchment">
             <WifiOff className="h-9 w-9 text-amberglow" aria-hidden="true" />
             <h3 className="font-story text-xl font-bold text-parchment">
-              You&rsquo;re Offline — Read-Along Still Works!
+              {t('app.videos.embed.offline_title')}
             </h3>
             <p className="max-w-md text-xs font-semibold text-dusklight sm:text-sm">
-              Connect to the internet to stream this YouTube episode, or enjoy the calm written Read-Along story below right now.
+              {t('app.videos.embed.offline_body')}
             </p>
             {typeof onOpenReadAlong === 'function' ? (
               <button
@@ -132,7 +134,7 @@ export default function YouTubeEmbed({
                 className="storybook-btn mt-1 inline-flex items-center gap-2 rounded-2xl bg-amberlamp px-5 py-2.5 text-sm font-extrabold text-bark"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
-                Open Offline Read-Along
+                {t('app.videos.embed.offline_open_read')}
               </button>
             ) : null}
           </div>
@@ -140,7 +142,7 @@ export default function YouTubeEmbed({
       </div>
 
       {/* Episode metadata + Read-Along + Parental-Gated YouTube link */}
-      <div className="flex flex-col gap-4 rounded-3xl border-2 border-bark bg-parchment p-5 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-3xl border border-[#E3D7C3] bg-parchment p-5 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="storybook-badge bg-amberglow px-2.5 py-0.5 text-[11px] text-bark">
@@ -149,6 +151,15 @@ export default function YouTubeEmbed({
             {episode.duration ? (
               <span className="storybook-badge bg-limestone px-2.5 py-0.5 text-[11px] text-bark">
                 {episode.duration}
+              </span>
+            ) : null}
+            {locale !== 'en' ? (
+              <span
+                data-testid="youtube-english-audio-badge"
+                className="inline-flex items-center gap-1 rounded-full border border-[#D8CBB4] bg-[#F1EAE0] px-2.5 py-0.5 text-[11px] font-bold text-barksoft"
+              >
+                <Headphones className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {t('common.glossary.audio_in_english')}
               </span>
             ) : null}
           </div>
@@ -161,8 +172,8 @@ export default function YouTubeEmbed({
             </p>
           ) : null}
           {episode.wonderQuestion ? (
-            <div className="mt-2 rounded-2xl border-2 border-bark/20 bg-olivelight/75 px-3.5 py-2.5 text-xs font-bold text-bark">
-              <span className="uppercase tracking-wider text-olive">Family Wonder Question: </span>
+            <div className="mt-2 rounded-2xl border border-[#E3D7C3]/20 bg-olivelight/75 px-3.5 py-2.5 text-xs font-bold text-bark">
+              <span className="uppercase tracking-wider text-olive">{t('app.videos.embed.wonder_prefix')} </span>
               {episode.wonderQuestion}
             </div>
           ) : null}
@@ -176,7 +187,7 @@ export default function YouTubeEmbed({
               className="storybook-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-olivelight px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberlamp"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Read-Along Text
+              {t('app.videos.embed.read_along_btn')}
             </button>
           ) : null}
 
@@ -187,7 +198,7 @@ export default function YouTubeEmbed({
             className="storybook-btn inline-flex items-center justify-center gap-2 rounded-2xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-sanddark"
           >
             <Lock className="h-3.5 w-3.5 text-dusk" aria-hidden="true" />
-            <span>Open in YouTube</span>
+            <span>{t('app.videos.embed.open_youtube_btn')}</span>
             <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
@@ -196,9 +207,9 @@ export default function YouTubeEmbed({
       {/* Strict Math Parental Gate before leaving to YouTube */}
       <ParentalGate
         isOpen={gateOpen}
-        destinationTitle="Open Video on YouTube (External App / Browser)"
-        description="YouTube is an external website/app outside our Kids Safe Mode. Please confirm a grown-up is opening this link."
-        actionLabel="Open YouTube ↗"
+        destinationTitle={t('app.videos.embed.gate_title')}
+        description={t('app.videos.embed.gate_description')}
+        actionLabel={t('app.videos.embed.gate_action')}
         onClose={() => setGateOpen(false)}
         onSuccess={() => {
           setGateOpen(false);

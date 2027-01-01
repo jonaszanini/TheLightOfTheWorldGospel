@@ -1,52 +1,46 @@
+import { useI18n } from '@/hooks/useI18n';
 import { Link } from '@inertiajs/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-const NUMBER_WORDS = [
-  { word: 'seven', val: 7 },
-  { word: 'eight', val: 8 },
-  { word: 'nine', val: 9 },
-  { word: 'eleven', val: 11 },
-  { word: 'twelve', val: 12 },
-  { word: 'fourteen', val: 14 },
-  { word: 'fifteen', val: 15 },
-];
+const FIRST_VALUES = [7, 8, 9, 11, 12, 14, 15];
+const SECOND_VALUES = [4, 5, 6, 7, 8];
 
-const ADDEND_WORDS = [
-  { word: 'four', val: 4 },
-  { word: 'five', val: 5 },
-  { word: 'six', val: 6 },
-  { word: 'seven', val: 7 },
-  { word: 'eight', val: 8 },
-];
-
-function createChallenge() {
-  const a = NUMBER_WORDS[Math.floor(Math.random() * NUMBER_WORDS.length)];
-  const b = ADDEND_WORDS[Math.floor(Math.random() * ADDEND_WORDS.length)];
+function createChallenge(t) {
+  const aVal = FIRST_VALUES[Math.floor(Math.random() * FIRST_VALUES.length)];
+  const bVal = SECOND_VALUES[Math.floor(Math.random() * SECOND_VALUES.length)];
   const usePlus = Math.random() > 0.35;
+  const first = t(`common.parental_gate.numbers.${aVal}`);
+  const second = t(`common.parental_gate.numbers.${bVal}`);
 
   if (usePlus) {
     return {
-      prompt: `${a.word} plus ${b.word}`,
-      answer: a.val + b.val,
+      prompt: t('common.parental_gate.prompt_plus', { first, second }),
+      answer: aVal + bVal,
     };
   }
 
   return {
-    prompt: `${a.word} minus ${b.word}`,
-    answer: a.val - b.val,
+    prompt: t('common.parental_gate.prompt_minus', { first, second }),
+    answer: aVal - bVal,
   };
 }
 
 export default function ParentalGateModal({
   isOpen,
-  destinationTitle = 'Parent Login & Family Dashboard',
-  description = 'Sign in to manage your family profile, download weekly calm packs, or adjust bedtime audio timers.',
+  destinationTitle,
+  description,
   externalUrl = null,
-  externalLabel = 'Continue to External Page ↗',
+  externalLabel,
   preferredPlan = '',
   onClose,
 }) {
-  const [challenge, setChallenge] = useState(createChallenge);
+  const { t } = useI18n();
+  const resolvedTitle = destinationTitle ?? t('common.parental_gate.default_title');
+  const resolvedDescription = description ?? t('common.parental_gate.default_description');
+  const resolvedExternalLabel = externalLabel ?? t('common.parental_gate.default_external_label');
+
+  const nextChallenge = useCallback(() => createChallenge(t), [t]);
+  const [challenge, setChallenge] = useState(() => createChallenge(t));
   const [inputValue, setInputValue] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [unlocked, setUnlocked] = useState(false);
@@ -57,7 +51,7 @@ export default function ParentalGateModal({
       return undefined;
     }
 
-    setChallenge(createChallenge());
+    setChallenge(nextChallenge());
     setInputValue('');
     setErrorMsg('');
     setUnlocked(false);
@@ -77,7 +71,7 @@ export default function ParentalGateModal({
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, destinationTitle, onClose]);
+  }, [isOpen, resolvedTitle, onClose, nextChallenge]);
 
   if (!isOpen) {
     return null;
@@ -89,9 +83,9 @@ export default function ParentalGateModal({
       setErrorMsg('');
       setUnlocked(true);
     } else {
-      setErrorMsg('Hmm, that number didn’t match. Let’s try a fresh word question for a grown-up!');
+      setErrorMsg(t('common.parental_gate.error_mismatch'));
       setInputValue('');
-      setChallenge(createChallenge());
+      setChallenge(nextChallenge());
     }
   };
 
@@ -108,22 +102,22 @@ export default function ParentalGateModal({
       }}
     >
       <div className="storybook-card my-auto w-full max-w-lg overflow-hidden rounded-3xl bg-parchment">
-        <div className="flex items-center justify-between border-b-2 border-bark bg-dusk px-6 py-4 text-parchment">
+        <div className="flex items-center justify-between border-b border-duskdeep/30 bg-dusk px-6 py-4 text-parchment">
           <div className="flex items-center gap-2.5">
-            <span className="text-xl">🔐</span>
+            <span className="text-xl" aria-hidden="true">🔐</span>
             <div>
               <h3 id="gateHeading" className="font-story text-lg font-bold text-parchment">
-                Grown-Ups Only (Parental Gate)
+                {t('common.parental_gate.heading')}
               </h3>
               <p className="text-[11px] font-bold text-amberglow">
-                COPPA &amp; PIPEDA Child-Safety Verification
+                {t('common.parental_gate.subheading')}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Parental Gate"
+            aria-label={t('common.parental_gate.close_aria')}
             className="rounded-lg border border-parchment/30 px-2.5 py-1 text-sm font-extrabold text-parchment hover:text-amberglow"
           >
             ✕
@@ -132,18 +126,18 @@ export default function ParentalGateModal({
 
         {!unlocked ? (
           <div className="space-y-5 p-6">
-            <div className="rounded-2xl border-2 border-bark bg-limestone p-4">
-              <p className="text-sm font-extrabold text-bark">{destinationTitle}</p>
-              <p className="mt-1 text-xs font-semibold text-barksoft">{description}</p>
+            <div className="rounded-2xl border border-[#E3D7C3] bg-limestone p-4">
+              <p className="text-sm font-extrabold text-bark">{resolvedTitle}</p>
+              <p className="mt-1 text-xs font-semibold text-barksoft">{resolvedDescription}</p>
             </div>
 
             <div className="space-y-2">
               <label htmlFor="gateMathInput" className="block text-sm font-extrabold text-bark">
-                To make sure an adult is present, please solve this word problem:
+                {t('common.parental_gate.solve_label')}
               </label>
-              <div className="rounded-2xl border-2 border-bark bg-amberglow p-4 text-center">
+              <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow p-4 text-center">
                 <span className="block text-xs font-extrabold uppercase text-amberdeep">
-                  Please type the number for:
+                  {t('common.parental_gate.type_number_for')}
                 </span>
                 <p className="mt-1 font-story text-2xl font-bold text-bark">{challenge.prompt}</p>
               </div>
@@ -155,7 +149,7 @@ export default function ParentalGateModal({
                 id="gateMathInput"
                 type="number"
                 inputMode="numeric"
-                placeholder="e.g. 17"
+                placeholder={t('common.parental_gate.placeholder')}
                 value={inputValue}
                 onChange={(event) => setInputValue(event.target.value)}
                 onKeyDown={(event) => {
@@ -164,14 +158,14 @@ export default function ParentalGateModal({
                     verifyAnswer();
                   }
                 }}
-                className="w-full rounded-xl border-2 border-bark bg-white px-4 py-3 text-base font-extrabold text-bark focus:outline-none focus:ring-2 focus:ring-amberlamp"
+                className="w-full rounded-xl border border-[#E3D7C3] bg-white px-4 py-3 text-base font-extrabold text-bark focus:outline-none focus:ring-2 focus:ring-amberlamp"
               />
               <button
                 type="button"
                 onClick={verifyAnswer}
                 className="storybook-btn shrink-0 rounded-xl bg-amberlamp px-6 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep"
               >
-                Continue →
+                {t('common.parental_gate.continue_btn')}
               </button>
             </div>
 
@@ -182,29 +176,32 @@ export default function ParentalGateModal({
             ) : null}
 
             <div className="border-t border-sanddark pt-2 text-[11px] font-semibold leading-relaxed text-barksoft">
-              <strong>Privacy Promise:</strong> Children’s personal data is <strong>never</strong> collected, tracked, or stored on thelightoftheworldgospel.com. Only verified parents, guardians, and educators can create accounts or authorize subscriptions.{' '}
+              <strong>{t('common.parental_gate.privacy_prefix')}</strong>{' '}
+              {t('common.parental_gate.privacy_body')}{' '}
               <Link
                 href={route('privacy')}
                 onClick={onClose}
                 className="font-extrabold text-dusk underline decoration-amberlamp underline-offset-2 hover:text-amberdeep"
               >
-                Privacy Policy
+                {t('common.parental_gate.privacy_link')}
               </Link>
             </div>
           </div>
         ) : (
           <div className="space-y-5 p-6">
-            <div className="flex items-center gap-3 rounded-2xl border-2 border-bark bg-olivelight p-4">
-              <span className="text-2xl">✅</span>
+            <div className="flex items-center gap-3 rounded-2xl border border-[#E3D7C3] bg-olivelight p-4">
+              <span className="text-2xl" aria-hidden="true">✅</span>
               <div>
-                <p className="text-sm font-extrabold text-bark">Adult Verification Complete</p>
-                <p className="text-xs font-bold text-olive">{destinationTitle}</p>
+                <p className="text-sm font-extrabold text-bark">
+                  {t('common.parental_gate.verified_title')}
+                </p>
+                <p className="text-xs font-bold text-olive">{resolvedTitle}</p>
               </div>
             </div>
 
             {externalUrl ? (
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-barksoft">{description}</p>
+                <p className="text-sm font-semibold text-barksoft">{resolvedDescription}</p>
                 <a
                   href={externalUrl}
                   target="_blank"
@@ -212,14 +209,14 @@ export default function ParentalGateModal({
                   onClick={onClose}
                   className="storybook-btn flex w-full items-center justify-center rounded-2xl bg-amberlamp px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep"
                 >
-                  {externalLabel}
+                  {resolvedExternalLabel}
                 </a>
               </div>
             ) : (
               <div className="space-y-3">
                 {preferredPlan ? (
-                  <p className="rounded-xl border border-bark/20 bg-amberglow/60 px-3.5 py-2 text-xs font-bold text-bark">
-                    Selected interest: <strong>{preferredPlan}</strong>
+                  <p className="rounded-xl border border-[#E3D7C3] bg-amberglow/60 px-3.5 py-2 text-xs font-bold text-bark">
+                    {t('common.parental_gate.selected_interest')} <strong>{preferredPlan}</strong>
                   </p>
                 ) : null}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -228,32 +225,32 @@ export default function ParentalGateModal({
                     onClick={onClose}
                     className="storybook-btn flex items-center justify-center rounded-2xl bg-amberlamp px-4 py-3 text-center text-sm font-extrabold text-bark hover:bg-amberdeep"
                   >
-                    Membership Plans (CAD$)
+                    {t('common.parental_gate.btn_plans')}
                   </Link>
                   <Link
                     href={route('login')}
                     onClick={onClose}
                     className="storybook-btn flex items-center justify-center rounded-2xl bg-dusk px-4 py-3 text-center text-sm font-extrabold text-parchment hover:bg-duskdeep"
                   >
-                    Parent Sign In
+                    {t('common.parental_gate.btn_signin')}
                   </Link>
                   <Link
                     href={route('parents.show', { redirect: 'register' })}
                     onClick={onClose}
                     className="storybook-btn flex items-center justify-center rounded-2xl bg-limestone px-4 py-3 text-center text-sm font-extrabold text-bark hover:bg-sanddark"
                   >
-                    Create Adult Account
+                    {t('common.parental_gate.btn_create_account')}
                   </Link>
                   <Link
                     href={route('printables.index')}
                     onClick={onClose}
                     className="storybook-btn flex items-center justify-center rounded-2xl bg-olive px-4 py-3 text-center text-sm font-extrabold text-parchment hover:bg-[#5B6E4A]"
                   >
-                    Printable Calm Packs
+                    {t('common.parental_gate.btn_printables')}
                   </Link>
                 </div>
                 <p className="text-center text-[11px] font-semibold text-barksoft">
-                  Note: Server-side adult verification is also enforced automatically before registration and Stripe checkout.
+                  {t('common.parental_gate.server_note')}
                 </p>
               </div>
             )}

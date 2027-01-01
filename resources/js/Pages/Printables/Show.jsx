@@ -5,6 +5,7 @@ import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { Head, Link } from '@inertiajs/react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Play } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -14,6 +15,7 @@ export default function PrintablesShow({
   subscriptionsLive = false,
   draftPreview = false,
 }) {
+  const { t } = useI18n();
   const previews = printable.previews ?? [];
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -66,25 +68,25 @@ export default function PrintablesShow({
             className="inline-flex items-center gap-1.5 text-sm font-extrabold text-dusk hover:text-amberdeep"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>All printables</span>
+            <span>{t('web.printables.show_back')}</span>
           </Link>
           <div className="flex flex-wrap gap-2">
             {printable.ageRange ? (
-              <StorybookBadge tone="olive">Ages: {printable.ageRange}</StorybookBadge>
+              <StorybookBadge tone="olive">{t('web.printables.ages_label', { range: printable.ageRange })}</StorybookBadge>
             ) : null}
           </div>
         </div>
 
         <SectionHeading
-          eyebrow="Printable Calm Pack"
+          eyebrow={t('web.printables.show_eyebrow')}
           title={printable.title}
           description={printable.summary}
         />
 
         {previews.length ? (
-          <section aria-label="Printable preview pages" className="space-y-4">
+          <section aria-label={t('web.printables.previews_aria')} className="space-y-4">
             <div className="storybook-card overflow-hidden rounded-3xl bg-limestone p-3 sm:p-5">
-              <div className="aspect-[17/22] w-full overflow-hidden rounded-2xl border-2 border-bark bg-white">
+              <div className="aspect-[17/22] w-full overflow-hidden rounded-2xl border border-[#E3D7C3] bg-white">
                 <img
                   src={previews[activeIndex]}
                   alt=""
@@ -101,21 +103,21 @@ export default function PrintablesShow({
                   type="button"
                   className="storybook-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-parchment px-4 py-2 text-sm font-extrabold text-bark hover:bg-limestone"
                   onClick={() => goTo(activeIndex - 1)}
-                  aria-label="Previous preview page"
+                  aria-label={t('web.printables.prev_page_aria')}
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                  Previous
+                  {t('web.printables.prev')}
                 </button>
                 <p className="text-sm font-extrabold text-barksoft" aria-live="polite">
-                  Page {activeIndex + 1} of {previews.length}
+                  {t('web.printables.page_counter', { current: activeIndex + 1, total: previews.length })}
                 </p>
                 <button
                   type="button"
                   className="storybook-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-parchment px-4 py-2 text-sm font-extrabold text-bark hover:bg-limestone"
                   onClick={() => goTo(activeIndex + 1)}
-                  aria-label="Next preview page"
+                  aria-label={t('web.printables.next_page_aria')}
                 >
-                  Next
+                  {t('web.printables.next')}
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>
@@ -125,7 +127,7 @@ export default function PrintablesShow({
               <ul
                 className="calm-scroll flex gap-2.5 overflow-x-auto pb-2"
                 role="tablist"
-                aria-label="Preview thumbnails"
+                aria-label={t('web.printables.thumbnails_aria')}
               >
                 {previews.map((url, index) => (
                   <li key={url ?? index} role="presentation">
@@ -133,8 +135,8 @@ export default function PrintablesShow({
                       type="button"
                       role="tab"
                       aria-selected={index === activeIndex}
-                      aria-label={`Show preview page ${index + 1}`}
-                      className={`shrink-0 overflow-hidden rounded-xl border-2 border-bark bg-white transition ${
+                      aria-label={t('web.printables.show_preview_aria', { page: index + 1 })}
+                      className={`shrink-0 overflow-hidden rounded-xl border border-[#E3D7C3] bg-white transition ${
                         index === activeIndex
                           ? 'ring-2 ring-amberlamp ring-offset-2 ring-offset-parchment'
                           : 'opacity-75 hover:opacity-100'
@@ -156,7 +158,7 @@ export default function PrintablesShow({
           <blockquote className="storybook-card rounded-3xl bg-amberglow/60 p-6 font-story text-lg font-bold italic text-bark">
             {printable.verseReference ? (
               <p className="mb-2 font-sans text-xs font-extrabold uppercase not-italic tracking-wider text-amberdeep">
-                {printable.verseReference} (NIrV)
+                {t('web.printables.scripture_ref_with_version', { ref: printable.verseReference })}
               </p>
             ) : null}
             {printable.verseText}
@@ -172,13 +174,13 @@ export default function PrintablesShow({
         {printable.episode ? (
           <StorybookButton href={route('episodes.show', printable.episode.slug)} variant="dusk" className="gap-2">
             <Play className="h-4 w-4 fill-parchment" aria-hidden="true" />
-            Watch the episode: {printable.episode.title}
+            {t('web.printables.watch_episode_title', { title: printable.episode.title })}
           </StorybookButton>
         ) : null}
 
         {printable.files?.length ? (
           <section className="space-y-3">
-            <h2 className="font-story text-2xl font-bold text-bark">Downloadable Files</h2>
+            <h2 className="font-story text-2xl font-bold text-bark">{t('web.printables.downloadable_files')}</h2>
             <ul className="space-y-3">
               {printable.files.map((file) => (
                 <li
@@ -188,7 +190,7 @@ export default function PrintablesShow({
                   <div>
                     <p className="font-story text-base font-bold text-bark">{file.label}</p>
                     {file.pages ? (
-                      <p className="text-xs font-bold text-barksoft">{file.pages} pages • PDF</p>
+                      <p className="text-xs font-bold text-barksoft">{t('web.printables.pages_pdf', { count: file.pages })}</p>
                     ) : null}
                   </div>
                   {printable.canDownload ? (
@@ -198,7 +200,7 @@ export default function PrintablesShow({
                       className="min-h-11 gap-2 px-5 text-sm"
                     >
                       <Download className="h-4 w-4" aria-hidden="true" />
-                      Download
+                      {t('web.printables.download')}
                     </StorybookButton>
                   ) : null}
                 </li>
@@ -207,7 +209,7 @@ export default function PrintablesShow({
           </section>
         ) : null}
 
-        <AccessCard printable={printable} subscriptionsLive={subscriptionsLive} />
+        <AccessCard printable={printable} subscriptionsLive={subscriptionsLive} t={t} />
 
         {printable.verseText || printable.verseReference ? (
           <div className="rounded-2xl border border-sanddark bg-limestone/60 p-4">
@@ -223,18 +225,18 @@ export default function PrintablesShow({
   );
 }
 
-function AccessCard({ printable, subscriptionsLive }) {
+function AccessCard({ printable, subscriptionsLive, t }) {
   if (printable.showMembershipCard) {
     return (
       <StorybookCard className="bg-amberglow/55 p-6 sm:p-7">
-        <h2 className="font-story text-xl font-bold text-bark">Included with Family Membership</h2>
+        <h2 className="font-story text-xl font-bold text-bark">{t('web.printables.membership_card_title')}</h2>
         <p className="mt-2 text-sm font-semibold text-barksoft">
           {subscriptionsLive
-            ? 'Join to download this printable calm pack and unlock bedtime & morning audio meditations.'
-            : 'Membership opens soon. Join the waitlist on our membership page for CAD$ launch pricing.'}
+            ? t('web.printables.membership_card_live')
+            : t('web.printables.membership_card_waitlist')}
         </p>
         <StorybookButton href={route('join.show')} variant="amber" className="mt-5 min-h-11">
-          {subscriptionsLive ? 'View Membership Plans (CAD$)' : 'Join the Waitlist'}
+          {subscriptionsLive ? t('web.printables.membership_cta_live') : t('web.printables.membership_cta_waitlist')}
         </StorybookButton>
       </StorybookCard>
     );
@@ -244,14 +246,14 @@ function AccessCard({ printable, subscriptionsLive }) {
     return (
       <StorybookCard className="bg-limestone p-6 sm:p-7">
         <p className="text-sm font-semibold text-bark">
-          🔐 Downloads are for verified adult accounts only. Complete our quick COPPA &amp; PIPEDA parental gate when you register or sign in.
+          {t('web.printables.login_card_text')}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <StorybookButton href={route('login')} variant="dusk" className="min-h-11">
-            Parent Log in
+            {t('web.printables.parent_login')}
           </StorybookButton>
           <StorybookButton href={route('register')} variant="parchment" className="min-h-11">
-            Create Adult Account
+            {t('web.printables.create_adult_account')}
           </StorybookButton>
         </div>
       </StorybookCard>

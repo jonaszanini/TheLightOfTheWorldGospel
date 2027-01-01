@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Episode;
+use App\Support\I18n;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -18,13 +19,13 @@ class MembersController extends Controller
             ->get()
             ->map(fn (Episode $episode) => [
                 'slug' => $episode->slug,
-                'title' => $episode->title,
-                'summary' => $episode->summary,
+                'title' => $episode->translated('title'),
+                'summary' => $episode->translated('summary'),
                 'publishedForMembersAt' => $episode->published_for_members_at?->toIso8601String(),
             ]);
 
         return Inertia::render('Members/Index', [
-            'message' => 'The members area is growing. Early access episodes may appear here before the public site.',
+            'message' => I18n::t('web.members.default_message'),
             'episodes' => $episodes,
         ]);
     }

@@ -1,4 +1,15 @@
-import { SCENERIES, DIFFICULTIES, STAGES, getSceneryById, getDifficultyById, getStageById } from './levels.js';
+import { createTranslator, normalizeLocale } from '../../shared/i18n.js';
+import {
+  SCENERIES,
+  DIFFICULTIES,
+  STAGES,
+  getSceneryById,
+  getDifficultyById,
+  getStageById,
+  localizeScenery,
+  localizeDifficulty,
+  localizeStage,
+} from './levels.js';
 import { createStarAudio } from './audio.js';
 import { createStarEngine } from './engine.js';
 import { createStarRenderer } from './renderer.js';
@@ -7,8 +18,349 @@ const SETTINGS_KEY = 'lotw_follow_star_settings';
 const PROGRESS_KEY = 'lotw_follow_star_progress';
 const STICKER_BOOK_KEY = 'lotw_sticker_book';
 
-const GUIDE_NARRATION =
-  'How to Play Follow the Star. Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh. Use Left and Right arrows or A and D to walk. Press Spacebar, Up arrow, or W for a gentle camel jump. Press P or Escape to pause, G or H for this guide, and Q to take a break. On a tablet or phone, use the Left, Right, and Jump buttons at the bottom of the screen.';
+const FALLBACK_EN = {
+  meta: {
+    title: 'Follow the Star — Play & Learn',
+    game_title: 'Follow the Star',
+  },
+  loading: {
+    subtitle: 'Lighting the desert starlight…',
+  },
+  error: {
+    title: 'The camels are still getting ready!',
+    body: 'We couldn’t load the game right now. Please head back and try again in a moment.',
+  },
+  common: {
+    back_to_games: 'Back to Games',
+    back_to_play_hub: 'Back to Play Hub',
+    back_to_stage_map: 'Back to Stage Map',
+    stage_map: 'Stage Map',
+    guide: 'Guide',
+    menu: 'Menu',
+    resume: 'Resume',
+    replay: 'Replay',
+    restart_stage: 'Restart Stage',
+    next_stage: 'Next Stage',
+    on: 'On',
+    off: 'Off',
+    quit: 'Quit',
+    quit_stage: 'Quit Stage',
+    keep_playing: 'Keep Playing',
+    read_aloud: 'Read Aloud',
+    hear_story: 'Hear Story',
+    start_playing: 'Start Playing',
+    jump: 'Jump',
+  },
+  audio: {
+    intro_narration:
+      'Follow the Star! Long ago, wise travelers saw a bright new star shining in the night sky. Ride your gentle camel across the oasis, canyon, and olive hills toward Bethlehem. Gather glowing star sparkles and find the three special gifts — Gold, Frankincense, and Myrrh. Let’s begin this joyful journey together!',
+  },
+  hud: {
+    toolbar_aria: 'Game controls',
+    stage_badge: 'Stage {stage} • {scenery}',
+    gifts_aria: 'Royal Gifts collected',
+    gifts: {
+      gold: 'Gold',
+      gold_title: 'Gold',
+      frankincense: 'Incense',
+      frankincense_title: 'Frankincense',
+      frankincense_full: 'Frankincense',
+      myrrh: 'Myrrh',
+      myrrh_title: 'Myrrh',
+    },
+    journey_aria: 'Journey progress toward Bethlehem',
+    star_counter_aria: 'Collected star sparkles',
+    guide_aria: 'Game Guide (G)',
+    guide_title: 'Game Guide (G or H)',
+    pause_aria: 'Pause game (P)',
+    resume_aria: 'Resume game (P)',
+    pause_title: 'Pause / Resume (P or Escape)',
+    quit_aria: 'Quit stage (Q)',
+    quit_title: 'Quit stage (Q)',
+    touch_toggle_aria: 'Toggle touch controls',
+    touch_toggle_title: 'Touch Controls',
+    mute_music_aria: 'Mute music',
+    unmute_music_aria: 'Unmute music',
+    music_title: 'Music On/Off',
+    mute_sfx_aria: 'Mute sound effects',
+    unmute_sfx_aria: 'Unmute sound effects',
+    sfx_title: 'Sound Effects On/Off',
+    menu_aria: 'Game menu',
+    menu_title: 'Menu',
+    canvas_aria: 'Follow the Star interactive desert journey',
+  },
+  touch: {
+    controls_aria: 'Touch movement controls',
+    joystick_aria: 'Walk joystick',
+    jump_aria: 'Jump',
+    jump_label: 'Jump',
+  },
+  welcome: {
+    eyebrow: 'Stage {stage} of {total} • {name}',
+    subtitle: 'Matthew 2:10 (NIrV) • {stages} Stages • {sceneries} Sceneries',
+    controls: {
+      walk_key: 'Left / Right',
+      walk_desc: 'Walk',
+      jump_key: 'Space / Up',
+      jump_desc: 'Jump',
+      guide_key: 'G',
+      guide_desc: 'Guide',
+      pause_key: 'P',
+      pause_desc: 'Pause',
+    },
+    difficulty_group_aria: 'Choose difficulty mode',
+    travel_mode: 'Travel Mode',
+    hear_story_aria: 'Hear Story narration',
+    start_journey: 'Start Journey',
+    how_to_play_guide: 'How to Play / Guide',
+  },
+  mobile_menu: {
+    dialog_aria: 'Game menu',
+    game_guide: 'Game Guide',
+    touch_controls: 'Touch Controls',
+    music: 'Music',
+    sound_effects: 'Sound Effects',
+  },
+  map: {
+    section_aria: 'Stage Map',
+    summary: '{completed} / {total} Stages • {stars} / {maxStars} Stars',
+    difficulty_group_aria: 'Difficulty mode',
+    guide_aria: 'How to Play / Guide',
+    scenery_eyebrow: 'Scenery {id}',
+    stars_aria: '{earned} of 3 stars',
+    sticker_title: 'Sticker: {title}',
+    stage_aria: 'Stage {stage}: {name}, {earned} of 3 stars',
+    stage_aria_locked: 'Stage {stage}: {name} (locked)',
+    stage_toast: 'Stage {stage}: {name}',
+  },
+  complete: {
+    badge: 'Scenery {scenery} • Stage {stage} Complete',
+    badge_initial: 'Stage {stage} Complete',
+    badge_finale: 'Grand Finale Complete • All {total} Stages!',
+    title: 'Joy Under the Star!',
+    title_finale: 'Welcome to Bethlehem!',
+    gifts_aria: 'Royal gifts collected',
+    stars_aria: 'Earned stars',
+    stars_summary_aria: 'Earned {earned} of 3 stars ({gifts} of 3 royal gifts gathered)',
+    family_talk_label: 'Family Talk Question',
+    fallback_question: 'What bright blessing or kindness makes your heart feel filled with joy today?',
+    sticker_unlocked: 'Sticker Unlocked: “{title}”',
+    fallback_verse_text: 'When they saw the star, they were filled with joy.',
+    fallback_verse_ref: 'Matthew 2:10 (NIrV)',
+  },
+  pause: {
+    eyebrow: 'Rest by the Star',
+    title: 'Game Paused',
+    subtitle: 'Take a gentle breath — your camel is safe and waiting.',
+    open_guide: 'Open Guide',
+  },
+  guide: {
+    eyebrow: 'Traveler’s Handbook',
+    title: 'How to Play: Follow the Star',
+    objective_heading: 'Game Objective',
+    objective_body:
+      'Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh.',
+    controls_heading: 'Controls & Commands',
+    table_aria: 'Game controls',
+    row_walk_key_a: 'Left / Right Arrows',
+    row_walk_or: 'or',
+    row_walk_key_b: 'A / D',
+    row_walk_desc: 'Walk forward or step back',
+    row_jump_key_a: 'Spacebar',
+    row_jump_key_b: 'Up Arrow',
+    row_jump_key_c: 'W',
+    row_jump_desc: 'Gentle Camel Jump (hold slightly for a higher hop)',
+    row_pause_key_a: 'P',
+    row_pause_key_b: 'Escape',
+    row_pause_desc: 'Pause / Resume the game',
+    row_guide_key_a: 'G',
+    row_guide_key_b: 'H',
+    row_guide_desc: 'Open / Close this Game Guide',
+    row_quit_key: 'Q',
+    row_quit_desc: 'Quit current stage',
+    touch_note_label: 'Tablet & Phone:',
+    touch_note_body: 'Use Left / Right and Jump touch buttons shown at the bottom of the screen.',
+    got_it: 'Got It! Resume Game',
+    narration:
+      'How to Play Follow the Star. Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh. Use Left and Right arrows or A and D to walk. Press Spacebar, Up arrow, or W for a gentle camel jump. Press P or Escape to pause, G or H for this guide, and Q to take a break. On a tablet or phone, use the Left, Right, and Jump buttons at the bottom of the screen.',
+  },
+  quit: {
+    eyebrow: 'Gentle Pause',
+    title: 'Take a break from this stage?',
+    subtitle: 'Your stars and unlocked stickers are saved safely on this device.',
+  },
+  toasts: {
+    gift_gold: 'You found the Gift of Gold!',
+    gift_frankincense: 'You found the Gift of Frankincense!',
+    gift_myrrh: 'You found the Gift of Myrrh!',
+    gift_generic: 'You found the Gift of {name}!',
+    gift_default_name: 'Joy',
+    cactus_drop: 'Ouch! Prickly cactus — you dropped a star!',
+    cactus_careful: 'Careful of the prickly cactus! Hop right over it!',
+    obstacle_stone: 'Tap Space or Up to hop over!',
+    obstacle_boulder: 'Tap Space or Up to hop over!',
+    obstacle_cactus: 'Hop gently over the cactus!',
+    obstacle_wall: 'Hop up onto the low wall!',
+    obstacle_planter: 'Hop gently over the flower planter!',
+    obstacle_bush: 'Hop gently over the bush!',
+    roller_tumbleweed: 'Hop gently over the tumbleweed!',
+    roller_wind_leaf: 'Hop gently over the swirling leaf!',
+    roller_basket: 'Hop gently over the rolling basket!',
+  },
+  gifts: {
+    gold: 'Gift of Gold',
+    frankincense: 'Gift of Frankincense',
+    myrrh: 'Gift of Myrrh',
+    royal_gift: 'Royal Gift',
+  },
+  stickers: {
+    'star-oasis-traveler': 'Oasis Traveler',
+    'star-canyon-seeker': 'Canyon Seeker',
+    'star-hillside-guide': 'Hillside Guide',
+    'star-bethlehem-joy': 'Star of Bethlehem',
+  },
+  difficulties: {
+    easy: {
+      name: 'Little Traveler',
+      age_label: 'Ages 3–4',
+      description: 'Gentle trot, extra generous jump, calm rolling leaves.',
+    },
+    normal: {
+      name: 'Brave Seeker',
+      age_label: 'Ages 5–6',
+      description: 'Balanced storybook platforming rhythm.',
+    },
+    challenge: {
+      name: 'Master Astronomer',
+      age_label: 'Ages 7–8',
+      description: 'Livelier camel trot and brisker rolling hops.',
+    },
+  },
+  sceneries: {
+    s1: {
+      name: 'Eastern Oasis & Golden Dunes',
+      short_name: 'Eastern Oasis',
+      verse_text: 'When they saw the star, they were filled with joy.',
+      verse_ref: 'Matthew 2:10 (NIrV)',
+    },
+    s2: {
+      name: 'Starlit Desert Canyon',
+      short_name: 'Starlit Canyon',
+      verse_text: 'We saw his star when it rose. Now we have come to worship him.',
+      verse_ref: 'Matthew 2:2 (NIrV)',
+    },
+    s3: {
+      name: 'Judean Olive Hills',
+      short_name: 'Olive Hills',
+      verse_text: 'Your word is like a lamp that shows me the way.',
+      verse_ref: 'Psalm 119:105 (NIrV)',
+    },
+    s4: {
+      name: 'The Road to Bethlehem',
+      short_name: 'Bethlehem Road',
+      verse_text: 'Today in the town of David a Savior has been born to you.',
+      verse_ref: 'Luke 2:11 (NIrV)',
+    },
+  },
+  stages: {
+    s1: {
+      name: 'First Steps Under the Star',
+      family_talk: 'What makes you feel excited when you start a brand new adventure?',
+    },
+    s2: {
+      name: 'Palm Tree Path',
+      family_talk: 'How does it feel to look up at the stars together with your family?',
+    },
+    s3: {
+      name: 'Oasis Crossing',
+      family_talk: 'Who helps guide you when you are trying something new?',
+    },
+    s4: {
+      name: 'Golden Dune Hops',
+      family_talk: 'What is one joyful thing God has given our family to enjoy?',
+    },
+    s5: {
+      name: 'Leaving the Oasis',
+      family_talk: 'When we see something bright and good like the star, how can we share joy?',
+    },
+    s6: {
+      name: 'Red Rock Trail',
+      family_talk: 'What helps you stay curious and keep going on a longer trail?',
+    },
+    s7: {
+      name: 'Canyon Arches',
+      family_talk: 'Who is someone brave in our family who loves helping others?',
+    },
+    s8: {
+      name: 'Twin Boulders',
+      family_talk: 'When you see two tricky rocks in your way, what calm plan can you make?',
+    },
+    s9: {
+      name: 'Whispering Valley',
+      family_talk: 'What sounds do you love listening to when the evening gets quiet?',
+    },
+    s10: {
+      name: 'High Mesa Overlook',
+      family_talk: 'What does it mean to worship Jesus with a thankful heart?',
+    },
+    s11: {
+      name: 'Olive Grove Breeze',
+      family_talk: 'How is God’s Word like a glowing lantern when it gets dark outside?',
+    },
+    s12: {
+      name: "Shepherd's Bridges",
+      family_talk: 'Who are the kind helpers in your life who look after you like a shepherd?',
+    },
+    s13: {
+      name: 'Limestone Terraces',
+      family_talk: 'What is something small you can climb or finish one steady step at a time?',
+    },
+    s14: {
+      name: 'Firefly Meadows',
+      family_talk: 'Where do you notice tiny happy surprises like fireflies around you?',
+    },
+    s15: {
+      name: 'Ridge Before Bethlehem',
+      family_talk: 'How does it feel knowing God always lights the path right in front of us?',
+    },
+    s16: {
+      name: 'Lantern Road',
+      family_talk: 'What makes a glowing lantern feel warm and welcoming at night?',
+    },
+    s17: {
+      name: 'Hillside Steps',
+      family_talk: 'Why do you think the wise men traveled so far just to say thank you to Jesus?',
+    },
+    s18: {
+      name: 'Courtyard Hop',
+      family_talk: 'What is one kind gift you can share with someone without needing money?',
+    },
+    s19: {
+      name: 'Almost at the Stable',
+      family_talk: 'What would you say to Baby Jesus if you visited Him in Bethlehem?',
+    },
+    s20: {
+      name: 'The Star Stops Over Bethlehem',
+      family_talk: 'What was your favorite part of following the star all the way to Jesus?',
+    },
+  },
+};
+
+function makeTranslator(options) {
+  const rawT = typeof options?.t === 'function' ? options.t : null;
+  const fallbackT = createTranslator(options?.messages || {}, {
+    adventures: { follow_the_star: FALLBACK_EN },
+  });
+  return function t(key, params) {
+    if (rawT) {
+      const value = rawT(key, params);
+      if (typeof value === 'string' && value !== '' && value !== key) {
+        return value;
+      }
+    }
+    return fallbackT(key, params);
+  };
+}
 
 const STICKER_TITLES = {
   'star-oasis-traveler': 'Oasis Traveler',
@@ -258,9 +610,9 @@ function recordStickerUnlocked(stickerReward, stageId) {
   }
 }
 
-function buildDifficultyPillsHtml(activeDiffId) {
+function buildDifficultyPillsHtml(activeDiffId, t) {
   return DIFFICULTY_ORDER.map((id) => {
-    const diff = getDifficultyById(id);
+    const diff = localizeDifficulty(getDifficultyById(id), t);
     const pressed = diff.id === activeDiffId;
     return `
       <button
@@ -304,6 +656,9 @@ function sceneryHeaderGradient(scenery) {
 }
 
 export function mountFollowTheStarGame(container, options = {}) {
+  const locale = normalizeLocale(options?.locale);
+  const t = makeTranslator(options);
+  const tk = (key, params) => t(`adventures.follow_the_star.${key}`, params);
   const backUrl = options.backUrl || '/play';
   const onNavigateBack =
     typeof options.onNavigateBack === 'function'
@@ -333,7 +688,8 @@ export function mountFollowTheStarGame(container, options = {}) {
   let destroyed = false;
 
   const totalStages = STAGES.length;
-  const initialScenery = getSceneryById(currentStage.sceneryId);
+  const initialScenery = localizeScenery(getSceneryById(currentStage.sceneryId), t);
+  const initialLocalizedStage = localizeStage(currentStage, t);
 
   const root = document.createElement('div');
   root.className = 'fts-root';
@@ -347,27 +703,27 @@ export function mountFollowTheStarGame(container, options = {}) {
   root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
 
   root.innerHTML = `
-    <header class="fts-hud" data-role="hud" role="toolbar" aria-label="Game controls">
+    <header class="fts-hud" data-role="hud" role="toolbar" aria-label="${escapeHtml(tk('hud.toolbar_aria'))}">
       <div class="fts-hud-left">
-        <span class="fts-stage-badge" data-role="hud-stage-badge">Stage ${currentStage.id} &bull; ${escapeHtml(initialScenery.shortName || initialScenery.name)}</span>
-        <div class="fts-gifts-row fts-desktop-only" data-role="hud-gifts" aria-label="Royal Gifts collected">
-          <span class="fts-gift-pill" data-gift-slot="gold" title="Gold">
+        <span class="fts-stage-badge" data-role="hud-stage-badge">${escapeHtml(tk('hud.stage_badge', { stage: currentStage.id, scenery: initialScenery.shortName || initialScenery.name }))}</span>
+        <div class="fts-gifts-row fts-desktop-only" data-role="hud-gifts" aria-label="${escapeHtml(tk('hud.gifts_aria'))}">
+          <span class="fts-gift-pill" data-gift-slot="gold" title="${escapeHtml(tk('hud.gifts.gold_title'))}">
             <span data-gift-icon="gold">${giftSvg('gold', false, 20)}</span>
-            <span class="fts-gift-label">Gold</span>
+            <span class="fts-gift-label">${escapeHtml(tk('hud.gifts.gold'))}</span>
           </span>
-          <span class="fts-gift-pill" data-gift-slot="frankincense" title="Frankincense">
+          <span class="fts-gift-pill" data-gift-slot="frankincense" title="${escapeHtml(tk('hud.gifts.frankincense_title'))}">
             <span data-gift-icon="frankincense">${giftSvg('frankincense', false, 20)}</span>
-            <span class="fts-gift-label">Incense</span>
+            <span class="fts-gift-label">${escapeHtml(tk('hud.gifts.frankincense'))}</span>
           </span>
-          <span class="fts-gift-pill" data-gift-slot="myrrh" title="Myrrh">
+          <span class="fts-gift-pill" data-gift-slot="myrrh" title="${escapeHtml(tk('hud.gifts.myrrh_title'))}">
             <span data-gift-icon="myrrh">${giftSvg('myrrh', false, 20)}</span>
-            <span class="fts-gift-label">Myrrh</span>
+            <span class="fts-gift-label">${escapeHtml(tk('hud.gifts.myrrh'))}</span>
           </span>
         </div>
       </div>
 
       <div class="fts-hud-center">
-        <div class="fts-journey" aria-label="Journey progress toward Bethlehem">
+        <div class="fts-journey" aria-label="${escapeHtml(tk('hud.journey_aria'))}">
           <div class="fts-journey-track">
             <div class="fts-journey-fill" data-role="journey-fill"></div>
             <span class="fts-journey-camel" data-role="journey-camel">${ICONS.miniCamel}</span>
@@ -377,53 +733,53 @@ export function mountFollowTheStarGame(container, options = {}) {
       </div>
 
       <div class="fts-hud-right">
-        <div class="fts-star-counter" data-role="star-counter" aria-live="polite" aria-label="Collected star sparkles">
+        <div class="fts-star-counter" data-role="star-counter" aria-live="polite" aria-label="${escapeHtml(tk('hud.star_counter_aria'))}">
           ${starSvg(true, 16)}
           <span data-role="star-count">0</span>
         </div>
-        <button type="button" class="fts-btn fts-btn-guide fts-desktop-only" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G or H)">
+        <button type="button" class="fts-btn fts-btn-guide fts-desktop-only" data-action="open-guide" aria-label="${escapeHtml(tk('hud.guide_aria'))}" title="${escapeHtml(tk('hud.guide_title'))}">
           ${ICONS.guide}
-          <span class="fts-guide-label">Guide</span>
+          <span class="fts-guide-label">${escapeHtml(tk('common.guide'))}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-btn-pause fts-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P or Escape)">
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-pause fts-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="${escapeHtml(tk('hud.pause_aria'))}" title="${escapeHtml(tk('hud.pause_title'))}">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-quit fts-desktop-only" data-action="open-quit" aria-label="Quit stage (Q)" title="Quit stage (Q)">
+        <button type="button" class="fts-btn fts-btn-quit fts-desktop-only" data-action="open-quit" aria-label="${escapeHtml(tk('hud.quit_aria'))}" title="${escapeHtml(tk('hud.quit_title'))}">
           ${ICONS.quit}
-          <span class="fts-quit-label">Quit</span>
+          <span class="fts-quit-label">${escapeHtml(tk('common.quit'))}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-btn-toggle fts-btn-touch-toggle fts-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+        <button type="button" class="fts-btn fts-btn-icon fts-btn-toggle fts-btn-touch-toggle fts-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="${escapeHtml(tk('hud.touch_toggle_aria'))}" title="${escapeHtml(tk('hud.touch_toggle_title'))}">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="${escapeHtml(tk('hud.mute_music_aria'))}" title="${escapeHtml(tk('hud.music_title'))}">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="fts-btn fts-btn-icon fts-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="${escapeHtml(tk('hud.mute_sfx_aria'))}" title="${escapeHtml(tk('hud.sfx_title'))}">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
         </button>
-        <button type="button" class="fts-btn fts-btn-menu fts-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+        <button type="button" class="fts-btn fts-btn-menu fts-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="${escapeHtml(tk('hud.menu_aria'))}" title="${escapeHtml(tk('hud.menu_title'))}">
           ${ICONS.menu}
-          <span>Menu</span>
+          <span>${escapeHtml(tk('common.menu'))}</span>
         </button>
       </div>
     </header>
 
     <div class="fts-stage" data-role="stage">
-      <canvas class="fts-canvas" data-role="canvas" aria-label="Follow the Star interactive desert journey"></canvas>
+      <canvas class="fts-canvas" data-role="canvas" aria-label="${escapeHtml(tk('hud.canvas_aria'))}"></canvas>
 
       <div class="fts-toast" data-role="toast" role="status" aria-live="polite"></div>
 
-      <div class="fts-touch-controls" aria-label="Touch movement controls">
-        <div class="fts-dpad" data-role="dpad" role="group" aria-label="Walk joystick">
+      <div class="fts-touch-controls" aria-label="${escapeHtml(tk('touch.controls_aria'))}">
+        <div class="fts-dpad" data-role="dpad" role="group" aria-label="${escapeHtml(tk('touch.joystick_aria'))}">
           <div class="fts-dpad-cross" aria-hidden="true"></div>
           <span class="fts-dpad-arrow is-left" aria-hidden="true">◀</span>
           <span class="fts-dpad-arrow is-right" aria-hidden="true">▶</span>
           <div class="fts-dpad-knob" data-role="dpad-knob" aria-hidden="true"></div>
         </div>
 
-        <button type="button" class="fts-touch-jump" data-touch-control="jump" aria-label="Jump">
+        <button type="button" class="fts-touch-jump" data-touch-control="jump" aria-label="${escapeHtml(tk('touch.jump_aria'))}">
           ${ICONS.arrowUp}
-          <span>Jump</span>
+          <span>${escapeHtml(tk('touch.jump_label'))}</span>
         </button>
       </div>
 
@@ -431,123 +787,123 @@ export function mountFollowTheStarGame(container, options = {}) {
         <div class="fts-card" role="dialog" aria-modal="true" aria-labelledby="fts-welcome-title">
           <div class="fts-card-eyebrow">
             ${ICONS.starOfBethlehem}
-            <span data-role="welcome-eyebrow">Stage ${currentStage.id} of ${totalStages} &bull; ${escapeHtml(currentStage.name)}</span>
+            <span data-role="welcome-eyebrow">${escapeHtml(tk('welcome.eyebrow', { stage: currentStage.id, total: totalStages, name: initialLocalizedStage.name }))}</span>
           </div>
-          <h1 id="fts-welcome-title" class="fts-card-title">Follow the Star</h1>
-          <p class="fts-card-subtitle">Matthew 2:10 (NIrV) &bull; ${totalStages} Stages &bull; ${SCENERIES.length} Sceneries</p>
+          <h1 id="fts-welcome-title" class="fts-card-title">${escapeHtml(tk('meta.game_title'))}</h1>
+          <p class="fts-card-subtitle">${escapeHtml(tk('welcome.subtitle', { stages: totalStages, sceneries: SCENERIES.length }))}</p>
 
           <div class="fts-controls-grid fts-welcome-controls">
             <div class="fts-control-badge">
-              <span class="fts-control-key">Left / Right</span>
-              <span class="fts-control-desc">Walk</span>
+              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.walk_key'))}</span>
+              <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.walk_desc'))}</span>
             </div>
             <div class="fts-control-badge">
-              <span class="fts-control-key">Space / Up</span>
-              <span class="fts-control-desc">Jump</span>
+              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.jump_key'))}</span>
+              <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.jump_desc'))}</span>
             </div>
             <div class="fts-control-badge">
-              <span class="fts-control-key">G</span>
-              <span class="fts-control-desc">Guide</span>
+              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.guide_key'))}</span>
+              <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.guide_desc'))}</span>
             </div>
             <div class="fts-control-badge">
-              <span class="fts-control-key">P</span>
-              <span class="fts-control-desc">Pause</span>
+              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.pause_key'))}</span>
+              <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.pause_desc'))}</span>
             </div>
           </div>
 
-          <div class="fts-diff-group" role="group" aria-label="Choose difficulty mode">
-            <span class="fts-diff-label">Travel Mode</span>
+          <div class="fts-diff-group" role="group" aria-label="${escapeHtml(tk('welcome.difficulty_group_aria'))}">
+            <span class="fts-diff-label">${escapeHtml(tk('welcome.travel_mode'))}</span>
             <div class="fts-diff-pills" data-role="welcome-diff-pills">
-              ${buildDifficultyPillsHtml(currentDifficulty.id)}
+              ${buildDifficultyPillsHtml(currentDifficulty.id, t)}
             </div>
           </div>
 
           <div class="fts-welcome-actions">
-            <button type="button" class="fts-btn fts-speaker-btn" data-action="hear-story" aria-label="Hear Story narration">
+            <button type="button" class="fts-btn fts-speaker-btn" data-action="hear-story" aria-label="${escapeHtml(tk('welcome.hear_story_aria'))}">
               ${ICONS.speakerOn}
-              <span>Hear Story</span>
+              <span>${escapeHtml(tk('common.hear_story'))}</span>
             </button>
             <button type="button" class="fts-btn fts-btn-primary" data-action="start">
-              Start Journey
+              ${escapeHtml(tk('welcome.start_journey'))}
             </button>
             <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">
-              Stage Map
+              ${escapeHtml(tk('common.stage_map'))}
             </button>
             <button type="button" class="fts-btn fts-btn-guide-soft" data-action="open-guide">
               ${ICONS.guide}
-              <span>How to Play / Guide</span>
+              <span>${escapeHtml(tk('welcome.how_to_play_guide'))}</span>
             </button>
           </div>
 
           <div class="fts-welcome-back-row">
             <button type="button" class="fts-link-subtle" data-action="navigate-back">
-              &larr; Back to Games
+              &larr; ${escapeHtml(tk('common.back_to_games'))}
             </button>
           </div>
         </div>
       </div>
 
       <div class="fts-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
-        <div class="fts-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+        <div class="fts-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="${escapeHtml(tk('mobile_menu.dialog_aria'))}">
           <button type="button" class="fts-btn fts-btn-primary fts-menu-item fts-menu-resume" data-action="close-mobile-menu">
             ${ICONS.play}
-            <span>Resume</span>
+            <span>${escapeHtml(tk('common.resume'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item" data-action="open-map">
             ${ICONS.map}
-            <span>Stage Map</span>
+            <span>${escapeHtml(tk('common.stage_map'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item" data-action="open-guide">
             ${ICONS.guide}
-            <span>Game Guide</span>
+            <span>${escapeHtml(tk('mobile_menu.game_guide'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
-            <span>${ICONS.gamepad} Touch Controls</span>
-            <span class="fts-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+            <span>${ICONS.gamepad} ${escapeHtml(tk('mobile_menu.touch_controls'))}</span>
+            <span class="fts-menu-state" data-role="menu-touch-state">${escapeHtml(touchUiVisible ? tk('common.on') : tk('common.off'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="mute-music" aria-pressed="false">
-            <span>${ICONS.musicOn} Music</span>
-            <span class="fts-menu-state" data-role="menu-music-state">On</span>
+            <span>${ICONS.musicOn} ${escapeHtml(tk('mobile_menu.music'))}</span>
+            <span class="fts-menu-state" data-role="menu-music-state">${escapeHtml(tk('common.on'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item fts-menu-toggle" data-action="mute-sfx" aria-pressed="false">
-            <span>${ICONS.speakerOn} Sound Effects</span>
-            <span class="fts-menu-state" data-role="menu-sfx-state">On</span>
+            <span>${ICONS.speakerOn} ${escapeHtml(tk('mobile_menu.sound_effects'))}</span>
+            <span class="fts-menu-state" data-role="menu-sfx-state">${escapeHtml(tk('common.on'))}</span>
           </button>
           <button type="button" class="fts-btn fts-menu-item fts-menu-quit" data-action="open-quit">
             ${ICONS.quit}
-            <span>Quit Stage</span>
+            <span>${escapeHtml(tk('common.quit_stage'))}</span>
           </button>
         </div>
       </div>
     </div>
 
-    <section class="fts-map-screen" data-role="map-screen" aria-label="Stage Map" hidden>
+    <section class="fts-map-screen" data-role="map-screen" aria-label="${escapeHtml(tk('map.section_aria'))}" hidden>
       <header class="fts-map-header">
         <div class="fts-map-header-left">
-          <button type="button" class="fts-btn" data-action="navigate-back" aria-label="Back to Games">
+          <button type="button" class="fts-btn" data-action="navigate-back" aria-label="${escapeHtml(tk('common.back_to_games'))}">
             ${ICONS.back}
-            <span>Back to Games</span>
+            <span>${escapeHtml(tk('common.back_to_games'))}</span>
           </button>
           <div class="fts-map-title-wrap">
-            <h2 class="fts-map-title">Follow the Star</h2>
-            <p class="fts-map-summary" data-role="map-summary">0 / 20 Stages &bull; 0 / 60 Stars</p>
+            <h2 class="fts-map-title">${escapeHtml(tk('meta.game_title'))}</h2>
+            <p class="fts-map-summary" data-role="map-summary">${escapeHtml(tk('map.summary', { completed: 0, total: totalStages, stars: 0, maxStars: totalStages * 3 }))}</p>
           </div>
         </div>
 
         <div class="fts-map-header-right">
-          <div class="fts-diff-pills" data-role="map-diff-pills" role="group" aria-label="Difficulty mode">
-            ${buildDifficultyPillsHtml(currentDifficulty.id)}
+          <div class="fts-diff-pills" data-role="map-diff-pills" role="group" aria-label="${escapeHtml(tk('map.difficulty_group_aria'))}">
+            ${buildDifficultyPillsHtml(currentDifficulty.id, t)}
           </div>
 
-          <button type="button" class="fts-btn fts-btn-guide" data-action="open-guide" aria-label="How to Play / Guide">
+          <button type="button" class="fts-btn fts-btn-guide" data-action="open-guide" aria-label="${escapeHtml(tk('map.guide_aria'))}">
             ${ICONS.guide}
-            <span>Guide</span>
+            <span>${escapeHtml(tk('common.guide'))}</span>
           </button>
 
-          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="${escapeHtml(tk('hud.mute_music_aria'))}" title="${escapeHtml(tk('hud.music_title'))}">
             <span data-role="map-music-mute-icon">${ICONS.musicOn}</span>
           </button>
-          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+          <button type="button" class="fts-btn fts-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="${escapeHtml(tk('hud.mute_sfx_aria'))}" title="${escapeHtml(tk('hud.sfx_title'))}">
             <span data-role="map-sfx-mute-icon">${ICONS.speakerOn}</span>
           </button>
         </div>
@@ -561,11 +917,11 @@ export function mountFollowTheStarGame(container, options = {}) {
     <div class="fts-overlay fts-overlay-complete" data-role="complete-overlay" hidden>
       <div class="fts-stars-layer" aria-hidden="true">${buildFloatStarsHtml()}</div>
       <div class="fts-card" role="dialog" aria-modal="true" aria-labelledby="fts-complete-title">
-        <div class="fts-card-eyebrow" data-role="complete-badge">Stage ${currentStage.id} Complete</div>
-        <h2 id="fts-complete-title" class="fts-card-title">Joy Under the Star!</h2>
+        <div class="fts-card-eyebrow" data-role="complete-badge">${escapeHtml(tk('complete.badge_initial', { stage: currentStage.id }))}</div>
+        <h2 id="fts-complete-title" class="fts-card-title">${escapeHtml(tk('complete.title'))}</h2>
 
-        <div class="fts-complete-gifts" data-role="complete-gifts" aria-label="Royal gifts collected"></div>
-        <div class="fts-earned-stars" data-role="complete-stars" aria-label="Earned stars"></div>
+        <div class="fts-complete-gifts" data-role="complete-gifts" aria-label="${escapeHtml(tk('complete.gifts_aria'))}"></div>
+        <div class="fts-earned-stars" data-role="complete-stars" aria-label="${escapeHtml(tk('complete.stars_aria'))}"></div>
 
         <div class="fts-verse-box">
           <p class="fts-verse-text" data-role="complete-verse"></p>
@@ -573,82 +929,82 @@ export function mountFollowTheStarGame(container, options = {}) {
         </div>
 
         <div class="fts-family-box">
-          <span class="fts-family-label">Family Talk Question</span>
+          <span class="fts-family-label">${escapeHtml(tk('complete.family_talk_label'))}</span>
           <p class="fts-family-text" data-role="complete-question"></p>
         </div>
 
         <div class="fts-sticker-badge" data-role="complete-sticker" hidden></div>
 
         <div class="fts-modal-actions">
-          <button type="button" class="fts-btn fts-btn-primary" data-action="next-stage">Next Stage</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">Replay</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">Stage Map</button>
+          <button type="button" class="fts-btn fts-btn-primary" data-action="next-stage">${escapeHtml(tk('common.next_stage'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">${escapeHtml(tk('common.replay'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">${escapeHtml(tk('common.stage_map'))}</button>
         </div>
       </div>
     </div>
 
     <div class="fts-overlay fts-overlay-pause" data-role="pause-overlay" hidden>
       <div class="fts-card fts-card-compact" role="dialog" aria-modal="true" aria-labelledby="fts-pause-title">
-        <div class="fts-card-eyebrow">Rest by the Star</div>
-        <h2 id="fts-pause-title" class="fts-card-title">Game Paused</h2>
-        <p class="fts-card-subtitle">Take a gentle breath &mdash; your camel is safe and waiting.</p>
+        <div class="fts-card-eyebrow">${escapeHtml(tk('pause.eyebrow'))}</div>
+        <h2 id="fts-pause-title" class="fts-card-title">${escapeHtml(tk('pause.title'))}</h2>
+        <p class="fts-card-subtitle">${escapeHtml(tk('pause.subtitle'))}</p>
         <div class="fts-modal-actions fts-modal-actions-stack">
-          <button type="button" class="fts-btn fts-btn-primary" data-action="resume">Resume</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-guide">Open Guide</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">Restart Stage</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">Stage Map</button>
+          <button type="button" class="fts-btn fts-btn-primary" data-action="resume">${escapeHtml(tk('common.resume'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-guide">${escapeHtml(tk('pause.open_guide'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="replay">${escapeHtml(tk('common.restart_stage'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="open-map">${escapeHtml(tk('common.stage_map'))}</button>
         </div>
       </div>
     </div>
 
     <div class="fts-overlay fts-overlay-guide" data-role="guide-overlay" hidden>
       <div class="fts-card fts-card-guide" role="dialog" aria-modal="true" aria-labelledby="fts-guide-title">
-        <div class="fts-card-eyebrow">Traveler&rsquo;s Handbook</div>
-        <h2 id="fts-guide-title" class="fts-card-title">How to Play: Follow the Star</h2>
+        <div class="fts-card-eyebrow">${escapeHtml(tk('guide.eyebrow'))}</div>
+        <h2 id="fts-guide-title" class="fts-card-title">${escapeHtml(tk('guide.title'))}</h2>
 
         <div class="fts-guide-section">
-          <h3 class="fts-guide-heading">Game Objective</h3>
+          <h3 class="fts-guide-heading">${escapeHtml(tk('guide.objective_heading'))}</h3>
           <p class="fts-guide-text">
-            Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh.
+            ${escapeHtml(tk('guide.objective_body'))}
           </p>
         </div>
 
         <div class="fts-guide-section">
-          <h3 class="fts-guide-heading">Controls &amp; Commands</h3>
-          <div class="fts-guide-table" role="table" aria-label="Game controls">
+          <h3 class="fts-guide-heading">${escapeHtml(tk('guide.controls_heading'))}</h3>
+          <div class="fts-guide-table" role="table" aria-label="${escapeHtml(tk('guide.table_aria'))}">
             <div class="fts-guide-row" role="row">
-              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Left / Right Arrows</span> or <span class="fts-control-key">A / D</span></span>
-              <span class="fts-guide-desc-cell" role="cell">Walk forward or step back</span>
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">${escapeHtml(tk('guide.row_walk_key_a'))}</span> ${escapeHtml(tk('guide.row_walk_or'))} <span class="fts-control-key">${escapeHtml(tk('guide.row_walk_key_b'))}</span></span>
+              <span class="fts-guide-desc-cell" role="cell">${escapeHtml(tk('guide.row_walk_desc'))}</span>
             </div>
             <div class="fts-guide-row" role="row">
-              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Spacebar</span> / <span class="fts-control-key">Up Arrow</span> / <span class="fts-control-key">W</span></span>
-              <span class="fts-guide-desc-cell" role="cell">Gentle Camel Jump (hold slightly for a higher hop)</span>
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">${escapeHtml(tk('guide.row_jump_key_a'))}</span> / <span class="fts-control-key">${escapeHtml(tk('guide.row_jump_key_b'))}</span> / <span class="fts-control-key">${escapeHtml(tk('guide.row_jump_key_c'))}</span></span>
+              <span class="fts-guide-desc-cell" role="cell">${escapeHtml(tk('guide.row_jump_desc'))}</span>
             </div>
             <div class="fts-guide-row" role="row">
-              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">P</span> or <span class="fts-control-key">Escape</span></span>
-              <span class="fts-guide-desc-cell" role="cell">Pause / Resume the game</span>
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">${escapeHtml(tk('guide.row_pause_key_a'))}</span> ${escapeHtml(tk('guide.row_walk_or'))} <span class="fts-control-key">${escapeHtml(tk('guide.row_pause_key_b'))}</span></span>
+              <span class="fts-guide-desc-cell" role="cell">${escapeHtml(tk('guide.row_pause_desc'))}</span>
             </div>
             <div class="fts-guide-row" role="row">
-              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">G</span> or <span class="fts-control-key">H</span></span>
-              <span class="fts-guide-desc-cell" role="cell">Open / Close this Game Guide</span>
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">${escapeHtml(tk('guide.row_guide_key_a'))}</span> ${escapeHtml(tk('guide.row_walk_or'))} <span class="fts-control-key">${escapeHtml(tk('guide.row_guide_key_b'))}</span></span>
+              <span class="fts-guide-desc-cell" role="cell">${escapeHtml(tk('guide.row_guide_desc'))}</span>
             </div>
             <div class="fts-guide-row" role="row">
-              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">Q</span></span>
-              <span class="fts-guide-desc-cell" role="cell">Quit current stage</span>
+              <span class="fts-guide-key-cell" role="cell"><span class="fts-control-key">${escapeHtml(tk('guide.row_quit_key'))}</span></span>
+              <span class="fts-guide-desc-cell" role="cell">${escapeHtml(tk('guide.row_quit_desc'))}</span>
             </div>
           </div>
           <p class="fts-guide-touch-note">
-            <strong>Tablet &amp; Phone:</strong> Use Left / Right and Jump touch buttons shown at the bottom of the screen.
+            <strong>${escapeHtml(tk('guide.touch_note_label'))}</strong> ${escapeHtml(tk('guide.touch_note_body'))}
           </p>
         </div>
 
         <div class="fts-modal-actions">
           <button type="button" class="fts-btn fts-speaker-btn" data-action="read-guide">
             ${ICONS.speakerOn}
-            <span>Read Aloud</span>
+            <span>${escapeHtml(tk('common.read_aloud'))}</span>
           </button>
           <button type="button" class="fts-btn fts-btn-primary" data-action="close-guide">
-            Got It! Resume Game
+            ${escapeHtml(tk('guide.got_it'))}
           </button>
         </div>
       </div>
@@ -656,13 +1012,13 @@ export function mountFollowTheStarGame(container, options = {}) {
 
     <div class="fts-overlay fts-overlay-quit" data-role="quit-overlay" hidden>
       <div class="fts-card fts-card-compact" role="dialog" aria-modal="true" aria-labelledby="fts-quit-title">
-        <div class="fts-card-eyebrow">Gentle Pause</div>
-        <h2 id="fts-quit-title" class="fts-card-title">Take a break from this stage?</h2>
-        <p class="fts-card-subtitle">Your stars and unlocked stickers are saved safely on this device.</p>
+        <div class="fts-card-eyebrow">${escapeHtml(tk('quit.eyebrow'))}</div>
+        <h2 id="fts-quit-title" class="fts-card-title">${escapeHtml(tk('quit.title'))}</h2>
+        <p class="fts-card-subtitle">${escapeHtml(tk('quit.subtitle'))}</p>
         <div class="fts-modal-actions fts-modal-actions-stack">
-          <button type="button" class="fts-btn fts-btn-primary" data-action="quit-keep-playing">Keep Playing</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="quit-to-map">Back to Stage Map</button>
-          <button type="button" class="fts-btn fts-btn-secondary" data-action="navigate-back">Back to Play Hub</button>
+          <button type="button" class="fts-btn fts-btn-primary" data-action="quit-keep-playing">${escapeHtml(tk('common.keep_playing'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="quit-to-map">${escapeHtml(tk('common.back_to_stage_map'))}</button>
+          <button type="button" class="fts-btn fts-btn-secondary" data-action="navigate-back">${escapeHtml(tk('common.back_to_play_hub'))}</button>
         </div>
       </div>
     </div>
@@ -728,8 +1084,8 @@ export function mountFollowTheStarGame(container, options = {}) {
   };
   let lastGiftState = { gold: false, frankincense: false, myrrh: false };
 
-  const audio = createStarAudio();
-  const renderer = createStarRenderer(canvasEl);
+  const audio = createStarAudio({ locale, t });
+  const renderer = createStarRenderer(canvasEl, { t });
   let engine = null;
 
   // Multi-touch safe circular slide joystick (continuous analog horizontal drag) + Jump button
@@ -811,7 +1167,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
     if (pauseBtn) {
       pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-      pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
+      pauseBtn.setAttribute('aria-label', isPaused ? tk('hud.resume_aria') : tk('hud.pause_aria'));
     }
     if (mobileMenuBtn) {
       mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
@@ -989,33 +1345,41 @@ export function mountFollowTheStarGame(container, options = {}) {
     sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     if (menuMusicStateEl) {
-      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+      menuMusicStateEl.textContent = musicMuted ? tk('common.off') : tk('common.on');
     }
     if (menuSfxStateEl) {
-      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+      menuSfxStateEl.textContent = sfxMuted ? tk('common.off') : tk('common.on');
     }
     root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
-      btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+      btn.setAttribute('aria-label', musicMuted ? tk('hud.unmute_music_aria') : tk('hud.mute_music_aria'));
     });
     root.querySelectorAll('[data-action="mute-sfx"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
-      btn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
+      btn.setAttribute('aria-label', sfxMuted ? tk('hud.unmute_sfx_aria') : tk('hud.mute_sfx_aria'));
     });
   }
 
   function syncDifficultyUi() {
     root.setAttribute('data-difficulty', currentDifficulty.id);
-    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id);
+    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id, t);
     welcomeDiffPillsEl.innerHTML = pillsHtml;
     mapDiffPillsEl.innerHTML = pillsHtml;
   }
 
   function syncStageHeader() {
-    const scenery = getSceneryById(currentStage.sceneryId);
+    const scenery = localizeScenery(getSceneryById(currentStage.sceneryId), t);
+    const localizedStage = localizeStage(currentStage, t);
     root.setAttribute('data-stage', String(currentStage.id));
-    hudStageBadgeEl.textContent = `Stage ${currentStage.id} • ${scenery.shortName || scenery.name}`;
-    welcomeEyebrowEl.textContent = `Stage ${currentStage.id} of ${totalStages} • ${currentStage.name}`;
+    hudStageBadgeEl.textContent = tk('hud.stage_badge', {
+      stage: currentStage.id,
+      scenery: scenery.shortName || scenery.name,
+    });
+    welcomeEyebrowEl.textContent = tk('welcome.eyebrow', {
+      stage: currentStage.id,
+      total: totalStages,
+      name: localizedStage.name,
+    });
   }
 
   function syncGiftIcons(giftsFound, force = false) {
@@ -1061,15 +1425,22 @@ export function mountFollowTheStarGame(container, options = {}) {
       0,
     );
     const completedCount = Object.values(progress.stars).filter((v) => Number(v) >= 1).length;
-    mapSummaryEl.textContent = `${completedCount} / ${totalStages} Stages • ${totalStarsEarned} / ${totalStages * 3} Stars`;
+    mapSummaryEl.textContent = tk('map.summary', {
+      completed: completedCount,
+      total: totalStages,
+      stars: totalStarsEarned,
+      maxStars: totalStages * 3,
+    });
 
     const recommendedId = findRecommendedStageId();
 
-    const html = SCENERIES.map((scenery) => {
+    const html = SCENERIES.map((rawScenery) => {
+      const scenery = localizeScenery(rawScenery, t);
       const sceneryStages = STAGES.filter((s) => s.sceneryId === scenery.id);
       const isDark = Boolean(scenery.isDark || scenery.id >= 2);
       const stagesHtml = sceneryStages
-        .map((stage) => {
+        .map((rawStage) => {
+          const stage = localizeStage(rawStage, t);
           const unlocked = isStageUnlocked(stage.id);
           const earned = Number(progress.stars[String(stage.id)] || 0);
           const isRecommended = unlocked && stage.id === recommendedId;
@@ -1085,12 +1456,17 @@ export function mountFollowTheStarGame(container, options = {}) {
           }
 
           const starsRowHtml = unlocked
-            ? `<span class="fts-stage-stars" aria-label="${earned} of 3 stars">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
+            ? `<span class="fts-stage-stars" aria-label="${escapeHtml(tk('map.stars_aria', { earned }))}">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
             : `<span class="fts-stage-lock" aria-hidden="true">${ICONS.lock}</span>`;
 
+          const localizedSticker = stage.localizedStickerTitle || stage.stickerReward?.title || '';
           const stickerDotHtml = stage.stickerReward
-            ? `<span class="fts-stage-sticker-dot" title="Sticker: ${escapeHtml(stage.stickerReward.title)}">${ICONS.sticker}</span>`
+            ? `<span class="fts-stage-sticker-dot" title="${escapeHtml(tk('map.sticker_title', { title: localizedSticker }))}">${ICONS.sticker}</span>`
             : '';
+
+          const ariaLabel = unlocked
+            ? tk('map.stage_aria', { stage: stage.id, name: stage.name, earned })
+            : tk('map.stage_aria_locked', { stage: stage.id, name: stage.name });
 
           return `
             <button
@@ -1099,7 +1475,7 @@ export function mountFollowTheStarGame(container, options = {}) {
               data-action="select-stage"
               data-stage-id="${stage.id}"
               ${unlocked ? '' : 'disabled'}
-              aria-label="Stage ${stage.id}: ${escapeHtml(stage.name)}${unlocked ? `, ${earned} of 3 stars` : ' (locked)'}"
+              aria-label="${escapeHtml(ariaLabel)}"
             >
               ${stickerDotHtml}
               <span class="fts-stage-num">${stage.id}</span>
@@ -1114,7 +1490,7 @@ export function mountFollowTheStarGame(container, options = {}) {
         <article class="fts-scenery-card">
           <div class="fts-scenery-header ${isDark ? 'is-dark' : ''}" style="background:${sceneryHeaderGradient(scenery)}">
             <div>
-              <span class="fts-scenery-eyebrow">Scenery ${scenery.id}</span>
+              <span class="fts-scenery-eyebrow">${escapeHtml(tk('map.scenery_eyebrow', { id: scenery.id }))}</span>
               <h3 class="fts-scenery-name">${escapeHtml(scenery.name)}</h3>
             </div>
             <span class="fts-scenery-ref">${escapeHtml(scenery.verse?.reference || '')}</span>
@@ -1165,7 +1541,8 @@ export function mountFollowTheStarGame(container, options = {}) {
     const giftsFound = payload?.giftsFound || { gold: false, frankincense: false, myrrh: false };
     const giftsCollected = Math.max(0, Math.floor(Number(payload?.giftsCollected) || 0));
     const earnedStars = clamp(Math.floor(Number(payload?.earnedStars) || Math.max(1, giftsCollected)), 1, 3);
-    const scenery = getSceneryById(completedStage.sceneryId);
+    const scenery = localizeScenery(getSceneryById(completedStage.sceneryId), t);
+    const localizedStage = localizeStage(completedStage, t);
 
     currentStage = completedStage;
 
@@ -1184,20 +1561,20 @@ export function mountFollowTheStarGame(container, options = {}) {
     }
 
     completeBadgeEl.textContent = completedStage.isGrandFinale
-      ? 'Grand Finale Complete • All 20 Stages!'
-      : `Scenery ${completedStage.sceneryId} • Stage ${completedStage.id} Complete`;
+      ? tk('complete.badge_finale', { total: totalStages })
+      : tk('complete.badge', { scenery: completedStage.sceneryId, stage: completedStage.id });
     completeTitleEl.textContent = completedStage.isGrandFinale
-      ? 'Welcome to Bethlehem!'
-      : 'Joy Under the Star!';
+      ? tk('complete.title_finale')
+      : tk('complete.title');
 
     completeGiftsEl.innerHTML = [
-      { key: 'gold', label: 'Gold' },
-      { key: 'frankincense', label: 'Frankincense' },
-      { key: 'myrrh', label: 'Myrrh' },
+      { key: 'gold', label: tk('hud.gifts.gold') },
+      { key: 'frankincense', label: tk('hud.gifts.frankincense_full') },
+      { key: 'myrrh', label: tk('hud.gifts.myrrh') },
     ]
       .map(({ key, label }) => {
         const found = Boolean(giftsFound[key]);
-        return `<span class="fts-complete-gift ${found ? 'is-collected' : ''}">${giftSvg(key, found, 26)}<span>${label}</span></span>`;
+        return `<span class="fts-complete-gift ${found ? 'is-collected' : ''}">${giftSvg(key, found, 26)}<span>${escapeHtml(label)}</span></span>`;
       })
       .join('');
 
@@ -1209,23 +1586,26 @@ export function mountFollowTheStarGame(container, options = {}) {
       .join('');
     completeStarsEl.setAttribute(
       'aria-label',
-      `Earned ${earnedStars} of 3 stars (${giftsCollected} of 3 royal gifts gathered)`,
+      tk('complete.stars_summary_aria', { earned: earnedStars, gifts: giftsCollected }),
     );
 
-    const verse = completedStage.verse || scenery?.verse || {
-      text: 'When they saw the star, they were filled with joy.',
-      reference: 'Matthew 2:10 (NIrV)',
+    const verse = scenery?.verse || localizedStage?.verse || {
+      text: tk('complete.fallback_verse_text'),
+      reference: tk('complete.fallback_verse_ref'),
     };
     completeVerseEl.innerHTML = `&ldquo;${escapeHtml(verse.text)}&rdquo;`;
-    completeVerseRefEl.textContent = verse.reference || 'Matthew 2:10 (NIrV)';
+    completeVerseRefEl.textContent = verse.reference || tk('complete.fallback_verse_ref');
 
     completeQuestionEl.textContent =
-      completedStage.familyTalkQuestion ||
-      'What bright blessing or kindness makes your heart feel filled with joy today?';
+      localizedStage?.familyTalkQuestion || tk('complete.fallback_question');
 
     if (completedStage.stickerReward) {
+      const displayStickerTitle =
+        localizedStage?.localizedStickerTitle ||
+        tk(`stickers.${completedStage.stickerReward.id}`) ||
+        completedStage.stickerReward.title;
       completeStickerEl.hidden = false;
-      completeStickerEl.innerHTML = `${ICONS.sticker}<span>Sticker Unlocked: &ldquo;${escapeHtml(completedStage.stickerReward.title)}&rdquo;</span>`;
+      completeStickerEl.innerHTML = `${ICONS.sticker}<span>${escapeHtml(tk('complete.sticker_unlocked', { title: displayStickerTitle }))}</span>`;
     } else {
       completeStickerEl.hidden = true;
       completeStickerEl.innerHTML = '';
@@ -1247,6 +1627,7 @@ export function mountFollowTheStarGame(container, options = {}) {
     stage: currentStage,
     difficulty: currentDifficulty,
     audio,
+    t,
     onStateChange: () => {
       if (!destroyed && engine) {
         syncHudFromSnapshot(engine.getSnapshot());
@@ -1300,7 +1681,8 @@ export function mountFollowTheStarGame(container, options = {}) {
     if (engine) {
       syncHudFromSnapshot(engine.getSnapshot());
     }
-    showToast(`Stage ${currentStage.id}: ${currentStage.name}`);
+    const localizedStage = localizeStage(currentStage, t);
+    showToast(tk('map.stage_toast', { stage: currentStage.id, name: localizedStage.name }));
   }
 
   function openMap() {
@@ -1418,13 +1800,13 @@ export function mountFollowTheStarGame(container, options = {}) {
 
     if (action === 'hear-story') {
       audio.unlock();
-      audio.playStoryNarration?.(GUIDE_NARRATION);
+      audio.playStoryNarration?.(tk('audio.intro_narration'));
       return;
     }
 
     if (action === 'read-guide') {
       audio.unlock();
-      audio.playGuideNarration?.(GUIDE_NARRATION);
+      audio.playGuideNarration?.(tk('guide.narration'));
       return;
     }
 
@@ -1483,7 +1865,7 @@ export function mountFollowTheStarGame(container, options = {}) {
         el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
       });
       if (menuTouchStateEl) {
-        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+        menuTouchStateEl.textContent = touchUiVisible ? tk('common.on') : tk('common.off');
       }
       return;
     }

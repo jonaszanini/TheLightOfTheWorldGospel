@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\NewsletterSubscriber;
 use App\Services\BookBonus\HeartPeaceJournalBonus;
+use App\Support\I18n;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,11 +20,11 @@ class HeartPeaceBonusController extends Controller
         return $this->renderInertiaWithSeo('HeartPeace/Bonus', [
             'pdfReady' => HeartPeaceJournalBonus::isAvailable(),
             'downloadUrl' => route('heart-peace-k4r.download'),
-            'newsletterConsent' => (string) config('book_bonus.heart_peace_k4r.newsletter_consent_text'),
-            'newsletterMarketingText' => (string) config('book_bonus.heart_peace_k4r.newsletter_marketing_text'),
+            'newsletterConsent' => I18n::t('web.heart_peace.newsletter_consent'),
+            'newsletterMarketingText' => I18n::t('web.heart_peace.newsletter_marketing'),
         ], [
-            'title' => 'Free 30-Day Prayer & Coloring Journal | Heart & Peace',
-            'description' => 'A free printable 30-day prayer and coloring journal for parents and children, matching the Heart & Peace book series (books L01–L05). US Letter, black and white, home printable.',
+            'title' => I18n::t('web.seo.heart_peace_title'),
+            'description' => I18n::t('web.seo.heart_peace_description'),
             'canonical' => $canonical,
             'robots' => 'noindex, nofollow',
         ]);
@@ -67,7 +68,7 @@ class HeartPeaceBonusController extends Controller
             'consent' => ['accepted'],
             'marketing_consent' => ['sometimes', 'boolean'],
         ], [
-            'consent.accepted' => 'Please confirm you are an adult and agree to be contacted by email.',
+            'consent.accepted' => I18n::t('web.seo.heart_peace_consent_required'),
         ]);
 
         $consentText = (string) config('book_bonus.heart_peace_k4r.newsletter_consent_text');

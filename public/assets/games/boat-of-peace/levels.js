@@ -633,3 +633,73 @@ export function getDifficultyById(id) {
   }
   return DIFFICULTIES.normal;
 }
+
+function resolveText(t, key, fallback) {
+  if (typeof t !== 'function') {
+    return fallback;
+  }
+  const value = t(key);
+  return typeof value === 'string' && value !== '' && value !== key ? value : fallback;
+}
+
+export function localizeDifficulty(diff, t) {
+  if (!diff || typeof diff !== 'object') {
+    return diff;
+  }
+  const prefix = `adventures.boat_of_peace.difficulties.${diff.id}`;
+  return {
+    ...diff,
+    name: resolveText(t, `${prefix}.name`, diff.name),
+    ageLabel: resolveText(t, `${prefix}.age_label`, diff.ageLabel),
+    description: resolveText(t, `${prefix}.description`, diff.description),
+  };
+}
+
+export function localizeChapter(chapter, t) {
+  if (!chapter || typeof chapter !== 'object') {
+    return chapter;
+  }
+  const prefix = `adventures.boat_of_peace.chapters.${chapter.id}`;
+  const sticker = chapter.sticker
+    ? {
+        ...chapter.sticker,
+        title: resolveText(t, `adventures.boat_of_peace.stickers.${chapter.sticker.id}`, chapter.sticker.title),
+      }
+    : null;
+  return {
+    ...chapter,
+    name: resolveText(t, `${prefix}.name`, chapter.name),
+    subtitle: resolveText(t, `${prefix}.subtitle`, chapter.subtitle),
+    description: resolveText(t, `${prefix}.description`, chapter.description),
+    verse: {
+      text: resolveText(t, `${prefix}.verse_text`, chapter.verse?.text || ''),
+      reference: resolveText(t, `${prefix}.verse_ref`, chapter.verse?.reference || ''),
+    },
+    sticker,
+  };
+}
+
+export function localizeStage(stage, t) {
+  if (!stage || typeof stage !== 'object') {
+    return stage;
+  }
+  const prefix = `adventures.boat_of_peace.stages.${stage.id}`;
+  const chapterPrefix = `adventures.boat_of_peace.chapters.${stage.chapterId}`;
+  const stickerReward = stage.stickerReward
+    ? {
+        ...stage.stickerReward,
+        title: resolveText(t, `adventures.boat_of_peace.stickers.${stage.stickerReward.id}`, stage.stickerReward.title),
+      }
+    : null;
+  return {
+    ...stage,
+    name: resolveText(t, `${prefix}.name`, stage.name),
+    subtitle: resolveText(t, `${prefix}.subtitle`, stage.subtitle),
+    familyTalkQuestion: resolveText(t, `${prefix}.family_question`, stage.familyTalkQuestion),
+    verse: {
+      text: resolveText(t, `${chapterPrefix}.verse_text`, stage.verse?.text || ''),
+      reference: resolveText(t, `${chapterPrefix}.verse_ref`, stage.verse?.reference || ''),
+    },
+    stickerReward,
+  };
+}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Security\AdultGate;
 use App\Services\Security\SafeRedirect;
+use App\Support\I18n;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -41,7 +42,7 @@ class ParentGateController extends Controller
             AdultGate::storeChallenge($request, AdultGate::freshChallenge());
 
             return back()->withErrors([
-                'answer' => 'That answer did not match. Adults can try again.',
+                'answer' => I18n::t('auth.parents_gate.error_mismatch'),
             ]);
         }
 

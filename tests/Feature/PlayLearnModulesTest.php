@@ -16,14 +16,14 @@ it('renders /play with HTTP 200 and zero third-party asset urls', function (): v
         ->not->toContain('accounts.google.com/gsi/client');
 });
 
-it('serves all 120 production Play & Learn assets with zero _answer spoiler files', function (): void {
+it('serves all 124 production Play & Learn assets with zero _answer spoiler files', function (): void {
     $hoScenes = config('play_learn.hidden_objects');
     $coloring = config('play_learn.coloring_studio');
     $quizzes = config('play_learn.family_quiz');
     $stickers = config('play_learn.stickers');
 
     expect($hoScenes)->toHaveCount(6)
-        ->and($coloring)->toHaveCount(6)
+        ->and($coloring)->toHaveCount(10)
         ->and($quizzes)->toHaveCount(6)
         ->and($stickers)->toHaveCount(12);
 
@@ -36,8 +36,19 @@ it('serves all 120 production Play & Learn assets with zero _answer spoiler file
     expect($objectTotal)->toBe(30);
 
     foreach ($coloring as $sheet) {
-        expect(is_file(public_path(ltrim($sheet['sheet'], '/'))))->toBeTrue();
-        expect(is_file(public_path(ltrim($sheet['icon'], '/'))))->toBeTrue();
+        $sheetPath = public_path(ltrim($sheet['sheet'], '/'));
+        expect($sheet['sheet'])->toEndWith('.png')
+            ->and(is_file($sheetPath))->toBeTrue()
+            ->and(is_file(public_path(ltrim($sheet['icon'], '/'))))->toBeTrue();
+
+        $pngBytes = (string) file_get_contents($sheetPath);
+        expect(substr($pngBytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n")
+            ->and(unpack('N', substr($pngBytes, 16, 4))[1])->toBe(1600)
+            ->and(unpack('N', substr($pngBytes, 20, 4))[1])->toBe(1600);
+
+        $colorType = ord($pngBytes[25]);
+        $hasTransparency = in_array($colorType, [4, 6], true) || ($colorType === 3 && str_contains($pngBytes, 'tRNS'));
+        expect($hasTransparency)->toBeTrue("Expected transparent PNG for {$sheet['id']}");
     }
 
     foreach ($quizzes as $deck) {
@@ -51,7 +62,7 @@ it('serves all 120 production Play & Learn assets with zero _answer spoiler file
         expect(is_file(public_path(ltrim($sticker['icon'], '/'))))->toBeTrue();
     }
 
-    // Confirm ZERO _answer spoiler images exist inside public/assets/play-learn/
+    // Confirm ZERO _answer spoiler images and ZERO legacy _sheet.svg files exist inside public/assets/play-learn/
     $dir = new RecursiveDirectoryIterator(public_path('assets/play-learn'), FilesystemIterator::SKIP_DOTS);
     $iterator = new RecursiveIteratorIterator($dir);
     $files = [];
@@ -59,10 +70,11 @@ it('serves all 120 production Play & Learn assets with zero _answer spoiler file
         if ($fileInfo->isFile()) {
             $files[] = $fileInfo->getFilename();
             expect($fileInfo->getFilename())->not->toMatch('/_answer\b/i');
+            expect($fileInfo->getFilename())->not->toEndWith('_sheet.svg');
         }
     }
 
-    expect($files)->toHaveCount(120);
+    expect($files)->toHaveCount(124);
 });
 
 it('defaults PLAY_LEARN_GATES_ENABLED to false and respects the flag in Entitlements', function (): void {

@@ -1,4 +1,5 @@
 import StorybookButton from '@/Components/StorybookButton';
+import { useI18n } from '@/hooks/useI18n';
 import { loadGoogleIdentityScript } from '@/lib/googleIdentity';
 import { router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
@@ -35,12 +36,14 @@ async function postJson(url, payload) {
 
 export default function GoogleAuthButton({
   mode = 'auth',
-  label = 'Continue with Google',
+  label,
   parentConfirmation = false,
   onLinked,
   className = '',
 }) {
+  const { t } = useI18n();
   const { googleAuth } = usePage().props;
+  const resolvedLabel = label ?? t('common.google_auth.continue_label');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [pendingToken, setPendingToken] = useState(null);
@@ -75,7 +78,7 @@ export default function GoogleAuthButton({
       }
 
       if (!res.ok) {
-        setError(res.data?.message || 'Unable to sign in with Google right now. Please try again.');
+        setError(res.data?.message || t('common.google_auth.error_signin'));
         return;
       }
 
@@ -90,7 +93,7 @@ export default function GoogleAuthButton({
 
       window.location.assign(res.data?.redirect || route('account.show'));
     } catch {
-      setError('Unable to complete Google sign-in right now. Please try again.');
+      setError(t('common.google_auth.error_complete'));
     } finally {
       setBusy(false);
     }
@@ -103,7 +106,7 @@ export default function GoogleAuthButton({
     try {
       const nonceRes = await postJson(nonceUrl, { purpose });
       if (!nonceRes.ok || !nonceRes.data?.nonce) {
-        setError(nonceRes.data?.message || 'Google sign-in is temporarily unavailable.');
+        setError(nonceRes.data?.message || t('common.google_auth.error_unavailable'));
         setBusy(false);
         return;
       }
@@ -128,7 +131,7 @@ export default function GoogleAuthButton({
           cancel_on_tap_outside: true,
           callback: async (response) => {
             if (!response?.credential) {
-              setError('Google sign-in was cancelled. Please try again.');
+              setError(t('common.google_auth.error_cancelled'));
               setBusy(false);
               done();
               return;
@@ -146,7 +149,7 @@ export default function GoogleAuthButton({
         });
       });
     } catch {
-      setError('Could not open Google sign-in. Please check your connection and try again.');
+      setError(t('common.google_auth.error_open'));
       setBusy(false);
     }
   };
@@ -154,7 +157,7 @@ export default function GoogleAuthButton({
   const completeParentConfirmation = async (event) => {
     event.preventDefault();
     if (!pendingToken || !adultChecked) {
-      setError('Please confirm that you are 18 or older to create your parent account.');
+      setError(t('common.google_auth.error_confirm_age'));
       return;
     }
 
@@ -168,7 +171,7 @@ export default function GoogleAuthButton({
       });
 
       if (!res.ok) {
-        setError(res.data?.message || 'Your confirmation expired. Please try Google sign-in again.');
+        setError(res.data?.message || t('common.google_auth.error_expired'));
         if (res.status === 401) {
           setPendingToken(null);
         }
@@ -177,7 +180,7 @@ export default function GoogleAuthButton({
 
       window.location.assign(res.data?.redirect || route('account.show'));
     } catch {
-      setError('Unable to finish sign-up right now. Please try again.');
+      setError(t('common.google_auth.error_finish'));
     } finally {
       setBusy(false);
     }
@@ -186,22 +189,24 @@ export default function GoogleAuthButton({
   return (
     <div className={`space-y-3 ${className}`}>
       {pendingToken ? (
-        <form onSubmit={completeParentConfirmation} className="space-y-3 rounded-2xl border-2 border-bark bg-parchment p-4">
+        <form onSubmit={completeParentConfirmation} className="space-y-3 rounded-2xl border border-[#E3D7C3] bg-parchment p-4">
           <p className="text-xs font-extrabold text-bark">
-            Almost done! Creating a new parent account{emailHint ? ` for ${emailHint}` : ''}:
+            {emailHint
+              ? t('common.google_auth.almost_done_email', { email: emailHint })
+              : t('common.google_auth.almost_done')}
           </p>
           <label className="flex cursor-pointer items-start gap-2.5 text-xs font-semibold text-barksoft">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-2 border-bark accent-olive"
+              className="mt-0.5 h-4 w-4 rounded border border-[#E3D7C3] accent-olive"
               checked={adultChecked}
               onChange={(event) => setAdultChecked(event.target.checked)}
             />
-            <span>I am 18 or older and I am creating this account for myself as a parent, guardian, or educator.</span>
+            <span>{t('common.google_auth.adult_confirm')}</span>
           </label>
           <div className="flex flex-wrap items-center gap-2">
             <StorybookButton type="submit" disabled={busy || !adultChecked} variant="amber" className="px-4 py-2 text-xs">
-              {busy ? 'Creating account…' : 'Complete Sign-Up'}
+              {busy ? t('common.google_auth.creating_account') : t('common.google_auth.complete_signup')}
             </StorybookButton>
             <button
               type="button"
@@ -213,7 +218,7 @@ export default function GoogleAuthButton({
               }}
               className="text-xs font-extrabold text-barksoft underline underline-offset-2 hover:text-bark"
             >
-              Cancel
+              {t('common.google_auth.cancel')}
             </button>
           </div>
         </form>
@@ -225,15 +230,15 @@ export default function GoogleAuthButton({
           onClick={startGoogleFlow}
           className="w-full justify-center gap-2.5 py-3 text-sm"
         >
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-bark/20 bg-white text-xs font-black text-dusk">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#E3D7C3] bg-white text-xs font-black text-dusk">
             G
           </span>
-          {busy ? 'Connecting to Google…' : label}
+          {busy ? t('common.google_auth.connecting') : resolvedLabel}
         </StorybookButton>
       )}
 
       {error ? (
-        <p className="rounded-xl border-2 border-bark/30 bg-sanddark/50 px-3 py-2 text-xs font-bold text-bark" role="alert">
+        <p className="rounded-xl border border-[#E3D7C3]/30 bg-sanddark/50 px-3 py-2 text-xs font-bold text-bark" role="alert">
           {error}
         </p>
       ) : null}

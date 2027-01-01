@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "domain_title": "Inicio",
+    "head_title": "Historias Bíblicas Tranquilas para Niños"
+  },
+  "hero": {
+    "badge": "3 a 8 años • Animaciones Bíblicas Tranquilas en 2D",
+    "title": "Historias Bíblicas de Paz que Calman Corazones Pequeños.",
+    "subtitle": "Historias animadas en 2D cálidas y de baja estimulación, meditaciones de mañana y de dormir, quizzes en familia y paquetes imprimibles para noches tranquilas, educación en casa y domingos en familia.",
+    "cta_watch": "Ver Episodios Tranquilos",
+    "cta_membership": "Explorar Membresía Familiar (CAD$)",
+    "reassurance": "Sin cortes frenéticos, sin ruidos fuertes y sin videos externos indeseados.",
+    "featured_story": "Historia Destacada",
+    "featured_story_duration": "Historia Destacada • {duration}",
+    "watch_featured": "Ver “{title}”"
+  },
+  "trust": {
+    "ad_free_title": "100% Sin Anuncios",
+    "ad_free_desc": "Cero ventanas emergentes o comerciales",
+    "low_stim_title": "Ritmo de Baja Estimulación",
+    "low_stim_desc": "Voces suaves y arpa acústica tranquila",
+    "scripture_title": "Basado en la Biblia",
+    "scripture_desc": "Lenguaje sencillo para los pequeños",
+    "safety_title": "Seguro COPPA y PIPEDA (EE. UU. y Canadá)",
+    "safety_desc": "Nunca recopilamos datos infantiles"
+  },
+  "theater": {
+    "eyebrow": "Teatro de Episodios Tranquilos • Zona Infantil y Familiar",
+    "title": "Explora Historias Bíblicas Tranquilas en 2D",
+    "description": "Toca cualquier tarjeta para ver juntos en nuestro Teatro Tranquilo sin distracciones o leer como un cuento antes de dormir.",
+    "stories_count": "{count} Historias y Meditaciones",
+    "full_library": "Biblioteca Completa →",
+    "filter_aria": "Filtrar historias bíblicas",
+    "filter_all_count": "{label} ({count})",
+    "quick_moments_pill": "Momentos Rápidos (#Shorts)",
+    "empty_title": "Aún no hay historias para este filtro.",
+    "empty_cta": "Mostrar Todas las Historias",
+    "ages_default": "3 a 8 años",
+    "default_tag": "Historia Bíblica Tranquila",
+    "default_wonder_question": "¿Qué parte de esta historia bíblica te recordó más el amor de Dios?",
+    "play_aria": "Reproducir {title}",
+    "watch_calm_story": "Ver Historia Tranquila",
+    "read_short": "Leer",
+    "read_title": "Abrir historia escrita para leer juntos"
+  },
+  "shorts": {
+    "heading": "Momentos Rápidos",
+    "badge": "#Shorts Tranquilos de 60 Segundos",
+    "description": "Pequeños descubrimientos históricos y presentaciones amables de personajes para mentes curiosas.",
+    "see_all": "Ver todos los #Shorts →",
+    "short_prefix": "#Short • {badge}",
+    "default_subtitle": "#Short Tranquilo",
+    "reference_subtitle": "{reference} • #Short",
+    "default_badge": "Biblia",
+    "default_duration": "#Short",
+    "default_summary": "Un descubrimiento bíblico suave y breve para mentes pequeñas y curiosas.",
+    "default_wonder_question": "¿Qué cosa nueva aprendiste en este momento bíblico?"
+  },
+  "printables": {
+    "eyebrow": "Extensión Fuera de la Pantalla",
+    "title": "Paquetes Tranquilos Imprimibles y Libros Ilustrados",
+    "description": "Extiende cada historia bíblica alrededor de la mesa o antes de dormir — creados especialmente para manitas de 3 a 8 años.",
+    "preview_sample": "Ver Paquete de Muestra",
+    "browse_all": "Ver Todos los Imprimibles",
+    "bedtime_audio": "Audio para Dormir",
+    "cards": {
+      "coloring": {
+        "eyebrow": "Descarga Semanal en PDF",
+        "title": "Hojas para Colorear de Trazo Grueso",
+        "description": "Contornos claros y fáciles de pintar que acompañan cada episodio de Lucas 1 y Génesis con un versículo sencillo para recordar.",
+        "meta_left": "3 a 8 años",
+        "meta_right": "Carta (EE. UU.) y A4"
+      },
+      "hidden": {
+        "eyebrow": "Actividad de Calma y Enfoque",
+        "title": "Páginas de Objetos Escondidos en Judea",
+        "description": "¿Puede tu hijo encontrar 5 lámparas de barro, 3 ramas de olivo y la escuadra de madera de José escondidas en Nazaret?",
+        "meta_left": "Listo para el Domingo",
+        "meta_right": "Sin Preparación"
+      },
+      "bedtime": {
+        "eyebrow": "Rutina de la Noche",
+        "title": "Tarjetas de Oración y Audio para Dormir",
+        "description": "Oraciones ilustradas junto a la cama y suaves meditaciones de noche y mañana con temporizador opcional.",
+        "meta_left": "4 tarjetas / hoja",
+        "meta_right": "Con Temporizador"
+      },
+      "books": {
+        "eyebrow": "Colección de Libros Físicos",
+        "title": "Serie de 10 Libros Cuadrados Ilustrados",
+        "description": "Libros coleccionables 21.5 × 21.5 cm de acabado mate suave que adaptan nuestras historias de Lucas 1–2 y la Creación.",
+        "meta_left": "Diario Compañero Gratis",
+        "meta_right": "Envío EE. UU. y Canadá"
+      }
+    }
+  },
+  "pricing": {
+    "eyebrow": "Para Padres, Abuelos, Educación en Casa y Maestros",
+    "title": "Un Refugio Digital Tranquilo Digno de la Atención de tus Hijos",
+    "description": "Las plataformas gratuitas rodean las historias bíblicas con algoritmos sin fin, cortes frenéticos y anuncios impredecibles. Tu membresía sostiene un espacio tranquilo, solo para adultos verificados, donde la Palabra de Dios permanece serena.",
+    "pillars": {
+      "no_algo_title": "Sin Recomendaciones Sin Fin",
+      "no_algo_desc": "Cuando un episodio termina, se detiene con paz — nunca reproduce automáticamente videos ruidosos ni canales comerciales.",
+      "nervous_title": "Amable con los Sentidos",
+      "nervous_desc": "Creado con tonos cálidos de pergamino, ritmo pausado y narración serena, seguro justo antes de dormir.",
+      "adult_title": "Solo Cuentas de Adultos Verificados",
+      "adult_desc": "Protegido por nuestro Acceso para Padres COPPA y PIPEDA. Los niños ven con tranquilidad sin crear perfiles personales."
+    },
+    "monthly_billing": "Facturación Mensual (CAD$)",
+    "annual_billing": "Facturación Anual",
+    "save_badge": "Ahorra ~28%",
+    "cad_note": "Todos los precios se muestran en dólares canadienses (CAD$) • Cancela o cambia cuando quieras en dos clics",
+    "per_month": "/ mes",
+    "per_year": "/ año",
+    "checkout_gate_desc": "Completa esta breve verificación de adulto para abrir tu Cuenta Familiar y el pago seguro en Stripe en CAD$.",
+    "printable_gate_title": "Descargar Hoja para Colorear — {title}",
+    "printable_gate_desc": "Confirma que eres un adulto para descargar la hoja para colorear en PDF de este episodio.",
+    "plans": {
+      "free": {
+        "badge": "Acceso Inicial",
+        "title": "Explorador Familiar Gratis",
+        "description": "Prueba nuestro estilo tranquilo para contar historias bíblicas y los quizzes interactivos juntos en casa.",
+        "price_monthly": "CAD$ 0",
+        "note": "Siempre gratis • Sin tarjeta de crédito",
+        "feature_1": "Episodios tranquilos en 2D seleccionados en el Teatro sin Anuncios",
+        "feature_2": "Quizzes Bíblicos Interactivos en Familia (Lucas 1 y Creación)",
+        "feature_3": "1 Paquete Tranquilo de Muestra Gratis para Imprimir (PDF)",
+        "cta": "Descargar Paquete de Muestra Gratis"
+      },
+      "family": {
+        "popular_badge": "Más Popular para Familias",
+        "badge": "Hogar y Abuelos",
+        "title": "Membresía Familia Tranquila",
+        "description": "Acceso completo sin anuncios, historias en audio para dormir y paquetes semanales imprimibles.",
+        "price_monthly": "CAD$ 7.99",
+        "price_annual": "CAD$ 69.00",
+        "note_annual": "Equivale a CAD$ 5.75 / mes • Ahorra ~28% al año",
+        "note_monthly": "O CAD$ 69.00 / año (ahorra ~28% al año)",
+        "feature_1": "Teatro Tranquilo completo sin anuncios y cuentos para leer juntos",
+        "feature_2": "Paquetes semanales de colorear, objetos escondidos y actividades",
+        "feature_3": "Meditaciones bíblicas en audio de mañana y noche para niños",
+        "feature_4": "Condiciones especiales para miembros en la serie de 10 libros físicos",
+        "cta": "Iniciar Membresía Familiar"
+      },
+      "ministry": {
+        "badge": "Cooperativas e Iglesias",
+        "title": "Pase Educación en Casa y Ministerio",
+        "description": "Diseñado para aulas de escuela dominical, preescolares cristianos y cooperativas familiares.",
+        "price_monthly": "CAD$ 14.99",
+        "price_annual": "CAD$ 129.00",
+        "note_annual": "Equivale a CAD$ 10.75 / mes • Ahorra ~28% al año",
+        "note_monthly": "O CAD$ 129.00 / año (ahorra ~28% al año)",
+        "feature_1": "Todo lo incluido en la Membresía Familia Tranquila",
+        "feature_2": "Permiso de proyección en clase y escuela dominical",
+        "feature_3": "Guías imprimibles para maestros y preguntas de conversación",
+        "feature_4": "Tarjetas de versículos para memorizar y paquetes para varios estudiantes",
+        "cta": "Iniciar Pase Ministerio"
+      }
+    }
+  },
+  "filters": {
+    "all": "Todas las Historias",
+    "christmas": "Navidad y Lucas 1–2",
+    "meditation": "Dormir y Mañana",
+    "ot": "Antiguo Testamento",
+    "quiz": "Quizzes en Familia"
+  },
+  "duration": {
+    "seconds": "{count} seg",
+    "minutes": "{count} min"
+  },
+  "catalog": {
+    "episodes": {
+      "shepherds-and-baby-jesus": {
+        "title": "Los Pastores y el Niño Jesús | Historia Bíblica Tranquila de Navidad",
+        "scripture": "Lucas 2:8–20",
+        "duration": "7 min",
+        "tagLabel": "Serie Lucas 2",
+        "summary": "En una colina tranquila fuera de Belén, los pastores escuchan a un ángel anunciar el nacimiento de Jesús y corren a hallarlo recostado en un pesebre.",
+        "wonderQuestion": "¿A quién le contó primero el ángel sobre el niño Jesús, y por qué fue una noticia tan alegre?",
+        "readAlong": [
+          "Era plena noche y los pastores cuidaban sus ovejas en una colina tranquila cerca de Belén. De pronto, una suave luz dorada brilló en el cielo.",
+          "Un ángel del Señor les trajo la mejor noticia del mundo: había nacido un Salvador, recostado en un pesebre y envuelto en pañales.",
+          "Los pastores fueron aprisa a Belén y encontraron al niño Jesús tal como les habían dicho. María guardó cada palabra como un tesoro en su corazón."
+        ]
+      },
+      "birth-of-jesus": {
+        "title": "El Nacimiento de Jesús",
+        "scripture": "Lucas 2:1–7",
+        "duration": "7 min",
+        "tagLabel": "Serie Lucas 2",
+        "summary": "María y José viajan en paz a Belén, donde nace el niño Jesús y es recostado suavemente sobre paja blanda en un pesebre.",
+        "wonderQuestion": "¿Cómo crees que se sintieron María y José al recibir al niño Jesús en la tranquila Belén?",
+        "readAlong": [
+          "José y María viajaron juntos por las colinas hasta Belén. Cuando llegó el momento de nacer el bebé, Dios les dio un refugio cálido y tranquilo.",
+          "María envolvió al niño Jesús con ternura y lo recostó suavemente en un pesebre. ¡Dios cumplió Su promesa de enviar a nuestro Salvador!"
+        ]
+      },
+      "god-rested": {
+        "title": "La Historia de la Creación | Historia Bíblica Tranquila para Dormir",
+        "scripture": "Génesis 1:1–2:3",
+        "duration": "7 min",
+        "tagLabel": "Historia Tranquila de la Creación",
+        "summary": "Recorre con calma los seis días de la Creación y descubre por qué Dios bendijo el séptimo día como un regalo de descanso para todos.",
+        "wonderQuestion": "¿Cuál es tu cosa tranquila favorita que Dios creó en la naturaleza y que da paz a tu corazón?",
+        "readAlong": [
+          "Al principio, Dios creó los cielos y la tierra. Con palabras tiernas y llenas de amor, dio luz cálida en la oscuridad, separó las aguas azules y llenó los cielos de aves cantoras.",
+          "Cuando Dios creó a las personas a Su propia imagen, miró todo lo que había hecho — cada estrella titilante, cada olivo alto y cada corderito soñoliento — y vio que era muy bueno.",
+          "En el séptimo día, Dios terminó toda Su maravillosa obra. Él no estaba cansado, ¡porque Dios nunca se fatiga! Más bien se detuvo a disfrutar de Su creación, mostrándonos que el descanso tranquilo es un regalo sagrado."
+        ]
+      },
+      "josephs-dream": {
+        "title": "El Sueño de José | Historia Bíblica Tranquila de Navidad",
+        "scripture": "Mateo 1:18–25",
+        "duration": "6 min",
+        "tagLabel": "Dormir y Sueños",
+        "summary": "Mientras el fiel carpintero José duerme bajo el cielo tranquilo de Nazaret, un ángel del Señor le trae paz en un sueño suave.",
+        "wonderQuestion": "¿Cómo nos ayuda recordar que “Emanuel — Dios con nosotros” a dormir en paz esta noche?",
+        "readAlong": [
+          "José era un carpintero bondadoso y atento que siempre deseaba hacer lo correcto. Mientras pensaba en silencio en María y el bebé, se quedó dormido.",
+          "En un sueño tranquilo, un ángel del Señor se le apareció y le dijo: “José, no tengas miedo de recibir a María como tu esposa. Le pondrás por nombre Jesús, porque él salvará a su pueblo.”",
+          "Cuando José despertó, su corazón preocupado sintió paz y firmeza al recordar la promesa de Dios: Emanuel, que significa “Dios con nosotros”."
+        ]
+      },
+      "zechariah-voice-back": {
+        "title": "El Nacimiento de Juan (¡Zacarías Habla!) | Historia Bíblica",
+        "scripture": "Lucas 1:57–80",
+        "duration": "6 min",
+        "tagLabel": "Serie Lucas 1",
+        "summary": "Los vecinos se reúnen para celebrar al bebé recién nacido de Elisabet. Cuando Zacarías escribe “Se llama Juan” en una tablilla, ¡su voz regresa en alabanza!",
+        "wonderQuestion": "¿Qué fue lo primero que eligió hacer Zacarías en cuanto volvió su voz?",
+        "readAlong": [
+          "Cuando llegó el momento de que naciera el bebé de Elisabet, todos sus vecinos se alegraron. Zacarías pidió una tablilla de madera y escribió con claridad: “Se llama Juan.”",
+          "En ese instante se abrió la boca de Zacarías y comenzó a alabar a Dios por enviar la luz de salvación como el sol de la mañana."
+        ]
+      },
+      "zechariah-silent": {
+        "title": "Zacarías y el Ángel | Historia Bíblica Tranquila para Dormir",
+        "scripture": "Lucas 1:5–25",
+        "duration": "7 min",
+        "tagLabel": "Serie Lucas 1",
+        "summary": "Dentro del tranquilo templo de Jerusalén, el anciano sacerdote Zacarías recibe noticias asombrosas del ángel Gabriel sobre un hijo prometido.",
+        "wonderQuestion": "Incluso cuando Zacarías tuvo que esperar en silencio nueve meses, ¿cómo siguió Dios cumpliendo Su promesa?",
+        "readAlong": [
+          "Un día tranquilo, Zacarías quemaba incienso en el templo del Señor cuando apareció el ángel Gabriel: “¡No temas, Zacarías! Dios ha escuchado tu oración.”",
+          "Zacarías permaneció en silencio hasta el día alegre en que nació el bebé Juan y la promesa de Dios se hizo realidad."
+        ]
+      },
+      "angel-visited-mary": {
+        "title": "María y el Ángel Gabriel | Historia Bíblica Tranquila para Dormir",
+        "scripture": "Lucas 1:26–38",
+        "duration": "6 min",
+        "tagLabel": "Serie Lucas 1",
+        "summary": "En el pequeño pueblo de Nazaret en las colinas, la joven María escucha el saludo sereno de Gabriel y confía en el maravilloso plan de Dios con corazón humilde.",
+        "wonderQuestion": "¿Qué ayudó a María a decir “que se haga conmigo conforme a tu palabra” incluso ante una sorpresa tan grande?",
+        "readAlong": [
+          "Dios envió al ángel Gabriel a Nazaret para visitar a María: “No temas, María. Tendrás un hijo y lo llamarás Jesús.”",
+          "Con valiente serenidad, María respondió: “Sirvo al Señor. Que me suceda tal como has dicho.”"
+        ]
+      },
+      "family-quiz-luke1": {
+        "title": "¿Puede tu Familia Acertar las 4? Quiz Bíblico Tranquilo",
+        "scripture": "Repaso de Lucas 1",
+        "duration": "4 min",
+        "tagLabel": "Quiz en Familia",
+        "summary": "¡Reúne a niños, padres y abuelos para cuatro preguntas tranquilas celebrando a Gabriel, Zacarías, María y el bebé Juan!",
+        "wonderQuestion": "¿A qué personaje de Lucas capítulo 1 te encantaría hacerle una pregunta si visitaras Judea?",
+        "readAlong": [
+          "Pregunta 1: ¿Cómo se llamaba el ángel mensajero de Dios que visitó a Zacarías y a María? (Respuesta: ¡Gabriel!)",
+          "Pregunta 2: ¿Qué pidió Zacarías para escribir el nombre de su bebé? (Respuesta: ¡Una tablilla de madera!)",
+          "Pregunta 3: ¿Qué sucedió cuando María saludó a Elisabet? (Respuesta: ¡El bebé Juan saltó de alegría!)",
+          "Pregunta 4: ¿Hay algo imposible para Dios? (Respuesta: ¡No! Lucas 1:37.)"
+        ]
+      }
+    },
+    "shorts": {
+      "short-best-news": {
+        "title": "¿Quién Trajo la Mejor Noticia? #shorts",
+        "subtitle": "Lucas 2 • #Short",
+        "badge": "Lucas 2:10",
+        "scripture": "Mateo 1:20, Lucas 2:10, 2:14",
+        "duration": "Corto",
+        "summary": "Conoce al ángel del Señor, quien trajo la noticia más feliz de la Biblia.",
+        "wonderQuestion": "¿Qué noticia alegre compartió el ángel con los pastores?",
+        "readAlong": [
+          "Conoce al ángel del Señor, quien trajo la noticia más feliz de la Biblia: ¡ha nacido un Salvador!"
+        ]
+      },
+      "short-wax-tablets": {
+        "title": "¿Sabías Qué? Tablillas de Cera para Escribir",
+        "subtitle": "Historia Bíblica • #Short",
+        "badge": "Lucas 1:63",
+        "scripture": "Lucas 1:63",
+        "duration": "Corto",
+        "summary": "¿Sabías que en tiempos bíblicos se escribía sobre tablillas de madera y cera, y no en papel?",
+        "wonderQuestion": "¿Qué frase cortita escribió Zacarías en su tablilla?",
+        "readAlong": [
+          "Pidió algo para escribir y puso en la tablilla: “Se llama Juan.” Todos quedaron maravillados."
+        ]
+      },
+      "short-shepherds": {
+        "title": "Los Pastores y los Ángeles",
+        "subtitle": "Momento de Navidad • #Short",
+        "badge": "Lucas 2:10",
+        "scripture": "Lucas 2:10",
+        "duration": "Corto",
+        "summary": "¡No tengan miedo! Las buenas noticias de Jesús trajeron gran alegría para toda la gente.",
+        "wonderQuestion": "¿Por qué corrieron los pastores directo a Belén?",
+        "readAlong": [
+          "Los pastores escucharon a los ángeles alabar a Dios y fueron de inmediato a ver al niño Jesús."
+        ]
+      },
+      "short-baby-jesus": {
+        "title": "El Niño Jesús, Dios con Nosotros",
+        "subtitle": "Emanuel • #Short",
+        "badge": "Mateo 1:23",
+        "scripture": "Mateo 1:23",
+        "duration": "Corto",
+        "summary": "¿Quién es este pequeño bebé que duerme sobre paja suave? ¡Conozcamos al niño Jesús, Emanuel!",
+        "wonderQuestion": "¿Qué significa el nombre especial Emanuel?",
+        "readAlong": [
+          "El nombre Emanuel significa “Dios con nosotros” — Mateo 1:23."
+        ]
+      }
+    }
+  }
+}

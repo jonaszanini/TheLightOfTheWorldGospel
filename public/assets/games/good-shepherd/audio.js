@@ -1,3 +1,5 @@
+import { getSpeechLocale, normalizeLocale, pickSpeechVoice } from '../../shared/i18n.js';
+
 /**
  * Synthesized, calm Web Audio API soundscape for "The Good Shepherd's Path".
  * Zero external requests required; optional local MP3 overrides supported.
@@ -66,7 +68,16 @@ export class GoodShepherdAudio {
     this._bgmStartedAt = 0;
     this._bgmRequestId = 0;
     this._activeBuffers = [];
+    this._locale = normalizeLocale(options.locale);
+    this._t = typeof options.t === 'function' ? options.t : null;
     this._destroyed = false;
+  }
+
+  setLocale(locale, t) {
+    this._locale = normalizeLocale(locale);
+    if (typeof t === 'function') {
+      this._t = t;
+    }
   }
 
   _getAudioContextConstructor() {
@@ -906,10 +917,10 @@ export class GoodShepherdAudio {
   }
 
   /**
-   * Plays the recorded welcome narration audio (intro.mp3) with gentle volume.
-   * Falls back to speechSynthesis (or playFluteCall) if Audio is unavailable or playback fails.
+   * Plays the recorded welcome narration audio (intro.mp3) in English,
+   * or localized Web Speech TTS in pt-BR / es with a gentle calm chime fallback.
    */
-  _speakWelcomeFallback(text) {
+  _speakLocalizedNarration(text, { requireMatchedVoice = false } = {}) {
     const cleanText = typeof text === 'string' ? text.trim() : '';
     if (
       !cleanText ||
@@ -917,27 +928,32 @@ export class GoodShepherdAudio {
       !window.speechSynthesis ||
       typeof SpeechSynthesisUtterance === 'undefined'
     ) {
-      this.playFluteCall();
+      this.playCalmChime();
+      return;
+    }
+
+    const locale = normalizeLocale(this._locale);
+    const matchedVoice = pickSpeechVoice(locale);
+    if (requireMatchedVoice && !matchedVoice) {
+      this.playCalmChime();
       return;
     }
 
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'en-US';
+      utterance.lang = getSpeechLocale(locale);
       utterance.rate = 0.92;
       utterance.pitch = 1.04;
       utterance.volume = 0.85;
 
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const calmVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (calmVoice) {
-        utterance.voice = calmVoice;
+      if (matchedVoice) {
+        utterance.voice = matchedVoice;
       }
 
       window.speechSynthesis.speak(utterance);
     } catch {
-      this.playFluteCall();
+      this.playCalmChime();
     }
   }
 
@@ -949,6 +965,20 @@ export class GoodShepherdAudio {
     this.stopNarration();
     this._bgmRequestId += 1;
     this._stopBgmSource(true);
+
+    const locale = normalizeLocale(this._locale);
+    const localizedText = this._t
+      ? this._t('adventures.good_shepherd.audio.intro_narration')
+      : '';
+    const spokenText =
+      localizedText && localizedText !== 'adventures.good_shepherd.audio.intro_narration'
+        ? localizedText
+        : text;
+
+    if (locale !== 'en') {
+      this._speakLocalizedNarration(spokenText, { requireMatchedVoice: true });
+      return;
+    }
 
     if (this._narrationUrl && typeof Audio !== 'undefined') {
       try {
@@ -976,7 +1006,7 @@ export class GoodShepherdAudio {
               this._narrationAudio = null;
             }
             if (!this._muted && !this._destroyed) {
-              this._speakWelcomeFallback(text);
+              this._speakLocalizedNarration(spokenText, { requireMatchedVoice: false });
             }
           });
         }
@@ -986,7 +1016,7 @@ export class GoodShepherdAudio {
       }
     }
 
-    this._speakWelcomeFallback(text);
+    this._speakLocalizedNarration(spokenText, { requireMatchedVoice: false });
   }
 
   destroy() {

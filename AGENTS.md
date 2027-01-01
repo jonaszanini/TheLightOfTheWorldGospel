@@ -213,3 +213,64 @@ Full reference: [docs/OPERATIONS_NOTES.md](docs/OPERATIONS_NOTES.md).
 ## Deferred Paywall & Google SSO Backlog
 - **Do NOT** build paywall or chapter gates piecemeal; wait until remaining Play & Learn games and illustrator assets (`bloco_id_slug_type.png` + `manifest.json`) are ready so all gates, Parental Gate screens, and Sticker Book rules ship together.
 - Any future "Continue with Google" SSO stays behind `GOOGLE_AUTH_ENABLED=false` until configured, using native Android Credential Manager (no WebView popups), server-side RS256 JWT + nonce verification, immutable `google_sub`, no auto-linking, hard block for admins, zero `accounts.google.com/gsi/client` on kids' pages, and a mandatory `/account/delete` flow + Data safety update before enabling.
+
+=== mandatory i18n policy ===
+
+# Mandatory i18n Policy (`en`, `pt-BR`, `es`)
+
+1. **Supported Locales & Scope**
+   - `en` — Default (English)
+   - `pt-BR` — Natural Brazilian Portuguese (**never** European Portuguese)
+   - `es` — Warm neutral Latin American Spanish for young families
+   - **Admin pages** (`resources/js/Pages/Admin/**`, `routes/admin.php`, `AdminLayout.jsx`) remain English-only unless Jonas requests otherwise.
+   - All dictionaries are static and bundled locally for full offline Capacitor support (zero external translation APIs, zero Google Translate widgets, zero remote flag image CDNs, zero third-party runtime assets).
+
+2. **Canonical Finalized Paths**
+   - Modular JSON dictionaries: `lang/{en,pt-BR,es}/{common,home,play,adventures,web,auth,legal,app}.json`
+   - Laravel PHP language files: `lang/{en,pt-BR,es}/{auth,passwords,pagination,validation}.php`
+   - Backend helper: `app/Support/I18n.php` (`App\Support\I18n`)
+   - Middleware & controller: `app/Http/Middleware/SetLocale.php` (`?lang=` → `lotw_locale` cookie `SameSite=Lax`, 1-year TTL, allowlisted `['en', 'pt-BR', 'es']` → default `'en'`), `app/Http/Controllers/LocaleController.php` (`POST /locale`, `route('locale.update')`)
+   - Shared JS helper: `public/assets/shared/i18n.js` (`createTranslator`, `normalizeLocale`, `readStoredLocale`, `writeStoredLocale`, `syncDocumentLang`, `SUPPORTED_LOCALES`)
+   - Web React hook: `resources/js/hooks/useI18n.js` (`useI18n()`)
+   - Capacitor React provider/hook: `app-src/lib/i18n.jsx` (`AppI18nProvider`, `useAppI18n()`, persisting strictly in `localStorage` key `lotw_locale`, never calling `POST /locale`)
+   - Language switcher UI: `resources/js/Components/LanguageSwitcher.jsx` (inline `Globe` SVG + `EN`/`PT`/`ES` closed trigger, native names `English`, `Português (Brasil)`, `Español`, `44px+` touch targets, zero country flags)
+   - Vite aliases: `@lang` → `lang/` in both `vite.config.js` and `vite.app.config.js`
+
+3. **Zero Hardcoded User-Facing Text & Parity Rules**
+   - Every future feature, fix, modal, `aria-label`, `title`, tooltip, placeholder, confirmation pill, error message, `<title>`, and meta description must use i18n keys.
+   - Add new strings **simultaneously** to `en`, `pt-BR`, and `es` with identical `{placeholder}` tokens in `*.json` files and identical `:placeholder` tokens in Laravel `*.php` files, and zero empty values.
+
+4. **Strict Preservation Invariants**
+   - **Never translate** internal IDs, route slugs, filenames, SVG/asset keys, quiz answer keys / `correctIndex`, Hidden Objects target IDs, sticker IDs / `legacyAliases`, or IndexedDB/`localStorage` keys (`lotw_locale`, `lotw_coloring_studio`, `paint_layers`, `lotw_coloring_progress`, `lotw_hidden_objects_progress`, `lotw_family_quiz_progress`, `lotw_sticker_book`, `lotw_sticker_board`, `lotw_good_shepherd_progress`, `lotw_boat_peace_progress`, `lotw_follow_star_progress`).
+   - Keep `The Light of the World`, `THE GOSPEL ANIMATED`, `thelightoftheworldgospel.com`, email addresses, external YouTube URLs, and `CAD$` pricing consistent across all locales.
+   - Keep `DELETE` as the universal confirmation keyword for `/account/delete` (matching `app/Http/Requests/Auth/AccountDeleteRequest.php`).
+   - Keep URLs unbroken (no `/pt-br/` or `/es/` path prefixes).
+
+5. **Scripture, Legal & English-Only Audio Rules**
+   - Keep `NIrV` and Biblica copyright notices strictly in `en`. In `pt-BR` and `es`, use warm, original child-friendly storybook paraphrases citing localized book, chapter, and verse only — **never** attribute AI-translated Scripture as `NIrV`.
+   - Flag any new Scripture quotes or legal policy changes for human review across all 3 locales. Translated `Privacy.jsx` and `Terms.jsx` carry a top notice stating the English version governs for legal reference until human legal review is completed, and document the strictly functional `lotw_locale` cookie / `localStorage` preference.
+   - Mark English-only video, Bedtime Audio, and TTS assets with a calm flat `"Audio in English"` badge (`Áudio em inglês` / `Audio en inglés`) when locale is not `en` (hidden in `en`). Use localized Web Speech TTS (`pt-BR` / `es-419`) for Adventure `Hear Story` when not in `en`, falling back gently to calm chimes if unavailable.
+
+6. **Responsive Check & Locked Glossary**
+   - `pt-BR` and `es` run 15%–30% longer than English — verify every UI change for zero clipping, wrapping issues, or horizontal overflow on `390×844` and `1280×800` in all 3 locales.
+   - Locked glossary (`en` | `pt-BR` | `es`):
+     - `Play & Learn` | `Brincar e Aprender` | `Jugar y Aprender`
+     - `Hidden Objects` | `Objetos Escondidos` | `Objetos Escondidos`
+     - `Coloring Studio` | `Estúdio de Colorir` | `Estudio para Colorear`
+     - `Family Quiz` | `Quiz em Família` | `Quiz en Familia`
+     - `Adventures` | `Aventuras` | `Aventuras`
+     - `Sticker Book` | `Álbum de Figurinhas` | `Álbum de Pegatinas`
+     - `Parental Gate` | `Área dos Pais` | `Acceso para Padres`
+     - `Kids Safe Mode` | `Modo Seguro Infantil` | `Modo Seguro Infantil`
+     - `Erase Colors` | `Apagar Cores` | `Borrar Colores`
+     - `Download` | `Baixar` | `Descargar`
+     - `Saved` | `Salvo` | `Guardado`
+     - `Back to Gallery` | `Voltar à Galeria` | `Volver a la Galería` (narrow mobile Coloring Studio top-bar short label: `Gallery` | `Galeria` | `Galería`)
+     - `Undo / Redo` | `Desfazer / Refazer` | `Deshacer / Rehacer`
+     - `Hear Story` | `Ouvir História` | `Escuchar Historia`
+     - `Start Playing` | `Começar a Jogar` | `Empezar a Jugar`
+     - `Family Talk Question` | `Pergunta em Família` | `Pregunta en Familia`
+     - `Family Account` | `Conta da Família` | `Cuenta Familiar`
+
+7. **Completion Gate**
+   - Every future UI or copy change must pass `tests/Feature/I18nParityTest.php`, `npm run build`, `npm run build:app` (when shared/app files change), and relevant Pest tests, and report `"i18n updated: en / pt-BR / es"` (or explain why purely backend/admin work had no user-facing copy).

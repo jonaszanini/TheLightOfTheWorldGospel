@@ -2,11 +2,13 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import { useI18n } from '@/hooks/useI18n';
 import { Transition } from '@headlessui/react';
 import { useForm, usePage } from '@inertiajs/react';
 import { useRef } from 'react';
 
 export default function UpdatePasswordForm({ className = '' }) {
+  const { t } = useI18n();
   const { auth } = usePage().props;
   const hasPassword = auth?.user?.hasPassword !== false;
   const passwordInput = useRef();
@@ -49,19 +51,19 @@ export default function UpdatePasswordForm({ className = '' }) {
     <section className={className}>
       <header>
         <h2 className="font-story text-xl font-bold text-bark">
-          {hasPassword ? 'Update Password' : 'Set Password'}
+          {hasPassword ? t('auth.profile.update_password_title') : t('auth.profile.set_password_title')}
         </h2>
         <p className="mt-1 text-sm font-semibold text-barksoft">
           {hasPassword
-            ? 'Ensure your account uses a long, random password to stay secure.'
-            : 'Add a password to your account so you can also sign in with email and password or unlink Google.'}
+            ? t('auth.profile.update_password_subtitle')
+            : t('auth.profile.set_password_subtitle')}
         </p>
       </header>
 
       <form onSubmit={updatePassword} className="mt-6 space-y-5">
         {hasPassword ? (
           <div>
-            <InputLabel htmlFor="current_password" value="Current Password" />
+            <InputLabel htmlFor="current_password" value={t('auth.profile.current_password_label')} />
             <TextInput
               id="current_password"
               ref={currentPasswordInput}
@@ -76,7 +78,7 @@ export default function UpdatePasswordForm({ className = '' }) {
         ) : null}
 
         <div>
-          <InputLabel htmlFor="password" value="New Password" />
+          <InputLabel htmlFor="password" value={t('auth.profile.new_password_label')} />
           <TextInput
             id="password"
             ref={passwordInput}
@@ -90,7 +92,7 @@ export default function UpdatePasswordForm({ className = '' }) {
         </div>
 
         <div>
-          <InputLabel htmlFor="password_confirmation" value="Confirm Password" />
+          <InputLabel htmlFor="password_confirmation" value={t('auth.profile.confirm_password_label')} />
           <TextInput
             id="password_confirmation"
             value={data.password_confirmation}
@@ -104,7 +106,7 @@ export default function UpdatePasswordForm({ className = '' }) {
 
         <div className="flex items-center gap-4">
           <PrimaryButton disabled={processing}>
-            {hasPassword ? 'Update password' : 'Set password'}
+            {hasPassword ? t('auth.profile.update_password_btn') : t('auth.profile.set_password_btn')}
           </PrimaryButton>
 
           <Transition
@@ -114,7 +116,7 @@ export default function UpdatePasswordForm({ className = '' }) {
             leave="transition ease-in-out"
             leaveTo="opacity-0"
           >
-            <p className="text-sm font-extrabold text-olive">Saved!</p>
+            <p className="text-sm font-extrabold text-olive">{t('auth.profile.saved')}</p>
           </Transition>
         </div>
       </form>

@@ -8,6 +8,7 @@ import {
 } from '@shared/play-learn-catalog.js';
 import { ArrowLeft, Award, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { resolvePlayLearnI18n } from './playLearnI18n.js';
 
 function isSfxMuted() {
   if (typeof window === 'undefined' || !window.localStorage) {
@@ -153,11 +154,14 @@ export default function HiddenObjectsModule({
   unlockSticker,
   onProgressChanged,
   onOpenStickerBook,
+  locale,
+  t: tProp,
 }) {
+  const { t } = resolvePlayLearnI18n(locale, tProp);
   const [progress, setProgress] = useState(() => readHiddenObjectsProgress());
   const [activeSceneId, setActiveSceneId] = useState(null);
   const [hintObjectId, setHintObjectId] = useState(null);
-  const [justFoundLabel, setJustFoundLabel] = useState('');
+  const [justFoundId, setJustFoundId] = useState(null);
   const [completingScene, setCompletingScene] = useState(false);
   const [finalObjectId, setFinalObjectId] = useState(null);
   const [staggerWaveActive, setStaggerWaveActive] = useState(false);
@@ -225,7 +229,17 @@ export default function HiddenObjectsModule({
     return new URLSearchParams(window.location.search).get('debugHitboxes') === '1';
   }, []);
 
+  const getSceneText = (scene) => ({
+    title: t(`play.hidden_objects.scenes.${scene.id}.title`),
+    scripture: t(`play.hidden_objects.scenes.${scene.id}.scripture`),
+    prompt: t(`play.hidden_objects.scenes.${scene.id}.prompt`),
+    takeaway: t(`play.hidden_objects.scenes.${scene.id}.takeaway`),
+  });
+  const getObjectLabel = (sceneId, objId) => t(`play.hidden_objects.scenes.${sceneId}.objects.${objId}`);
+
   const activeScene = HIDDEN_OBJECT_SCENES.find((s) => s.id === activeSceneId) || null;
+  const activeSceneText = activeScene ? getSceneText(activeScene) : null;
+  const justFoundLabel = activeScene && justFoundId ? getObjectLabel(activeScene.id, justFoundId) : '';
   const foundIds = activeScene ? progress.scenes[activeScene.id]?.found || [] : [];
   const allFound = activeScene ? foundIds.length >= activeScene.objects.length : false;
 
@@ -283,7 +297,7 @@ export default function HiddenObjectsModule({
     const isFinalObject = nextFound.length >= activeScene.objects.length;
 
     setHintObjectId(null);
-    setJustFoundLabel(matched.label);
+    setJustFoundId(matched.id);
     persistFound(activeScene.id, nextFound);
 
     if (!isFinalObject) {
@@ -334,7 +348,7 @@ export default function HiddenObjectsModule({
     }
     resetCompletionState();
     setHintObjectId(null);
-    setJustFoundLabel('');
+    setJustFoundId(null);
     persistFound(activeScene.id, []);
   };
 
@@ -347,14 +361,14 @@ export default function HiddenObjectsModule({
     const next = HIDDEN_OBJECT_SCENES[(idx + 1) % HIDDEN_OBJECT_SCENES.length];
     setActiveSceneId(next.id);
     setHintObjectId(null);
-    setJustFoundLabel('');
+    setJustFoundId(null);
   };
 
   const handleBackToScenes = () => {
     resetCompletionState();
     setActiveSceneId(null);
     setHintObjectId(null);
-    setJustFoundLabel('');
+    setJustFoundId(null);
   };
 
   const handleLookAgain = () => {
@@ -369,20 +383,21 @@ export default function HiddenObjectsModule({
       <div className="space-y-5">
         <div>
           <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
-            Hidden Objects • 6 Calm Bible Scenes
+            {t('play.hidden_objects.gallery_eyebrow')}
           </span>
           <h2 className="mt-2 font-story text-2xl font-bold text-bark sm:text-3xl">
-            Choose a Scene to Explore
+            {t('play.hidden_objects.gallery_title')}
           </h2>
           <p className="mt-1 text-sm font-semibold text-barksoft">
-            Take your time with zero timers! Tap each hidden treasure when you spot it.
+            {t('play.hidden_objects.gallery_subtitle')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 md:gap-5">
           {HIDDEN_OBJECT_SCENES.map((scene) => {
             const count = progress.scenes[scene.id]?.found?.length || 0;
             const done = count >= scene.objects.length;
+            const sceneText = getSceneText(scene);
             return (
               <button
                 key={scene.id}
@@ -391,28 +406,37 @@ export default function HiddenObjectsModule({
                   resetCompletionState();
                   setActiveSceneId(scene.id);
                   setHintObjectId(null);
-                  setJustFoundLabel('');
+                  setJustFoundId(null);
                 }}
-                className={`storybook-card group flex flex-col gap-3 rounded-3xl p-4 text-left transition hover:-translate-y-0.5 ${
-                  done ? 'bg-olivelight/60' : 'bg-parchment'
+                className={`storybook-card group flex flex-col overflow-hidden rounded-2xl text-left sm:rounded-3xl ${
+                  done ? 'bg-olivelight/45' : 'bg-[#FFFDF9]'
                 }`}
               >
-                <div className="flex items-center gap-3.5">
+                <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E3D7C3] bg-limestone">
                   <img
-                    src={resolveAssetUrl(scene.iconPath)}
-                    alt={scene.title}
-                    className="h-16 w-16 shrink-0 rounded-2xl border-2 border-bark bg-white object-cover"
+                    src={resolveAssetUrl(scene.scenePath || scene.iconPath)}
+                    alt={sceneText.title}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     loading="lazy"
                   />
-                  <div className="min-w-0 flex-1">
-                    <span className="inline-flex items-center gap-1 rounded-full border border-bark/25 bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-bark">
-                      {done ? <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" /> : null}
-                      {count} / {scene.objects.length} Found
+                  {done ? (
+                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full border border-bark/10/10 bg-olivelight/95 px-2 py-0.5 text-[10px] font-extrabold text-bark">
+                      <CheckCircle2 className="h-3 w-3 text-olive" aria-hidden="true" />
+                      {t('play.hidden_objects.complete_badge')}
                     </span>
-                    <h3 className="mt-1 font-story text-lg font-bold leading-snug text-bark">
-                      {scene.title}
-                    </h3>
-                    <p className="text-xs font-bold text-olive">{scene.scripture}</p>
+                  ) : null}
+                </div>
+                <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
+                  <h3 className="line-clamp-2 font-story text-sm font-bold leading-snug text-bark sm:text-lg">
+                    {sceneText.title}
+                  </h3>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-1.5 pt-1">
+                    <p className="truncate text-[11px] font-bold text-olive">{sceneText.scripture}</p>
+                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-bark/10/10 px-2 py-0.5 text-[10px] font-extrabold text-bark ${
+                      done ? 'bg-olivelight' : 'bg-limestone'
+                    }`}>
+                      {t('play.hidden_objects.found_progress', { found: count, total: scene.objects.length })}
+                    </span>
                   </div>
                 </div>
               </button>
@@ -436,14 +460,14 @@ export default function HiddenObjectsModule({
             className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-limestone px-3.5 py-2 text-xs font-extrabold text-bark hover:bg-sanddark"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Scenes
+            {t('play.hidden_objects.scenes_btn')}
           </button>
           <div>
             <h2 className="font-story text-xl font-bold leading-tight text-bark sm:text-2xl">
-              {activeScene.title}
+              {activeSceneText.title}
             </h2>
             <p className="text-xs font-bold text-olive">
-              {activeScene.scripture} • {foundIds.length} / {activeScene.objects.length} Found
+              {activeSceneText.scripture} • {t('play.hidden_objects.found_progress', { found: foundIds.length, total: activeScene.objects.length })}
             </p>
           </div>
         </div>
@@ -456,7 +480,7 @@ export default function HiddenObjectsModule({
               className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-amberglow px-4 py-2 text-xs font-extrabold text-bark hover:bg-amberlamp"
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Gentle Hint
+              {t('play.hidden_objects.hint_btn')}
             </button>
           ) : null}
           <button
@@ -465,18 +489,18 @@ export default function HiddenObjectsModule({
             className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-parchment px-3.5 py-2 text-xs font-extrabold text-bark hover:bg-limestone"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Play Again
+            {t('play.hidden_objects.play_again')}
           </button>
         </div>
       </div>
 
       {justFoundLabel && !showCelebration ? (
         <div
-          className={`rounded-2xl border-2 px-4 py-2 text-center text-sm font-extrabold text-bark transition-colors duration-300 ${
-            allFound ? 'border-amberdeep bg-amberglow/85' : 'border-bark bg-olivelight'
+          className={`rounded-2xl border px-4 py-2 text-center text-sm font-extrabold text-bark transition-colors duration-300 ${
+            allFound ? 'border-[#C98A2E]/40 bg-amberglow/85' : 'border-olive/25 bg-olivelight'
           }`}
         >
-          You found the {justFoundLabel}! Wonderful eye.
+          {t('play.hidden_objects.found_banner', { item: justFoundLabel })}
         </div>
       ) : null}
 
@@ -484,12 +508,12 @@ export default function HiddenObjectsModule({
       <div
         ref={stageRef}
         onPointerDown={handleSceneTap}
-        className="relative aspect-video w-full cursor-pointer select-none overflow-hidden rounded-3xl border-[3px] border-bark bg-duskdeep shadow-storybook"
+        className="relative aspect-video w-full cursor-pointer select-none overflow-hidden rounded-3xl border border-[#DDD0BA] bg-duskdeep shadow-[0_8px_24px_rgba(43,29,20,0.08)]"
         style={{ touchAction: 'manipulation' }}
       >
         <img
           src={resolveAssetUrl(activeScene.scenePath)}
-          alt={activeScene.title}
+          alt={activeSceneText.title}
           draggable={false}
           className="h-full w-full select-none object-cover"
         />
@@ -545,7 +569,7 @@ export default function HiddenObjectsModule({
                   className="flex items-center justify-center rounded-full border-2 border-dashed border-lime-400 bg-lime-400/20 text-[10px] font-black text-white"
                   style={{ width: `${rx}%`, height: `${ry}%`, minWidth: 48, minHeight: 48 }}
                 >
-                  {obj.label}
+                  {getObjectLabel(activeScene.id, obj.id)}
                 </div>
               ) : null}
             </div>
@@ -554,9 +578,9 @@ export default function HiddenObjectsModule({
       </div>
 
       {/* Object Tray */}
-      <div className="rounded-3xl border-2 border-bark bg-parchment p-4">
+      <div className="rounded-3xl border border-[#E3D7C3] bg-parchment/80 p-4">
         <p className="mb-3 text-xs font-extrabold uppercase tracking-wider text-barksoft">
-          Find these 5 treasures:
+          {t('play.hidden_objects.tray_heading')}
         </p>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
           {activeScene.objects.map((obj, idx) => {
@@ -564,18 +588,19 @@ export default function HiddenObjectsModule({
             const isHint = hintObjectId === obj.id && !isFound;
             const isFinal = finalObjectId === obj.id && isFound;
             const staggerDelayMs = idx * 120;
+            const objLabel = getObjectLabel(activeScene.id, obj.id);
 
             return (
               <div
                 key={obj.id}
-                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-colors ${
+                className={`flex flex-col items-center gap-1.5 rounded-2xl border p-2.5 text-center transition-colors ${
                   isFound
                     ? staggerWaveActive
-                      ? 'ho-tray-warm-glow border-amberdeep bg-olivelight shadow-sm'
-                      : 'border-olive bg-olivelight shadow-sm'
+                      ? 'ho-tray-warm-glow border-[#C98A2E] bg-olivelight shadow-sm'
+                      : 'border-olive/40 bg-olivelight'
                     : isHint
-                      ? 'border-amberdeep bg-amberglow/70'
-                      : 'border-bark/25 bg-white'
+                      ? 'border-amberlamp bg-amberglow/70'
+                      : 'border-[#E3D7C3] bg-white'
                 }`}
                 style={
                   isFound && staggerWaveActive
@@ -586,7 +611,7 @@ export default function HiddenObjectsModule({
                 <div className="relative">
                   <img
                     src={resolveAssetUrl(obj.iconPath)}
-                    alt={obj.label}
+                    alt={objLabel}
                     className={`h-14 w-14 rounded-xl object-cover ${isFound ? 'opacity-65' : ''}`}
                   />
                   {isFound ? (
@@ -599,7 +624,7 @@ export default function HiddenObjectsModule({
                     </span>
                   ) : null}
                 </div>
-                <span className="text-xs font-extrabold text-bark">{obj.label}</span>
+                <span className="text-xs font-extrabold text-bark">{objLabel}</span>
               </div>
             );
           })}
@@ -622,22 +647,22 @@ export default function HiddenObjectsModule({
             }`}
           >
             <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
-              All 5 Treasures Found!
+              {t('play.hidden_objects.all_found_badge')}
             </span>
             <h3 id="hoCelebrationTitle" className="font-story text-3xl font-bold text-bark">
-              Wonderful Exploring!
+              {t('play.hidden_objects.all_found_title')}
             </h3>
-            <p className="rounded-2xl border-2 border-bark/15 bg-white p-4 text-sm font-semibold leading-relaxed text-barksoft">
-              {activeScene.takeaway}
+            <p className="rounded-2xl border border-[#E3D7C3] bg-white p-4 text-sm font-semibold leading-relaxed text-barksoft">
+              {activeSceneText.takeaway}
             </p>
-            <p className="text-xs font-extrabold text-olive">{activeScene.scripture}</p>
+            <p className="text-xs font-extrabold text-olive">{activeSceneText.scripture}</p>
             <div className="flex flex-wrap justify-center gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={goNextScene}
                 className="storybook-btn rounded-2xl bg-amberlamp px-5 py-2.5 text-sm font-extrabold text-bark hover:bg-amberdeep"
               >
-                Next Scene →
+                {t('play.hidden_objects.next_scene')}
               </button>
               {typeof onOpenStickerBook === 'function' ? (
                 <button
@@ -649,7 +674,7 @@ export default function HiddenObjectsModule({
                   className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-dusk px-4 py-2.5 text-sm font-extrabold text-parchment"
                 >
                   <Award className="h-4 w-4" aria-hidden="true" />
-                  Sticker Book
+                  {t('play.hidden_objects.sticker_book')}
                 </button>
               ) : null}
               <button
@@ -657,7 +682,7 @@ export default function HiddenObjectsModule({
                 onClick={handleLookAgain}
                 className="storybook-btn rounded-2xl bg-limestone px-4 py-2.5 text-sm font-extrabold text-bark"
               >
-                Look Again
+                {t('play.hidden_objects.look_again')}
               </button>
             </div>
           </div>

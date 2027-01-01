@@ -31,7 +31,7 @@ class StoreContactMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'company.prohibited' => 'Your message could not be sent.',
+            'company.prohibited' => __('validation.custom.company.prohibited'),
         ];
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Episode;
 use App\Services\Seo\JsonLdBuilder;
 use App\Services\Site\SeasonalHomeHero;
+use App\Support\I18n;
 
 class HomeController extends Controller
 {
@@ -40,12 +41,12 @@ class HomeController extends Controller
             'shorts' => $shorts,
             'hero' => $hero,
         ], [
-            'title' => 'The Light of the World, The Gospel Animated | Calm Bible Stories for Kids',
-            'description' => 'Warm, calm 2D animated Bible stories for children ages 3 to 8. Made for US and Canadian parents, grandparents, homeschoolers, and Sunday School teachers.',
+            'title' => I18n::t('web.seo.home_title'),
+            'description' => I18n::t('web.seo.home_description'),
             'canonical' => $canonical,
             'og' => [
-                'title' => 'The Light of the World, The Gospel Animated',
-                'description' => 'Warm, calm 2D animated Bible stories for children ages 3 to 8.',
+                'title' => I18n::t('web.seo.home_og_title'),
+                'description' => I18n::t('web.seo.home_og_description'),
                 'image' => $seasonalHomeHero->ogImageUrl(),
                 'url' => $canonical,
                 'type' => 'website',
@@ -68,17 +69,17 @@ class HomeController extends Controller
 
         return [
             'slug' => $episode->slug,
-            'title' => $episode->title,
-            'summary' => $episode->summary,
-            'bibleReference' => $episode->bible_reference,
-            'verseText' => $episode->verse_text,
+            'title' => $episode->translated('title'),
+            'summary' => $episode->translated('summary'),
+            'bibleReference' => $episode->translated('bible_reference'),
+            'verseText' => $episode->translated('verse_text'),
             'ageRange' => $episode->age_range,
             'youtubeId' => $episode->youtube_id,
             'durationSeconds' => $episode->duration_seconds,
-            'parentQuestions' => $episode->parent_questions ?? [],
+            'parentQuestions' => $episode->translated('parent_questions') ?? [],
             'thumbnailUrl' => $episode->thumbnailUrl(),
             'videoType' => $episode->video_type,
-            'seriesTitle' => $episode->series?->title,
+            'seriesTitle' => $episode->series?->translated('title'),
             'storyUrl' => $storyUrl,
         ];
     }

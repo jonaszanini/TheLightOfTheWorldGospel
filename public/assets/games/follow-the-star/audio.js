@@ -4,6 +4,8 @@
  * Zero external requests, CDNs, or third-party assets.
  */
 
+import { getSpeechLocale, normalizeLocale, pickSpeechVoice } from '../../shared/i18n.js';
+
 const MUTE_STORAGE_KEY = 'lotw_follow_star_muted';
 const MUSIC_MUTE_STORAGE_KEY = 'lotw_follow_star_music_muted';
 const SFX_MUTE_STORAGE_KEY = 'lotw_follow_star_sfx_muted';
@@ -92,6 +94,15 @@ export class FollowTheStarAudio {
     this._destroyed = false;
     this._lastStepAt = 0;
     this._stepToggle = 0;
+    this._locale = normalizeLocale(options.locale);
+    this._t = typeof options.t === 'function' ? options.t : null;
+  }
+
+  setLocale(locale, t = null) {
+    this._locale = normalizeLocale(locale);
+    if (typeof t === 'function') {
+      this._t = t;
+    }
   }
 
   _getAudioContextConstructor() {
@@ -264,8 +275,9 @@ export class FollowTheStarAudio {
   }
 
   /**
-   * Plays the recorded welcome story narration (intro.mp3) with gentle volume.
-   * Falls back softly to speechSynthesis / warm harp arpeggio if unavailable.
+   * Plays the recorded welcome story narration (intro.mp3) in English,
+   * or speaks the localized intro narration via Web Speech API in pt-BR / es
+   * with a gentle calm harp chime fallback when no matching voice is available.
    */
   playStoryNarration(fallbackText) {
     if (this._muted || this._destroyed) {
@@ -275,6 +287,16 @@ export class FollowTheStarAudio {
     this.stopNarration();
     this._bgmRequestId += 1;
     this._stopBgmSource(true);
+
+    if (this._locale !== 'en') {
+      const translatedIntro = this._t ? this._t('adventures.follow_the_star.audio.intro_narration') : '';
+      const introText =
+        translatedIntro && translatedIntro !== 'adventures.follow_the_star.audio.intro_narration'
+          ? translatedIntro
+          : fallbackText;
+      this.playGuideNarration(introText);
+      return;
+    }
 
     if (this._narrationUrl && typeof Audio !== 'undefined') {
       try {
@@ -894,15 +916,19 @@ export class FollowTheStarAudio {
       return;
     }
 
+    const calmVoice = pickSpeechVoice(this._locale);
+    if (this._locale !== 'en' && !calmVoice) {
+      this._playWarmHarpArpeggio();
+      return;
+    }
+
     try {
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'en-US';
+      utterance.lang = getSpeechLocale(this._locale);
       utterance.rate = 0.85;
       utterance.pitch = 1.02;
       utterance.volume = 0.85;
 
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const calmVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
       if (calmVoice) {
         utterance.voice = calmVoice;
       }

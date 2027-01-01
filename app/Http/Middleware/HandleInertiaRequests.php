@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Billing\StripeBillingConfig;
 use App\Services\Security\AdultGate;
+use App\Support\I18n;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -59,6 +60,9 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'status' => fn () => $request->session()->get('status'),
             ],
+            'locale' => fn () => app()->getLocale(),
+            'supportedLocales' => fn () => I18n::supportedLocalesMeta(),
+            'i18n' => fn () => I18n::messages(app()->getLocale()),
             'youtubeChannelUrl' => (string) config('site.youtube_channel_url'),
             'siteDomain' => (string) config('site.production_domain'),
         ];

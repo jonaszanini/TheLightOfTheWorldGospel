@@ -1,20 +1,23 @@
 import StorybookCard from '@/Components/StorybookCard';
+import { useI18n } from '@/hooks/useI18n';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const SLEEP_OPTIONS = [
-  { value: 0, label: 'Off' },
-  { value: 15, label: '15 min' },
-  { value: 30, label: '30 min' },
-  { value: 45, label: '45 min' },
+  { value: 0, labelKey: 'web.bedtime.player_sleep_off' },
+  { value: 15, labelKey: 'web.bedtime.player_sleep_15' },
+  { value: 30, labelKey: 'web.bedtime.player_sleep_30' },
+  { value: 45, labelKey: 'web.bedtime.player_sleep_45' },
 ];
 
 export default function BedtimeAudioPlayer({
   tracks = [],
   signedMediaTtlMinutes = 10,
   showSleepTimer = true,
-  emptyMessage = 'New bedtime stories are on the way.',
+  emptyMessage,
 }) {
+  const { t, locale } = useI18n();
+  const resolvedEmptyMessage = emptyMessage ?? t('web.bedtime.empty_bedtime');
   const audioRef = useRef(null);
   const refreshTimerRef = useRef(null);
   const sleepTimeoutRef = useRef(null);
@@ -65,11 +68,11 @@ export default function BedtimeAudioPlayer({
           loadTrack(slug, playing);
         }, refreshMs);
       } catch {
-        setLoadError('We could not load this track. Please try again.');
+        setLoadError(t('web.bedtime.player_load_error'));
         setPlaying(false);
       }
     },
-    [fetchPlaybackUrl, playing, signedMediaTtlMinutes],
+    [fetchPlaybackUrl, playing, signedMediaTtlMinutes, t],
   );
 
   const clearSleepTimer = () => {
@@ -193,12 +196,13 @@ export default function BedtimeAudioPlayer({
   if (tracks.length === 0) {
     return (
       <StorybookCard className="mt-8 bg-limestone p-8 text-center">
-        <p className="font-story text-xl font-bold text-bark">{emptyMessage}</p>
+        <p className="font-story text-xl font-bold text-bark">{resolvedEmptyMessage}</p>
       </StorybookCard>
     );
   }
 
   const hasBackground = Boolean(current?.backgroundDesktopUrl || current?.backgroundMobileUrl);
+  const currentSleepOption = SLEEP_OPTIONS.find((option) => option.value === sleepMinutes) ?? SLEEP_OPTIONS[0];
 
   return (
     <StorybookCard className="relative mt-8 min-h-[65vh] overflow-hidden rounded-3xl p-0 sm:min-h-[58vh]">
@@ -214,14 +218,19 @@ export default function BedtimeAudioPlayer({
           aria-hidden="true"
         />
 
-        <div className="relative z-10 p-6 text-parchment sm:p-8" aria-label="Audio player controls">
+        <div className="relative z-10 p-6 text-parchment sm:p-8" aria-label={t('web.bedtime.player_controls_aria')}>
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-story text-xl font-bold text-amberglow drop-shadow-sm sm:text-2xl">
               {current?.title}
             </p>
+            {locale !== 'en' ? (
+              <span className="shrink-0 rounded-full border border-parchment/40 bg-bark/55 px-2.5 py-0.5 text-[11px] font-bold text-parchment">
+                {t('common.glossary.audio_in_english')}
+              </span>
+            ) : null}
             {current?.isDraft ? (
               <span className="storybook-badge shrink-0 bg-amberglow px-2.5 py-0.5 text-xs font-extrabold text-bark">
-                Draft
+                {t('web.bedtime.player_draft')}
               </span>
             ) : null}
           </div>
@@ -233,17 +242,17 @@ export default function BedtimeAudioPlayer({
           ) : null}
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
-            <PlayerIconButton label="Previous track" onClick={goPrevious} disabled={tracks.length < 2}>
+            <PlayerIconButton label={t('web.bedtime.player_prev')} onClick={goPrevious} disabled={tracks.length < 2}>
               <SkipBack className="h-6 w-6" aria-hidden="true" />
             </PlayerIconButton>
-            <PlayerIconButton label={playing ? 'Pause' : 'Play'} onClick={togglePlay} primary>
+            <PlayerIconButton label={playing ? t('web.bedtime.player_pause') : t('web.bedtime.player_play')} onClick={togglePlay} primary>
               {playing ? (
                 <Pause className="h-7 w-7 fill-bark" aria-hidden="true" />
               ) : (
                 <Play className="ml-0.5 h-7 w-7 fill-bark" aria-hidden="true" />
               )}
             </PlayerIconButton>
-            <PlayerIconButton label="Next track" onClick={goNext} disabled={tracks.length < 2}>
+            <PlayerIconButton label={t('web.bedtime.player_next')} onClick={goNext} disabled={tracks.length < 2}>
               <SkipForward className="h-6 w-6" aria-hidden="true" />
             </PlayerIconButton>
           </div>
@@ -256,11 +265,11 @@ export default function BedtimeAudioPlayer({
                 aria-expanded={timerOpen}
                 onClick={() => setTimerOpen((open) => !open)}
               >
-                🌙 Sleep timer: {SLEEP_OPTIONS.find((option) => option.value === sleepMinutes)?.label ?? 'Off'}
+                {t('web.bedtime.player_sleep_timer', { label: t(currentSleepOption.labelKey) })}
               </button>
 
               {timerOpen ? (
-                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Sleep timer options">
+                <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('web.bedtime.player_sleep_options_aria')}>
                   {SLEEP_OPTIONS.map((option) => (
                     <button
                       key={option.value}
@@ -272,7 +281,7 @@ export default function BedtimeAudioPlayer({
                       }`}
                       onClick={() => scheduleSleepTimer(option.value)}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </button>
                   ))}
                 </div>
@@ -280,7 +289,7 @@ export default function BedtimeAudioPlayer({
             </div>
           ) : null}
 
-          <ul className="mt-7 space-y-2" aria-label="Playlist">
+          <ul className="mt-7 space-y-2" aria-label={t('web.bedtime.player_playlist_aria')}>
             {tracks.map((track, trackIndex) => (
               <li key={track.slug}>
                 <button
@@ -298,7 +307,7 @@ export default function BedtimeAudioPlayer({
                   <span className="line-clamp-2">{track.title}</span>
                   {track.isDraft ? (
                     <span className="shrink-0 rounded-full bg-amberglow px-2.5 py-0.5 text-[10px] font-extrabold uppercase text-bark">
-                      Draft
+                      {t('web.bedtime.player_draft')}
                     </span>
                   ) : null}
                 </button>

@@ -1,0 +1,958 @@
+{
+  "meta": {
+    "domain_title": "Adventures"
+  },
+  "host": {
+    "loading": "Preparing your peaceful Bible adventure…",
+    "error_title": "This adventure is still waking up!",
+    "error_body": "We couldn’t load {title} right now. Please head back to Games and try again.",
+    "back_to_games": "Back to Games"
+  },
+  "good_shepherd": {
+    "page": {
+      "head_title": "The Good Shepherd's Path — Play & Learn",
+      "loading_title": "The Good Shepherd’s Path",
+      "loading_subtitle": "Preparing the sunny meadow…",
+      "error_title": "Oh, the meadow is still waking up!",
+      "error_body": "We couldn’t load the game right now. Please head back and try again in a moment.",
+      "back_to_games": "Back to Games"
+    },
+    "audio": {
+      "intro_narration": "Help the Good Shepherd find all the lost sheep and bring them safely home!"
+    },
+    "hud": {
+      "controls_aria": "Game controls",
+      "quit": "Quit",
+      "quit_aria": "Quit to Games (Q)",
+      "quit_title": "Quit to Games (Q)",
+      "progress_safe": "{safe} / {total} Safe",
+      "select_level_aria": "Select level",
+      "prev_level_aria": "Previous level",
+      "prev_level_title": "Previous Level",
+      "choose_level_aria": "Choose level",
+      "level_pill": "Level {current} / {total}",
+      "next_level_aria": "Next level",
+      "next_level_title": "Next Level",
+      "flute": "Flute",
+      "flute_aria": "Play Shepherd's Flute",
+      "flute_title": "Play Flute (Spacebar)",
+      "guide": "Guide",
+      "guide_aria": "Open Game Guide (G)",
+      "guide_title": "Game Guide (G)",
+      "pause_aria": "Pause game (P)",
+      "resume_aria": "Resume game (P)",
+      "pause_title": "Pause / Resume (P)",
+      "map_aria": "Toggle map",
+      "map_title": "Show/Hide Map",
+      "touch_aria": "Toggle touch controls",
+      "touch_title": "Toggle Touch Controls",
+      "music_mute_aria": "Mute music",
+      "music_unmute_aria": "Unmute music",
+      "music_title": "Music On/Off",
+      "sfx_mute_aria": "Mute sound effects",
+      "sfx_unmute_aria": "Unmute sound effects",
+      "sfx_title": "Sound Effects On/Off",
+      "menu": "Menu",
+      "menu_aria": "Game menu",
+      "menu_title": "Menu",
+      "canvas_aria": "The Good Shepherd's Path interactive storybook meadow",
+      "minimap_aria": "Meadow minimap",
+      "minimap_title": "Ch. {chapter} • {name}",
+      "chip_safe": "Safe in sheepfold",
+      "chip_following": "Following you",
+      "chip_lost": "Waiting to be found",
+      "state_on": "On",
+      "state_off": "Off"
+    },
+    "touch": {
+      "controls_aria": "Touch controls",
+      "dpad_aria": "Walk direction pad",
+      "flute_aria": "Play Shepherd's Flute",
+      "flute_label": "Flute"
+    },
+    "welcome": {
+      "level_badge": "Level {current} of {total} • {name}",
+      "title": "The Good Shepherd’s Path",
+      "subtitle": "Luke 15:4–6 (NIrV) • 4 Chapters • {total} Levels",
+      "key_move": "Arrow Keys / WASD",
+      "desc_move": "Walk gently",
+      "key_flute": "Spacebar",
+      "desc_flute": "Flute & Calm Lambs",
+      "hear_story": "Hear Story",
+      "hear_story_aria": "Listen to story instructions",
+      "start_playing": "Start Playing",
+      "choose_level": "Choose Level"
+    },
+    "levels_modal": {
+      "title": "Choose Your Meadow",
+      "summary": "{done} / {total} Levels Complete",
+      "close_aria": "Close level selector",
+      "chapter_title": "Chapter {id}: {name}",
+      "level_meta": "{count} sheep",
+      "level_meta_with_mechanics": "{count} sheep • {mechanics}",
+      "level_aria": "Level {id}: {name}",
+      "level_aria_completed": " (completed)",
+      "level_aria_locked": " (locked)"
+    },
+    "complete": {
+      "badge": "Chapter {chapter} • Level {level} Complete",
+      "badge_finale": "Grand Finale Complete • All 20 Levels!",
+      "title": "Every Little Sheep Is Safe!",
+      "title_finale": "Starlight Celebration! Every Lamb Is Home!",
+      "family_talk_label": "Family Talk Question",
+      "sticker_unlocked_default": "Sticker Unlocked: “{title}” added to Sticker Book!",
+      "sticker_progress": "Sticker Progress: “{title}” ({done} / {total} Meadows!)",
+      "next_level": "Next Level",
+      "play_again": "Play Again",
+      "all_levels": "All Levels",
+      "more_games": "More Games"
+    },
+    "pause": {
+      "badge": "Chapter {chapter} • Level {level} • {name}",
+      "title": "Game Paused",
+      "subtitle": "Take a gentle breath — your sheep are waiting safely.",
+      "resume": "Resume (P)",
+      "guide": "How to Play Guide (G)",
+      "choose_level": "Choose Level",
+      "restart": "Restart Level",
+      "quit": "Quit to Games (Q)"
+    },
+    "guide": {
+      "eyebrow": "Game Guide & Controls",
+      "title": "The Good Shepherd’s Path",
+      "objective_heading": "Objective",
+      "objective_body": "Explore the peaceful hills to find every lost little sheep and guide them safely home to the glowing wooden sheepfold pen. Use your Flute to hear where lambs are hiding and to calm shy sheep. Step on glowing floor pads or ring bells to open wooden gates, and check the minimap at the bottom on larger meadows!",
+      "controls_heading": "Controls & Actions",
+      "key_move": "Arrows / WASD",
+      "desc_move": "Walk smoothly",
+      "key_flute": "Space / Enter",
+      "desc_flute": "Play Flute & calm lambs",
+      "key_pause": "P",
+      "desc_pause": "Pause / Resume",
+      "key_guide": "G / ?",
+      "desc_guide": "Open this Guide",
+      "key_quit": "Q",
+      "desc_quit": "Quit to Games",
+      "key_touch": "Touch Pad",
+      "desc_touch": "D-pad & Flute on mobile",
+      "back_to_game": "Back to Game"
+    },
+    "mobile_menu": {
+      "dialog_aria": "Game menu",
+      "resume": "Resume",
+      "all_levels": "All Levels ({total})",
+      "guide": "Game Guide",
+      "minimap": "Minimap",
+      "touch_controls": "Touch Controls",
+      "music": "Music",
+      "sfx": "Sound Effects",
+      "quit": "Quit to Games"
+    },
+    "toasts": {
+      "start_tip": "Use Arrow Keys or WASD to walk. Press Space to play the flute!",
+      "level_banner": "Level {id}: {name}",
+      "level_banner_sub": "Level {id}: {name} — {subtitle}",
+      "play_again": "{name} — let’s find every lamb again!",
+      "rescue_1": "You found a little lamb! Guide it home.",
+      "rescue_2": "Another sweet lamb is following you!",
+      "rescue_3": "Look how happy that little sheep is!",
+      "rescue_4": "Well done, gentle shepherd!",
+      "rescue_5": "Every little lamb knows your voice!",
+      "rescue_golden": "You found Goldie, the special golden lamb! Lead her home!",
+      "gate_bell": "Ding-dong! {gate} swung open!",
+      "gate_switch": "Click! {gate} swung open!",
+      "gate_default": "The wooden gate",
+      "shy_calmed": "The sweet flute calmed the shy lamb!",
+      "flock_keep_together": "Play your Flute to keep a big flock together!",
+      "flock_stays_close": "Your gentle flock hears your Flute and stays close!",
+      "fox_nudge": "A sleepy fox surprised a lamb! Call it back gently.",
+      "breeze_nudge": "A playful breeze nudged a lamb! Guide it back.",
+      "safe_plural": "Welcome home, little lambs!",
+      "safe_single": "Safe inside the sheepfold!",
+      "minimap_hint_5": "Tip: Check the little map below to spot wandering sheep across the brook!"
+    },
+    "sticker": {
+      "good_shepherd": "The Good Shepherd"
+    },
+    "verses": {
+      "default_text": "He goes after the lost sheep until he finds it.",
+      "default_ref": "Luke 15:4 (NIrV)",
+      "finale_text": "Rejoice with me! I have found my lost sheep.",
+      "finale_ref": "Luke 15:6 (NIrV)"
+    },
+    "gates": {
+      "l9_g1": "Bridge Gate",
+      "l10_g1": "North Gate",
+      "l10_g2": "East Gate",
+      "l12_g1": "Pine Gate",
+      "l12_g2": "Creek Gate",
+      "l15_g1": "North Gate",
+      "l15_g2": "South Gate",
+      "l18_g1": "West Gate",
+      "l18_g2": "Valley Gate",
+      "l19_g1": "Ridge North",
+      "l19_g2": "Ridge South",
+      "l20_g1": "Creek Gate",
+      "l20_g2": "Starlight Gate"
+    },
+    "chapters": {
+      "1": {
+        "name": "Sunny Meadow",
+        "subtitle": "Learn the Path",
+        "description": "Warm sunlit hills, gentle brooks, and your first wandering lambs."
+      },
+      "2": {
+        "name": "Whispering Creek",
+        "subtitle": "Flute & Gates",
+        "description": "Calm shy lambs with your Flute, cross forked creeks, and ring gate bells."
+      },
+      "3": {
+        "name": "Pinewood Hills",
+        "subtitle": "Mud & Twilight",
+        "description": "Take wooden plank detours, follow switchbacks, and shine your lantern at dusk."
+      },
+      "4": {
+        "name": "Starlight Valley",
+        "subtitle": "Grand Flocks",
+        "description": "Guide big flocks across twin islands, sleepy foxes, and the Starlight Finale."
+      }
+    },
+    "levels": {
+      "1": {
+        "name": "The Green Meadow",
+        "subtitle": "3 Lost Sheep",
+        "mechanics": "Basics",
+        "question": "Why do you think the Good Shepherd never gives up looking for even one little sheep?"
+      },
+      "2": {
+        "name": "The Whispering Brook",
+        "subtitle": "5 Lost Sheep",
+        "mechanics": "Bridges",
+        "question": "How does it feel to know Jesus watches over you and knows your name?"
+      },
+      "3": {
+        "name": "The Starlit Hills",
+        "subtitle": "5 Lost Sheep",
+        "mechanics": "Twilight",
+        "question": "How can we be kind and help someone who feels lonely or left out this week?"
+      },
+      "4": {
+        "name": "Wandering Lanes",
+        "subtitle": "5 Lost Sheep",
+        "mechanics": "Wandering Sheep",
+        "question": "When you wander away or feel lost, who helps guide you safely back home?"
+      },
+      "5": {
+        "name": "Twin-Bridge Brook",
+        "subtitle": "6 Lost Sheep",
+        "mechanics": "Minimap & Bridges",
+        "question": "How do good maps and wise helpers keep us on the right path?"
+      },
+      "6": {
+        "name": "Clover Loop Meadows",
+        "subtitle": "6 Lost Sheep",
+        "mechanics": "Looping Trails",
+        "question": "What is something joyful you noticed while exploring outside lately?"
+      },
+      "7": {
+        "name": "Shy Lamb Hollow",
+        "subtitle": "6 Lost Sheep",
+        "mechanics": "Shy Sheep (Flute)",
+        "question": "Why does speaking gently help when someone is feeling shy or nervous?"
+      },
+      "8": {
+        "name": "Forked Creek Valley",
+        "subtitle": "7 Lost Sheep",
+        "mechanics": "2 Rivers & Stones",
+        "question": "What helps you stay patient when a journey takes a few extra turns?"
+      },
+      "9": {
+        "name": "The Bell & The Gate",
+        "subtitle": "7 Lost Sheep",
+        "mechanics": "Gates & Switches",
+        "question": "Who is someone you can help by opening a door or lending a hand today?"
+      },
+      "10": {
+        "name": "Creek Maze Finale",
+        "subtitle": "8 Lost Sheep",
+        "mechanics": "2 Gates & Shy Flock",
+        "question": "How do you feel when you solve a tricky puzzle together with your family?"
+      },
+      "11": {
+        "name": "Muddy Meadow Paths",
+        "subtitle": "8 Lost Sheep",
+        "mechanics": "Mud & Plank Detours",
+        "question": "When things feel slow or muddy, what helps you keep walking forward cheerfully?"
+      },
+      "12": {
+        "name": "Twin-Gate Clearing",
+        "subtitle": "9 Lost Sheep",
+        "mechanics": "2 Gates & Mud",
+        "question": "What kind word can brighten someone’s day when they feel stuck?"
+      },
+      "13": {
+        "name": "Wildflower Switchbacks",
+        "subtitle": "9 Lost Sheep",
+        "mechanics": "Brisk Wanderers",
+        "question": "Do you ever like stopping to thank God for pretty flowers and trees?"
+      },
+      "14": {
+        "name": "Lantern Pine Twilight",
+        "subtitle": "10 Lost Sheep",
+        "mechanics": "Twilight & Fireflies",
+        "question": "How does knowing Jesus is the Light of the World help us feel brave in the dark?"
+      },
+      "15": {
+        "name": "Pinewood Valley Finale",
+        "subtitle": "10 Lost Sheep",
+        "mechanics": "3 Bridges & 2 Gates",
+        "question": "What is one peaceful thing you can do tonight before going to sleep?"
+      },
+      "16": {
+        "name": "Twin-Island Starlight",
+        "subtitle": "10 Lost Sheep",
+        "mechanics": "Big Flock (Flute)",
+        "question": "How do we take good care of a big group of friends or family members?"
+      },
+      "17": {
+        "name": "Sleepy Fox Meadow",
+        "subtitle": "11 Lost Sheep",
+        "mechanics": "Sleepy Fox & Breeze",
+        "question": "When something surprises you, what helps you take a calm breath and try again?"
+      },
+      "18": {
+        "name": "River Labyrinth",
+        "subtitle": "11 Lost Sheep",
+        "mechanics": "All Mechanics Mix",
+        "question": "What makes your family feel like a safe, cozy home?"
+      },
+      "19": {
+        "name": "Starlight Ridge",
+        "subtitle": "12 Lost Sheep",
+        "mechanics": "4 Bridges & 12 Sheep",
+        "question": "Look how far the Good Shepherd walked — how does it feel to be loved that much?"
+      },
+      "20": {
+        "name": "Grand Starlight Finale",
+        "subtitle": "12 Sheep • Golden Lamb",
+        "mechanics": "Grand Finale",
+        "question": "Who can we celebrate with this week and share the good news that God loves them?"
+      }
+    }
+  },
+  "boat_of_peace": {
+    "page_title": "The Boat of Peace — Play & Learn",
+    "title": "The Boat of Peace",
+    "loading": "Preparing the golden sea…",
+    "error_title": "The harbor is still preparing the boat!",
+    "error_body": "We couldn’t load the game right now. Please head back and try again in a moment.",
+    "back_to_games": "Back to Games",
+    "audio": {
+      "intro_narration": "Welcome aboard The Boat of Peace! Steer gently up and down to gather glowing golden stars. Press Spacebar to send out a Peace Wave and calm the waves until you reach the sunny harbor."
+    },
+    "canvas": {
+      "aria_label": "The Boat of Peace interactive sailing scene",
+      "peace_ribbon": "Peace, be still!"
+    },
+    "hud": {
+      "toolbar_aria": "Game controls",
+      "quit": "Quit",
+      "quit_aria": "Quit to Games (Q)",
+      "map": "Map",
+      "map_aria": "Open Stage Map",
+      "stage_badge": "Stage {stage}",
+      "voyage_aria": "Journey progress to harbor",
+      "stars_aria": "Collected stars",
+      "peace_wave_aria": "Send Peace Wave (Spacebar)",
+      "peace_wave_title": "Peace Wave (Spacebar)",
+      "guide": "Guide",
+      "guide_aria": "Game Guide (G)",
+      "guide_title": "Game Guide (G)",
+      "pause_aria": "Pause game (P)",
+      "resume_aria": "Resume game (P)",
+      "pause_title": "Pause / Resume (P)",
+      "touch_toggle_aria": "Toggle touch controls",
+      "touch_toggle_title": "Touch Controls",
+      "music_mute_aria": "Mute music",
+      "music_unmute_aria": "Unmute music",
+      "music_title": "Music On/Off",
+      "sfx_mute_aria": "Mute sound effects",
+      "sfx_unmute_aria": "Unmute sound effects",
+      "sfx_title": "Sound Effects On/Off",
+      "menu": "Menu",
+      "menu_aria": "Game menu",
+      "menu_title": "Menu"
+    },
+    "touch": {
+      "controls_aria": "Touch steering controls",
+      "joystick_aria": "Steering joystick",
+      "peace_wave_aria": "Send Peace Wave",
+      "peace_wave_line1": "Peace",
+      "peace_wave_line2": "Wave"
+    },
+    "welcome": {
+      "eyebrow": "Stage {stage} of {total} • {name}",
+      "subtitle": "Mark 4:39 (NIrV) • {stages} Stages • {chapters} Chapters",
+      "control_steer_key": "Arrows / WASD",
+      "control_steer_desc": "Sail across whole sea",
+      "control_wave_key": "Spacebar",
+      "control_wave_desc": "Peace Wave",
+      "difficulty_aria": "Choose difficulty mode",
+      "sailing_mode": "Sailing Mode",
+      "hear_story": "Hear Story",
+      "hear_story_aria": "Hear Story instructions",
+      "start_sailing": "Start Sailing",
+      "stage_map": "Stage Map",
+      "back_to_games_link": "← Back to Games"
+    },
+    "complete": {
+      "badge_stage": "Chapter {chapter} • Stage {stage} Complete",
+      "badge_finale": "Grand Finale Complete • All {total} Stages!",
+      "title_stage": "Safe in the Harbor!",
+      "title_finale": "Welcome to the Sunny Harbor!",
+      "stars_aria": "Earned {earned} of 3 stars ({collected} of {total} golden stars gathered)",
+      "family_talk_label": "Family Talk Question",
+      "default_question": "When something feels stormy or scary, how can we remember that Jesus is right beside us?",
+      "sticker_unlocked": "Sticker Unlocked: “{title}”",
+      "next_stage": "Next Stage",
+      "replay": "Replay",
+      "stage_map": "Stage Map"
+    },
+    "pause": {
+      "eyebrow": "Rest a Moment",
+      "title": "Game Paused",
+      "subtitle": "Take a breath — your boat is safe and waiting.",
+      "resume": "Resume Sailing",
+      "guide": "Game Guide",
+      "map": "Stage Map",
+      "restart": "Restart Stage",
+      "quit": "Quit to Games"
+    },
+    "guide": {
+      "eyebrow": "Captain’s Handbook",
+      "title": "How to Sail",
+      "objective_heading": "Objective",
+      "objective_text": "Steer your boat anywhere across the entire Sea of Galilee to gather golden stars and reach the glowing harbor. Watch out for sea rocks (they bump loose 1–2 stars) and swirling whirlpools (they gently pull you away from nearby stars). Use your Peace Wave to calm rolling waves, wind gusts, rain clouds, and whirlpools into bonus stars!",
+      "controls_heading": "Controls & Commands",
+      "control_1_key": "Arrows / WASD",
+      "control_1_desc": "Sail anywhere on screen",
+      "control_2_key": "Space / Enter",
+      "control_2_desc": "Send Peace Wave",
+      "control_3_key": "P",
+      "control_3_desc": "Pause / Resume",
+      "control_4_key": "G / ?",
+      "control_4_desc": "Open this Guide",
+      "control_5_key": "Q",
+      "control_5_desc": "Quit to Games",
+      "control_6_key": "4-Way Touch Pad",
+      "control_6_desc": "Phone & tablet sailing",
+      "got_it": "Got It! Keep Sailing"
+    },
+    "menu": {
+      "resume": "Resume",
+      "stage_map": "Stage Map",
+      "guide": "Game Guide",
+      "touch_controls": "Touch Controls",
+      "music": "Music",
+      "sfx": "Sound Effects",
+      "on": "On",
+      "off": "Off",
+      "quit": "Quit to Games"
+    },
+    "map": {
+      "aria_label": "Stage Map",
+      "summary": "{completed} / {total} Stages • {stars} / {maxStars} Stars",
+      "difficulty_aria": "Difficulty mode",
+      "chapter_eyebrow": "Chapter {chapter}",
+      "sticker_tooltip": "Sticker: {title}",
+      "stage_stars_aria": "{earned} of 3 stars",
+      "stage_unlocked_aria": "Stage {stage}: {name}, {earned} of 3 stars",
+      "stage_locked_aria": "Stage {stage}: {name} (locked)"
+    },
+    "toasts": {
+      "stage_start": "Stage {stage}: {name}",
+      "whirlpool_pull": "A whirlpool is pulling you off course! Use Peace Wave or steer wide!",
+      "rock_drop_one": "Careful of the rocks! You dropped a star.",
+      "rock_drop_many": "Careful of the rocks! You dropped {count} stars."
+    },
+    "stickers": {
+      "boat-sunset-sailor": "Sunset Sailor",
+      "boat-lantern-keeper": "Lantern Keeper",
+      "boat-brave-heart": "Brave in the Storm",
+      "boat-peace-captain": "Captain of Peace"
+    },
+    "difficulties": {
+      "easy": {
+        "name": "Little Sailor",
+        "age_label": "Ages 3–4",
+        "description": "Extra calm speed, wide open lanes, and a big golden Peace Wave."
+      },
+      "normal": {
+        "name": "Brave Explorer",
+        "age_label": "Ages 5–6",
+        "description": "Steady storybook sailing with balanced waves and gentle stars."
+      },
+      "challenge": {
+        "name": "Master Captain",
+        "age_label": "Ages 7–8",
+        "description": "Livelier waves, bonus golden star trails, and timed Peace Waves."
+      }
+    },
+    "chapters": {
+      "1": {
+        "name": "Golden Afternoon",
+        "subtitle": "First Sails & Calm Waves",
+        "description": "Warm sunlit waters, gentle ripples, and your very first golden stars.",
+        "verse_text": "He said to the waves, \"Quiet! Be still!\" Then the wind died down. It was completely calm.",
+        "verse_ref": "Mark 4:39 (NIrV)"
+      },
+      "2": {
+        "name": "Gathering Clouds",
+        "subtitle": "Reeds & Warm Lantern Light",
+        "description": "Steer around drifting reeds, calm twin waves, and glow through dusk.",
+        "verse_text": "So do not be afraid. I am with you. Do not be terrified. I am your God.",
+        "verse_ref": "Isaiah 41:10 (NIrV)"
+      },
+      "3": {
+        "name": "The Night Storm",
+        "subtitle": "Peace Under the Stars",
+        "description": "Trust Jesus through rolling swells, swirling breezes, and starry night rain.",
+        "verse_text": "When I am afraid, I put my trust in you.",
+        "verse_ref": "Psalm 56:3 (NIrV)"
+      },
+      "4": {
+        "name": "Morning Light on the Shore",
+        "subtitle": "Dawn Doves & Sunny Harbor",
+        "description": "Follow gliding white doves over sparkling turquoise water all the way home.",
+        "verse_text": "I leave my peace with you. I give my peace to you. Do not let your hearts be troubled.",
+        "verse_ref": "John 14:27 (NIrV)"
+      }
+    },
+    "stages": {
+      "1": {
+        "name": "First Sail",
+        "subtitle": "Steering & Star Arcs",
+        "family_question": "What makes you feel calm and happy when you go on a little trip?"
+      },
+      "2": {
+        "name": "Gentle Ripples",
+        "subtitle": "Meet the Peace Wave",
+        "family_question": "How do you think Jesus’ friends felt when He told the waves to be still?"
+      },
+      "3": {
+        "name": "Starry Path",
+        "subtitle": "Curved Star Trails",
+        "family_question": "What kind of cozy song or prayer helps your heart feel peaceful?"
+      },
+      "4": {
+        "name": "Whispering Breeze",
+        "subtitle": "Swirling Wind Gusts",
+        "family_question": "When the wind gets loud outside, who is always right there with us?"
+      },
+      "5": {
+        "name": "Sunset Harbor",
+        "subtitle": "Chapter 1 Finale",
+        "family_question": "What is one thing from today that you want to thank God for tonight?"
+      },
+      "6": {
+        "name": "Floating Reeds",
+        "subtitle": "Steer Around the Logs",
+        "family_question": "How does taking a slow, deep breath help when something feels tricky?"
+      },
+      "7": {
+        "name": "Twin Waves",
+        "subtitle": "Side-by-Side Swells",
+        "family_question": "Who is someone you can ask for help when you feel a little worried?"
+      },
+      "8": {
+        "name": "Swirling Skies",
+        "subtitle": "Gusts & Rain Clouds",
+        "family_question": "What reminds you that God is with you even on cloudy, rainy days?"
+      },
+      "9": {
+        "name": "Lantern Glow",
+        "subtitle": "Shining Through Dusk",
+        "family_question": "How can our family be a warm light for someone else this week?"
+      },
+      "10": {
+        "name": "Twilight Crossing",
+        "subtitle": "Chapter 2 Finale",
+        "family_question": "Can we practice saying together: \"I am not afraid, because God is with me\"?"
+      },
+      "11": {
+        "name": "Starlit Sea",
+        "subtitle": "Lantern Light at Night",
+        "family_question": "What helps you feel safe when the sky gets dark at bedtime?"
+      },
+      "12": {
+        "name": "Rolling Swells",
+        "subtitle": "Stepping Waves",
+        "family_question": "When you feel scared, what is something brave you can ask God to help you do?"
+      },
+      "13": {
+        "name": "Winds of Galilee",
+        "subtitle": "Drifting Breezes",
+        "family_question": "How does it feel to know that Jesus listens every time you talk to Him?"
+      },
+      "14": {
+        "name": "Peace in the Dark",
+        "subtitle": "Calm Clusters",
+        "family_question": "What is your favorite cozy thing to hug or remember when you need peace?"
+      },
+      "15": {
+        "name": "Heart of the Storm",
+        "subtitle": "Chapter 3 Finale",
+        "family_question": "How did trusting Jesus help you keep going all the way through the night storm?"
+      },
+      "16": {
+        "name": "First Light",
+        "subtitle": "Breaking Dawn & Doves",
+        "family_question": "What makes mornings feel fresh and joyful after a rainy night?"
+      },
+      "17": {
+        "name": "Dancing Waves",
+        "subtitle": "Calm Water Corridors",
+        "family_question": "What is one way you can share Jesus’ peace with a friend or sibling today?"
+      },
+      "18": {
+        "name": "Morning Breeze",
+        "subtitle": "Lively Breezes & Reeds",
+        "family_question": "Who is someone you love talking with when you feel excited or thankful?"
+      },
+      "19": {
+        "name": "Almost Home",
+        "subtitle": "The Full Galilee Mix",
+        "family_question": "When you arrive home after a long day, what gives you the biggest smile?"
+      },
+      "20": {
+        "name": "The Sunny Harbor",
+        "subtitle": "Grand Finale",
+        "family_question": "What was your favorite part of sailing with Jesus across all 20 stages?"
+      }
+    }
+  },
+  "follow_the_star": {
+    "meta": {
+      "title": "Follow the Star — Play & Learn",
+      "game_title": "Follow the Star"
+    },
+    "loading": {
+      "subtitle": "Lighting the desert starlight…"
+    },
+    "error": {
+      "title": "The camels are still getting ready!",
+      "body": "We couldn’t load the game right now. Please head back and try again in a moment."
+    },
+    "common": {
+      "back_to_games": "Back to Games",
+      "back_to_play_hub": "Back to Play Hub",
+      "back_to_stage_map": "Back to Stage Map",
+      "stage_map": "Stage Map",
+      "guide": "Guide",
+      "menu": "Menu",
+      "resume": "Resume",
+      "replay": "Replay",
+      "restart_stage": "Restart Stage",
+      "next_stage": "Next Stage",
+      "on": "On",
+      "off": "Off",
+      "quit": "Quit",
+      "quit_stage": "Quit Stage",
+      "keep_playing": "Keep Playing",
+      "read_aloud": "Read Aloud",
+      "hear_story": "Hear Story",
+      "start_playing": "Start Playing",
+      "jump": "Jump"
+    },
+    "audio": {
+      "intro_narration": "Follow the Star! Long ago, wise travelers saw a bright new star shining in the night sky. Ride your gentle camel across the oasis, canyon, and olive hills toward Bethlehem. Gather glowing star sparkles and find the three special gifts — Gold, Frankincense, and Myrrh. Let’s begin this joyful journey together!"
+    },
+    "hud": {
+      "toolbar_aria": "Game controls",
+      "stage_badge": "Stage {stage} • {scenery}",
+      "gifts_aria": "Royal Gifts collected",
+      "gifts": {
+        "gold": "Gold",
+        "gold_title": "Gold",
+        "frankincense": "Incense",
+        "frankincense_title": "Frankincense",
+        "frankincense_full": "Frankincense",
+        "myrrh": "Myrrh",
+        "myrrh_title": "Myrrh"
+      },
+      "journey_aria": "Journey progress toward Bethlehem",
+      "star_counter_aria": "Collected star sparkles",
+      "guide_aria": "Game Guide (G)",
+      "guide_title": "Game Guide (G or H)",
+      "pause_aria": "Pause game (P)",
+      "resume_aria": "Resume game (P)",
+      "pause_title": "Pause / Resume (P or Escape)",
+      "quit_aria": "Quit stage (Q)",
+      "quit_title": "Quit stage (Q)",
+      "touch_toggle_aria": "Toggle touch controls",
+      "touch_toggle_title": "Touch Controls",
+      "mute_music_aria": "Mute music",
+      "unmute_music_aria": "Unmute music",
+      "music_title": "Music On/Off",
+      "mute_sfx_aria": "Mute sound effects",
+      "unmute_sfx_aria": "Unmute sound effects",
+      "sfx_title": "Sound Effects On/Off",
+      "menu_aria": "Game menu",
+      "menu_title": "Menu",
+      "canvas_aria": "Follow the Star interactive desert journey"
+    },
+    "touch": {
+      "controls_aria": "Touch movement controls",
+      "joystick_aria": "Walk joystick",
+      "jump_aria": "Jump",
+      "jump_label": "Jump"
+    },
+    "welcome": {
+      "eyebrow": "Stage {stage} of {total} • {name}",
+      "subtitle": "Matthew 2:10 (NIrV) • {stages} Stages • {sceneries} Sceneries",
+      "controls": {
+        "walk_key": "Left / Right",
+        "walk_desc": "Walk",
+        "jump_key": "Space / Up",
+        "jump_desc": "Jump",
+        "guide_key": "G",
+        "guide_desc": "Guide",
+        "pause_key": "P",
+        "pause_desc": "Pause"
+      },
+      "difficulty_group_aria": "Choose difficulty mode",
+      "travel_mode": "Travel Mode",
+      "hear_story_aria": "Hear Story narration",
+      "start_journey": "Start Journey",
+      "how_to_play_guide": "How to Play / Guide"
+    },
+    "mobile_menu": {
+      "dialog_aria": "Game menu",
+      "game_guide": "Game Guide",
+      "touch_controls": "Touch Controls",
+      "music": "Music",
+      "sound_effects": "Sound Effects"
+    },
+    "map": {
+      "section_aria": "Stage Map",
+      "summary": "{completed} / {total} Stages • {stars} / {maxStars} Stars",
+      "difficulty_group_aria": "Difficulty mode",
+      "guide_aria": "How to Play / Guide",
+      "scenery_eyebrow": "Scenery {id}",
+      "stars_aria": "{earned} of 3 stars",
+      "sticker_title": "Sticker: {title}",
+      "stage_aria": "Stage {stage}: {name}, {earned} of 3 stars",
+      "stage_aria_locked": "Stage {stage}: {name} (locked)",
+      "stage_toast": "Stage {stage}: {name}"
+    },
+    "complete": {
+      "badge": "Scenery {scenery} • Stage {stage} Complete",
+      "badge_initial": "Stage {stage} Complete",
+      "badge_finale": "Grand Finale Complete • All {total} Stages!",
+      "title": "Joy Under the Star!",
+      "title_finale": "Welcome to Bethlehem!",
+      "gifts_aria": "Royal gifts collected",
+      "stars_aria": "Earned stars",
+      "stars_summary_aria": "Earned {earned} of 3 stars ({gifts} of 3 royal gifts gathered)",
+      "family_talk_label": "Family Talk Question",
+      "fallback_question": "What bright blessing or kindness makes your heart feel filled with joy today?",
+      "sticker_unlocked": "Sticker Unlocked: “{title}”",
+      "fallback_verse_text": "When they saw the star, they were filled with joy.",
+      "fallback_verse_ref": "Matthew 2:10 (NIrV)"
+    },
+    "pause": {
+      "eyebrow": "Rest by the Star",
+      "title": "Game Paused",
+      "subtitle": "Take a gentle breath — your camel is safe and waiting.",
+      "open_guide": "Open Guide"
+    },
+    "guide": {
+      "eyebrow": "Traveler’s Handbook",
+      "title": "How to Play: Follow the Star",
+      "objective_heading": "Game Objective",
+      "objective_body": "Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh.",
+      "controls_heading": "Controls & Commands",
+      "table_aria": "Game controls",
+      "row_walk_key_a": "Left / Right Arrows",
+      "row_walk_or": "or",
+      "row_walk_key_b": "A / D",
+      "row_walk_desc": "Walk forward or step back",
+      "row_jump_key_a": "Spacebar",
+      "row_jump_key_b": "Up Arrow",
+      "row_jump_key_c": "W",
+      "row_jump_desc": "Gentle Camel Jump (hold slightly for a higher hop)",
+      "row_pause_key_a": "P",
+      "row_pause_key_b": "Escape",
+      "row_pause_desc": "Pause / Resume the game",
+      "row_guide_key_a": "G",
+      "row_guide_key_b": "H",
+      "row_guide_desc": "Open / Close this Game Guide",
+      "row_quit_key": "Q",
+      "row_quit_desc": "Quit current stage",
+      "touch_note_label": "Tablet & Phone:",
+      "touch_note_body": "Use Left / Right and Jump touch buttons shown at the bottom of the screen.",
+      "got_it": "Got It! Resume Game",
+      "narration": "How to Play Follow the Star. Ride gently across the desert following the bright Star to Bethlehem! Jump over rocks and hills, gather glowing Star Sparkles, and collect the 3 special gifts: Gold, Frankincense, and Myrrh. Use Left and Right arrows or A and D to walk. Press Spacebar, Up arrow, or W for a gentle camel jump. Press P or Escape to pause, G or H for this guide, and Q to take a break. On a tablet or phone, use the Left, Right, and Jump buttons at the bottom of the screen."
+    },
+    "quit": {
+      "eyebrow": "Gentle Pause",
+      "title": "Take a break from this stage?",
+      "subtitle": "Your stars and unlocked stickers are saved safely on this device."
+    },
+    "toasts": {
+      "gift_gold": "You found the Gift of Gold!",
+      "gift_frankincense": "You found the Gift of Frankincense!",
+      "gift_myrrh": "You found the Gift of Myrrh!",
+      "gift_generic": "You found the Gift of {name}!",
+      "gift_default_name": "Joy",
+      "cactus_drop": "Ouch! Prickly cactus — you dropped a star!",
+      "cactus_careful": "Careful of the prickly cactus! Hop right over it!",
+      "obstacle_stone": "Tap Space or Up to hop over!",
+      "obstacle_boulder": "Tap Space or Up to hop over!",
+      "obstacle_cactus": "Hop gently over the cactus!",
+      "obstacle_wall": "Hop up onto the low wall!",
+      "obstacle_planter": "Hop gently over the flower planter!",
+      "obstacle_bush": "Hop gently over the bush!",
+      "roller_tumbleweed": "Hop gently over the tumbleweed!",
+      "roller_wind_leaf": "Hop gently over the swirling leaf!",
+      "roller_basket": "Hop gently over the rolling basket!"
+    },
+    "gifts": {
+      "gold": "Gift of Gold",
+      "frankincense": "Gift of Frankincense",
+      "myrrh": "Gift of Myrrh",
+      "royal_gift": "Royal Gift"
+    },
+    "stickers": {
+      "star-oasis-traveler": "Oasis Traveler",
+      "star-canyon-seeker": "Canyon Seeker",
+      "star-hillside-guide": "Hillside Guide",
+      "star-bethlehem-joy": "Star of Bethlehem"
+    },
+    "difficulties": {
+      "easy": {
+        "name": "Little Traveler",
+        "age_label": "Ages 3–4",
+        "description": "Gentle trot, extra generous jump, calm rolling leaves."
+      },
+      "normal": {
+        "name": "Brave Seeker",
+        "age_label": "Ages 5–6",
+        "description": "Balanced storybook platforming rhythm."
+      },
+      "challenge": {
+        "name": "Master Astronomer",
+        "age_label": "Ages 7–8",
+        "description": "Livelier camel trot and brisker rolling hops."
+      }
+    },
+    "sceneries": {
+      "s1": {
+        "name": "Eastern Oasis & Golden Dunes",
+        "short_name": "Eastern Oasis",
+        "verse_text": "When they saw the star, they were filled with joy.",
+        "verse_ref": "Matthew 2:10 (NIrV)"
+      },
+      "s2": {
+        "name": "Starlit Desert Canyon",
+        "short_name": "Starlit Canyon",
+        "verse_text": "We saw his star when it rose. Now we have come to worship him.",
+        "verse_ref": "Matthew 2:2 (NIrV)"
+      },
+      "s3": {
+        "name": "Judean Olive Hills",
+        "short_name": "Olive Hills",
+        "verse_text": "Your word is like a lamp that shows me the way.",
+        "verse_ref": "Psalm 119:105 (NIrV)"
+      },
+      "s4": {
+        "name": "The Road to Bethlehem",
+        "short_name": "Bethlehem Road",
+        "verse_text": "Today in the town of David a Savior has been born to you.",
+        "verse_ref": "Luke 2:11 (NIrV)"
+      }
+    },
+    "stages": {
+      "s1": {
+        "name": "First Steps Under the Star",
+        "family_talk": "What makes you feel excited when you start a brand new adventure?"
+      },
+      "s2": {
+        "name": "Palm Tree Path",
+        "family_talk": "How does it feel to look up at the stars together with your family?"
+      },
+      "s3": {
+        "name": "Oasis Crossing",
+        "family_talk": "Who helps guide you when you are trying something new?"
+      },
+      "s4": {
+        "name": "Golden Dune Hops",
+        "family_talk": "What is one joyful thing God has given our family to enjoy?"
+      },
+      "s5": {
+        "name": "Leaving the Oasis",
+        "family_talk": "When we see something bright and good like the star, how can we share joy?"
+      },
+      "s6": {
+        "name": "Red Rock Trail",
+        "family_talk": "What helps you stay curious and keep going on a longer trail?"
+      },
+      "s7": {
+        "name": "Canyon Arches",
+        "family_talk": "Who is someone brave in our family who loves helping others?"
+      },
+      "s8": {
+        "name": "Twin Boulders",
+        "family_talk": "When you see two tricky rocks in your way, what calm plan can you make?"
+      },
+      "s9": {
+        "name": "Whispering Valley",
+        "family_talk": "What sounds do you love listening to when the evening gets quiet?"
+      },
+      "s10": {
+        "name": "High Mesa Overlook",
+        "family_talk": "What does it mean to worship Jesus with a thankful heart?"
+      },
+      "s11": {
+        "name": "Olive Grove Breeze",
+        "family_talk": "How is God’s Word like a glowing lantern when it gets dark outside?"
+      },
+      "s12": {
+        "name": "Shepherd's Bridges",
+        "family_talk": "Who are the kind helpers in your life who look after you like a shepherd?"
+      },
+      "s13": {
+        "name": "Limestone Terraces",
+        "family_talk": "What is something small you can climb or finish one steady step at a time?"
+      },
+      "s14": {
+        "name": "Firefly Meadows",
+        "family_talk": "Where do you notice tiny happy surprises like fireflies around you?"
+      },
+      "s15": {
+        "name": "Ridge Before Bethlehem",
+        "family_talk": "How does it feel knowing God always lights the path right in front of us?"
+      },
+      "s16": {
+        "name": "Lantern Road",
+        "family_talk": "What makes a glowing lantern feel warm and welcoming at night?"
+      },
+      "s17": {
+        "name": "Hillside Steps",
+        "family_talk": "Why do you think the wise men traveled so far just to say thank you to Jesus?"
+      },
+      "s18": {
+        "name": "Courtyard Hop",
+        "family_talk": "What is one kind gift you can share with someone without needing money?"
+      },
+      "s19": {
+        "name": "Almost at the Stable",
+        "family_talk": "What would you say to Baby Jesus if you visited Him in Bethlehem?"
+      },
+      "s20": {
+        "name": "The Star Stops Over Bethlehem",
+        "family_talk": "What was your favorite part of following the star all the way to Jesus?"
+      }
+    }
+  }
+}

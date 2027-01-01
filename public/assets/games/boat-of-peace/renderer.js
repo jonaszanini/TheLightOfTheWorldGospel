@@ -259,8 +259,22 @@ function drawPlumpStarPath(ctx, outerR, innerR) {
     ctx.closePath();
 }
 
-export function createBoatRenderer(canvas) {
+export function createBoatRenderer(canvas, options = {}) {
     const ctx = canvas.getContext('2d');
+    const resolveRibbonText = () => {
+        if (typeof options?.peaceRibbonText === 'string' && options.peaceRibbonText.trim()) {
+            return options.peaceRibbonText.trim();
+        }
+        if (typeof options?.t === 'function') {
+            const key = 'adventures.boat_of_peace.canvas.peace_ribbon';
+            const value = options.t(key);
+            if (typeof value === 'string' && value.trim() && value !== key) {
+                return value.trim();
+            }
+        }
+        return 'Peace, be still!';
+    };
+    const peaceRibbonText = resolveRibbonText();
 
     let viewW = 1280;
     let viewH = 720;
@@ -2312,15 +2326,20 @@ export function createBoatRenderer(canvas) {
         }
 
         const s = Math.max(0.76, Math.min(1.12, entityScale * 1.02));
-        const px = clamp(sx(boat.x) + 12 * s, 96 * s, viewW - 96 * s);
         const floatUp = elapsed * 10 * s;
         const py = Math.max(30 * s, sy(boat.laneY) - 108 * s - floatUp);
 
-        const rw = 166 * s;
+        const fontSize = Math.round(15.5 * s);
+        ctx.save();
+        ctx.font = `italic 600 ${fontSize}px "Fraunces", Georgia, serif`;
+        const measured = typeof ctx.measureText === 'function' ? ctx.measureText(peaceRibbonText).width : 120 * s;
+        const maxRibbonW = Math.max(120 * s, viewW - 44 * s);
+        const rw = clamp(Math.max(166 * s, measured + 38 * s), 120 * s, maxRibbonW);
         const rh = 34 * s;
         const notch = 11 * s;
+        const halfTotal = rw * 0.5 + notch + 6 * s;
+        const px = clamp(sx(boat.x) + 12 * s, halfTotal, Math.max(halfTotal, viewW - halfTotal));
 
-        ctx.save();
         ctx.globalAlpha = alpha;
         ctx.translate(px, py);
 
@@ -2358,10 +2377,9 @@ export function createBoatRenderer(canvas) {
 
         // Cozy serif text
         ctx.fillStyle = INK;
-        ctx.font = `italic 600 ${Math.round(15.5 * s)}px "Fraunces", Georgia, serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Peace, be still!', 0, 0.5 * s);
+        ctx.fillText(peaceRibbonText, 0, 0.5 * s, rw - 24 * s);
 
         ctx.restore();
     }

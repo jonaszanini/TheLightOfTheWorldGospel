@@ -1,10 +1,17 @@
 <?php echo '<?xml version="1.0" encoding="UTF-8"?>'; ?>
+@php
+    $rssLang = match (\App\Support\I18n::normalize(app()->getLocale())) {
+        'pt-BR' => 'pt-br',
+        'es' => 'es',
+        default => 'en-us',
+    };
+@endphp
 <rss version="2.0">
     <channel>
         <title>{{ $siteName }}</title>
         <link>{{ $canonical }}</link>
         <description>{{ $siteDescription }}</description>
-        <language>en-us</language>
+        <language>{{ $rssLang }}</language>
 @foreach ($episodes as $episode)
         <item>
             <title><![CDATA[{{ $episode->title }}]]></title>

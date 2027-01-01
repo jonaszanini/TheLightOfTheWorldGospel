@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\Ingest\PrintableFileIngestController;
 use App\Http\Controllers\Api\V1\Ingest\PrintableIngestController;
 use App\Http\Controllers\Api\V1\Ingest\PrintablePreviewIngestController;
 use App\Http\Controllers\Api\V1\Ingest\StoryIngestController;
+use App\Http\Middleware\SetApiLocale;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1/ingest')
@@ -56,6 +57,7 @@ Route::prefix('v1/ingest')
     });
 
 Route::prefix('v1/app')
+    ->middleware([SetApiLocale::class])
     ->name('api.v1.app.')
     ->group(function () {
         Route::get('bootstrap', AppBootstrapController::class)

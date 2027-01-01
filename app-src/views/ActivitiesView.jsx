@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
-  CheckCircle2,
   ExternalLink,
   Headphones,
   Lock,
@@ -22,19 +21,24 @@ import {
   isStickerIdUnlocked,
   STICKER_ITEMS,
 } from '@shared/play-learn-catalog.js';
-import { STICKER_CATALOG } from '../data/offlineCatalog.js';
+import {
+  getLocalizedAudioTrack,
+  getLocalizedPrintable,
+  getLocalizedStory,
+} from '../data/offlineCatalog.js';
 import HiddenObjectsActivity from '../components/HiddenObjectsActivity.jsx';
 import ColoringStudioActivity from '../components/ColoringStudioActivity.jsx';
 import FamilyQuizActivity from '../components/FamilyQuizActivity.jsx';
 import ParentalGate from '../components/ParentalGate.jsx';
+import { useAppI18n } from '../lib/i18n.jsx';
 
 const ACTIVITY_TABS = [
-  { id: 'hidden-objects', label: 'Hidden Objects', Icon: Search },
-  { id: 'coloring-studio', label: 'Coloring Studio', Icon: Palette },
-  { id: 'family-quiz', label: 'Family Quiz', Icon: Sparkles },
-  { id: 'sticker-album', label: 'Sticker Album', Icon: Award },
-  { id: 'stories-audio', label: 'Stories & Audio', Icon: Headphones },
-  { id: 'books-printables', label: 'Books & Printables', Icon: Printer },
+  { id: 'hidden-objects', Icon: Search },
+  { id: 'coloring-studio', Icon: Palette },
+  { id: 'family-quiz', Icon: Sparkles },
+  { id: 'sticker-album', Icon: Award },
+  { id: 'stories-audio', Icon: Headphones },
+  { id: 'books-printables', Icon: Printer },
 ];
 
 const SLEEP_TIMERS = [0, 15, 30, 45];
@@ -48,13 +52,36 @@ export default function ActivitiesView({
   audioTracks,
   printables,
 }) {
-  const [activeStory, setActiveStory] = useState(null);
+  const { locale, messages, t } = useAppI18n();
+  const [activeStorySlug, setActiveStorySlug] = useState(null);
   const [playingTrackSlug, setPlayingTrackSlug] = useState(null);
   const [sleepTimerMin, setSleepTimerMin] = useState(15);
-  const [pendingExternalItem, setPendingExternalItem] = useState(null);
+  const [pendingExternalSlug, setPendingExternalSlug] = useState(null);
 
   const audioElRef = useRef(null);
   const chimeIntervalRef = useRef(null);
+
+  const localizedStories = useMemo(
+    () => stories.map((st) => getLocalizedStory(st, t, messages, locale)),
+    [stories, t, messages, locale],
+  );
+  const localizedAudioTracks = useMemo(
+    () => audioTracks.map((tr) => getLocalizedAudioTrack(tr, t, messages, locale)),
+    [audioTracks, t, messages, locale],
+  );
+  const localizedPrintables = useMemo(
+    () => printables.map((item) => getLocalizedPrintable(item, t, messages, locale)),
+    [printables, t, messages, locale],
+  );
+
+  const activeStory = useMemo(
+    () => localizedStories.find((st) => st.slug === activeStorySlug) || null,
+    [localizedStories, activeStorySlug],
+  );
+  const pendingExternalItem = useMemo(
+    () => localizedPrintables.find((item) => item.slug === pendingExternalSlug) || null,
+    [localizedPrintables, pendingExternalSlug],
+  );
 
   const stopAmbientChimes = () => {
     if (chimeIntervalRef.current) {
@@ -72,7 +99,7 @@ export default function ActivitiesView({
       const ctx = window.__LOTW_SHARED_AUDIO_CTX__ || new AudioCtx();
       window.__LOTW_SHARED_AUDIO_CTX__ = ctx;
       if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
+        ctx.resume().catch(() => { });
       }
       const notes = [261.63, 329.63, 392.0, 523.25];
       notes.forEach((freq, idx) => {
@@ -139,7 +166,7 @@ export default function ActivitiesView({
     isStickerIdUnlocked(item, stickerBook.unlocked),
   ).length;
 
-  const activeAudioTrack = audioTracks.find((t) => t.slug === playingTrackSlug) || null;
+  const activeAudioTrack = localizedAudioTracks.find((tr) => tr.slug === playingTrackSlug) || null;
   const audioAccess = entitlements.getAccessInfo('library:bedtime-audio');
   const printablesAccess = entitlements.getAccessInfo('library:printables');
 
@@ -150,19 +177,22 @@ export default function ActivitiesView({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
-              Interactive Storybook Hub • Works Offline
+              {t('app.activities.badge')}
             </span>
             <h1 className="font-story text-3xl font-bold text-bark sm:text-4xl">
-              Activities, Stories &amp; Printables
+              {t('app.activities.title')}
             </h1>
             <p className="max-w-2xl text-sm font-semibold text-barksoft sm:text-base">
-              Play seek-and-find, paint calm Bible coloring pages, enjoy our family quiz, collect stickers, and curl up with read-along stories &amp; bedtime audio.
+              {t('app.activities.subtitle')}
             </p>
           </div>
           <div className="shrink-0">
             <span className="storybook-badge gap-2 bg-amberglow px-4 py-2 text-xs text-bark sm:text-sm">
               <Award className="h-4 w-4 text-amberdeep" aria-hidden="true" />
-              {unlockedCount} / {STICKER_ITEMS.length} Stickers
+              {t('app.activities.stickers_count', {
+                unlocked: unlockedCount,
+                total: STICKER_ITEMS.length,
+              })}
             </span>
           </div>
         </div>
@@ -171,10 +201,10 @@ export default function ActivitiesView({
       {/* 6 Activity Tabs */}
       <div
         role="tablist"
-        aria-label="Activities and Library tabs"
+        aria-label={t('app.activities.tabs_aria')}
         className="flex gap-2 overflow-x-auto pb-1 calm-scroll"
       >
-        {ACTIVITY_TABS.map(({ id, label, Icon }) => {
+        {ACTIVITY_TABS.map(({ id, Icon }) => {
           const isSelected = activeTab === id;
           return (
             <button
@@ -184,12 +214,11 @@ export default function ActivitiesView({
               data-testid={`activity-tab-${id}`}
               aria-selected={isSelected}
               onClick={() => onSelectTab(id)}
-              className={`storybook-btn inline-flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold sm:text-sm ${
-                isSelected ? 'bg-amberlamp text-bark' : 'bg-parchment text-bark hover:bg-limestone'
-              }`}
+              className={`storybook-btn inline-flex shrink-0 items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold sm:text-sm ${isSelected ? 'bg-amberlamp text-bark' : 'bg-parchment text-bark hover:bg-limestone'
+                }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{label}</span>
+              <span>{t(`app.activities.tabs.${id}`)}</span>
             </button>
           );
         })}
@@ -216,7 +245,7 @@ export default function ActivitiesView({
         ) : null}
 
         {activeTab === 'sticker-album' ? (
-          <StickerBookModule unlockedIds={stickerBook.unlocked} />
+          <StickerBookModule locale={locale} t={t} unlockedIds={stickerBook.unlocked} />
         ) : null}
 
         {activeTab === 'stories-audio' ? (
@@ -227,21 +256,21 @@ export default function ActivitiesView({
             <div className="space-y-4">
               <div>
                 <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
-                  Read-Along Bible Stories
+                  {t('app.activities.stories.badge')}
                 </span>
                 <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                  Gentle Storybook Reading
+                  {t('app.activities.stories.title')}
                 </h2>
                 <p className="text-sm font-semibold text-barksoft">
-                  Calm, Scripture-faithful NIrV stories ready for lap reading—even without Wi-Fi.
+                  {t('app.activities.stories.subtitle')}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {stories.map((story) => (
+                {localizedStories.map((story) => (
                   <article
                     key={story.slug}
-                    className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-bark bg-parchment p-5 shadow-storybook-soft"
+                    className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E3D7C3] bg-parchment p-5 shadow-storybook-soft"
                   >
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -249,7 +278,7 @@ export default function ActivitiesView({
                           {story.scripture}
                         </span>
                         <span className="text-xs font-extrabold text-barksoft">
-                          {story.readTime || '3 min read'}
+                          {story.readTime || t('app.activities.stories.default_read_time')}
                         </span>
                       </div>
                       <h3 className="font-story text-xl font-bold text-bark">{story.title}</h3>
@@ -259,11 +288,11 @@ export default function ActivitiesView({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setActiveStory(story)}
+                      onClick={() => setActiveStorySlug(story.slug)}
                       className="storybook-btn inline-flex items-center justify-center gap-2 self-start rounded-xl bg-amberlamp px-4 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep"
                     >
                       <BookOpen className="h-4 w-4" aria-hidden="true" />
-                      Read Story Together →
+                      {t('app.activities.stories.read_together')}
                     </button>
                   </article>
                 ))}
@@ -276,31 +305,34 @@ export default function ActivitiesView({
                 <div>
                   <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
                     {audioAccess.reason === 'launch_free'
-                      ? 'Bedtime Audio • Unlocked Free During Launch'
-                      : 'Bedtime & Morning Audio'}
+                      ? t('app.activities.audio.badge_launch_free')
+                      : t('app.activities.audio.badge_default')}
                   </span>
                   <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                    Bedtime &amp; Morning Audio Sanctuary
+                    {t('app.activities.audio.title')}
                   </h2>
                   <p className="text-sm font-semibold text-barksoft">
-                    Peaceful breathing prayers and soft lullaby reflections to help little hearts wind down.
+                    {t('app.activities.audio.subtitle')}
                   </p>
                 </div>
 
                 {/* Sleep Timer Selector */}
-                <div className="flex items-center gap-1.5 rounded-2xl border-2 border-bark bg-limestone px-3 py-2">
+                <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#E3D7C3] bg-limestone px-3 py-2">
                   <Moon className="h-4 w-4 text-dusk" aria-hidden="true" />
-                  <span className="text-xs font-extrabold text-bark">Timer:</span>
+                  <span className="text-xs font-extrabold text-bark">
+                    {t('app.activities.audio.timer_label')}
+                  </span>
                   {SLEEP_TIMERS.map((mins) => (
                     <button
                       key={mins}
                       type="button"
                       onClick={() => setSleepTimerMin(mins)}
-                      className={`rounded-lg px-2 py-1 text-xs font-extrabold ${
-                        sleepTimerMin === mins ? 'bg-dusk text-parchment' : 'text-bark hover:bg-sanddark'
-                      }`}
+                      className={`rounded-lg px-2 py-1 text-xs font-extrabold ${sleepTimerMin === mins ? 'bg-dusk text-parchment' : 'text-bark hover:bg-sanddark'
+                        }`}
                     >
-                      {mins === 0 ? 'Off' : `${mins}m`}
+                      {mins === 0
+                        ? t('app.activities.audio.timer_off')
+                        : t('app.activities.audio.timer_minutes', { minutes: mins })}
                     </button>
                   ))}
                 </div>
@@ -308,20 +340,32 @@ export default function ActivitiesView({
 
               {/* Active Audio Guided Player Card */}
               {activeAudioTrack ? (
-                <div className="hero-sky-bg space-y-3 rounded-3xl border-2 border-bark p-5 text-parchment">
+                <div className="hero-sky-bg space-y-3 rounded-3xl border border-[#E3D7C3] p-5 text-parchment">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-bark bg-amberlamp text-bark">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#E3D7C3] bg-amberlamp text-bark">
                         <Volume2 className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div>
                         <p className="text-[11px] font-extrabold uppercase tracking-wider text-amberglow">
-                          Now Playing • {activeAudioTrack.scripture}
-                          {sleepTimerMin > 0 ? ` • Sleep Timer ${sleepTimerMin}m` : ''}
+                          {t('app.activities.audio.now_playing', {
+                            scripture: activeAudioTrack.scripture,
+                          })}
+                          {sleepTimerMin > 0
+                            ? t('app.activities.audio.sleep_timer_active', { minutes: sleepTimerMin })
+                            : ''}
                         </p>
-                        <h3 className="font-story text-lg font-bold text-parchment">
-                          {activeAudioTrack.title}
-                        </h3>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-story text-lg font-bold text-parchment">
+                            {activeAudioTrack.title}
+                          </h3>
+                          {locale !== 'en' && activeAudioTrack.streamUrl ? (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-parchment/30 bg-duskdeep/70 px-2.5 py-0.5 text-[11px] font-bold text-parchment">
+                              <Headphones className="h-3 w-3 shrink-0" aria-hidden="true" />
+                              {t('common.glossary.audio_in_english')}
+                            </span>
+                          ) : null}
+                        </div>
                       </div>
                     </div>
                     <button
@@ -330,7 +374,7 @@ export default function ActivitiesView({
                       className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-parchment px-4 py-2 text-xs font-extrabold text-bark"
                     >
                       <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      Stop Audio
+                      {t('app.activities.audio.stop_btn')}
                     </button>
                   </div>
                   <div className="space-y-2 rounded-2xl bg-duskdeep/60 p-4 text-xs font-semibold leading-relaxed text-dusklight sm:text-sm">
@@ -342,12 +386,12 @@ export default function ActivitiesView({
               ) : null}
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {audioTracks.map((track) => {
+                {localizedAudioTracks.map((track) => {
                   const isPlaying = playingTrackSlug === track.slug;
                   return (
                     <div
                       key={track.slug}
-                      className="flex items-start justify-between gap-4 rounded-2xl border-2 border-bark bg-dusklight/45 p-4 shadow-storybook-soft"
+                      className="flex items-start justify-between gap-4 rounded-2xl border border-[#E3D7C3] bg-dusklight/45 p-4 shadow-storybook-soft"
                     >
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
@@ -355,6 +399,15 @@ export default function ActivitiesView({
                             {track.category}
                           </span>
                           <span className="text-xs font-extrabold text-dusk">{track.duration}</span>
+                          {locale !== 'en' && track.streamUrl ? (
+                            <span
+                              data-testid="audio-english-badge"
+                              className="inline-flex items-center gap-1 rounded-full border border-[#D8CBB4] bg-[#F1EAE0] px-2 py-0.5 text-[10px] font-bold text-barksoft"
+                            >
+                              <Headphones className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                              {t('common.glossary.audio_in_english')}
+                            </span>
+                          ) : null}
                         </div>
                         <h3 className="font-story text-lg font-bold text-bark">{track.title}</h3>
                         <p className="text-xs font-semibold text-barksoft">{track.description}</p>
@@ -362,10 +415,13 @@ export default function ActivitiesView({
                       <button
                         type="button"
                         onClick={() => toggleAudioTrack(track)}
-                        className={`storybook-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                          isPlaying ? 'bg-dusk text-parchment' : 'bg-amberlamp text-bark hover:bg-amberdeep'
-                        }`}
-                        aria-label={isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
+                        className={`storybook-btn flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${isPlaying ? 'bg-dusk text-parchment' : 'bg-amberlamp text-bark hover:bg-amberdeep'
+                          }`}
+                        aria-label={
+                          isPlaying
+                            ? t('app.activities.audio.pause_aria', { title: track.title })
+                            : t('app.activities.audio.play_aria', { title: track.title })
+                        }
                       >
                         {isPlaying ? (
                           <Pause className="h-5 w-5" aria-hidden="true" />
@@ -386,22 +442,22 @@ export default function ActivitiesView({
             <div>
               <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
                 {printablesAccess.reason === 'launch_free'
-                  ? 'Free During Launch • Parental-Gated Downloads'
-                  : 'Screen-Free Family Resources'}
+                  ? t('app.activities.printables.badge_launch_free')
+                  : t('app.activities.printables.badge_default')}
               </span>
               <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                Books &amp; Printable Calm Packs
+                {t('app.activities.printables.title')}
               </h2>
               <p className="text-sm font-semibold text-barksoft">
-                Square illustrated Bible storybooks, coloring sheets, and prayer journals. External downloads sit safely behind our math Parental Gate.
+                {t('app.activities.printables.subtitle')}
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {printables.map((item) => (
+              {localizedPrintables.map((item) => (
                 <article
                   key={item.slug}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border-2 border-bark bg-parchment p-5 shadow-storybook-soft"
+                  className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E3D7C3] bg-parchment p-5 shadow-storybook-soft"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -423,11 +479,11 @@ export default function ActivitiesView({
 
                   <button
                     type="button"
-                    onClick={() => setPendingExternalItem(item)}
+                    onClick={() => setPendingExternalSlug(item.slug)}
                     className="storybook-btn inline-flex items-center justify-center gap-2 self-start rounded-xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberlamp"
                   >
                     <Lock className="h-3.5 w-3.5 text-dusk" aria-hidden="true" />
-                    <span>Parent Download / View Pack</span>
+                    <span>{t('app.activities.printables.download_cta')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </article>
@@ -446,12 +502,12 @@ export default function ActivitiesView({
           aria-labelledby="storyReaderHeading"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
-              setActiveStory(null);
+              setActiveStorySlug(null);
             }
           }}
         >
           <div className="storybook-card my-auto w-full max-w-2xl overflow-hidden rounded-3xl bg-parchment">
-            <div className="flex items-center justify-between border-b-2 border-bark bg-olive px-5 py-4 text-parchment">
+            <div className="flex items-center justify-between border-b border-[#E3D7C3] bg-olive px-5 py-4 text-parchment">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-amberglow">
                   {activeStory.scripture} • {activeStory.seriesTitle}
@@ -462,8 +518,8 @@ export default function ActivitiesView({
               </div>
               <button
                 type="button"
-                onClick={() => setActiveStory(null)}
-                aria-label="Close Story Reader"
+                onClick={() => setActiveStorySlug(null)}
+                aria-label={t('app.activities.stories.modal_close_aria')}
                 className="flex h-9 w-9 items-center justify-center rounded-xl border border-parchment/30 text-parchment hover:text-amberglow"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -477,9 +533,9 @@ export default function ActivitiesView({
                 </p>
               ))}
               {activeStory.wonderQuestion ? (
-                <div className="rounded-2xl border-2 border-bark bg-amberglow/80 p-4">
+                <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow/80 p-4">
                   <p className="text-xs font-extrabold uppercase tracking-wider text-amberdeep">
-                    Family Wonder Question
+                    {t('app.activities.stories.wonder_heading')}
                   </p>
                   <p className="mt-1 text-sm font-bold text-bark">{activeStory.wonderQuestion}</p>
                 </div>
@@ -492,14 +548,16 @@ export default function ActivitiesView({
       {/* Parental Gate for Printable / Book External Downloads */}
       <ParentalGate
         isOpen={Boolean(pendingExternalItem)}
-        destinationTitle={pendingExternalItem?.title || 'Printable Calm Pack'}
-        description="PDF downloads and external book links open outside Kids Safe Mode. Please confirm a grown-up is opening this link."
-        actionLabel="Open Resource ↗"
-        onClose={() => setPendingExternalItem(null)}
+        destinationTitle={
+          pendingExternalItem?.title || t('app.activities.printables.gate_default_title')
+        }
+        description={t('app.activities.printables.gate_description')}
+        actionLabel={t('app.activities.printables.gate_action')}
+        onClose={() => setPendingExternalSlug(null)}
         onSuccess={() => {
           const targetUrl =
             pendingExternalItem?.externalUrl || 'https://thelightoftheworldgospel.com/printables';
-          setPendingExternalItem(null);
+          setPendingExternalSlug(null);
           window.open(targetUrl, '_blank', 'noopener,noreferrer');
         }}
       />

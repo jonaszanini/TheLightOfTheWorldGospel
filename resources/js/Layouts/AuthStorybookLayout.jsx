@@ -1,7 +1,11 @@
 import LampLogo from '@/Components/LampLogo';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
+import { useI18n } from '@/hooks/useI18n';
 import { Link } from '@inertiajs/react';
 
 export default function AuthStorybookLayout({ children, footer, wide = false }) {
+  const { t } = useI18n();
+
   return (
     <div className="paper-texture form-page-bg flex min-h-screen flex-col justify-between px-4 py-8 sm:py-12">
       <div>
@@ -10,10 +14,10 @@ export default function AuthStorybookLayout({ children, footer, wide = false }) 
             <LampLogo className="h-12 w-12" decorative />
             <div>
               <span className="block font-story text-lg font-bold leading-tight text-bark">
-                The Light of the World
+                {t('common.brand.name')}
               </span>
               <span className="block text-xs font-extrabold uppercase tracking-wide text-olive">
-                Adult Account Sanctuary
+                {t('common.layouts.adult_sanctuary')}
               </span>
             </div>
           </Link>
@@ -28,11 +32,14 @@ export default function AuthStorybookLayout({ children, footer, wide = false }) 
         ) : null}
       </div>
 
-      <footer className="mx-auto mt-10 max-w-md text-center text-xs font-semibold text-barksoft">
-        <Link href={route('home')} className="text-dusk underline underline-offset-4 hover:text-amberdeep">
-          ← Back to Calm Bible Stories
+      <footer className="mx-auto mt-10 max-w-md space-y-3 text-center text-xs font-semibold text-barksoft">
+        <div className="flex justify-center">
+          <LanguageSwitcher variant="header" />
+        </div>
+        <Link href={route('home')} className="inline-block text-dusk underline underline-offset-4 hover:text-amberdeep">
+          {t('common.layouts.back_to_stories')}
         </Link>
-        <p className="mt-2">COPPA &amp; PIPEDA Safe • Zero Child Data Collected</p>
+        <p>{t('common.layouts.safe_footer')}</p>
       </footer>
     </div>
   );

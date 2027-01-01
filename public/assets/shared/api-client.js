@@ -9,6 +9,11 @@
  */
 
 import {
+  LOCALE_STORAGE_KEY,
+  normalizeLocale,
+  readStoredLocale,
+} from './i18n.js';
+import {
   isNativeApp,
   isOnline,
   getPlatform,
@@ -35,6 +40,37 @@ export const STORAGE_KEYS = Object.freeze({
   FAMILY_QUIZ_PROGRESS: 'lotw_family_quiz_progress',
   STICKER_BOARD: 'lotw_sticker_board',
 });
+
+function resolveRequestLocale() {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+      if (stored && stored.trim() !== '') {
+        return normalizeLocale(stored);
+      }
+    }
+  } catch {
+    // Ignore storage access restrictions.
+  }
+
+  try {
+    if (typeof document !== 'undefined') {
+      if (typeof document.cookie === 'string' && document.cookie !== '') {
+        const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${LOCALE_STORAGE_KEY}=([^;]+)`));
+        if (match && match[1]) {
+          return normalizeLocale(decodeURIComponent(match[1]));
+        }
+      }
+      if (document.documentElement?.lang) {
+        return normalizeLocale(document.documentElement.lang);
+      }
+    }
+  } catch {
+    // Ignore document access errors.
+  }
+
+  return readStoredLocale();
+}
 
 function getStorage(customStorage) {
   if (customStorage) {
@@ -506,6 +542,7 @@ export function createApiClient(options = {}) {
     const url = buildEndpointUrl(path);
     const headers = {
       Accept: 'application/json',
+      'Accept-Language': resolveRequestLocale(),
     };
 
     if (body !== undefined) {

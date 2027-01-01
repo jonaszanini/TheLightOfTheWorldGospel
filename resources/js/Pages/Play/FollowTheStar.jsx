@@ -1,9 +1,13 @@
+import { useI18n } from '@/hooks/useI18n';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function FollowTheStar() {
+  const { locale, t, messages } = useI18n();
   const containerRef = useRef(null);
   const [loadError, setLoadError] = useState(false);
+  const i18nRef = useRef({ locale, t, messages });
+  i18nRef.current = { locale, t, messages };
 
   useEffect(() => {
     const html = document.documentElement;
@@ -30,9 +34,13 @@ export default function FollowTheStar() {
           return;
         }
 
+        const currentI18n = i18nRef.current;
         gameInstance = mod.mountFollowTheStarGame(containerRef.current, {
           backUrl: route('play.index'),
           onNavigateBack: () => router.visit(route('play.index')),
+          locale: currentI18n.locale,
+          t: currentI18n.t,
+          messages: currentI18n.messages,
         });
       } catch (error) {
         console.error('Failed to mount Follow the Star game:', error);
@@ -55,11 +63,11 @@ export default function FollowTheStar() {
       body.style.overflow = prevBodyOverflow;
       body.style.margin = prevBodyMargin;
     };
-  }, []);
+  }, [locale]);
 
   return (
     <>
-      <Head title="Follow the Star — Play & Learn">
+      <Head title={t('adventures.follow_the_star.meta.title')}>
         <link rel="stylesheet" href="/assets/games/follow-the-star/game.css" />
       </Head>
 
@@ -78,16 +86,16 @@ export default function FollowTheStar() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="storybook-card max-w-md space-y-4 rounded-3xl bg-limestone p-8">
               <h1 className="font-story text-2xl font-bold text-bark">
-                The camels are still getting ready!
+                {t('adventures.follow_the_star.error.title')}
               </h1>
               <p className="text-sm font-semibold text-barksoft">
-                We couldn&rsquo;t load the game right now. Please head back and try again in a moment.
+                {t('adventures.follow_the_star.error.body')}
               </p>
               <Link
                 href={route('play.index')}
                 className="storybook-btn inline-flex items-center justify-center rounded-2xl bg-amberlamp px-6 py-3 text-sm font-extrabold text-bark"
               >
-                Back to Games
+                {t('adventures.follow_the_star.common.back_to_games')}
               </Link>
             </div>
           </div>
@@ -95,10 +103,10 @@ export default function FollowTheStar() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="space-y-3">
               <p className="font-story text-2xl font-bold text-bark">
-                Follow the Star
+                {t('adventures.follow_the_star.meta.game_title')}
               </p>
               <p className="text-sm font-bold text-barksoft">
-                Lighting the desert starlight&hellip;
+                {t('adventures.follow_the_star.loading.subtitle')}
               </p>
             </div>
           </div>

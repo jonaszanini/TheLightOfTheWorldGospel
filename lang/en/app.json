@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "domain_title": "Family App",
+    "html_title": "The Light of the World Gospel — Family Platform",
+    "html_description": "The Light of the World Gospel — Calm, ad-free Bible games, storybook activities, bedtime audio, and episodes for ages 3–8.",
+    "app_title": "Light of the World"
+  },
+  "shell": {
+    "brand_subtitle": "Calm Family Bible Platform",
+    "nav": {
+      "home": "Home",
+      "games": "Games",
+      "activities": "Activities",
+      "videos": "Videos",
+      "parents": "Parents"
+    },
+    "nav_primary_aria": "Primary navigation",
+    "nav_mobile_aria": "Mobile navigation",
+    "online": "Online",
+    "offline_ready": "Offline Ready",
+    "online_title": "Connected — offline games also ready",
+    "offline_title": "Offline Mode — games & stories ready"
+  },
+  "home": {
+    "launch_free_badge": "{months}-Month Free Launch Access — Everything Unlocked!",
+    "safe_mode_badge": "Kids Safe Mode • Zero Ads",
+    "hero_title": "Peaceful Bible Adventures for Little Hearts",
+    "hero_body_before": "Welcome to ",
+    "hero_body_brand": "The Light of the World Gospel",
+    "hero_body_after": " — calm, low-stimulation Bible games, interactive coloring & seek-and-find activities, bedtime audio, and stories crafted for ages 3 to 8.",
+    "cta_play_games": "Play Bible Games",
+    "cta_sticker_album": "Sticker Book",
+    "logo_alt": "The Light of the World Gospel lantern emblem",
+    "games_eyebrow": "Play Offline Anytime",
+    "games_title": "Our 3 Bible Games",
+    "games_view_all": "View all details →",
+    "stages_count": "{completed}/{total} stages",
+    "play_now": "Play Now",
+    "cover_alt": "{title} cover illustration",
+    "explore_eyebrow": "Calm Family Library",
+    "explore_title": "Explore Activities, Stories & Videos",
+    "explore_activities_title": "Activities & Art",
+    "explore_activities_desc": "Hidden Objects, Coloring Studio, Family Quiz & Sticker Book.",
+    "explore_videos_title": "Bible Video Episodes",
+    "explore_videos_desc": "Calm narrated YouTube stories with offline Read-Along text.",
+    "explore_audio_title": "Stories & Bedtime Audio",
+    "explore_audio_desc": "Read-along NIrV Bible stories and soothing bedtime reflections.",
+    "explore_books_title": "Books & Printables",
+    "explore_books_desc": "10-book illustrated series, prayer journals & quiet coloring packs.",
+    "promise_eyebrow": "Built for Calm Family Time",
+    "promise_title": "Zero Ads. Zero Timers. 100% Offline-Ready Games.",
+    "promise_body": "Every game and activity works smoothly without Wi-Fi on trips, quiet Sundays, or bedtime wind-down. All parent accounts, plans, and external links sit safely behind our math Parental Gate.",
+    "promise_cta": "Open Coloring Studio"
+  },
+  "games": {
+    "badge": "Offline-Ready Bible Games • Ages 3–8",
+    "title": "Bible Adventures",
+    "subtitle": "Tap any storybook adventure below to launch full-screen with gentle narration, touch & keyboard controls, and zero timers.",
+    "sticker_album_count": "Sticker Book ({unlocked}/{total})",
+    "access": {
+      "launch_free": "Free During Launch",
+      "free_tier": "Always Free",
+      "entitled": "Unlocked",
+      "family_plan": "Family Plan"
+    },
+    "cover_alt": "{title} cover art",
+    "stages_progress": "{completed} / {total} stages",
+    "stars_count": "{count} stars",
+    "stickers_progress": "{earned}/{total} stickers",
+    "play_cta": "Play {title}",
+    "unlock_cta": "Ask a Grown-Up to Unlock",
+    "catalog": {
+      "good-shepherd": {
+        "title": "The Good Shepherd's Path",
+        "shortTitle": "Good Shepherd",
+        "scripture": "Luke 15:4–6 (NIrV)",
+        "ageRange": "Ages 3–8",
+        "badgeLabel": "20 Sunny Meadow Levels",
+        "description": "Walk peacefully across sunlit Judean hills, play the gentle flute, and guide every lost little sheep safely back to the wooden sheepfold.",
+        "highlights": {
+          "h1": "Zero Timers",
+          "h2": "Virtual D-Pad & Keyboard",
+          "h3": "Gentle Audio Narration"
+        }
+      },
+      "boat-of-peace": {
+        "title": "The Boat of Peace",
+        "shortTitle": "Boat of Peace",
+        "scripture": "Mark 4:39 (NIrV)",
+        "ageRange": "Ages 3–8",
+        "badgeLabel": "20 Stages • 4 Chapters",
+        "description": "Sail a warm wooden boat across the Sea of Galilee, gather glowing golden stars, and send out a calming Peace Wave whenever wind and waves arise.",
+        "highlights": {
+          "h1": "3 Gentle Difficulties",
+          "h2": "Peace Wave Lantern",
+          "h3": "4 Collectible Stickers"
+        }
+      },
+      "follow-the-star": {
+        "title": "Follow the Star",
+        "shortTitle": "Follow the Star",
+        "scripture": "Matthew 2:10 (NIrV)",
+        "ageRange": "Ages 3–8",
+        "badgeLabel": "20 Stages • 4 Sceneries",
+        "description": "Journey on camelback beneath the radiant Star of Bethlehem, leap gently over desert stones, and gather Gold, Frankincense, and Myrrh on the road to Bethlehem.",
+        "highlights": {
+          "h1": "Forgiving Camel Jump",
+          "h2": "3 Royal Gifts",
+          "h3": "4 Collectible Stickers"
+        }
+      }
+    }
+  },
+  "activities": {
+    "badge": "Interactive Storybook Hub • Works Offline",
+    "title": "Activities, Stories & Printables",
+    "subtitle": "Play seek-and-find, paint calm Bible coloring pages, enjoy our family quiz, collect stickers, and curl up with read-along stories & bedtime audio.",
+    "stickers_count": "{unlocked} / {total} Stickers",
+    "tabs_aria": "Activities and Library tabs",
+    "tabs": {
+      "hidden-objects": "Hidden Objects",
+      "coloring-studio": "Coloring Studio",
+      "family-quiz": "Family Quiz",
+      "sticker-album": "Sticker Book",
+      "stories-audio": "Stories & Audio",
+      "books-printables": "Books & Printables"
+    },
+    "stories": {
+      "badge": "Read-Along Bible Stories",
+      "title": "Gentle Storybook Reading",
+      "subtitle": "Calm, Scripture-faithful NIrV stories ready for lap reading—even without Wi-Fi.",
+      "default_read_time": "3 min read",
+      "default_series": "Storybook Series",
+      "default_scripture": "NIrV Scripture",
+      "default_title": "Read-Along Bible Story",
+      "default_paragraph": "Read this gentle Bible story together with your family.",
+      "default_wonder": "What part of this Bible story reminded you of God’s love?",
+      "read_together": "Read Story Together →",
+      "modal_close_aria": "Close Story Reader",
+      "wonder_heading": "Family Wonder Question"
+    },
+    "audio": {
+      "badge_launch_free": "Bedtime Audio • Unlocked Free During Launch",
+      "badge_default": "Bedtime & Morning Audio",
+      "title": "Bedtime & Morning Audio Sanctuary",
+      "subtitle": "Peaceful breathing prayers and soft lullaby reflections to help little hearts wind down.",
+      "timer_label": "Timer:",
+      "timer_off": "Off",
+      "timer_minutes": "{minutes}m",
+      "now_playing": "Now Playing • {scripture}",
+      "sleep_timer_active": " • Sleep Timer {minutes}m",
+      "stop_btn": "Stop Audio",
+      "play_aria": "Play {title}",
+      "pause_aria": "Pause {title}",
+      "default_title": "Calm Bedtime Audio",
+      "default_category": "Bedtime Meditation",
+      "default_duration": "5 min",
+      "default_scripture": "Psalm 23 (NIrV)",
+      "default_description": "Gentle bedtime narration and calming prayer.",
+      "default_script": "Take a slow breath and rest in God’s gentle peace tonight."
+    },
+    "printables": {
+      "badge_launch_free": "Free During Launch • Parental-Gated Downloads",
+      "badge_default": "Screen-Free Family Resources",
+      "title": "Books & Printable Calm Packs",
+      "subtitle": "Square illustrated Bible storybooks, coloring sheets, and prayer journals. External downloads sit safely behind our math Parental Gate.",
+      "download_cta": "Parent Download / View Pack",
+      "gate_default_title": "Printable Calm Pack",
+      "gate_description": "PDF downloads and external book links open outside Kids Safe Mode. Please confirm a grown-up is opening this link.",
+      "gate_action": "Open Resource ↗",
+      "default_title": "Printable Calm Pack",
+      "default_category": "Printable Activity",
+      "default_age": "Ages 3–8",
+      "default_pages": "Printable PDF Pack",
+      "default_summary": "Screen-free calm Bible activity sheets."
+    }
+  },
+  "videos": {
+    "badge": "Calm Narrated Episodes • Embedded Safe Player",
+    "title": "Bible Story Videos",
+    "subtitle": "Watch gentle, low-stimulation Bible stories right inside the app—or open the written Read-Along text anytime, even completely offline.",
+    "filters_aria": "Filter video episodes",
+    "filters": {
+      "all": "All Episodes",
+      "christmas": "Christmas & Luke 1–2",
+      "meditation": "Bedtime & Morning",
+      "ot": "Old Testament",
+      "quiz": "Family Quizzes"
+    },
+    "now_playing": "Now Playing",
+    "watch_episode": "Watch Episode",
+    "read_btn": "Read",
+    "read_along_eyebrow": "Offline Read-Along • {scripture}",
+    "read_along_close_aria": "Close Read-Along",
+    "wonder_heading": "Family Wonder Question",
+    "default_title": "Bible Story Episode",
+    "default_tag": "Storybook Episode",
+    "default_scripture": "NIrV Scripture",
+    "default_duration": "6 min",
+    "embed": {
+      "fallback_title": "Bible Story Episode",
+      "offline_title": "You’re Offline — Read-Along Still Works!",
+      "offline_body": "Connect to the internet to stream this YouTube episode, or enjoy the calm written Read-Along story below right now.",
+      "offline_open_read": "Open Offline Read-Along",
+      "read_along_btn": "Read-Along Text",
+      "open_youtube_btn": "Open in YouTube",
+      "gate_title": "Open Video on YouTube (External App / Browser)",
+      "gate_description": "YouTube is an external website/app outside our Kids Safe Mode. Please confirm a grown-up is opening this link.",
+      "gate_action": "Open YouTube ↗",
+      "wonder_prefix": "Family Wonder Question:"
+    }
+  },
+  "parents": {
+    "locked_badge": "Parents & Guardians Area",
+    "locked_title": "Family Account & Settings",
+    "locked_subtitle": "Protected by our math word-problem Parental Gate for COPPA & PIPEDA child safety.",
+    "gate_title": "Unlock Parent Dashboard, Account & Plans",
+    "gate_description": "Sign in to sync your family’s stickers and game progress, review your 4-month free launch access, or configure optional API settings.",
+    "gate_action": "Unlock Parents Area →",
+    "unlocked_badge": "Parent Verified • {platform} {mode}",
+    "mode_native": "(Capacitor App)",
+    "mode_web": "(Web / PWA)",
+    "unlocked_title": "Family Dashboard & Settings",
+    "unlocked_subtitle": "Manage your family account, cloud sticker sync, launch plan status, and child-safety controls.",
+    "lock_btn": "Lock Parents Area",
+    "tiers": {
+      "free": "Free Family Account",
+      "subscriber": "Family Subscriber",
+      "lifetime_pass": "Lifetime Family Pass"
+    },
+    "plan_badge": "Plan & Entitlements",
+    "launch_free_title": "{months}-Month Launch Free Mode Active!",
+    "launch_free_body": "All 3 Bible games, bedtime audio, stories, and printable packs are unlocked free during our launch celebration. No payment is required today.",
+    "included_free": "Included Free",
+    "choose_plan": "Choose Plan",
+    "restore_btn": "Restore Purchases / Refresh Tier",
+    "plan_default_ok": "Plan request processed.",
+    "plan_default_err": "Unable to start plan flow.",
+    "plan_launch_free_msg": "Everything is unlocked free during our {months}-month launch period — no purchase is needed!",
+    "plan_web_redirect_msg": "Redirecting to parent web checkout.",
+    "plan_parental_gate_msg": "A parent or guardian must pass the Parental Gate before managing plans.",
+    "plan_invalid_msg": "Please select a valid family plan.",
+    "restore_default_info": "Checked purchase & membership records.",
+    "restore_refreshed_msg": "Account membership status refreshed.",
+    "restore_offline_msg": "Could not reach the server; showing your saved account status.",
+    "plans": {
+      "lotw_family_monthly": {
+        "label": "Family Monthly",
+        "description": "Unlimited family access to all Bible games, stories, bedtime audio, and printables."
+      },
+      "lotw_family_annual": {
+        "label": "Family Annual",
+        "description": "Full year of family access with seasonal bonus printable packs."
+      },
+      "lotw_lifetime_pass": {
+        "label": "Lifetime Family Pass",
+        "description": "One-time family pass unlocking all current and future Bible adventures forever."
+      }
+    },
+    "auth_badge": "Parent Account",
+    "auth_signed_in": "Signed In",
+    "auth_sign_in": "Family Sign In",
+    "auth_default_parent": "Verified Parent Account",
+    "auth_fallback_name": "Parent",
+    "auth_method_label": "Sign-in method:",
+    "auth_method_both": "Email & Password + Google",
+    "auth_method_google": "Google",
+    "auth_method_email": "Email & Password",
+    "sign_out_btn": "Sign Out",
+    "unlink_google_btn": "Unlink Google",
+    "link_google_btn": "Link Google",
+    "delete_account_btn": "Delete Account",
+    "delete_password_prompt": "Enter your password to permanently delete this account:",
+    "delete_confirm_prompt": "Type DELETE to permanently delete this Google-linked account:",
+    "delete_password_placeholder": "Password",
+    "delete_confirm_btn": "Confirm Delete",
+    "delete_deleting": "Deleting…",
+    "cancel_btn": "Cancel",
+    "sign_in_intro": "Optional: Sign in with your parent account to sync stickers and game progress across web and Android devices.",
+    "email_label": "Parent Email",
+    "email_placeholder": "parent@family.com",
+    "password_label": "Password",
+    "password_placeholder": "••••••••",
+    "sign_in_btn": "Sign In as Parent",
+    "signing_in": "Signing In…",
+    "google_confirm_title": "Confirm 18+ to create parent account:",
+    "google_confirm_title_email": "Confirm 18+ to create parent account ({email}):",
+    "google_confirm_check": "I am 18 or older and creating this account for myself as a parent or guardian.",
+    "google_complete_btn": "Complete Sign-Up",
+    "google_continue_btn": "Continue with Google",
+    "auth_error_fallback": "Could not sign in. Please verify your email and password.",
+    "auth_signed_in_msg": "Signed in as {name}.",
+    "auth_signed_out_msg": "You have been signed out. Local stickers and game progress remain safely on this device.",
+    "auth_google_signed_in_msg": "Signed in with Google as {name}.",
+    "auth_google_created_msg": "Parent account created with Google!",
+    "sync_badge": "Progress Backup",
+    "sync_title": "Cloud Progress Sync",
+    "stickers_collected": "Stickers Collected",
+    "sync_btn": "Sync Progress Now",
+    "sync_busy": "Syncing Progress…",
+    "sync_ok_msg": "Cloud progress & stickers synced cleanly without losing local progress!",
+    "sync_unauth_msg": "Sign in above to sync stickers and game progress across devices.",
+    "sync_offline_msg": "You are offline right now—your progress is saved safely on this device.",
+    "sync_error_msg": "Could not reach the server right now. Local progress remains safely saved.",
+    "api_title": "Backend API Server (Optional)",
+    "api_desc_before": "On web this uses the current site automatically; on Android it defaults to ",
+    "api_desc_after": ". You may override it for local testing.",
+    "save_url_btn": "Save URL",
+    "api_saved_msg": "API base saved: {url}",
+    "api_reset_msg": "Reset to default automatic origin detection.",
+    "pledge_title": "COPPA & PIPEDA Child-Safety Pledge",
+    "pledge_item_1": "Zero advertisements, zero ad networks, and zero behavioral analytics trackers.",
+    "pledge_item_2": "Children never encounter external links or purchase screens without solving the grown-up math Parental Gate.",
+    "pledge_item_3": "All 3 Bible games, sticker book, coloring studio, hidden objects, and offline stories run smoothly without internet access."
+  },
+  "catalog": {
+    "episodes": {
+      "shepherds-and-baby-jesus": {
+        "title": "The Shepherds and Baby Jesus | Calm Christmas Bible Story",
+        "scripture": "Luke 2:8–20 (NIrV)",
+        "duration": "7 min",
+        "tagLabel": "Luke 2 Series",
+        "summary": "On a quiet hill outside Bethlehem, shepherds hear an angel announce the birth of Jesus and hurry to find him lying in a manger.",
+        "wonderQuestion": "Who did the angel tell about baby Jesus first, and why was that such joyful news?",
+        "readAlong": {
+          "p1": "It was the middle of the night, and shepherds were watching their sheep on a quiet hill outside Bethlehem. Suddenly, a soft golden light glowed across the sky.",
+          "p2": "An angel of the Lord brought them the best news in the world: a Savior had been born, lying in a manger wrapped in strips of cloth.",
+          "p3": "The shepherds hurried to Bethlehem and found baby Jesus just as they were told. Mary kept every word like a treasure in her heart."
+        }
+      },
+      "birth-of-jesus": {
+        "title": "The Birth of Jesus",
+        "scripture": "Luke 2:1–7 (NIrV)",
+        "duration": "7 min",
+        "tagLabel": "Luke 2 Series",
+        "summary": "Mary and Joseph travel peacefully to Bethlehem where baby Jesus is born and placed gently on soft straw in a manger.",
+        "wonderQuestion": "How do you think Mary and Joseph felt welcoming baby Jesus in quiet little Bethlehem?",
+        "readAlong": {
+          "p1": "Joseph and Mary traveled together through the hills to Bethlehem. When the time came for the baby to be born, God provided a warm, quiet shelter.",
+          "p2": "Mary wrapped baby Jesus snugly in strips of cloth and laid him gently in a manger. God kept His promise to send our Savior!"
+        }
+      },
+      "god-rested": {
+        "title": "The Creation Story for Kids | Calm Bedtime Bible Story",
+        "scripture": "Genesis 1:1–2:3 (NIrV)",
+        "duration": "7 min",
+        "tagLabel": "Calm Creation Story",
+        "summary": "Journey softly through the six days of Creation and discover why God blessed the seventh day as a peaceful gift of rest for all of us.",
+        "wonderQuestion": "What is your favourite peaceful thing God made in nature that helps your heart feel calm?",
+        "readAlong": {
+          "p1": "In the beginning, God created the heavens and the earth. With gentle, loving words, He spoke warm light into the darkness, separated the deep blue waters, and filled the skies with singing birds.",
+          "p2": "When God made people in His very own image, He looked at everything He had created—every twinkling star, tall olive tree, and sleepy lamb—and saw that it was very good.",
+          "p3": "By the seventh day, God had finished all His wonderful work. God was not tired, because God never grows weary! Instead, He paused to enjoy what He had made, showing us that peaceful rest is a holy gift."
+        }
+      },
+      "josephs-dream": {
+        "title": "Joseph's Dream | Calm Christmas Bible Story for Kids",
+        "scripture": "Matthew 1:18–25 (NIrV)",
+        "duration": "6 min",
+        "tagLabel": "Bedtime & Dreams",
+        "summary": "As faithful carpenter Joseph sleeps under a quiet Nazareth night sky, an angel of the Lord brings comforting peace in a gentle dream.",
+        "wonderQuestion": "How does knowing “Immanuel — God with us” help us sleep peacefully tonight?",
+        "readAlong": {
+          "p1": "Joseph was a kind, caring carpenter who always wanted to do what was right. While he was thinking quietly about Mary and the baby, he drifted off to sleep.",
+          "p2": "In a peaceful dream, an angel of the Lord appeared to him and said, “Joseph, son of David, do not be afraid to take Mary home as your wife. You are to give Him the name Jesus, because He will save His people from their sins.”",
+          "p3": "When Joseph woke up, his worried heart felt calm and steady, remembering God’s promise: Immanuel, which means “God with us.”"
+        }
+      },
+      "zechariah-voice-back": {
+        "title": "The Birth of John (Zechariah Speaks!) | Calm Bible Story",
+        "scripture": "Luke 1:57–80 (NIrV)",
+        "duration": "6 min",
+        "tagLabel": "Luke 1 Series",
+        "summary": "Neighbours gather to celebrate Elizabeth’s newborn boy. When Zechariah writes “His name is John” on a wooden tablet, his voice returns in praise!",
+        "wonderQuestion": "What was the very first thing Zechariah chose to do as soon as his voice came back?",
+        "readAlong": {
+          "p1": "When the time came for Elizabeth’s baby to be born, all her neighbours rejoiced. Zechariah asked for a wooden writing tablet and wrote clearly: “His name is John.”",
+          "p2": "Right away, Zechariah’s mouth was opened and he began praising God for sending the light of salvation like the rising morning sun."
+        }
+      },
+      "zechariah-silent": {
+        "title": "Zechariah and the Angel | Calm Bedtime Bible Story for Kids",
+        "scripture": "Luke 1:5–25 (NIrV)",
+        "duration": "7 min",
+        "tagLabel": "Luke 1 Series",
+        "summary": "Inside the quiet Jerusalem temple, old priest Zechariah receives astonishing news from the angel Gabriel about a special promised son.",
+        "wonderQuestion": "Even when Zechariah had to wait quietly for nine months, how was God still keeping His promise?",
+        "readAlong": {
+          "p1": "One quiet day, Zechariah was burning incense inside the Lord’s temple when the angel Gabriel appeared: “Do not be afraid, Zechariah! God has heard your prayer.”",
+          "p2": "Zechariah stayed quiet until the joyful day baby John was born and God’s promise came true."
+        }
+      },
+      "angel-visited-mary": {
+        "title": "Mary and the Angel Gabriel | Calm Bedtime Bible Story",
+        "scripture": "Luke 1:26–38 (NIrV)",
+        "duration": "6 min",
+        "tagLabel": "Luke 1 Series",
+        "summary": "In the small hillside town of Nazareth, young Mary hears Gabriel’s peaceful greeting and trusts God’s extraordinary plan with a humble heart.",
+        "wonderQuestion": "What helped Mary say “May your word to me be fulfilled” even when the news was such a big surprise?",
+        "readAlong": {
+          "p1": "God sent the angel Gabriel to Nazareth to visit Mary: “Do not be afraid, Mary. You will give birth to a son, and you are to call Him Jesus.”",
+          "p2": "With peaceful courage, Mary answered, “I serve the Lord. May it happen to me just as you have said.”"
+        }
+      },
+      "family-quiz-luke1": {
+        "title": "Can Your Family Get All 4 Right? Calm Bible Quiz for Kids",
+        "scripture": "Luke 1 Review (NIrV)",
+        "duration": "4 min",
+        "tagLabel": "Family Quiz",
+        "summary": "Gather kids, parents, and grandparents for four calm, unhurried picture questions celebrating Gabriel, Zechariah, Mary, and baby John!",
+        "wonderQuestion": "Which person in Luke chapter 1 would you love to ask a question if you visited Judea?",
+        "readAlong": {
+          "p1": "Question 1: What was the name of God’s messenger angel who visited Zechariah and Mary? (Answer: Gabriel!)",
+          "p2": "Question 2: What did Zechariah ask for to write down his baby’s name? (Answer: A wooden writing tablet!)",
+          "p3": "Question 3: What happened when Mary greeted Elizabeth? (Answer: Baby John jumped for joy!)",
+          "p4": "Question 4: Can anything ever be impossible for God? (Answer: No! Luke 1:37.)"
+        }
+      }
+    },
+    "stories": {
+      "the-good-shepherd-and-the-little-lamb": {
+        "title": "The Good Shepherd & the Little Lost Lamb",
+        "scripture": "Luke 15:4–6 (NIrV)",
+        "readTime": "3 min read",
+        "seriesTitle": "Parables of Peace",
+        "summary": "A warm bedtime retelling of how the Good Shepherd notices even one missing lamb and carries it home with joy.",
+        "paragraphs": {
+          "p1": "As the golden sun dipped gently behind the olive hills, a kind shepherd counted his flock at the wooden gate. Ninety-seven, ninety-eight, ninety-nine… wait. One little fluffy lamb was missing!",
+          "p2": "The shepherd tucked his ninety-nine resting sheep safely inside the warm sheepfold, picked up his curved wooden staff and glowing lantern, and walked softly across the quiet meadow.",
+          "p3": "Behind a tall limestone rock beside a gentle brook, he heard a tiny “Baa!” The shepherd smiled, lifted the little lamb right onto his shoulders, and walked all the way home singing a joyful song.",
+          "p4": "Jesus tells us He is our Good Shepherd too—He knows our name, watches over us with tender care, and always loves bringing us safely close to Him."
+        },
+        "wonderQuestion": "How does it feel to know Jesus cares about every single little lamb by name?"
+      },
+      "jesus-calms-the-sea-of-galilee": {
+        "title": "Peace, Be Still on the Sea of Galilee",
+        "scripture": "Mark 4:35–41 (NIrV)",
+        "readTime": "3 min read",
+        "seriesTitle": "Miracles of Comfort",
+        "summary": "When evening winds blow across the blue waters, Jesus speaks calm peace over the boat and every worried heart.",
+        "paragraphs": {
+          "p1": "After a long day of telling wonderful stories by the shore, Jesus and His friends climbed into a sturdy wooden fishing boat to cross the Sea of Galilee as the sky turned soft twilight blue.",
+          "p2": "Jesus rested His head on a cushion in the back of the boat and fell fast asleep. Soon a breezy wind began to rock the boat and splash cool water over the sides.",
+          "p3": "The friends gently woke Jesus up. He stood calmly, looked out across the waves, and spoke three peaceful words: “Quiet! Be still!” Right away, the wind hushed to a whisper and the lake became smooth as glass.",
+          "p4": "Whenever nighttime shadows or big feelings seem stormy, we can take a slow breath and remember Jesus is right there in the boat with us."
+        },
+        "wonderQuestion": "What helps you feel calm and brave when a storm or a loud wind blows outside?"
+      },
+      "the-star-that-guided-the-wise-men": {
+        "title": "The Shining Star Over Bethlehem",
+        "scripture": "Matthew 2:1–12 (NIrV)",
+        "readTime": "4 min read",
+        "seriesTitle": "Luke & Matthew Christmas",
+        "summary": "Under a velvet desert sky, Wise Men pack precious gifts and follow a bright star all the way to young Jesus.",
+        "paragraphs": {
+          "p1": "Far away in the east, gentle stargazers looked up at the night sky and spotted a brand-new star glowing brighter and warmer than any star they had ever seen.",
+          "p2": "They knew God was announcing the birth of a wonderful King. So they packed three special treasures—shining gold, sweet-smelling frankincense, and precious myrrh—and set out on their camels.",
+          "p3": "Night after night, across sandy dunes and quiet olive hills, the radiant star led the way until it stopped right over the peaceful home in Bethlehem where Jesus was staying.",
+          "p4": "When they saw the star stop, their hearts overflowed with joy! They bowed gently and gave Jesus their very best gifts."
+        },
+        "wonderQuestion": "If you could bring a joyful gift—like a song, a hug, or a drawing—to Jesus today, what would it be?"
+      },
+      "god-blessed-the-day-of-rest": {
+        "title": "When God Blessed the Day of Rest",
+        "scripture": "Genesis 1:1–2:3 (NIrV)",
+        "readTime": "3 min read",
+        "seriesTitle": "Creation Calm",
+        "summary": "From sparkling stars to sleepy lambs, God made a wonderful world and gave us the peaceful gift of rest.",
+        "paragraphs": {
+          "p1": "In the very beginning, God spoke warm golden light into the dark sky, rolled back the deep oceans, and planted tall olive trees and wildflowers across the green hills.",
+          "p2": "He hung the glowing sun for daytime adventures and the silver moon and twinkling stars for cozy bedtime rest. Then He filled the earth with gentle birds, swimming fish, fluffy sheep, and people made in His image.",
+          "p3": "On the seventh day, God paused to enjoy everything He had made—calling it very good. Rest is one of God’s sweetest blessings for little bodies and busy hearts."
+        },
+        "wonderQuestion": "What is one thing God created that you want to thank Him for tonight?"
+      }
+    },
+    "audio": {
+      "bedtime-good-shepherd-rest": {
+        "title": "Sleep Safely With the Good Shepherd",
+        "category": "Bedtime Meditation",
+        "duration": "6 min",
+        "scripture": "Psalm 23:1–3 (NIrV)",
+        "description": "A slow breathing prayer and cozy meadow story helping little minds unwind before sleep.",
+        "guidedScript": {
+          "p1": "Close your eyes softly and take one slow, deep breath in… and let it out gently like a summer breeze.",
+          "p2": "Picture a soft green meadow beside still, sparkling water. You are safe and loved, because the Lord is your Good Shepherd.",
+          "p3": "Whisper thank you to Jesus for watching over your room all night long. Sleep in warm peace."
+        }
+      },
+      "bedtime-peace-be-still": {
+        "title": "Peace, Be Still — Evening Boat Lullaby",
+        "category": "Bedtime Meditation",
+        "duration": "5 min",
+        "scripture": "Mark 4:39 (NIrV)",
+        "description": "Gentle seaside reflection reminding little ones that Jesus stays close through every quiet night.",
+        "guidedScript": {
+          "p1": "Imagine rocking gently on a calm lake beneath golden stars, with a warm lantern glowing softly nearby.",
+          "p2": "Jesus says, “Peace, be still.” Every busy thought from today can rest quietly now.",
+          "p3": "God is with you tonight and always. Goodnight, dear child of light."
+        }
+      },
+      "morning-thank-you-sunshine": {
+        "title": "Good Morning, Thank You God!",
+        "category": "Morning Calm",
+        "duration": "4 min",
+        "scripture": "Psalm 118:24 (NIrV)",
+        "description": "A cheerful, unhurried 4-minute morning gratitude prayer to start the day with kindness and joy.",
+        "guidedScript": {
+          "p1": "Stretch your arms up wide toward the morning light and smile!",
+          "p2": "This is the day the Lord has made. Let us rejoice and be glad in it.",
+          "p3": "Think of one kind way you can share God’s warm light with someone in your family today."
+        }
+      },
+      "bedtime-immanuel-god-with-us": {
+        "title": "Immanuel — God With Us Tonight",
+        "category": "Bedtime Meditation",
+        "duration": "7 min",
+        "scripture": "Matthew 1:23 (NIrV)",
+        "description": "Inspired by Joseph’s peaceful dream, celebrating God’s gentle promise to stay right beside us.",
+        "guidedScript": {
+          "p1": "Rest your head comfortably on your pillow and listen to the quiet room around you.",
+          "p2": "Just as God sent an angel with comforting words to Joseph in a dream, God’s love wraps around our family tonight.",
+          "p3": "Immanuel means “God with us.” Rest peacefully in His care."
+        }
+      }
+    },
+    "printables": {
+      "30-day-heart-peace-journal": {
+        "title": "30-Day Heart & Peace Prayer & Coloring Journal",
+        "category": "Companion Journal",
+        "ageRange": "Ages 4–8",
+        "pages": "32 Printable Pages",
+        "summary": "Daily bite-sized NIrV Bible verses, simple gratitude prompts, and peaceful storybook coloring borders."
+      },
+      "luke-1-2-hidden-objects-pack": {
+        "title": "Luke 1–2 Quiet Hidden Objects Pack",
+        "category": "Seek & Find Printable",
+        "ageRange": "Ages 3–7",
+        "pages": "8 Illustrated Sheets",
+        "summary": "Spot lanterns, scrolls, olive branches, and little lambs hidden inside our Nazareth and Bethlehem scenes."
+      },
+      "good-shepherd-coloring-sheets": {
+        "title": "The Good Shepherd's Meadow Coloring Pack",
+        "category": "Coloring Pack",
+        "ageRange": "Ages 3–8",
+        "pages": "12 Thick-Line Pages",
+        "summary": "Calm, thick-outlined picture book pages matching our Good Shepherd game—ideal for quiet kitchen table time."
+      },
+      "ten-book-storybook-series": {
+        "title": "10-Book Square Illustrated Storybook Series",
+        "category": "Physical Book Collection",
+        "ageRange": "Ages 3–8",
+        "pages": "8.5\" × 8.5\" Soft-Matte Books",
+        "summary": "Collectible bedtime picture books adapted faithfully from NIrV Scripture with warm watercolor illustrations."
+      }
+    }
+  }
+}

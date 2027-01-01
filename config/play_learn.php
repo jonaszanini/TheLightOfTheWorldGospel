@@ -102,6 +102,30 @@ return [
             'sheet' => '/assets/play-learn/coloring-studio/cs_06_adam_naming_animals_sheet.png',
             'icon' => '/assets/play-learn/coloring-studio/cs_06_adam_naming_animals_icon.webp',
         ],
+        [
+            'id' => 'cs_07_angel_gabriel_visits_mary',
+            'title' => 'Angel Gabriel Visits Mary',
+            'sheet' => '/assets/play-learn/coloring-studio/cs_07_angel_gabriel_visits_mary_sheet.png',
+            'icon' => '/assets/play-learn/coloring-studio/cs_07_angel_gabriel_visits_mary_sheet.png',
+        ],
+        [
+            'id' => 'cs_08_mary_visits_elizabeth',
+            'title' => 'Mary Visits Elizabeth',
+            'sheet' => '/assets/play-learn/coloring-studio/cs_08_mary_visits_elizabeth_sheet.png',
+            'icon' => '/assets/play-learn/coloring-studio/cs_08_mary_visits_elizabeth_sheet.png',
+        ],
+        [
+            'id' => 'cs_09_eve_in_the_garden',
+            'title' => 'Eve in the Garden',
+            'sheet' => '/assets/play-learn/coloring-studio/cs_09_eve_in_the_garden_sheet.png',
+            'icon' => '/assets/play-learn/coloring-studio/cs_09_eve_in_the_garden_sheet.png',
+        ],
+        [
+            'id' => 'cs_10_joseph_workshop_young_jesus',
+            'title' => "Joseph's Workshop and Young Jesus",
+            'sheet' => '/assets/play-learn/coloring-studio/cs_10_joseph_workshop_young_jesus_sheet.png',
+            'icon' => '/assets/play-learn/coloring-studio/cs_10_joseph_workshop_young_jesus_sheet.png',
+        ],
     ],
 
     'family_quiz' => [

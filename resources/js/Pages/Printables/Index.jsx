@@ -3,23 +3,20 @@ import StorybookBadge from '@/Components/StorybookBadge';
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookCard from '@/Components/StorybookCard';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { Head, Link } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
-const accessLabels = {
-  free: { label: 'Free', tone: 'olive' },
-  member: { label: 'Members', tone: 'dusk' },
-  paid: { label: 'Shop', tone: 'amber' },
+const accessTones = {
+  free: 'olive',
+  member: 'dusk',
+  paid: 'amber',
 };
 
-const filters = [
-  { key: 'all', label: 'All Packs' },
-  { key: 'free', label: 'Free' },
-  { key: 'member', label: 'Members' },
-  { key: 'paid', label: 'Shop' },
-];
+const FILTER_KEYS = ['all', 'free', 'member', 'paid'];
 
 export default function PrintablesIndex({ printables = [] }) {
+  const { t } = useI18n();
   const [activeFilter, setActiveFilter] = useState('all');
 
   const filtered = useMemo(() => {
@@ -32,34 +29,34 @@ export default function PrintablesIndex({ printables = [] }) {
 
   return (
     <SiteLayout>
-      <Head title="Printables" />
+      <Head title={t('web.printables.head_title')} />
 
       <div className="space-y-12">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <SectionHeading
-            eyebrow="Screen-Free Calm Activities"
-            title="Printable activities & books"
-            description="Coloring sheets, Judea hidden-object pages, and Sunday School packs with full page previews. PDF downloads sit safely behind our adult Parental Gate."
+            eyebrow={t('web.printables.eyebrow')}
+            title={t('web.printables.title')}
+            description={t('web.printables.description')}
           />
           <StorybookButton href={route('heart-peace-k4r.show')} variant="amber" className="shrink-0 text-sm">
-            🎁 Free 30-Day Prayer Journal
+            {t('web.printables.free_journal_cta')}
           </StorybookButton>
         </div>
 
         {printables.length > 0 ? (
-          <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Filter printables by access">
-            {filters.map((filter) => (
+          <div className="flex flex-wrap gap-2.5" role="tablist" aria-label={t('web.printables.filter_aria')}>
+            {FILTER_KEYS.map((filterKey) => (
               <button
-                key={filter.key}
+                key={filterKey}
                 type="button"
                 role="tab"
-                aria-selected={activeFilter === filter.key}
-                onClick={() => setActiveFilter(filter.key)}
+                aria-selected={activeFilter === filterKey}
+                onClick={() => setActiveFilter(filterKey)}
                 className={`storybook-btn rounded-full px-4 py-2 text-sm font-extrabold text-bark ${
-                  activeFilter === filter.key ? 'bg-amberlamp' : 'bg-parchment hover:bg-limestone'
+                  activeFilter === filterKey ? 'bg-amberlamp' : 'bg-parchment hover:bg-limestone'
                 }`}
               >
-                {filter.label}
+                {t(`web.printables.filters.${filterKey}`)}
               </button>
             ))}
           </div>
@@ -67,19 +64,20 @@ export default function PrintablesIndex({ printables = [] }) {
 
         {printables.length === 0 ? (
           <StorybookCard className="bg-limestone p-8 text-center">
-            <p className="font-story text-xl font-bold text-bark">New printable calm packs are on the way</p>
+            <p className="font-story text-xl font-bold text-bark">{t('web.printables.empty_title')}</p>
             <p className="mt-2 text-sm font-semibold text-barksoft">
-              Check back soon or pick up our free 30-Day Heart &amp; Peace Prayer &amp; Coloring Journal below.
+              {t('web.printables.empty_body')}
             </p>
           </StorybookCard>
         ) : filtered.length === 0 ? (
           <StorybookCard className="bg-limestone p-8 text-center">
-            <p className="font-story text-lg font-bold text-bark">No printables in this category yet.</p>
+            <p className="font-story text-lg font-bold text-bark">{t('web.printables.no_match')}</p>
           </StorybookCard>
         ) : (
           <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((printable) => {
-              const access = accessLabels[printable.access] ?? accessLabels.free;
+              const accessKey = accessTones[printable.access] ? printable.access : 'free';
+              const tone = accessTones[accessKey];
 
               return (
                 <li key={printable.slug}>
@@ -87,7 +85,7 @@ export default function PrintablesIndex({ printables = [] }) {
                     href={route('printables.show', printable.slug)}
                     className="storybook-card group flex h-full flex-col overflow-hidden rounded-3xl bg-white transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
                   >
-                    <div className="aspect-[17/22] w-full overflow-hidden border-b-2 border-bark bg-limestone/70 p-3">
+                    <div className="aspect-[17/22] w-full overflow-hidden border-b border-[#E3D7C3] bg-limestone/70 p-3">
                       {printable.previewUrl ? (
                         <img
                           src={printable.previewUrl}
@@ -99,13 +97,13 @@ export default function PrintablesIndex({ printables = [] }) {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center p-6 text-center text-sm font-bold text-barksoft">
-                          Preview coming soon
+                          {t('web.printables.preview_coming_soon')}
                         </div>
                       )}
                     </div>
                     <div className="flex flex-1 flex-col gap-2.5 p-5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <StorybookBadge tone={access.tone}>{access.label}</StorybookBadge>
+                        <StorybookBadge tone={tone}>{t(`web.printables.access.${accessKey}`)}</StorybookBadge>
                         {printable.ageRange ? (
                           <span className="text-xs font-extrabold text-barksoft">{printable.ageRange}</span>
                         ) : null}
@@ -123,23 +121,23 @@ export default function PrintablesIndex({ printables = [] }) {
         )}
 
         {/* Companion Storybook Series Card */}
-        <section className="rounded-3xl border-2 border-bark bg-amberglow/50 p-6 shadow-[0_5px_0_#2B1D14] sm:p-8">
+        <section className="rounded-3xl border border-[#E3D7C3] bg-amberglow/50 p-6 shadow-[0_6px_20px_rgba(43,29,20,0.06)] sm:p-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-2xl space-y-2">
-              <StorybookBadge tone="amber">Physical Book Collection</StorybookBadge>
+              <StorybookBadge tone="amber">{t('web.printables.series_badge')}</StorybookBadge>
               <h2 className="font-story text-2xl font-bold text-bark sm:text-3xl">
-                10-Book Square Illustrated Storybook Series
+                {t('web.printables.series_title')}
               </h2>
               <p className="text-sm font-semibold leading-relaxed text-barksoft sm:text-base">
-                Collectible 8.5” × 8.5” soft-matte picture books printed for little hands—plus our free 30-Day Heart &amp; Peace Prayer &amp; Coloring Journal companion.
+                {t('web.printables.series_desc')}
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <StorybookButton href={route('heart-peace-k4r.show')} variant="dusk">
-                Open Companion Journal
+                {t('web.printables.open_journal')}
               </StorybookButton>
               <StorybookButton href={route('join.show')} variant="amber">
-                Member Perks (CAD$)
+                {t('web.printables.member_perks_cta')}
               </StorybookButton>
             </div>
           </div>

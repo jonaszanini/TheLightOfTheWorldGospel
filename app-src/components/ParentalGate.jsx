@@ -1,39 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 import { Lock, ShieldCheck, X } from 'lucide-react';
+import { useAppI18n } from '../lib/i18n.jsx';
 
-const NUMBER_WORDS = [
-  { word: 'seven', val: 7 },
-  { word: 'eight', val: 8 },
-  { word: 'nine', val: 9 },
-  { word: 'eleven', val: 11 },
-  { word: 'twelve', val: 12 },
-  { word: 'fourteen', val: 14 },
-  { word: 'fifteen', val: 15 },
-];
+const FIRST_VALUES = [7, 8, 9, 11, 12, 14, 15];
+const SECOND_VALUES = [4, 5, 6, 7, 8];
 
-const ADDEND_WORDS = [
-  { word: 'four', val: 4 },
-  { word: 'five', val: 5 },
-  { word: 'six', val: 6 },
-  { word: 'seven', val: 7 },
-  { word: 'eight', val: 8 },
-];
+const ENGLISH_NUMBER_WORDS = {
+  4: 'four',
+  5: 'five',
+  6: 'six',
+  7: 'seven',
+  8: 'eight',
+  9: 'nine',
+  11: 'eleven',
+  12: 'twelve',
+  14: 'fourteen',
+  15: 'fifteen',
+};
 
-export function createParentalChallenge() {
-  const a = NUMBER_WORDS[Math.floor(Math.random() * NUMBER_WORDS.length)];
-  const b = ADDEND_WORDS[Math.floor(Math.random() * ADDEND_WORDS.length)];
+function formatChallengePrompt(challenge, t) {
+  if (!challenge) {
+    return '';
+  }
+  const firstWord = typeof t === 'function'
+    ? t(`common.parental_gate.numbers.${challenge.firstVal}`)
+    : ENGLISH_NUMBER_WORDS[challenge.firstVal] || String(challenge.firstVal);
+  const secondWord = typeof t === 'function'
+    ? t(`common.parental_gate.numbers.${challenge.secondVal}`)
+    : ENGLISH_NUMBER_WORDS[challenge.secondVal] || String(challenge.secondVal);
+
+  if (typeof t === 'function') {
+    return t(challenge.usePlus ? 'common.parental_gate.prompt_plus' : 'common.parental_gate.prompt_minus', {
+      first: firstWord,
+      second: secondWord,
+    });
+  }
+  return challenge.usePlus ? `${firstWord} plus ${secondWord}` : `${firstWord} minus ${secondWord}`;
+}
+
+export function createParentalChallenge(t) {
+  const firstVal = FIRST_VALUES[Math.floor(Math.random() * FIRST_VALUES.length)];
+  const secondVal = SECOND_VALUES[Math.floor(Math.random() * SECOND_VALUES.length)];
   const usePlus = Math.random() > 0.35;
 
-  if (usePlus) {
-    return {
-      prompt: `${a.word} plus ${b.word}`,
-      answer: a.val + b.val,
-    };
-  }
+  const challenge = {
+    firstVal,
+    secondVal,
+    usePlus,
+    answer: usePlus ? firstVal + secondVal : firstVal - secondVal,
+  };
 
   return {
-    prompt: `${a.word} minus ${b.word}`,
-    answer: a.val - b.val,
+    ...challenge,
+    prompt: formatChallengePrompt(challenge, t),
   };
 }
 
@@ -44,33 +63,50 @@ export function createParentalChallenge() {
 export default function ParentalGate({
   isOpen = true,
   inline = false,
-  destinationTitle = 'Grown-Ups Only Area',
-  description = 'Please verify an adult is present before accessing family settings, accounts, purchases, or external links.',
-  actionLabel = 'Verify & Continue →',
+  destinationTitle,
+  description,
+  actionLabel,
   onSuccess,
   onClose,
 }) {
-  const [challenge, setChallenge] = useState(createParentalChallenge);
+  const { t } = useAppI18n();
+  const [challenge, setChallenge] = useState(() => createParentalChallenge(t));
   const [inputValue, setInputValue] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const inputRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  const prevIsOpenRef = useRef(isOpen);
 
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const resolvedTitle = destinationTitle || t('common.parental_gate.default_title');
+  const resolvedDescription = description || t('common.parental_gate.default_description');
+  const resolvedActionLabel = actionLabel || t('common.parental_gate.continue_btn');
+  const promptText = formatChallengePrompt(challenge, t);
+
+  useEffect(() => {
+    const wasOpen = prevIsOpenRef.current;
+    prevIsOpenRef.current = isOpen;
+
     if (!isOpen) {
       return undefined;
     }
 
-    setChallenge(createParentalChallenge());
-    setInputValue('');
-    setErrorMsg('');
+    if (!wasOpen) {
+      setChallenge(createParentalChallenge(t));
+      setInputValue('');
+      setErrorMsg('');
+    }
 
     const focusTimer = setTimeout(() => {
       inputRef.current?.focus();
     }, 80);
 
     const onKeyDown = (event) => {
-      if (event.key === 'Escape' && !inline && typeof onClose === 'function') {
-        onClose();
+      if (event.key === 'Escape' && !inline && typeof onCloseRef.current === 'function') {
+        onCloseRef.current();
       }
     };
 
@@ -79,7 +115,7 @@ export default function ParentalGate({
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isOpen, inline, destinationTitle, onClose]);
+  }, [isOpen, inline]);
 
   if (!isOpen) {
     return null;
@@ -95,25 +131,25 @@ export default function ParentalGate({
       return;
     }
 
-    setErrorMsg('Hmm, that number didn’t match. Let’s try a fresh word question for a grown-up!');
+    setErrorMsg(t('common.parental_gate.error_mismatch'));
     setInputValue('');
-    setChallenge(createParentalChallenge());
+    setChallenge(createParentalChallenge(t));
     inputRef.current?.focus();
   };
 
   const cardContent = (
     <div className="storybook-card w-full max-w-lg overflow-hidden rounded-3xl bg-parchment">
-      <div className="flex items-center justify-between border-b-2 border-bark bg-dusk px-5 py-4 text-parchment sm:px-6">
+      <div className="flex items-center justify-between border-b border-[#E3D7C3] bg-dusk px-5 py-4 text-parchment sm:px-6">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-bark bg-amberglow text-bark">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E3D7C3] bg-amberglow text-bark">
             <Lock className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
             <h3 id="parentalGateHeading" className="font-story text-lg font-bold text-parchment">
-              Grown-Ups Only (Parental Gate)
+              {t('common.parental_gate.heading')}
             </h3>
             <p className="text-[11px] font-bold text-amberglow">
-              COPPA &amp; PIPEDA Child-Safety Verification
+              {t('common.parental_gate.subheading')}
             </p>
           </div>
         </div>
@@ -121,7 +157,7 @@ export default function ParentalGate({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Parental Gate"
+            aria-label={t('common.parental_gate.close_aria')}
             className="flex h-9 w-9 items-center justify-center rounded-xl border border-parchment/30 text-parchment hover:text-amberglow"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -130,26 +166,26 @@ export default function ParentalGate({
       </div>
 
       <div className="space-y-5 p-5 sm:p-6">
-        <div className="rounded-2xl border-2 border-bark bg-limestone p-4">
-          <p className="text-sm font-extrabold text-bark">{destinationTitle}</p>
+        <div className="rounded-2xl border border-[#E3D7C3] bg-limestone p-4">
+          <p className="text-sm font-extrabold text-bark">{resolvedTitle}</p>
           <p className="mt-1 text-xs font-semibold leading-relaxed text-barksoft">
-            {description}
+            {resolvedDescription}
           </p>
         </div>
 
         <div className="space-y-2">
           <label htmlFor="lotwGateMathInput" className="block text-sm font-extrabold text-bark">
-            To make sure an adult is present, please solve this word problem:
+            {t('common.parental_gate.solve_label')}
           </label>
-          <div className="rounded-2xl border-2 border-bark bg-amberglow p-4 text-center">
+          <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow p-4 text-center">
             <span className="block text-xs font-extrabold uppercase tracking-wider text-amberdeep">
-              Please type the number for:
+              {t('common.parental_gate.type_number_for')}
             </span>
             <p
               data-testid="parental-gate-prompt"
               className="mt-1 font-story text-2xl font-bold text-bark"
             >
-              {challenge.prompt}
+              {promptText}
             </p>
           </div>
         </div>
@@ -161,7 +197,7 @@ export default function ParentalGate({
             data-testid="parental-gate-input"
             type="number"
             inputMode="numeric"
-            placeholder="Type answer (e.g. 17)"
+            placeholder={t('common.parental_gate.placeholder')}
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
             onKeyDown={(event) => {
@@ -170,7 +206,7 @@ export default function ParentalGate({
                 verifyAnswer();
               }
             }}
-            className="w-full rounded-xl border-2 border-bark bg-white px-4 py-3 text-base font-extrabold text-bark focus:outline-none focus:ring-2 focus:ring-amberlamp"
+            className="w-full rounded-xl border border-[#E3D7C3] bg-white px-4 py-3 text-base font-extrabold text-bark focus:outline-none focus:ring-2 focus:ring-amberlamp"
           />
           <button
             type="button"
@@ -178,7 +214,7 @@ export default function ParentalGate({
             onClick={verifyAnswer}
             className="storybook-btn shrink-0 rounded-xl bg-amberlamp px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep"
           >
-            {actionLabel}
+            {resolvedActionLabel}
           </button>
         </div>
 
@@ -195,7 +231,7 @@ export default function ParentalGate({
         <div className="flex items-start gap-2.5 border-t border-sanddark pt-3 text-[11px] font-semibold leading-relaxed text-barksoft">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
           <p>
-            <strong>Privacy Promise:</strong> Zero ads, zero behavioral tracking, and zero external links for children. Only verified parents or guardians can access accounts, purchases, or external links.
+            <strong>{t('common.parental_gate.privacy_prefix')}</strong> {t('common.parental_gate.privacy_body')}
           </p>
         </div>
       </div>

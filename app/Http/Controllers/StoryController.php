@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Series;
 use App\Models\Story;
+use App\Support\I18n;
 
 class StoryController extends Controller
 {
@@ -18,24 +19,31 @@ class StoryController extends Controller
             ->get()
             ->map(fn (Story $story) => [
                 'slug' => $story->slug,
-                'title' => $story->title,
-                'bibleReference' => $story->bible_reference,
+                'title' => $story->translated('title'),
+                'bibleReference' => $story->translated('bible_reference'),
                 'publishedAt' => $story->published_at?->toIso8601String(),
             ]);
 
+        $seriesTitle = $series->translated('title');
+        $seriesDescription = $series->translated('description');
         $canonical = rtrim((string) config('site.canonical_url'), '/').'/stories/'.$series->slug;
 
         return $this->renderInertiaWithSeo('Stories/Index', [
             'series' => [
                 'slug' => $series->slug,
-                'title' => $series->title,
+                'title' => $seriesTitle,
                 'testament' => $series->testament,
-                'description' => $series->description,
+                'description' => $seriesDescription,
             ],
             'stories' => $stories,
         ], [
-            'title' => $series->title.' Bible Stories | '.config('app.name'),
-            'description' => $series->description ?? 'Written NIrV Bible stories from '.$series->title.' for calm family reading.',
+            'title' => I18n::t('web.seo.stories_index_title', [
+                'series' => $seriesTitle,
+                'app' => config('app.name'),
+            ]),
+            'description' => $seriesDescription ?? I18n::t('web.seo.stories_index_description', [
+                'series' => $seriesTitle,
+            ]),
             'canonical' => $canonical,
         ]);
     }
@@ -52,27 +60,31 @@ class StoryController extends Controller
             ->firstOrFail();
 
         $canonical = rtrim((string) config('site.canonical_url'), '/').'/stories/'.$series->slug.'/'.$story->slug;
+        $storyTitle = $story->translated('title');
+        $storyBody = (string) $story->translated('body');
+        $seoTitle = $story->translated('seo_title');
+        $seoDescription = $story->translated('seo_description');
 
         return $this->renderInertiaWithSeo('Stories/Show', [
             'series' => [
                 'slug' => $series->slug,
-                'title' => $series->title,
+                'title' => $series->translated('title'),
             ],
             'story' => [
                 'slug' => $story->slug,
-                'title' => $story->title,
-                'bibleReference' => $story->bible_reference,
-                'verseText' => $story->verse_text,
-                'body' => $story->body,
+                'title' => $storyTitle,
+                'bibleReference' => $story->translated('bible_reference'),
+                'verseText' => $story->translated('verse_text'),
+                'body' => $storyBody,
                 'episodeSlug' => $story->episode?->slug,
             ],
         ], [
-            'title' => ($story->seo_title ?: $story->title).' | '.config('app.name'),
-            'description' => $story->seo_description ?: mb_substr(strip_tags($story->body), 0, 160),
+            'title' => ($seoTitle ?: $storyTitle).' | '.config('app.name'),
+            'description' => $seoDescription ?: mb_substr(strip_tags($storyBody), 0, 160),
             'canonical' => $canonical,
             'og' => [
-                'title' => $story->seo_title ?: $story->title,
-                'description' => $story->seo_description ?: mb_substr(strip_tags($story->body), 0, 160),
+                'title' => $seoTitle ?: $storyTitle,
+                'description' => $seoDescription ?: mb_substr(strip_tags($storyBody), 0, 160),
                 'url' => $canonical,
                 'type' => 'article',
             ],

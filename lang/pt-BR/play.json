@@ -1,0 +1,646 @@
+{
+  "meta": {
+    "domain_title": "Brincar e Aprender",
+    "page_title": "Brincar e Aprender"
+  },
+  "hub": {
+    "safe_mode": "Modo Seguro Infantil",
+    "zero_ads": "Sem Anúncios",
+    "calm_pacing": "Ritmo Calmo",
+    "title": "Brincar e Aprender",
+    "subtitle": "Jogos bíblicos tranquilos, atividades de baixo estímulo e quizzes em família criados para crianças de 3 a 8 anos — sem cronômetro, sem anúncios e com muita doçura.",
+    "sticker_book": "Álbum de Figurinhas",
+    "tabs_aria": "Atividades de Brincar e Aprender",
+    "tabs": {
+      "hidden_objects": "Objetos Escondidos",
+      "coloring_studio": "Estúdio de Colorir",
+      "family_quiz": "Quiz em Família",
+      "adventures": "Aventuras"
+    },
+    "play_now": "Jogar Agora",
+    "view_stickers": "Ver Figurinhas",
+    "back_to_games": "Voltar aos Jogos",
+    "sticker_earned": "Figurinha Conquistada",
+    "stickers_earned_count": "{count} / {total} Figurinhas",
+    "badge_zero_timers": "Sem Cronômetro",
+    "badge_keyboard_touch": "Teclado e Toque",
+    "adventures": {
+      "good_shepherd": {
+        "badge": "Jogo Interativo em Destaque",
+        "title": "O Caminho do Bom Pastor",
+        "levels_badge": "20 Fases • 4 Capítulos",
+        "description": "Caminhe tranquilamente por prados ensolarados, pontes de madeira e colinas estreladas. Toque a flauta do Pastor para ouvir cada ovelhinha perdida responder e leve todas em segurança ao aprisco!",
+        "quote": "“Ele procura a ovelhinha perdida com amor até encontrá-la.”",
+        "scripture": "— Lucas 15:4",
+        "cover_alt": "O Caminho do Bom Pastor — um jovem pastor guiando três ovelhinhas por uma estrada ensolarada"
+      },
+      "boat_of_peace": {
+        "badge": "Aventura Calma de Navegação",
+        "title": "O Barco da Paz",
+        "modes_badge": "3 Modos de Dificuldade",
+        "stages_badge": "20 Fases • 4 Capítulos",
+        "description": "Guie seu barquinho de madeira desde a tarde dourada até a luz da manhã na praia. Recolha estrelas brilhantes e envie uma Onda de Paz para acalmar o mar!",
+        "quote": "“Ele disse ao mar e às ondas para ficarem bem calmos, e tudo ficou em grande paz.”",
+        "scripture": "— Marcos 4:39",
+        "cover_alt": "O Barco da Paz — uma criança alegre navegando em um barco de madeira com uma lanterna brilhante rumo a um porto ensolarado"
+      },
+      "follow_the_star": {
+        "badge": "Jornada Sob as Estrelas",
+        "title": "Siga a Estrela",
+        "stages_badge": "20 Fases • 4 Cenários",
+        "gifts_badge": "3 Presentes Especiais",
+        "description": "Passeie tranquilamente por dunas douradas, cânions estrelados e colinas de oliveiras seguindo a Estrela brilhante até Belém. Pule pedras, junte brilhos e recolha Ouro, Incenso e Mirra!",
+        "quote": "“Quando viram a estrela brilhando no céu, ficaram cheios de alegria.”",
+        "scripture": "— Mateus 2:10",
+        "cover_alt": "Siga a Estrela — um sábio alegre montado em um camelo cruzando dunas douradas sob a Estrela de Belém"
+      }
+    }
+  },
+  "hidden_objects": {
+    "gallery_eyebrow": "Objetos Escondidos • 6 Cenas Bíblicas Calmas",
+    "gallery_title": "Escolha uma Cena para Explorar",
+    "gallery_subtitle": "Leve o tempo que quiser, sem cronômetro! Toque em cada tesouro escondido quando encontrar.",
+    "complete_badge": "Concluído",
+    "found_progress": "{found} / {total} Encontrados",
+    "scenes_btn": "Cenas",
+    "hint_btn": "Dica Suave",
+    "play_again": "Jogar Novamente",
+    "found_banner": "Você encontrou: {item}! Que olhar atento.",
+    "tray_heading": "Encontre estes 5 tesouros:",
+    "all_found_badge": "Todos os 5 Tesouros Encontrados!",
+    "all_found_title": "Exploração Maravilhosa!",
+    "next_scene": "Próxima Cena →",
+    "sticker_book": "Álbum de Figurinhas",
+    "look_again": "Ver Novamente",
+    "scenes": {
+      "ho_01_bethlehem_stable": {
+        "title": "O Estábulo de Belém",
+        "scripture": "Lucas 2:7",
+        "prompt": "Observe com calma dentro do estábulo tranquilo para achar os 5 tesouros escondidos.",
+        "takeaway": "Jesus nasceu em um estábulo simples e sereno, e Deus o cercou de muito amor.",
+        "objects": {
+          "star": "Estrela",
+          "staff": "Cajado",
+          "lamb": "Ovelhinha",
+          "lantern": "Lanterna",
+          "dove": "Pomba"
+        }
+      },
+      "ho_02_garden_of_eden": {
+        "title": "O Jardim do Éden",
+        "scripture": "Gênesis 1:24–25",
+        "prompt": "Explore o jardim ensolarado com Adão para encontrar os 5 bichinhos e flores.",
+        "takeaway": "Deus encheu a terra de animais, passarinhos e flores — e viu que toda a criação era muito boa.",
+        "objects": {
+          "butterfly": "Borboleta",
+          "rabbit": "Coelhinho",
+          "lily": "Lírio",
+          "bird": "Passarinho",
+          "turtle": "Tartaruga"
+        }
+      },
+      "ho_03_carpenter_workshop": {
+        "title": "A Oficina de José",
+        "scripture": "Mateus 13:55",
+        "prompt": "Olhe pela oficina de madeira ensolarada para descobrir os 5 objetos do dia a dia.",
+        "takeaway": "José cuidava da família com trabalho honesto e paciente todos os dias.",
+        "objects": {
+          "wooden_mallet": "Martelo de Madeira",
+          "clay_jug": "Jarra de Barro",
+          "grape_basket": "Cesta de Uvas",
+          "bread_loaf": "Pão",
+          "coiled_rope": "Corda Enrolada"
+        }
+      },
+      "ho_04_shepherds_hillside": {
+        "title": "Pastores na Colina",
+        "scripture": "Lucas 2:8",
+        "prompt": "Observe a colina calma sob as estrelas para achar os 5 itens dos pastores.",
+        "takeaway": "Os pastores cuidavam muito bem de suas ovelhas mesmo durante a noite tranquila.",
+        "objects": {
+          "wooden_flute": "Flauta de Madeira",
+          "wool_blanket": "Manta de Lã",
+          "clay_bowl": "Tigela de Barro",
+          "leather_pouch": "Bolsa de Couro",
+          "fig_basket": "Cesta de Figos"
+        }
+      },
+      "ho_05_wise_men_journey": {
+        "title": "A Viagem dos Reis Magos",
+        "scripture": "Mateus 2:1–2",
+        "prompt": "Olhe pelo caminho dourado do deserto para encontrar os 5 itens escondidos.",
+        "takeaway": "Os sábios viajaram com paciência pelo deserto para adorar o menino Jesus.",
+        "objects": {
+          "dates_bowl": "Tigela de Tâmaras",
+          "water_skin": "Cantil de Couro",
+          "pomegranate": "Romã",
+          "woven_mat": "Tapete Trançado",
+          "turtle": "Tartaruga"
+        }
+      },
+      "ho_06_temple_courts": {
+        "title": "A Sagrada Família no Templo",
+        "scripture": "Lucas 2:22–28",
+        "prompt": "Encontre os 5 tesouros serenos no pátio iluminado do templo.",
+        "takeaway": "Simeão agradeceu a Deus com imensa alegria quando viu o pequeno Jesus.",
+        "objects": {
+          "lily": "Lírio",
+          "closed_scroll": "Pergaminho Fechado",
+          "sandal": "Sandália",
+          "clay_cup": "Copo de Barro",
+          "linen_bundle": "Trouxa de Linho"
+        }
+      }
+    }
+  },
+  "coloring": {
+    "gallery_eyebrow": "Estúdio de Colorir • 10 Páginas de História",
+    "gallery_title": "Escolha um Desenho para Colorir",
+    "gallery_subtitle": "Use o Balde de Tinta ou o pincel suave. Os contornos fininhos ficam sempre nítidos por cima!",
+    "phone_tip_title": "Para uma melhor experiência de pintura, recomendamos usar um tablet ou computador.",
+    "phone_tip_subtitle": "Você também pode fazer pinça com dois dedos para dar zoom.",
+    "phone_pill": "Melhor no tablet/PC · Pinça para zoom",
+    "dismiss_tip": "Fechar dica",
+    "saved_badge": "Salvo",
+    "saving": "Salvando…",
+    "saved": "Salvo",
+    "dialog_aria": "Estúdio de Colorir: {title}",
+    "back_to_gallery": "Voltar à Galeria",
+    "gallery_short": "Galeria",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "download": "Baixar",
+    "download_aria": "Baixar desenho",
+    "erase_colors": "Apagar Cores",
+    "erase_confirm": "Apagar Cores? Toque de novo",
+    "move": "Mover",
+    "move_on_aria": "Desativar modo mover",
+    "move_off_aria": "Ativar modo mover para arrastar o desenho",
+    "move_title": "Arrastar desenho com zoom",
+    "zoom_controls_aria": "Controles de zoom",
+    "zoom_out": "Diminuir zoom",
+    "zoom_in": "Aumentar zoom",
+    "zoom_reset_title": "Voltar o zoom para 100%",
+    "zoom_pct_aria": "Zoom atual em {pct} por cento. Toque para voltar a 100 por cento",
+    "preparing_sheet": "Preparando folha nítida para colorir…",
+    "all_colors_aria": "Todas as 32 Cores da História",
+    "all_colors_title": "Todas as 32 Cores",
+    "close_colors": "Fechar cores",
+    "storybook_colors": "Cores da História",
+    "all_btn": "Todas",
+    "all_aria": "Mostrar todas as cores",
+    "coloring_tools": "Ferramentas de Colorir",
+    "fill": "Balde",
+    "brush": "Pincel",
+    "eraser": "Borracha",
+    "active_color": "Cor Ativa",
+    "active_color_aria": "Cor ativa: {name}",
+    "brush_size": "Tamanho do Pincel",
+    "eraser_size": "Tamanho da Borracha",
+    "size_aria": "{label}: {size}",
+    "sizes": {
+      "S": "Pequeno",
+      "M": "Médio",
+      "L": "Grande"
+    },
+    "toast_erased": "Cores apagadas — pronto para recomeçar!",
+    "toast_share_ready": "Pronto para salvar ou compartilhar!",
+    "toast_gallery_saved": "Salvo na sua galeria! (Download direto na Fotos em breve)",
+    "toast_downloaded": "Baixado!",
+    "sheets": {
+      "cs_01_holy_family_manger": {
+        "title": "A Sagrada Família na Manjedoura",
+        "scripture": "Lucas 2:7"
+      },
+      "cs_02_shepherds_and_star": {
+        "title": "Os Pastores e a Estrela",
+        "scripture": "Lucas 2:8–15"
+      },
+      "cs_03_mary_hillside_path": {
+        "title": "Maria no Caminho das Colinas",
+        "scripture": "Lucas 1:39–40"
+      },
+      "cs_04_shepherd_and_lamb": {
+        "title": "O Pastor e a Ovelhinha",
+        "scripture": "Lucas 15:4–6"
+      },
+      "cs_05_wise_men_and_camels": {
+        "title": "Os Reis Magos e os Camelos",
+        "scripture": "Mateus 2:1–11"
+      },
+      "cs_06_adam_naming_animals": {
+        "title": "Adão Dando Nome aos Animais",
+        "scripture": "Gênesis 2:19–20"
+      },
+      "cs_07_angel_gabriel_visits_mary": {
+        "title": "O Anjo Gabriel Visita Maria",
+        "scripture": "Lucas 1:26–38"
+      },
+      "cs_08_mary_visits_elizabeth": {
+        "title": "Maria Visita Isabel",
+        "scripture": "Lucas 1:39–56"
+      },
+      "cs_09_eve_in_the_garden": {
+        "title": "Eva no Jardim",
+        "scripture": "Gênesis 1–2"
+      },
+      "cs_10_joseph_workshop_young_jesus": {
+        "title": "A Oficina de José e o Menino Jesus",
+        "scripture": "Lucas 2:39–52"
+      }
+    },
+    "colors": {
+      "ffffff": "Branco Suave",
+      "faf5ea": "Creme",
+      "b8b4ae": "Cinza Suave",
+      "4f565c": "Carvão",
+      "f8dbc4": "Pêssego Claro",
+      "f2c59b": "Pele Pêssego",
+      "d8a878": "Mel Claro",
+      "c99364": "Caramelo Suave",
+      "7a5434": "Marrom Casca",
+      "4a3525": "Café Escuro",
+      "fbf0b2": "Manteiga Clara",
+      "f4ce74": "Ouro Suave",
+      "ebbf4b": "Sol Dourado",
+      "e09f3e": "Âmbar Quente",
+      "e8a376": "Damasco Suave",
+      "c46f4b": "Terracota",
+      "ecc1c1": "Rosa Claro",
+      "d98e8e": "Rosa Suave",
+      "c9645b": "Coral Frutado",
+      "9e463c": "Vermelho Tijolo",
+      "cec2dc": "Lilás Claro",
+      "a595b8": "Lavanda",
+      "7a526b": "Ameixa",
+      "b9d5e8": "Azul Bebê",
+      "8db3d1": "Azul Céu",
+      "4d749e": "Azul Real",
+      "355570": "Azul Ardósia",
+      "b4d6c8": "Menta Suave",
+      "9bb387": "Sálvia Suave",
+      "7ea35c": "Verde Prado",
+      "6b8058": "Verde Oliva",
+      "425d3f": "Verde Floresta"
+    }
+  },
+  "family_quiz": {
+    "gallery_eyebrow": "Quiz em Família • 6 Baralhos Ilustrados",
+    "gallery_title": "Leiam e Respondam Juntos",
+    "gallery_subtitle": "Cinco perguntas ilustradas bem tranquilas em cada tema — sem cronômetro e sem penalidade!",
+    "complete_badge": "5 / 5 Concluído!",
+    "complete_title": "Muito Bem Juntos!",
+    "complete_subtitle": "Vocês completaram as 5 perguntas ilustradas de {deck} ({scripture}).",
+    "play_again": "Jogar Novamente",
+    "more_quizzes": "Mais Quizzes",
+    "sticker_book": "Álbum de Figurinhas",
+    "decks_btn": "Temas",
+    "question_meta": "Pergunta {current} de {total} • {scripture}",
+    "read_aloud": "Ler em Voz Alta",
+    "try_another": "Vamos tentar outra resposta juntos!",
+    "finish_deck": "Concluir Tema",
+    "next": "Próxima",
+    "decks": {
+      "qz_01_birth_of_jesus": {
+        "title": "O Nascimento de Jesus",
+        "scripture": "Lucas 2:1–20",
+        "questions": {
+          "q1": {
+            "prompt": "Para qual cidade Maria e José caminhavam pela estrada das colinas?",
+            "choices_0": "Belém",
+            "choices_1": "Egito",
+            "choices_2": "Jericó",
+            "note": "Em Lucas 2:4, lemos que José e Maria viajaram até Belém."
+          },
+          "q2": {
+            "prompt": "O que os pastores estavam cuidando na colina tranquila durante a noite?",
+            "choices_0": "Barcos no mar",
+            "choices_1": "Seu rebanho de ovelhas",
+            "choices_2": "Camelos do deserto",
+            "note": "Lucas 2:8 conta que os pastores ficaram nos campos cuidando das ovelhas."
+          },
+          "q3": {
+            "prompt": "Quem apareceu aos pastores para anunciar a boa notícia sobre Jesus?",
+            "choices_0": "Um rei a cavalo",
+            "choices_1": "Um anjo brilhante",
+            "choices_2": "Um pescador",
+            "note": "Em Lucas 2:9–10, um anjo trouxe notícias de grande alegria para todos."
+          },
+          "q4": {
+            "prompt": "O que o grande coro de anjos fez junto no céu estrelado?",
+            "choices_0": "Louvou a Deus",
+            "choices_1": "Navegou para longe",
+            "choices_2": "Foi dormir",
+            "note": "Lucas 2:13–14 mostra os anjos louvando a Deus e anunciando paz na terra."
+          },
+          "q5": {
+            "prompt": "Onde o menino Jesus estava dormindo quando os pastores chegaram?",
+            "choices_0": "Em uma manjedoura de madeira",
+            "choices_1": "Em um trono alto",
+            "choices_2": "Dentro de um barco",
+            "note": "Lucas 2:16 diz que os pastores foram logo e encontraram Jesus deitado na manjedoura."
+          }
+        }
+      },
+      "qz_02_creation_and_adam": {
+        "title": "A Criação e Adão",
+        "scripture": "Gênesis 1–2",
+        "questions": {
+          "q1": {
+            "prompt": "O que Deus criou primeiro quando um brilho suave apareceu sobre as águas?",
+            "choices_0": "A luz",
+            "choices_1": "Bicicletas",
+            "choices_2": "Castelos de pedra",
+            "note": "Gênesis 1:3 conta que Deus falou, criou a luz e viu que era boa."
+          },
+          "q2": {
+            "prompt": "O que corre suavemente pelo vale verde ao lado das flores?",
+            "choices_0": "Um rio tranquilo",
+            "choices_1": "Uma estrada de areia",
+            "choices_2": "Uma cachoeira de neve",
+            "note": "Gênesis 2:10 conta que um rio passava pelo jardim para regá-lo."
+          },
+          "q3": {
+            "prompt": "Que tipo de lar especial Deus plantou com árvores cheias de frutas?",
+            "choices_0": "Um jardim",
+            "choices_1": "Um mercado barulhento",
+            "choices_2": "Uma caverna na montanha",
+            "note": "Gênesis 2:8 diz que Deus plantou um jardim lindo chamado Éden."
+          },
+          "q4": {
+            "prompt": "Qual animal bem alto está perto do elefante e das ovelhas junto ao rio?",
+            "choices_0": "Uma girafa",
+            "choices_1": "Uma baleia",
+            "choices_2": "Um pinguim",
+            "note": "Gênesis 1:25 lembra que Deus criou todos os animais gentis e selvagens."
+          },
+          "q5": {
+            "prompt": "Quem está descansando na colina ao lado das ovelhinhas brancas?",
+            "choices_0": "Adão e Eva",
+            "choices_1": "Moisés e Josué",
+            "choices_2": "Pedro e João",
+            "note": "Gênesis 2 conta que Deus criou Adão e Eva e lhes deu um lar maravilhoso no jardim."
+          }
+        }
+      },
+      "qz_03_ancient_scroll": {
+        "title": "Os Pergaminhos Antigos",
+        "scripture": "Lucas 1–2",
+        "questions": {
+          "q1": {
+            "prompt": "Antigamente, onde as pessoas escreviam as histórias de Deus antes dos livros de hoje?",
+            "choices_0": "Em pergaminhos enrolados",
+            "choices_1": "Em cartões de plástico",
+            "choices_2": "Em aviões de papel",
+            "note": "As promessas de Deus eram escritas com carinho em rolos para ensinar as famílias."
+          },
+          "q2": {
+            "prompt": "O que Zacarias segura com cuidado sob os arcos de pedra do templo?",
+            "choices_0": "Um pergaminho",
+            "choices_1": "Uma rede de pesca",
+            "choices_2": "Uma trombeta",
+            "note": "Em Lucas 1, Zacarias serviu fielmente no templo e confiou na palavra de Deus."
+          },
+          "q3": {
+            "prompt": "Como Maria parece com as mãos sobre o coração neste quarto silencioso?",
+            "choices_0": "Tranquila e confiante",
+            "choices_1": "Com sono e entediada",
+            "choices_2": "Zangada e com pressa",
+            "note": "Lucas 1:38 mostra Maria respondendo a Deus com fé calma e coração disposto."
+          },
+          "q4": {
+            "prompt": "Onde o senhor idoso descansa pacientemente olhando para as colinas?",
+            "choices_0": "Do lado de fora, perto da porta",
+            "choices_1": "Dentro de um barco a vela",
+            "choices_2": "No topo de uma palmeira",
+            "note": "Deus abençoa corações pacientes que esperam pelas suas boas promessas (Lucas 2:25)."
+          },
+          "q5": {
+            "prompt": "Quem Simeão segura com tanto carinho no pátio do templo?",
+            "choices_0": "O menino Jesus",
+            "choices_1": "Um cordeirinho",
+            "choices_2": "Uma lamparina de barro",
+            "note": "Lucas 2:28 conta que Simeão pegou o menino Jesus nos braços e louvou a Deus."
+          }
+        }
+      },
+      "qz_04_shepherds_and_angels": {
+        "title": "Os Pastores e os Anjos",
+        "scripture": "Lucas 2:8–20",
+        "questions": {
+          "q1": {
+            "prompt": "O que os pastores seguram para ajudar a guiar suas ovelhas mansas?",
+            "choices_0": "Cajados de madeira",
+            "choices_1": "Escudos de metal",
+            "choices_2": "Martelos pesados",
+            "note": "O cajado curvo de madeira ajudava o pastor a proteger e conduzir o rebanho."
+          },
+          "q2": {
+            "prompt": "Como os pastores se sentem olhando para cima depois de ouvir a notícia do anjo?",
+            "choices_0": "Surpresos e cheios de alegria",
+            "choices_1": "Zangados e mal-humorados",
+            "choices_2": "Cansados demais para ouvir",
+            "note": "O anjo disse para não terem medo, pois trazia uma notícia de grande alegria (Lucas 2:10)."
+          },
+          "q3": {
+            "prompt": "Para onde os quatro pastores estão indo sob a lua brilhante?",
+            "choices_0": "Para a cidade de Belém",
+            "choices_1": "Para o meio do mar",
+            "choices_2": "De volta para uma caverna",
+            "note": "Lucas 2:15 conta que os pastores decidiram ir logo até Belém."
+          },
+          "q4": {
+            "prompt": "O que os pastores estão fazendo ao lado do menino Jesus no estábulo?",
+            "choices_0": "Ajoelhados em silêncio para vê-lo",
+            "choices_1": "Gritando bem alto",
+            "choices_2": "Brincando de esconde-esconde",
+            "note": "Eles se ajoelharam alegres para ver Jesus e contaram o que o anjo falou (Lucas 2:16–17)."
+          },
+          "q5": {
+            "prompt": "Quando os pastores voltaram com suas ovelhas pela manhã, o que fizeram?",
+            "choices_0": "Louvaram a Deus",
+            "choices_1": "Se esconderam numa tenda",
+            "choices_2": "Esqueceram tudo",
+            "note": "Lucas 2:20 diz que os pastores voltaram glorificando e louvando a Deus."
+          }
+        }
+      },
+      "qz_05_wise_men": {
+        "title": "Os Reis Magos",
+        "scripture": "Mateus 2:1–12",
+        "questions": {
+          "q1": {
+            "prompt": "Qual sinal brilhante no céu guiou os Reis Magos em seus camelos?",
+            "choices_0": "Uma estrela brilhante",
+            "choices_1": "Uma pipa colorida",
+            "choices_2": "Um foguete de festa",
+            "note": "Mateus 2:2 conta que os sábios viram a estrela surgir e a seguiram."
+          },
+          "q2": {
+            "prompt": "Onde a estrela brilhante parou e brilhou bem em cima?",
+            "choices_0": "Sobre a casa onde Jesus estava",
+            "choices_1": "Sobre uma ponte de pedra",
+            "choices_2": "Sobre um farol alto",
+            "note": "Mateus 2:9–10 diz que a estrela parou sobre o lugar onde Jesus estava e eles ficaram muito felizes."
+          },
+          "q3": {
+            "prompt": "Quem sorri com ternura segurando o pequeno Jesus no colo?",
+            "choices_0": "Sua mãe Maria",
+            "choices_1": "Um padeiro da cidade",
+            "choices_2": "Um criador de ovelhas",
+            "note": "Mateus 2:11 conta que os sábios viram o menino com sua mãe Maria e o adoraram."
+          },
+          "q4": {
+            "prompt": "Olhe o tapete trançado: o que havia dentro dos três presentes especiais?",
+            "choices_0": "Ouro, incenso e mirra",
+            "choices_1": "Maçãs, pão e mel",
+            "choices_2": "Conchas, folhas e barro",
+            "note": "Mateus 2:11 lembra que abriram seus tesouros e entregaram ouro, incenso e mirra."
+          },
+          "q5": {
+            "prompt": "Quais animais levaram os Reis Magos de volta para casa em segurança?",
+            "choices_0": "Camelos",
+            "choices_1": "Elefantes",
+            "choices_2": "Jumentinhos",
+            "note": "Deus guiou os sábios em segurança de volta à sua terra por outro caminho (Mateus 2:12)."
+          }
+        }
+      },
+      "qz_06_mary_visits_elizabeth": {
+        "title": "Maria Visita Isabel",
+        "scripture": "Lucas 1:39–56",
+        "questions": {
+          "q1": {
+            "prompt": "Por qual paisagem tranquila Maria caminha com a sua jarra?",
+            "choices_0": "Colinas de oliveiras",
+            "choices_1": "Uma geleira de neve",
+            "choices_2": "Uma ilha de areia",
+            "note": "Lucas 1:39 conta que Maria seguiu até as colinas para visitar sua prima Isabel."
+          },
+          "q2": {
+            "prompt": "Como Maria e Isabel parecem sentadas lado a lado em casa?",
+            "choices_0": "Acolhedoras, felizes e sorrindo",
+            "choices_1": "Cansadas e chateadas",
+            "choices_2": "Se escondendo uma da outra",
+            "note": "Maria e Isabel encorajaram uma à outra com alegria sobre as promessas de Deus."
+          },
+          "q3": {
+            "prompt": "Qual surpresa feliz Isabel esperava com a ajuda de Deus?",
+            "choices_0": "Um bebê menino",
+            "choices_1": "Um celeiro novo",
+            "choices_2": "Uma coroa dourada",
+            "note": "Isabel esperava o pequeno João, que cresceria apontando as pessoas para Jesus (Lucas 1:41)."
+          },
+          "q4": {
+            "prompt": "Lá fora, sob o céu dourado, o que Maria está fazendo com as mãos abertas?",
+            "choices_0": "Louvando a Deus com alegria",
+            "choices_1": "Contando pedrinhas",
+            "choices_2": "Fechando as janelas",
+            "note": "Lucas 1:46–47 mostra Maria louvando ao Senhor com coração grato e feliz."
+          },
+          "q5": {
+            "prompt": "Maria ficou para ajudar Isabel. Em quem as duas confiavam juntas?",
+            "choices_0": "Nas promessas de amor de Deus",
+            "choices_1": "Somente em si mesmas",
+            "choices_2": "Em ninguém",
+            "note": "Lucas 1:45 lembra que Deus abençoa quem confia que suas promessas vão se cumprir."
+          }
+        }
+      }
+    }
+  },
+  "sticker_book": {
+    "eyebrow": "Álbum de Figurinhas e Cenário",
+    "title": "Meu Álbum de Figurinhas",
+    "subtitle": "Desbloqueie todas as 12 figurinhas bíblicas explorando as atividades e aventuras, depois monte seu próprio cenário!",
+    "close_aria": "Fechar Álbum de Figurinhas",
+    "views_aria": "Abas do Álbum de Figurinhas",
+    "tab_stickers": "Minhas Figurinhas",
+    "tab_board": "Meu Cenário",
+    "add_to_scene": "Colocar no Cenário",
+    "added_toast": "“{title}” foi colocada no seu cenário! Arraste para onde quiser!",
+    "board_title": "Meu Quadro de Cenário",
+    "board_subtitle": "Arraste suas figurinhas desbloqueadas para qualquer lugar do fundo. Tudo fica salvo automaticamente!",
+    "backgrounds": {
+      "meadow": "Prado Ensolarado",
+      "starry-hills": "Colinas Estreladas",
+      "golden-desert": "Deserto Dourado"
+    },
+    "empty_board": "Nenhuma figurinha aqui ainda! Escolha uma figurinha desbloqueada para decorar o cenário.",
+    "choose_stickers": "Escolher Figurinhas",
+    "move_sticker_aria": "Mover {title}",
+    "scales": {
+      "sm": "Pequeno",
+      "md": "Médio",
+      "lg": "Grande"
+    },
+    "bring_forward": "Trazer para frente",
+    "send_back": "Enviar para trás",
+    "remove": "Remover",
+    "add_more_stickers": "Mais Figurinhas",
+    "clear_scene": "Limpar Cenário",
+    "clear_confirm": "Toque de novo para limpar",
+    "stickers": {
+      "st_01_baby_jesus_in_manger": {
+        "title": "Menino Jesus na Manjedoura",
+        "subtitle": "Objetos Escondidos • Estábulo de Belém",
+        "hint": "Encontre os 5 itens no Estábulo de Belém"
+      },
+      "st_02_lamb_and_butterfly": {
+        "title": "Ovelhinha e Borboleta",
+        "subtitle": "Objetos Escondidos • Jardim do Éden",
+        "hint": "Encontre os 5 itens no Jardim do Éden"
+      },
+      "st_03_shining_star": {
+        "title": "Estrela Brilhante",
+        "subtitle": "Quiz: Nascimento de Jesus • Siga a Estrela",
+        "hint": "Conclua o quiz Nascimento de Jesus (ou Fase 1 de Siga a Estrela)"
+      },
+      "st_04_sunrise_over_valley": {
+        "title": "Nascer do Sol no Vale",
+        "subtitle": "Estúdio de Colorir • Primeira Arte",
+        "hint": "Pinte e salve qualquer 1 desenho no Estúdio de Colorir"
+      },
+      "st_05_smiling_lamb": {
+        "title": "Ovelhinha Sorridente",
+        "subtitle": "Bom Pastor • Pastor e Ovelhinha",
+        "hint": "Pinte O Pastor e a Ovelhinha (ou vença a Fase 1 do Bom Pastor)"
+      },
+      "st_06_ancient_scroll": {
+        "title": "Pergaminho Antigo",
+        "subtitle": "Quiz • Os Pergaminhos Antigos",
+        "hint": "Conclua o quiz Os Pergaminhos Antigos"
+      },
+      "st_07_shepherd_staff": {
+        "title": "Cajado do Pastor",
+        "subtitle": "Objetos Escondidos • Pastores na Colina",
+        "hint": "Encontre os 5 itens em Pastores na Colina (ou Fase 5 do Bom Pastor)"
+      },
+      "st_08_gift_chest": {
+        "title": "Baú de Presente",
+        "subtitle": "Quiz • Os Reis Magos",
+        "hint": "Conclua o quiz Os Reis Magos"
+      },
+      "st_09_camel": {
+        "title": "Camelo",
+        "subtitle": "Colorir • Siga a Estrela",
+        "hint": "Pinte Os Reis Magos e os Camelos (ou Fase 1 de Siga a Estrela)"
+      },
+      "st_10_dove": {
+        "title": "Pomba da Paz",
+        "subtitle": "Barco da Paz • Maria e Isabel",
+        "hint": "Conclua o quiz Maria Visita Isabel (ou Fase 1 do Barco da Paz)"
+      },
+      "st_11_olive_branch": {
+        "title": "Ramo de Oliveira",
+        "subtitle": "Objetos Escondidos • 3 Cenas",
+        "hint": "Complete qualquer 3 cenas de Objetos Escondidos"
+      },
+      "st_12_little_donkey": {
+        "title": "Jumentinho",
+        "subtitle": "Estúdio de Colorir • Caminho de Belém",
+        "hint": "Pinte A Sagrada Família na Manjedoura ou Maria no Caminho das Colinas"
+      }
+    }
+  }
+}

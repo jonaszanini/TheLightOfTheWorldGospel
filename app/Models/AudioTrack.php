@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AudioTrack extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -32,6 +34,7 @@ class AudioTrack extends Model
     {
         return [
             'published_at' => 'datetime',
+            'translations' => 'array',
         ];
     }
 

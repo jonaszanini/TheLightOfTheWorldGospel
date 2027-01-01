@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Cloud,
   Gift,
+  Globe,
   KeyRound,
   Lock,
   LogOut,
@@ -20,21 +21,17 @@ import {
   isNativeApp,
   nativeGoogleSignIn,
 } from '@shared/platform-bridge.js';
-import { GAMES_CATALOG } from '../data/offlineCatalog.js';
+import { GAMES_CATALOG, getLocalizedGame } from '../data/offlineCatalog.js';
 import { readGameProgressSummary } from '../lib/stickerBook.js';
+import { useAppI18n } from '../lib/i18n.jsx';
 import ParentalGate from '../components/ParentalGate.jsx';
-
-const TIER_LABELS = {
-  free: 'Free Family Account',
-  subscriber: 'Family Subscriber',
-  lifetime_pass: 'Lifetime Family Pass',
-};
 
 export default function ParentsView({
   stickerBook,
   onProgressSynced,
   onCatalogRefresh,
 }) {
+  const { locale, supportedLocales, t, switchLocale } = useAppI18n();
   const [gateUnlocked, setGateUnlocked] = useState(false);
 
   // Auth state
@@ -101,22 +98,22 @@ export default function ParentsView({
       <div className="space-y-6">
         <div className="mx-auto max-w-lg text-center">
           <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
-            Parents &amp; Guardians Area
+            {t('app.parents.locked_badge')}
           </span>
           <h1 className="mt-2 font-story text-3xl font-bold text-bark">
-            Family Account &amp; Settings
+            {t('app.parents.locked_title')}
           </h1>
           <p className="mt-1 text-sm font-semibold text-barksoft">
-            Protected by our math word-problem Parental Gate for COPPA &amp; PIPEDA child safety.
+            {t('app.parents.locked_subtitle')}
           </p>
         </div>
 
         <ParentalGate
           inline
           isOpen
-          destinationTitle="Unlock Parent Dashboard, Account & Plans"
-          description="Sign in to sync your family’s stickers and game progress, review your 4-month free launch access, or configure optional API settings."
-          actionLabel="Unlock Parents Area →"
+          destinationTitle={t('app.parents.gate_title')}
+          description={t('app.parents.gate_description')}
+          actionLabel={t('app.parents.gate_action')}
           onSuccess={() => setGateUnlocked(true)}
         />
       </div>
@@ -134,7 +131,7 @@ export default function ParentsView({
     if (!res.ok) {
       setAuthMessage({
         type: 'error',
-        text: res.message || 'Could not sign in. Please verify your email and password.',
+        text: res.message || t('app.parents.auth_error_fallback'),
       });
       return;
     }
@@ -146,7 +143,9 @@ export default function ParentsView({
     setUserTier(refreshed.tier);
     setAuthMessage({
       type: 'success',
-      text: `Signed in as ${res.user?.name || res.user?.email || 'Parent'}.`,
+      text: t('app.parents.auth_signed_in_msg', {
+        name: res.user?.name || res.user?.email || t('app.parents.auth_fallback_name'),
+      }),
     });
 
     if (typeof onCatalogRefresh === 'function') {
@@ -163,7 +162,7 @@ export default function ParentsView({
     setUserTier('free');
     setAuthMessage({
       type: 'info',
-      text: 'You have been signed out. Local stickers and game progress remain safely on this device.',
+      text: t('app.parents.auth_signed_out_msg'),
     });
   };
 
@@ -235,7 +234,9 @@ export default function ParentsView({
     setUserTier(refreshed.tier);
     setAuthMessage({
       type: 'success',
-      text: `Signed in with Google as ${authRes.user?.name || authRes.user?.email || 'Parent'}.`,
+      text: t('app.parents.auth_google_signed_in_msg', {
+        name: authRes.user?.name || authRes.user?.email || t('app.parents.auth_fallback_name'),
+      }),
     });
   };
 
@@ -265,7 +266,7 @@ export default function ParentsView({
     setIsAuthenticated(true);
     const refreshed = await entitlements.refreshFromApi(apiClient);
     setUserTier(refreshed.tier);
-    setAuthMessage({ type: 'success', text: 'Parent account created with Google!' });
+    setAuthMessage({ type: 'success', text: t('app.parents.auth_google_created_msg') });
   };
 
   const handleUnlinkGoogle = async () => {
@@ -310,9 +311,19 @@ export default function ParentsView({
       redirect: false,
     });
     setPlanBusy(false);
+    let localizedText = res.message || (res.ok ? t('app.parents.plan_default_ok') : t('app.parents.plan_default_err'));
+    if (res.mode === 'launch_free') {
+      localizedText = t('app.parents.plan_launch_free_msg', { months: launchMonths });
+    } else if (res.mode === 'web_checkout') {
+      localizedText = t('app.parents.plan_web_redirect_msg');
+    } else if (res.reason === 'parental_gate_required') {
+      localizedText = t('app.parents.plan_parental_gate_msg');
+    } else if (res.reason === 'invalid_plan') {
+      localizedText = t('app.parents.plan_invalid_msg');
+    }
     setPlanMessage({
       type: res.ok ? 'success' : 'error',
-      text: res.message || (res.ok ? 'Plan request processed.' : 'Unable to start plan flow.'),
+      text: localizedText,
     });
   };
 
@@ -327,9 +338,17 @@ export default function ParentsView({
     if (res.tier) {
       setUserTier(res.tier);
     }
+    let localizedText = res.message || t('app.parents.restore_default_info');
+    if (res.mode === 'web_api') {
+      localizedText = res.ok
+        ? t('app.parents.restore_refreshed_msg')
+        : t('app.parents.restore_offline_msg');
+    } else if (res.reason === 'parental_gate_required') {
+      localizedText = t('app.parents.plan_parental_gate_msg');
+    }
     setPlanMessage({
       type: res.ok ? 'success' : 'info',
-      text: res.message || 'Checked purchase & membership records.',
+      text: localizedText,
     });
   };
 
@@ -342,7 +361,7 @@ export default function ParentsView({
     if (res.ok && res.synced) {
       setSyncMessage({
         type: 'success',
-        text: 'Cloud progress & stickers synced cleanly without losing local progress!',
+        text: t('app.parents.sync_ok_msg'),
       });
       if (typeof onProgressSynced === 'function') {
         onProgressSynced();
@@ -353,7 +372,7 @@ export default function ParentsView({
     if (res.reason === 'unauthenticated') {
       setSyncMessage({
         type: 'info',
-        text: 'Sign in above to sync stickers and game progress across devices.',
+        text: t('app.parents.sync_unauth_msg'),
       });
       return;
     }
@@ -362,8 +381,8 @@ export default function ParentsView({
       type: 'info',
       text:
         res.reason === 'offline'
-          ? 'You are offline right now—your progress is saved safely on this device.'
-          : 'Could not reach the server right now. Local progress remains safely saved.',
+          ? t('app.parents.sync_offline_msg')
+          : t('app.parents.sync_error_msg'),
     });
   };
 
@@ -373,13 +392,15 @@ export default function ParentsView({
     setApiBaseInput(saved);
     setApiBaseSavedMsg(
       saved
-        ? `API base saved: ${saved}`
-        : 'Reset to default automatic origin detection.',
+        ? t('app.parents.api_saved_msg', { url: saved })
+        : t('app.parents.api_reset_msg'),
     );
     if (typeof onCatalogRefresh === 'function') {
       onCatalogRefresh();
     }
   };
+
+  const tierLabel = t(`app.parents.tiers.${userTier}`) || t('app.parents.tiers.free');
 
   return (
     <div className="space-y-6" data-testid="parents-dashboard">
@@ -388,13 +409,16 @@ export default function ParentsView({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
             <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-              Parent Verified • {getPlatform().toUpperCase()} {isNativeApp() ? '(Capacitor App)' : '(Web / PWA)'}
+              {t('app.parents.unlocked_badge', {
+                platform: getPlatform().toUpperCase(),
+                mode: isNativeApp() ? t('app.parents.mode_native') : t('app.parents.mode_web'),
+              })}
             </span>
             <h1 className="font-story text-3xl font-bold text-parchment">
-              Family Dashboard &amp; Settings
+              {t('app.parents.unlocked_title')}
             </h1>
             <p className="text-xs font-semibold text-dusklight sm:text-sm">
-              Manage your family account, cloud sticker sync, launch plan status, and child-safety controls.
+              {t('app.parents.unlocked_subtitle')}
             </p>
           </div>
           <button
@@ -403,21 +427,64 @@ export default function ParentsView({
             className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-parchment px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
-            Lock Parents Area
+            {t('app.parents.lock_btn')}
           </button>
         </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {/* Language / Idioma Selector Card */}
+        <section className="storybook-card space-y-3 rounded-3xl bg-white p-6 lg:col-span-2" data-testid="app-language-card">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <Globe className="h-5 w-5 text-dusk" aria-hidden="true" />
+                <h2 className="font-story text-xl font-bold text-bark">
+                  {t('common.language.card_title')}
+                </h2>
+              </div>
+              <p className="text-xs font-semibold text-barksoft">
+                {t('common.language.card_subtitle')}
+              </p>
+            </div>
+          </div>
+          <div
+            className="grid grid-cols-1 gap-2.5 sm:grid-cols-3"
+            role="group"
+            aria-label={t('common.language.choose')}
+          >
+            {supportedLocales.map((item) => {
+              const active = item.code === locale;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  data-testid={`app-lang-${item.code}`}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => switchLocale(item.code)}
+                  className={`flex min-h-[48px] items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-sm font-extrabold transition ${
+                    active
+                      ? 'border border-[#C98A2E] bg-amberlamp text-bark shadow-[0_3px_0_#B87B22]'
+                      : 'border border-[#D8CBB4] bg-[#FFFDF9] text-bark shadow-[0_2px_0_rgba(43,29,20,0.08)] hover:bg-parchment'
+                  }`}
+                >
+                  <span>{item.native}</span>
+                  {active ? <CheckCircle2 className="h-4 w-4 shrink-0 text-bark" aria-hidden="true" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         {/* 1. Plan & Entitlements Card */}
         <section className="storybook-card space-y-4 rounded-3xl bg-white p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="storybook-badge bg-amberglow px-2.5 py-0.5 text-xs text-bark">
-                Plan &amp; Entitlements
+                {t('app.parents.plan_badge')}
               </span>
               <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                {TIER_LABELS[userTier] || 'Free Family Account'}
+                {tierLabel}
               </h2>
             </div>
             <Gift className="h-7 w-7 shrink-0 text-amberdeep" aria-hidden="true" />
@@ -426,14 +493,14 @@ export default function ParentsView({
           {launchFreeActive ? (
             <div
               data-testid="parents-launch-free-card"
-              className="rounded-2xl border-2 border-bark bg-olivelight p-4"
+              className="rounded-2xl border border-[#E3D7C3] bg-olivelight p-4"
             >
               <div className="flex items-center gap-2 text-sm font-extrabold text-bark">
                 <Sparkles className="h-4 w-4 text-olive" aria-hidden="true" />
-                {launchMonths}-Month Launch Free Mode Active!
+                {t('app.parents.launch_free_title', { months: launchMonths })}
               </div>
               <p className="mt-1 text-xs font-semibold leading-relaxed text-barksoft">
-                All 3 Bible games, bedtime audio, stories, and printable packs are unlocked free during our launch celebration (`LAUNCH_FREE_MODE: true`, `PAYWALL_ENABLED: false`). No payment is required today.
+                {t('app.parents.launch_free_body')}
               </p>
             </div>
           ) : null}
@@ -442,11 +509,15 @@ export default function ParentsView({
             {plans.map((plan) => (
               <div
                 key={plan.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-bark bg-parchment p-3.5"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3D7C3] bg-parchment p-3.5"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-extrabold text-bark">{plan.label}</p>
-                  <p className="text-xs font-semibold text-barksoft">{plan.description}</p>
+                  <p className="text-sm font-extrabold text-bark">
+                    {t(`app.parents.plans.${plan.id}.label`)}
+                  </p>
+                  <p className="text-xs font-semibold text-barksoft">
+                    {t(`app.parents.plans.${plan.id}.description`)}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -454,7 +525,7 @@ export default function ParentsView({
                   onClick={() => handlePurchasePlan(plan.id)}
                   className="storybook-btn shrink-0 rounded-xl bg-amberlamp px-3.5 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep disabled:opacity-50"
                 >
-                  {launchFreeActive ? 'Included Free' : 'Choose Plan'}
+                  {launchFreeActive ? t('app.parents.included_free') : t('app.parents.choose_plan')}
                 </button>
               </div>
             ))}
@@ -468,7 +539,7 @@ export default function ParentsView({
               className="storybook-btn inline-flex items-center gap-2 rounded-xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-sanddark disabled:opacity-50"
             >
               <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-              Restore Purchases / Refresh Tier
+              {t('app.parents.restore_btn')}
             </button>
           </div>
 
@@ -490,10 +561,10 @@ export default function ParentsView({
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="storybook-badge bg-dusklight px-2.5 py-0.5 text-xs text-bark">
-                Parent Account
+                {t('app.parents.auth_badge')}
               </span>
               <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                {isAuthenticated ? 'Signed In' : 'Family Sign In'}
+                {isAuthenticated ? t('app.parents.auth_signed_in') : t('app.parents.auth_sign_in')}
               </h2>
             </div>
             {isAuthenticated ? (
@@ -505,20 +576,20 @@ export default function ParentsView({
 
           {isAuthenticated ? (
             <div className="space-y-4">
-              <div className="rounded-2xl border-2 border-bark bg-olivelight/80 p-4">
+              <div className="rounded-2xl border border-[#E3D7C3] bg-olivelight/80 p-4">
                 <p className="text-sm font-extrabold text-bark">
-                  {user?.name || 'Verified Parent Account'}
+                  {user?.name || t('app.parents.auth_default_parent')}
                 </p>
                 {user?.email ? (
                   <p className="text-xs font-bold text-barksoft">{user.email}</p>
                 ) : null}
                 <p className="mt-1 text-[11px] font-extrabold text-barksoft">
-                  Sign-in method:{' '}
+                  {t('app.parents.auth_method_label')}{' '}
                   {user?.authProvider === 'local_and_google'
-                    ? 'Email & Password + Google'
+                    ? t('app.parents.auth_method_both')
                     : user?.authProvider === 'google'
-                      ? 'Google'
-                      : 'Email & Password'}
+                      ? t('app.parents.auth_method_google')
+                      : t('app.parents.auth_method_email')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -529,7 +600,7 @@ export default function ParentsView({
                   className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-2.5 text-xs font-extrabold text-bark hover:bg-sanddark"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Sign Out
+                  {t('app.parents.sign_out_btn')}
                 </button>
                 {isNativeApp() && googleAuthConfig.enabled && googleAuthConfig.webClientId ? (
                   user?.hasGoogleLinked ? (
@@ -539,7 +610,7 @@ export default function ParentsView({
                       onClick={handleUnlinkGoogle}
                       className="storybook-btn rounded-2xl bg-parchment px-4 py-2.5 text-xs font-extrabold text-bark disabled:opacity-50"
                     >
-                      Unlink Google
+                      {t('app.parents.unlink_google_btn')}
                     </button>
                   ) : (
                     <button
@@ -548,7 +619,7 @@ export default function ParentsView({
                       onClick={() => handleNativeGoogleAuth('link')}
                       className="storybook-btn rounded-2xl bg-dusklight px-4 py-2.5 text-xs font-extrabold text-bark"
                     >
-                      Link Google
+                      {t('app.parents.link_google_btn')}
                     </button>
                   )
                 ) : null}
@@ -562,7 +633,7 @@ export default function ParentsView({
                   className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-coral/15 px-4 py-2.5 text-xs font-extrabold text-coral"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Delete Account
+                  {t('app.parents.delete_account_btn')}
                 </button>
               </div>
 
@@ -573,16 +644,20 @@ export default function ParentsView({
                 >
                   <p className="text-xs font-extrabold text-bark">
                     {user?.hasPassword !== false
-                      ? 'Enter your password to permanently delete this account:'
-                      : 'Type DELETE to permanently delete this Google-linked account:'}
+                      ? t('app.parents.delete_password_prompt')
+                      : t('app.parents.delete_confirm_prompt')}
                   </p>
                   <input
                     type={user?.hasPassword !== false ? 'password' : 'text'}
                     required
                     value={deleteInput}
                     onChange={(e) => setDeleteInput(e.target.value)}
-                    placeholder={user?.hasPassword !== false ? 'Password' : 'DELETE'}
-                    className="w-full rounded-xl border-2 border-bark bg-white px-3 py-2 text-xs font-bold text-bark"
+                    placeholder={
+                      user?.hasPassword !== false
+                        ? t('app.parents.delete_password_placeholder')
+                        : 'DELETE'
+                    }
+                    className="w-full rounded-xl border border-[#E3D7C3] bg-white px-3 py-2 text-xs font-bold text-bark"
                   />
                   {deleteMessage ? (
                     <p className="text-xs font-bold text-coral">{deleteMessage.text}</p>
@@ -593,14 +668,14 @@ export default function ParentsView({
                       disabled={deleteBusy}
                       className="storybook-btn rounded-xl bg-coral px-4 py-2 text-xs font-extrabold text-white disabled:opacity-50"
                     >
-                      {deleteBusy ? 'Deleting…' : 'Confirm Delete'}
+                      {deleteBusy ? t('app.parents.delete_deleting') : t('app.parents.delete_confirm_btn')}
                     </button>
                     <button
                       type="button"
                       onClick={() => setDeleteOpen(false)}
                       className="storybook-btn rounded-xl bg-limestone px-4 py-2 text-xs font-extrabold text-bark"
                     >
-                      Cancel
+                      {t('app.parents.cancel_btn')}
                     </button>
                   </div>
                 </form>
@@ -610,11 +685,11 @@ export default function ParentsView({
             <div className="space-y-3.5">
               <form onSubmit={handleLogin} className="space-y-3.5">
                 <p className="text-xs font-semibold text-barksoft">
-                  Optional: Sign in with your parent account to sync stickers and game progress across web and Android devices.
+                  {t('app.parents.sign_in_intro')}
                 </p>
                 <div>
                   <label htmlFor="parentEmail" className="block text-xs font-extrabold uppercase tracking-wider text-barksoft">
-                    Parent Email
+                    {t('app.parents.email_label')}
                   </label>
                   <input
                     id="parentEmail"
@@ -623,13 +698,13 @@ export default function ParentsView({
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="parent@family.com"
-                    className="mt-1 w-full rounded-xl border-2 border-bark bg-parchment/50 px-3.5 py-2.5 text-sm font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
+                    placeholder={t('app.parents.email_placeholder')}
+                    className="mt-1 w-full rounded-xl border border-[#E3D7C3] bg-parchment/50 px-3.5 py-2.5 text-sm font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
                   />
                 </div>
                 <div>
                   <label htmlFor="parentPassword" className="block text-xs font-extrabold uppercase tracking-wider text-barksoft">
-                    Password
+                    {t('app.parents.password_label')}
                   </label>
                   <input
                     id="parentPassword"
@@ -638,8 +713,8 @@ export default function ParentsView({
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="mt-1 w-full rounded-xl border-2 border-bark bg-parchment/50 px-3.5 py-2.5 text-sm font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
+                    placeholder={t('app.parents.password_placeholder')}
+                    className="mt-1 w-full rounded-xl border border-[#E3D7C3] bg-parchment/50 px-3.5 py-2.5 text-sm font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
                   />
                 </div>
                 <button
@@ -647,19 +722,21 @@ export default function ParentsView({
                   disabled={authLoading}
                   className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-dusk px-5 py-3 text-sm font-extrabold text-parchment hover:bg-duskdeep disabled:opacity-50"
                 >
-                  {authLoading ? 'Signing In…' : 'Sign In as Parent'}
+                  {authLoading ? t('app.parents.signing_in') : t('app.parents.sign_in_btn')}
                 </button>
               </form>
 
               {isNativeApp() && googleAuthConfig.enabled && googleAuthConfig.webClientId ? (
-                <div className="space-y-3 border-t-2 border-sanddark pt-3">
+                <div className="space-y-3 border-t border-[#E3D7C3] pt-3">
                   {googlePending ? (
                     <form
                       onSubmit={handleCompleteGoogleSignup}
-                      className="space-y-2.5 rounded-2xl border-2 border-bark bg-parchment p-3.5"
+                      className="space-y-2.5 rounded-2xl border border-[#E3D7C3] bg-parchment p-3.5"
                     >
                       <p className="text-xs font-extrabold text-bark">
-                        Confirm 18+ to create parent account{googlePending.emailHint ? ` (${googlePending.emailHint})` : ''}:
+                        {googlePending.emailHint
+                          ? t('app.parents.google_confirm_title_email', { email: googlePending.emailHint })
+                          : t('app.parents.google_confirm_title')}
                       </p>
                       <label className="flex cursor-pointer items-start gap-2 text-xs font-semibold text-barksoft">
                         <input
@@ -668,7 +745,7 @@ export default function ParentsView({
                           onChange={(e) => setGoogleAdultConfirmed(e.target.checked)}
                           className="mt-0.5 h-4 w-4 accent-olive"
                         />
-                        <span>I am 18 or older and creating this account for myself as a parent or guardian.</span>
+                        <span>{t('app.parents.google_confirm_check')}</span>
                       </label>
                       <div className="flex gap-2">
                         <button
@@ -676,14 +753,14 @@ export default function ParentsView({
                           disabled={authLoading || !googleAdultConfirmed}
                           className="storybook-btn rounded-xl bg-amberlamp px-4 py-2 text-xs font-extrabold text-bark disabled:opacity-50"
                         >
-                          Complete Sign-Up
+                          {t('app.parents.google_complete_btn')}
                         </button>
                         <button
                           type="button"
                           onClick={() => setGooglePending(null)}
                           className="text-xs font-extrabold text-barksoft underline"
                         >
-                          Cancel
+                          {t('app.parents.cancel_btn')}
                         </button>
                       </div>
                     </form>
@@ -694,10 +771,10 @@ export default function ParentsView({
                       onClick={() => handleNativeGoogleAuth('auth')}
                       className="storybook-btn inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-limestone px-5 py-2.5 text-sm font-extrabold text-bark disabled:opacity-50"
                     >
-                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-bark/20 bg-white text-xs font-black text-dusk">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#E3D7C3] bg-white text-xs font-black text-dusk">
                         G
                       </span>
-                      Continue with Google
+                      {t('app.parents.google_continue_btn')}
                     </button>
                   )}
                 </div>
@@ -723,26 +800,27 @@ export default function ParentsView({
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="storybook-badge bg-olivelight px-2.5 py-0.5 text-xs text-bark">
-                Progress Backup
+                {t('app.parents.sync_badge')}
               </span>
               <h2 className="mt-2 font-story text-2xl font-bold text-bark">
-                Cloud Progress Sync
+                {t('app.parents.sync_title')}
               </h2>
             </div>
             <Cloud className="h-7 w-7 shrink-0 text-olive" aria-hidden="true" />
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 text-xs font-extrabold">
-            <div className="rounded-xl border-2 border-bark bg-parchment p-3">
-              <p className="text-barksoft">Stickers Collected</p>
+            <div className="rounded-xl border border-[#E3D7C3] bg-parchment p-3">
+              <p className="text-barksoft">{t('app.parents.stickers_collected')}</p>
               <p className="mt-0.5 font-story text-xl font-bold text-bark">
                 {stickerBook.unlocked.length} / 12
               </p>
             </div>
-            {GAMES_CATALOG.map((game) => {
+            {GAMES_CATALOG.map((rawGame) => {
+              const game = getLocalizedGame(rawGame, t);
               const summary = readGameProgressSummary(game);
               return (
-                <div key={game.slug} className="rounded-xl border-2 border-bark bg-parchment p-3">
+                <div key={game.slug} className="rounded-xl border border-[#E3D7C3] bg-parchment p-3">
                   <p className="truncate text-barksoft">{game.shortTitle}</p>
                   <p className="mt-0.5 font-story text-xl font-bold text-bark">
                     {summary.completed} / {summary.total}
@@ -759,11 +837,11 @@ export default function ParentsView({
             className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-olive px-5 py-3 text-sm font-extrabold text-parchment hover:bg-[#5B6E4A] disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${syncBusy ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {syncBusy ? 'Syncing Progress…' : 'Sync Progress Now'}
+            {syncBusy ? t('app.parents.sync_busy') : t('app.parents.sync_btn')}
           </button>
 
           {syncMessage ? (
-            <p className="flex items-center gap-2 rounded-xl border-2 border-bark bg-amberglow/80 px-3.5 py-2.5 text-xs font-extrabold text-bark">
+            <p className="flex items-center gap-2 rounded-xl border border-[#E3D7C3] bg-amberglow/80 px-3.5 py-2.5 text-xs font-extrabold text-bark">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-olive" aria-hidden="true" />
               <span>{syncMessage.text}</span>
             </p>
@@ -776,12 +854,13 @@ export default function ParentsView({
             <div className="flex items-center gap-2">
               <Server className="h-5 w-5 text-dusk" aria-hidden="true" />
               <h2 className="font-story text-xl font-bold text-bark">
-                Backend API Server (Optional)
+                {t('app.parents.api_title')}
               </h2>
             </div>
             <p className="text-xs font-semibold text-barksoft">
-              On web this uses the current site automatically; on Android it defaults to{' '}
-              <code className="rounded bg-limestone px-1.5 py-0.5 text-[11px]">{DEFAULT_NATIVE_API_BASE}</code>. You may override it for local testing.
+              {t('app.parents.api_desc_before')}
+              <code className="rounded bg-limestone px-1.5 py-0.5 text-[11px]">{DEFAULT_NATIVE_API_BASE}</code>
+              {t('app.parents.api_desc_after')}
             </p>
 
             <form onSubmit={handleSaveApiBase} className="flex flex-col gap-2 sm:flex-row">
@@ -790,13 +869,13 @@ export default function ParentsView({
                 value={apiBaseInput}
                 onChange={(e) => setApiBaseInput(e.target.value)}
                 placeholder={DEFAULT_NATIVE_API_BASE}
-                className="w-full rounded-xl border-2 border-bark bg-parchment/50 px-3.5 py-2 text-xs font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
+                className="w-full rounded-xl border border-[#E3D7C3] bg-parchment/50 px-3.5 py-2 text-xs font-bold text-bark focus:bg-white focus:outline-none focus:ring-2 focus:ring-amberlamp"
               />
               <button
                 type="submit"
                 className="storybook-btn shrink-0 rounded-xl bg-limestone px-4 py-2 text-xs font-extrabold text-bark hover:bg-amberlamp"
               >
-                Save URL
+                {t('app.parents.save_url_btn')}
               </button>
             </form>
             {apiBaseSavedMsg ? (
@@ -804,15 +883,15 @@ export default function ParentsView({
             ) : null}
           </div>
 
-          <div className="rounded-2xl border-2 border-bark bg-olivelight/70 p-4">
+          <div className="rounded-2xl border border-[#E3D7C3] bg-olivelight/70 p-4">
             <div className="flex items-center gap-2 text-sm font-extrabold text-bark">
               <ShieldCheck className="h-5 w-5 text-olive" aria-hidden="true" />
-              COPPA &amp; PIPEDA Child-Safety Pledge
+              {t('app.parents.pledge_title')}
             </div>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs font-semibold leading-relaxed text-barksoft">
-              <li>Zero advertisements, zero ad networks, and zero behavioral analytics trackers.</li>
-              <li>Children never encounter external links or purchase screens without solving the grown-up math Parental Gate.</li>
-              <li>All 3 Bible games, sticker album, coloring studio, hidden objects, and offline stories run smoothly without internet access.</li>
+              <li>{t('app.parents.pledge_item_1')}</li>
+              <li>{t('app.parents.pledge_item_2')}</li>
+              <li>{t('app.parents.pledge_item_3')}</li>
             </ul>
           </div>
         </section>

@@ -69,7 +69,7 @@ class LoginRequest extends FormRequest
             Auth::logout();
 
             throw ValidationException::withMessages([
-                'email' => 'This account has been deactivated.',
+                'email' => __('auth.deactivated'),
             ]);
         }
 

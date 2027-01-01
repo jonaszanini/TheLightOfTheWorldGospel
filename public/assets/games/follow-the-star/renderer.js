@@ -323,6 +323,7 @@ export function drawWiseManCamel(ctx, player, time, options = {}) {
         shadowY = GROUND_Y,
         lanternStrength = 0.4,
         facingRight = true,
+        jumpLabel = 'Jump',
     } = options;
 
     const px = player.x;
@@ -1143,13 +1144,16 @@ export function drawWiseManCamel(ctx, player, time, options = {}) {
         ctx.save();
         ctx.globalAlpha = 0.92 * fade;
 
-        // Soft warm pill backdrop
-        drawSoftHalo(ctx, hx, hy, 34, 'rgba(255, 232, 148, 0.55)', 'rgba(224, 159, 62, 0.18)', 'rgba(224, 159, 62, 0)');
+        // Soft warm pill backdrop (dynamically sized for localized labels)
+        const resolvedJumpLabel = typeof jumpLabel === 'string' && jumpLabel.trim() ? jumpLabel : 'Jump';
+        ctx.font = '700 11.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+        const pillW = Math.max(50, Math.ceil(ctx.measureText(resolvedJumpLabel).width + 20));
+        drawSoftHalo(ctx, hx, hy, Math.max(34, pillW * 0.68), 'rgba(255, 232, 148, 0.55)', 'rgba(224, 159, 62, 0.18)', 'rgba(224, 159, 62, 0)');
 
         ctx.fillStyle = 'rgba(250, 245, 234, 0.92)';
         ctx.strokeStyle = PALETTE.gold;
         ctx.lineWidth = 2.0;
-        drawRoundedRect(ctx, hx - 25, hy - 12, 50, 24, 12);
+        drawRoundedRect(ctx, hx - pillW / 2, hy - 12, pillW, 24, 12);
         ctx.fill();
         ctx.stroke();
 
@@ -1173,16 +1177,21 @@ export function drawWiseManCamel(ctx, player, time, options = {}) {
         ctx.stroke();
 
         ctx.fillStyle = LINE;
-        ctx.font = '700 11.5px system-ui, -apple-system, "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('Jump', hx, hy + 0.5);
+        ctx.fillText(resolvedJumpLabel, hx, hy + 0.5);
 
         ctx.restore();
     }
 }
 
-export function createStarRenderer(canvas) {
+export function createStarRenderer(canvas, rendererOptions = {}) {
+    const t = typeof rendererOptions?.t === 'function' ? rendererOptions.t : null;
+    const translatedJump = t ? t('adventures.follow_the_star.common.jump') : '';
+    const defaultJumpLabel =
+        translatedJump && translatedJump !== 'adventures.follow_the_star.common.jump'
+            ? translatedJump
+            : 'Jump';
     const ctx = canvas.getContext('2d');
     let cssW = LOGICAL_W;
     let cssH = LOGICAL_H;
@@ -3303,6 +3312,7 @@ export function createStarRenderer(canvas) {
             shadowY,
             lanternStrength: scenery.lanternHaloStrength,
             facingRight: (player.facing ?? 1) >= 0,
+            jumpLabel: snapshot.jumpLabel || defaultJumpLabel,
         });
 
         // Particle effects (dust puffs, sparkles, gift rings, water droplets)

@@ -1,3 +1,4 @@
+import { useI18n } from '@/hooks/useI18n';
 import { Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 
@@ -6,6 +7,8 @@ export default function InfoPolicyModal({
   onClose,
   onOpenGate,
 }) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!type) {
       return undefined;
@@ -25,23 +28,23 @@ export default function InfoPolicyModal({
     return null;
   }
 
-  let title = 'Sample Calm Pack Preview';
+  let title = t('common.info_modal.default_title');
   let body = null;
 
   if (type === 'sample') {
-    title = 'Free Sample Calm Pack (Ages 3–8)';
+    title = t('common.info_modal.sample_title');
     body = (
       <>
-        <div className="rounded-2xl border-2 border-bark bg-amberglow/60 p-4 text-bark">
-          <p className="font-story text-base font-bold">Inside Your Free Luke 1 &amp; Creation Calm Pack (PDF):</p>
+        <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow/60 p-4 text-bark">
+          <p className="font-story text-base font-bold">{t('common.info_modal.sample_intro')}</p>
           <ul className="mt-2 space-y-1.5 text-xs font-bold sm:text-sm">
-            <li>🖍️ 1× Thick-Line Coloring Sheet: “Zechariah’s Wooden Writing Tablet” (Luke 1:63 NIrV)</li>
-            <li>🔍 1× Judea Hidden-Object Scene: “Find 5 Glowing Clay Oil Lamps in Nazareth”</li>
-            <li>🌙 2× Cut-Out Bedtime Prayer Cards for peaceful sleep</li>
+            <li>🖍️ {t('common.info_modal.sample_item_1')}</li>
+            <li>🔍 {t('common.info_modal.sample_item_2')}</li>
+            <li>🌙 {t('common.info_modal.sample_item_3')}</li>
           </ul>
         </div>
         <p className="text-xs text-barksoft">
-          To honour US COPPA &amp; Canadian PIPEDA family safety guidelines, a quick adult check unlocks the PDF download.
+          {t('common.info_modal.sample_note')}
         </p>
         <div className="flex flex-wrap justify-end gap-3 pt-2">
           <button
@@ -49,14 +52,14 @@ export default function InfoPolicyModal({
             onClick={onClose}
             className="storybook-btn rounded-xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-sanddark"
           >
-            Close
+            {t('common.info_modal.close_btn')}
           </button>
           <Link
             href={route('printables.index')}
             onClick={onClose}
             className="storybook-btn rounded-xl bg-olive px-4 py-2.5 text-xs font-extrabold text-parchment hover:bg-[#5B6E4A]"
           >
-            Browse Printables
+            {t('common.info_modal.browse_printables')}
           </Link>
           <button
             type="button"
@@ -64,55 +67,56 @@ export default function InfoPolicyModal({
               onClose();
               if (onOpenGate) {
                 onOpenGate(
-                  'Download Free Sample Calm Pack (PDF)',
-                  'Solve this quick adult check to unlock your free printable PDF pack.',
+                  t('common.info_modal.sample_gate_title'),
+                  t('common.info_modal.sample_gate_desc'),
                 );
               }
             }}
             className="storybook-btn rounded-xl bg-amberlamp px-5 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep"
           >
-            Unlock Free PDF via Adult Gate →
+            {t('common.info_modal.unlock_pdf')}
           </button>
         </div>
       </>
     );
   } else if (type === 'privacy') {
-    title = 'COPPA & PIPEDA Family Privacy Commitment';
+    title = t('common.info_modal.privacy_title');
     body = (
       <>
         <p>
-          <strong>Zero Child Data Collection:</strong> The Light of the World, The Gospel Animated complies strictly with the Children’s Online Privacy Protection Act (COPPA — US) and the Personal Information Protection and Electronic Documents Act (PIPEDA — Canada).
+          <strong>{t('common.info_modal.privacy_lead')}</strong>{' '}
+          {t('common.info_modal.privacy_p1')}
         </p>
-        <p>
-          Children ages 3 to 8 never create accounts, submit names, or interact with third-party behavioral advertising trackers. Video playback utilizes privacy-enhanced non-cookie containers, and all billing or email communication sits behind our Verified Adult Parental Gate.
-        </p>
+        <p>{t('common.info_modal.privacy_p2')}</p>
         <div className="flex justify-end gap-3 pt-3">
           <Link
             href={route('privacy')}
             onClick={onClose}
             className="storybook-btn rounded-xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark"
           >
-            Read Full Privacy Policy
+            {t('common.info_modal.read_full_privacy')}
           </Link>
           <button
             type="button"
             onClick={onClose}
             className="storybook-btn rounded-xl bg-amberlamp px-5 py-2.5 text-xs font-extrabold text-bark"
           >
-            Got It
+            {t('common.info_modal.got_it')}
           </button>
         </div>
       </>
     );
   } else if (type === 'terms') {
-    title = 'Membership & Ministry Projection Terms';
+    title = t('common.info_modal.terms_title');
     body = (
       <>
         <p>
-          <strong>Family Calm Membership (CAD$ 7.99/mo or CAD$ 69.00/yr):</strong> Grants personal household streaming and home printing rights for immediate family members.
+          <strong>{t('common.info_modal.terms_family_label')}</strong>{' '}
+          {t('common.info_modal.terms_family_body')}
         </p>
         <p>
-          <strong>Homeschool &amp; Ministry Pass (CAD$ 14.99/mo or CAD$ 129.00/yr):</strong> Includes public classroom, Christian school, co-op, and Sunday School projection rights plus multi-student photocopiable NIrV activity sheets.
+          <strong>{t('common.info_modal.terms_ministry_label')}</strong>{' '}
+          {t('common.info_modal.terms_ministry_body')}
         </p>
         <div className="flex justify-end gap-3 pt-3">
           <Link
@@ -120,14 +124,14 @@ export default function InfoPolicyModal({
             onClick={onClose}
             className="storybook-btn rounded-xl bg-limestone px-4 py-2.5 text-xs font-extrabold text-bark"
           >
-            Read Full Terms
+            {t('common.info_modal.read_full_terms')}
           </Link>
           <button
             type="button"
             onClick={onClose}
             className="storybook-btn rounded-xl bg-amberlamp px-5 py-2.5 text-xs font-extrabold text-bark"
           >
-            Got It
+            {t('common.info_modal.got_it')}
           </button>
         </div>
       </>
@@ -146,12 +150,12 @@ export default function InfoPolicyModal({
       }}
     >
       <div className="storybook-card my-auto w-full max-w-xl overflow-hidden rounded-3xl bg-parchment">
-        <div className="flex items-center justify-between border-b-2 border-bark bg-limestone px-6 py-4">
+        <div className="flex items-center justify-between border-b border-[#E3D7C3] bg-limestone px-6 py-4">
           <h3 className="font-story text-xl font-bold text-bark">{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t('common.info_modal.close_aria')}
             className="storybook-btn rounded-xl bg-parchment px-3 py-1 text-sm font-extrabold text-bark"
           >
             ✕

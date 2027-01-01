@@ -180,10 +180,26 @@ export function createStarEngine({
     stage: initialStage,
     difficulty: initialDifficulty,
     audio = null,
+    t = null,
     onStateChange = null,
     onToast = null,
     onStageComplete = null,
 } = {}) {
+    function tr(key, fallback, params) {
+        if (typeof t === 'function') {
+            const val = t(key, params);
+            if (typeof val === 'string' && val !== '' && val !== key) {
+                return val;
+            }
+        }
+        if (params && typeof params === 'object') {
+            return fallback.replace(/\{([a-zA-Z0-9_]+)\}/g, (match, token) => (
+                Object.prototype.hasOwnProperty.call(params, token) ? String(params[token]) : match
+            ));
+        }
+        return fallback;
+    }
+
     let initialized = false;
     let destroyed = false;
     let running = false;
@@ -522,13 +538,13 @@ export function createStarEngine({
 
             audio?.playStarLoss?.();
             spawnDustBurst(contactX, contactY, 4, '#E9D3AA');
-            emitToast('Ouch! Prickly cactus — you dropped a star!');
+            emitToast(tr('adventures.follow_the_star.toasts.cactus_drop', 'Ouch! Prickly cactus — you dropped a star!'));
             emitState();
             emitAccumulator = 0;
         } else {
             audio?.playBump?.();
             spawnDustBurst(contactX, contactY, 3, '#E9D3AA');
-            emitToast('Careful of the prickly cactus! Hop right over it!');
+            emitToast(tr('adventures.follow_the_star.toasts.cactus_careful', 'Careful of the prickly cactus! Hop right over it!'));
         }
     }
 
@@ -545,7 +561,10 @@ export function createStarEngine({
             obstacleBumpCooldown = OBSTACLE_BUMP_COOLDOWN;
             audio?.playBump?.();
             spawnDustBurst(contactX, contactY, 3, '#E9D3AA');
-            emitToast(OBSTACLE_TOAST_LABELS[obstacleKind] || OBSTACLE_TOAST_LABELS.stone);
+            const obsKey = Object.prototype.hasOwnProperty.call(OBSTACLE_TOAST_LABELS, obstacleKind)
+                ? obstacleKind
+                : 'stone';
+            emitToast(tr(`adventures.follow_the_star.toasts.obstacle_${obsKey}`, OBSTACLE_TOAST_LABELS[obsKey]));
         }
     }
 
@@ -570,7 +589,10 @@ export function createStarEngine({
 
                 audio?.playBump?.();
                 spawnDustBurst(r.x, r.y + radius * 0.5, 5, '#E9D3AA');
-                emitToast(ROLLER_TOAST_LABELS[r.type] || ROLLER_TOAST_LABELS.tumbleweed);
+                const rollerKey = Object.prototype.hasOwnProperty.call(ROLLER_TOAST_LABELS, r.type)
+                    ? r.type
+                    : 'tumbleweed';
+                emitToast(tr(`adventures.follow_the_star.toasts.roller_${rollerKey}`, ROLLER_TOAST_LABELS[rollerKey]));
                 break;
             }
         }
@@ -656,7 +678,12 @@ export function createStarEngine({
 
                 audio?.playGift?.(giftsCollected - 1);
                 spawnGiftBurst(g.x, g.y);
-                emitToast(GIFT_TOAST_LABELS[giftKey] || `You found the Gift of ${g.name || 'Joy'}!`);
+                const giftToast = Object.prototype.hasOwnProperty.call(GIFT_TOAST_LABELS, giftKey)
+                    ? tr(`adventures.follow_the_star.toasts.gift_${giftKey}`, GIFT_TOAST_LABELS[giftKey])
+                    : tr('adventures.follow_the_star.toasts.gift_generic', 'You found the Gift of {name}!', {
+                        name: g.name || tr('adventures.follow_the_star.toasts.gift_default_name', 'Joy'),
+                    });
+                emitToast(giftToast);
                 collectedSomething = true;
             }
         }

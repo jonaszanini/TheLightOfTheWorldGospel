@@ -1,7 +1,9 @@
+import { useI18n } from '@/hooks/useI18n';
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 export default function GoodShepherd() {
+  const { locale, t, messages } = useI18n();
   const containerRef = useRef(null);
   const [loadError, setLoadError] = useState(false);
 
@@ -34,6 +36,9 @@ export default function GoodShepherd() {
           initialLevel: 1,
           backUrl: route('play.index'),
           onNavigateBack: () => router.visit(route('play.index')),
+          locale,
+          t,
+          messages,
         });
       } catch (error) {
         console.error('Failed to mount Good Shepherd game:', error);
@@ -56,11 +61,11 @@ export default function GoodShepherd() {
       body.style.overflow = prevBodyOverflow;
       body.style.margin = prevBodyMargin;
     };
-  }, []);
+  }, [locale, t, messages]);
 
   return (
     <>
-      <Head title="The Good Shepherd's Path — Play & Learn">
+      <Head title={t('adventures.good_shepherd.page.head_title')}>
         <link rel="stylesheet" href="/assets/games/good-shepherd/game.css" />
       </Head>
 
@@ -79,16 +84,16 @@ export default function GoodShepherd() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="storybook-card max-w-md space-y-4 rounded-3xl bg-limestone p-8">
               <h1 className="font-story text-2xl font-bold text-bark">
-                Oh, the meadow is still waking up!
+                {t('adventures.good_shepherd.page.error_title')}
               </h1>
               <p className="text-sm font-semibold text-barksoft">
-                We couldn&rsquo;t load the game right now. Please head back and try again in a moment.
+                {t('adventures.good_shepherd.page.error_body')}
               </p>
               <Link
                 href={route('play.index')}
                 className="storybook-btn inline-flex items-center justify-center rounded-2xl bg-amberlamp px-6 py-3 text-sm font-extrabold text-bark"
               >
-                Back to Games
+                {t('adventures.good_shepherd.page.back_to_games')}
               </Link>
             </div>
           </div>
@@ -96,10 +101,10 @@ export default function GoodShepherd() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="space-y-3">
               <p className="font-story text-2xl font-bold text-bark">
-                The Good Shepherd&rsquo;s Path
+                {t('adventures.good_shepherd.page.loading_title')}
               </p>
               <p className="text-sm font-bold text-barksoft">
-                Preparing the sunny meadow&hellip;
+                {t('adventures.good_shepherd.page.loading_subtitle')}
               </p>
             </div>
           </div>

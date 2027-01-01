@@ -1,0 +1,958 @@
+{
+  "meta": {
+    "domain_title": "Aventuras"
+  },
+  "host": {
+    "loading": "Preparando tu aventura bíblica tranquila…",
+    "error_title": "¡Esta aventura todavía está despertando!",
+    "error_body": "No pudimos cargar {title} en este momento. Vuelve a Juegos e inténtalo de nuevo.",
+    "back_to_games": "Volver a Juegos"
+  },
+  "good_shepherd": {
+    "page": {
+      "head_title": "El Camino del Buen Pastor — Jugar y Aprender",
+      "loading_title": "El Camino del Buen Pastor",
+      "loading_subtitle": "Preparando el prado soleado…",
+      "error_title": "¡Oh, el prado todavía está despertando!",
+      "error_body": "No pudimos cargar el juego ahora mismo. Por favor, vuelve e inténtalo de nuevo en un momento.",
+      "back_to_games": "Volver a los Juegos"
+    },
+    "audio": {
+      "intro_narration": "¡Ayuda al Buen Pastor a encontrar todas las ovejitas perdidas y llevarlas a salvo a casa!"
+    },
+    "hud": {
+      "controls_aria": "Controles del juego",
+      "quit": "Salir",
+      "quit_aria": "Volver a los Juegos (Q)",
+      "quit_title": "Volver a los Juegos (Q)",
+      "progress_safe": "{safe} / {total} A salvo",
+      "select_level_aria": "Seleccionar nivel",
+      "prev_level_aria": "Nivel anterior",
+      "prev_level_title": "Nivel Anterior",
+      "choose_level_aria": "Elegir nivel",
+      "level_pill": "Nivel {current} / {total}",
+      "next_level_aria": "Siguiente nivel",
+      "next_level_title": "Siguiente Nivel",
+      "flute": "Flauta",
+      "flute_aria": "Tocar la flauta del pastor",
+      "flute_title": "Tocar Flauta (Espacio)",
+      "guide": "Guía",
+      "guide_aria": "Abrir la Guía del Juego (G)",
+      "guide_title": "Guía del Juego (G)",
+      "pause_aria": "Pausar el juego (P)",
+      "resume_aria": "Reanudar el juego (P)",
+      "pause_title": "Pausar / Reanudar (P)",
+      "map_aria": "Mostrar u ocultar mapa",
+      "map_title": "Mostrar/Ocultar Mapa",
+      "touch_aria": "Alternar controles táctiles",
+      "touch_title": "Controles Táctiles",
+      "music_mute_aria": "Silenciar música",
+      "music_unmute_aria": "Activar música",
+      "music_title": "Música Activada/Desactivada",
+      "sfx_mute_aria": "Silenciar efectos de sonido",
+      "sfx_unmute_aria": "Activar efectos de sonido",
+      "sfx_title": "Efectos de Sonido Activados/Desactivados",
+      "menu": "Menú",
+      "menu_aria": "Menú del juego",
+      "menu_title": "Menú",
+      "canvas_aria": "Prado ilustrado interactivo de El Camino del Buen Pastor",
+      "minimap_aria": "Minimapa del prado",
+      "minimap_title": "Cap. {chapter} • {name}",
+      "chip_safe": "A salvo en el redil",
+      "chip_following": "Siguiéndote",
+      "chip_lost": "Esperando ser encontrada",
+      "state_on": "Sí",
+      "state_off": "No"
+    },
+    "touch": {
+      "controls_aria": "Controles táctiles",
+      "dpad_aria": "Control direccional para caminar",
+      "flute_aria": "Tocar la flauta del pastor",
+      "flute_label": "Flauta"
+    },
+    "welcome": {
+      "level_badge": "Nivel {current} de {total} • {name}",
+      "title": "El Camino del Buen Pastor",
+      "subtitle": "Lucas 15:4–6 • 4 Capítulos • {total} Niveles",
+      "key_move": "Flechas / WASD",
+      "desc_move": "Camina despacio",
+      "key_flute": "Espacio",
+      "desc_flute": "Flauta y calmar ovejitas",
+      "hear_story": "Escuchar Historia",
+      "hear_story_aria": "Escuchar las instrucciones de la historia",
+      "start_playing": "Empezar a Jugar",
+      "choose_level": "Elegir Nivel"
+    },
+    "levels_modal": {
+      "title": "Elige Tu Prado",
+      "summary": "{done} / {total} Niveles Completados",
+      "close_aria": "Cerrar selector de niveles",
+      "chapter_title": "Capítulo {id}: {name}",
+      "level_meta": "{count} ovejas",
+      "level_meta_with_mechanics": "{count} ovejas • {mechanics}",
+      "level_aria": "Nivel {id}: {name}",
+      "level_aria_completed": " (completado)",
+      "level_aria_locked": " (bloqueado)"
+    },
+    "complete": {
+      "badge": "Capítulo {chapter} • Nivel {level} Completado",
+      "badge_finale": "¡Gran Final Completado • Los 20 Niveles!",
+      "title": "¡Todas las Ovejitas Están a Salvo!",
+      "title_finale": "¡Celebración Estrellada! ¡Todas Están en Casa!",
+      "family_talk_label": "Pregunta en Familia",
+      "sticker_unlocked_default": "Pegatina Desbloqueada: “{title}” en tu Álbum de Pegatinas",
+      "sticker_progress": "Progreso de Pegatina: “{title}” ({done} / {total} Prados)",
+      "next_level": "Siguiente Nivel",
+      "play_again": "Jugar de Nuevo",
+      "all_levels": "Todos los Niveles",
+      "more_games": "Más Juegos"
+    },
+    "pause": {
+      "badge": "Capítulo {chapter} • Nivel {level} • {name}",
+      "title": "Juego en Pausa",
+      "subtitle": "Respira tranquilo — tus ovejitas están esperando a salvo.",
+      "resume": "Reanudar (P)",
+      "guide": "Guía: Cómo Jugar (G)",
+      "choose_level": "Elegir Nivel",
+      "restart": "Reiniciar Nivel",
+      "quit": "Volver a los Juegos (Q)"
+    },
+    "guide": {
+      "eyebrow": "Guía y Controles",
+      "title": "El Camino del Buen Pastor",
+      "objective_heading": "Objetivo",
+      "objective_body": "Explora las colinas tranquilas para encontrar a cada ovejita perdida y guiarla a salvo hasta el redil iluminado. Usa tu Flauta para escuchar dónde se esconden las ovejitas y calmar a las más tímidas. Pisa las plataformas brillantes o toca las campanas para abrir puertas de madera, y revisa el minimapa en los prados grandes.",
+      "controls_heading": "Controles y Acciones",
+      "key_move": "Flechas / WASD",
+      "desc_move": "Camina suavemente",
+      "key_flute": "Espacio / Enter",
+      "desc_flute": "Tocar Flauta y calmar",
+      "key_pause": "P",
+      "desc_pause": "Pausar / Reanudar",
+      "key_guide": "G / ?",
+      "desc_guide": "Abrir esta Guía",
+      "key_quit": "Q",
+      "desc_quit": "Volver a los Juegos",
+      "key_touch": "Panel Táctil",
+      "desc_touch": "Direccional y Flauta en móvil",
+      "back_to_game": "Volver al Juego"
+    },
+    "mobile_menu": {
+      "dialog_aria": "Menú del juego",
+      "resume": "Reanudar",
+      "all_levels": "Todos los Niveles ({total})",
+      "guide": "Guía del Juego",
+      "minimap": "Minimapa",
+      "touch_controls": "Controles Táctiles",
+      "music": "Música",
+      "sfx": "Efectos de Sonido",
+      "quit": "Volver a los Juegos"
+    },
+    "toasts": {
+      "start_tip": "Usa las Flechas o WASD para caminar. ¡Presiona Espacio para tocar la flauta!",
+      "level_banner": "Nivel {id}: {name}",
+      "level_banner_sub": "Nivel {id}: {name} — {subtitle}",
+      "play_again": "{name} — ¡vamos a encontrar a cada ovejita otra vez!",
+      "rescue_1": "¡Encontraste una ovejita! Guíala a casa.",
+      "rescue_2": "¡Otra dulce ovejita te está siguiendo!",
+      "rescue_3": "¡Mira qué feliz está esa ovejita!",
+      "rescue_4": "¡Muy bien, buen pastor!",
+      "rescue_5": "¡Cada ovejita reconoce tu voz!",
+      "rescue_golden": "¡Encontraste a Doradita, la ovejita especial! ¡Llévala a casa!",
+      "gate_bell": "¡Tilín-talán! ¡{gate} se abrió!",
+      "gate_switch": "¡Clic! ¡{gate} se abrió!",
+      "gate_default": "La puerta de madera",
+      "shy_calmed": "¡La dulce flauta calmó a la ovejita tímida!",
+      "flock_keep_together": "¡Toca tu Flauta para mantener unido a todo el rebaño!",
+      "flock_stays_close": "¡Tu rebaño escucha la Flauta y se queda cerquita!",
+      "fox_nudge": "¡Un zorrito dormilón sorprendió a una ovejita! Llámala con cariño.",
+      "breeze_nudge": "¡Una brisa juguetona empujó a una ovejita! Guíala de vuelta.",
+      "safe_plural": "¡Bienvenidas a casa, ovejitas!",
+      "safe_single": "¡A salvo dentro del redil!",
+      "minimap_hint_5": "Consejo: mira el minimapa abajo para ver a las ovejitas del otro lado del arroyo."
+    },
+    "sticker": {
+      "good_shepherd": "El Buen Pastor"
+    },
+    "verses": {
+      "default_text": "El buen pastor va a buscar a la ovejita perdida hasta encontrarla con mucho amor.",
+      "default_ref": "Lucas 15:4",
+      "finale_text": "¡Alégrense conmigo! Ya encontré a mi ovejita que estaba perdida.",
+      "finale_ref": "Lucas 15:6"
+    },
+    "gates": {
+      "l9_g1": "Puerta del Puente",
+      "l10_g1": "Puerta Norte",
+      "l10_g2": "Puerta Este",
+      "l12_g1": "Puerta del Pino",
+      "l12_g2": "Puerta del Arroyo",
+      "l15_g1": "Puerta Norte",
+      "l15_g2": "Puerta Sur",
+      "l18_g1": "Puerta Oeste",
+      "l18_g2": "Puerta del Valle",
+      "l19_g1": "Puerta Norte de la Sierra",
+      "l19_g2": "Puerta Sur de la Sierra",
+      "l20_g1": "Puerta del Arroyo",
+      "l20_g2": "Puerta de las Estrellas"
+    },
+    "chapters": {
+      "1": {
+        "name": "Prado Soleado",
+        "subtitle": "Aprende el Camino",
+        "description": "Colinas soleadas, arroyos tranquilos y tus primeras ovejitas paseando."
+      },
+      "2": {
+        "name": "Arroyo Susurrante",
+        "subtitle": "Flauta y Puertas",
+        "description": "Calma ovejitas tímidas con tu Flauta, cruza arroyos y toca las campanas."
+      },
+      "3": {
+        "name": "Colinas de Pinos",
+        "subtitle": "Barro y Atardecer",
+        "description": "Usa pasarelas de madera, sigue senderos curvos e ilumina el camino al anochecer."
+      },
+      "4": {
+        "name": "Valle de las Estrellas",
+        "subtitle": "Grandes Rebaños",
+        "description": "Guía grandes rebaños por islas gemelas, zorritos dormilones y el Gran Final."
+      }
+    },
+    "levels": {
+      "1": {
+        "name": "El Prado Verde",
+        "subtitle": "3 Ovejitas Perdidas",
+        "mechanics": "Básico",
+        "question": "¿Por qué crees que el Buen Pastor nunca se rinde al buscar a una sola ovejita?"
+      },
+      "2": {
+        "name": "El Arroyo Susurrante",
+        "subtitle": "5 Ovejitas Perdidas",
+        "mechanics": "Puentes",
+        "question": "¿Cómo se siente saber que Jesús te cuida y conoce tu nombre?"
+      },
+      "3": {
+        "name": "Las Colinas Estrelladas",
+        "subtitle": "5 Ovejitas Perdidas",
+        "mechanics": "Atardecer",
+        "question": "¿Cómo podemos ser amables y ayudar a alguien que se siente solo esta semana?"
+      },
+      "4": {
+        "name": "Senderos Paseadores",
+        "subtitle": "5 Ovejitas Perdidas",
+        "mechanics": "Ovejas Paseando",
+        "question": "Cuando te alejas o te sientes perdido, ¿quién te ayuda a volver a salvo a casa?"
+      },
+      "5": {
+        "name": "Arroyo de Dos Puentes",
+        "subtitle": "6 Ovejitas Perdidas",
+        "mechanics": "Minimapa y Puentes",
+        "question": "¿Cómo nos ayudan los buenos mapas y las personas sabias a seguir el buen camino?"
+      },
+      "6": {
+        "name": "Prados del Trébol",
+        "subtitle": "6 Ovejitas Perdidas",
+        "mechanics": "Senderos en Circuito",
+        "question": "¿Qué cosa alegre notaste últimamente mientras explorabas afuera?"
+      },
+      "7": {
+        "name": "Valle de las Ovejitas Tímidas",
+        "subtitle": "6 Ovejitas Perdidas",
+        "mechanics": "Tímidas (Flauta)",
+        "question": "¿Por qué hablar con dulzura ayuda cuando alguien se siente tímido o nervioso?"
+      },
+      "8": {
+        "name": "Valle de Dos Arroyos",
+        "subtitle": "7 Ovejitas Perdidas",
+        "mechanics": "2 Ríos y Piedras",
+        "question": "¿Qué te ayuda a tener paciencia cuando un viaje tiene varias curvas?"
+      },
+      "9": {
+        "name": "La Campana y la Puerta",
+        "subtitle": "7 Ovejitas Perdidas",
+        "mechanics": "Puertas y Botones",
+        "question": "¿A quién puedes ayudar hoy abriendo una puerta o dando una mano?"
+      },
+      "10": {
+        "name": "Final del Laberinto",
+        "subtitle": "8 Ovejitas Perdidas",
+        "mechanics": "2 Puertas y Tímidas",
+        "question": "¿Cómo te sientes cuando resuelves un reto difícil junto con tu familia?"
+      },
+      "11": {
+        "name": "Caminos de Barro",
+        "subtitle": "8 Ovejitas Perdidas",
+        "mechanics": "Barro y Pasarelas",
+        "question": "Cuando las cosas van despacio o parecen difíciles, ¿qué te ayuda a seguir con alegría?"
+      },
+      "12": {
+        "name": "Claro de Dos Puertas",
+        "subtitle": "9 Ovejitas Perdidas",
+        "mechanics": "2 Puertas y Barro",
+        "question": "¿Qué palabra amable puede alegrar el día de alguien que se siente atascado?"
+      },
+      "13": {
+        "name": "Curvas de Flores",
+        "subtitle": "9 Ovejitas Perdidas",
+        "mechanics": "Ovejas Juguetonas",
+        "question": "¿Te gusta detenerte a darle gracias a Dios por las flores y los árboles bonitos?"
+      },
+      "14": {
+        "name": "Pinos al Atardecer",
+        "subtitle": "10 Ovejitas Perdidas",
+        "mechanics": "Atardecer y Luciérnagas",
+        "question": "¿Cómo nos ayuda saber que Jesús es la Luz del Mundo para ser valientes en la oscuridad?"
+      },
+      "15": {
+        "name": "Final del Valle de Pinos",
+        "subtitle": "10 Ovejitas Perdidas",
+        "mechanics": "3 Puentes y 2 Puertas",
+        "question": "¿Qué cosa tranquila puedes hacer esta noche antes de dormir?"
+      },
+      "16": {
+        "name": "Islas Gemelas Estrelladas",
+        "subtitle": "10 Ovejitas Perdidas",
+        "mechanics": "Gran Rebaño (Flauta)",
+        "question": "¿Cómo cuidamos bien a un grupo grande de amigos o a nuestra familia?"
+      },
+      "17": {
+        "name": "Prado del Zorro Dormilón",
+        "subtitle": "11 Ovejitas Perdidas",
+        "mechanics": "Zorrito y Brisa",
+        "question": "Cuando algo te sorprende, ¿qué te ayuda a respirar hondo e intentarlo de nuevo?"
+      },
+      "18": {
+        "name": "Laberinto del Río",
+        "subtitle": "11 Ovejitas Perdidas",
+        "mechanics": "Todos los Retos",
+        "question": "¿Qué hace que tu familia se sienta como un hogar seguro y acogedor?"
+      },
+      "19": {
+        "name": "Sierra Estrellada",
+        "subtitle": "12 Ovejitas Perdidas",
+        "mechanics": "4 Puentes y 12 Ovejas",
+        "question": "Mira qué lejos caminó el Buen Pastor: ¿cómo se siente ser amado así de grande?"
+      },
+      "20": {
+        "name": "Gran Final Estrellado",
+        "subtitle": "12 Ovejas • Oveja Dorada",
+        "mechanics": "Gran Final",
+        "question": "¿Con quién podemos celebrar esta semana y compartir que Dios lo ama muchísimo?"
+      }
+    }
+  },
+  "boat_of_peace": {
+    "page_title": "La Barca de la Paz — Jugar y Aprender",
+    "title": "La Barca de la Paz",
+    "loading": "Preparando el mar dorado…",
+    "error_title": "¡El puerto todavía está preparando la barca!",
+    "error_body": "No pudimos cargar el juego en este momento. Vuelve e inténtalo de nuevo en un instante.",
+    "back_to_games": "Volver a los Juegos",
+    "audio": {
+      "intro_narration": "¡Bienvenido a bordo de La Barca de la Paz! Guía tu barca con calma hacia arriba y hacia abajo para recoger estrellas doradas brillantes. Presiona la barra espaciadora para enviar una Ola de Paz y calmar el mar hasta llegar al puerto soleado."
+    },
+    "canvas": {
+      "aria_label": "Escena interactiva de navegación de La Barca de la Paz",
+      "peace_ribbon": "¡Paz, cálmate!"
+    },
+    "hud": {
+      "toolbar_aria": "Controles del juego",
+      "quit": "Salir",
+      "quit_aria": "Salir a los Juegos (Q)",
+      "map": "Mapa",
+      "map_aria": "Abrir Mapa de Etapas",
+      "stage_badge": "Etapa {stage}",
+      "voyage_aria": "Progreso del viaje al puerto",
+      "stars_aria": "Estrellas recogidas",
+      "peace_wave_aria": "Enviar Ola de Paz (Espacio)",
+      "peace_wave_title": "Ola de Paz (Espacio)",
+      "guide": "Guía",
+      "guide_aria": "Guía del Juego (G)",
+      "guide_title": "Guía del Juego (G)",
+      "pause_aria": "Pausar juego (P)",
+      "resume_aria": "Reanudar juego (P)",
+      "pause_title": "Pausar / Reanudar (P)",
+      "touch_toggle_aria": "Mostrar u ocultar controles táctiles",
+      "touch_toggle_title": "Controles Táctiles",
+      "music_mute_aria": "Silenciar música",
+      "music_unmute_aria": "Activar música",
+      "music_title": "Música Encendida/Apagada",
+      "sfx_mute_aria": "Silenciar efectos de sonido",
+      "sfx_unmute_aria": "Activar efectos de sonido",
+      "sfx_title": "Efectos de Sonido Encendidos/Apagados",
+      "menu": "Menú",
+      "menu_aria": "Menú del juego",
+      "menu_title": "Menú"
+    },
+    "touch": {
+      "controls_aria": "Controles táctiles para navegar",
+      "joystick_aria": "Palanca de dirección",
+      "peace_wave_aria": "Enviar Ola de Paz",
+      "peace_wave_line1": "Ola",
+      "peace_wave_line2": "de Paz"
+    },
+    "welcome": {
+      "eyebrow": "Etapa {stage} de {total} • {name}",
+      "subtitle": "Marcos 4:39 • {stages} Etapas • {chapters} Capítulos",
+      "control_steer_key": "Flechas / WASD",
+      "control_steer_desc": "Navegar por todo el mar",
+      "control_wave_key": "Espacio",
+      "control_wave_desc": "Ola de Paz",
+      "difficulty_aria": "Elige el modo de dificultad",
+      "sailing_mode": "Modo de Navegación",
+      "hear_story": "Escuchar Historia",
+      "hear_story_aria": "Escuchar instrucciones de la historia",
+      "start_sailing": "Empezar a Navegar",
+      "stage_map": "Mapa de Etapas",
+      "back_to_games_link": "← Volver a los Juegos"
+    },
+    "complete": {
+      "badge_stage": "Capítulo {chapter} • Etapa {stage} Completada",
+      "badge_finale": "¡Gran Final Completado • Las {total} Etapas!",
+      "title_stage": "¡A Salvo en el Puerto!",
+      "title_finale": "¡Bienvenido al Puerto Soleado!",
+      "stars_aria": "Ganaste {earned} de 3 estrellas ({collected} de {total} estrellas doradas recogidas)",
+      "family_talk_label": "Pregunta en Familia",
+      "default_question": "Cuando algo se siente tormentoso o da miedo, ¿cómo podemos recordar que Jesús está a nuestro lado?",
+      "sticker_unlocked": "Pegatina Desbloqueada: “{title}”",
+      "next_stage": "Siguiente Etapa",
+      "replay": "Repetir",
+      "stage_map": "Mapa de Etapas"
+    },
+    "pause": {
+      "eyebrow": "Descansa un Momento",
+      "title": "Juego en Pausa",
+      "subtitle": "Respira hondo — tu barca está segura y esperándote.",
+      "resume": "Seguir Navegando",
+      "guide": "Guía del Juego",
+      "map": "Mapa de Etapas",
+      "restart": "Reiniciar Etapa",
+      "quit": "Salir a los Juegos"
+    },
+    "guide": {
+      "eyebrow": "Manual del Capitán",
+      "title": "Cómo Navegar",
+      "objective_heading": "Objetivo",
+      "objective_text": "Guía tu barca por todo el Mar de Galilea para recoger estrellas doradas y llegar al puerto iluminado. Cuidado con las rocas marinas (sueltan 1 o 2 estrellas) y los remolinos (te alejan suavemente de las estrellas cercanas). ¡Usa tu Ola de Paz para calmar olas, ráfagas de viento, nubes de lluvia y remolinos en estrellas extra!",
+      "controls_heading": "Controles y Comandos",
+      "control_1_key": "Flechas / WASD",
+      "control_1_desc": "Navegar por toda la pantalla",
+      "control_2_key": "Espacio / Enter",
+      "control_2_desc": "Enviar Ola de Paz",
+      "control_3_key": "P",
+      "control_3_desc": "Pausar / Reanudar",
+      "control_4_key": "G / ?",
+      "control_4_desc": "Abrir esta Guía",
+      "control_5_key": "Q",
+      "control_5_desc": "Salir a los Juegos",
+      "control_6_key": "Control Táctil",
+      "control_6_desc": "Teléfono y tableta",
+      "got_it": "¡Entendido! Seguir Navegando"
+    },
+    "menu": {
+      "resume": "Reanudar",
+      "stage_map": "Mapa de Etapas",
+      "guide": "Guía del Juego",
+      "touch_controls": "Controles Táctiles",
+      "music": "Música",
+      "sfx": "Efectos de Sonido",
+      "on": "Encendido",
+      "off": "Apagado",
+      "quit": "Salir a los Juegos"
+    },
+    "map": {
+      "aria_label": "Mapa de Etapas",
+      "summary": "{completed} / {total} Etapas • {stars} / {maxStars} Estrellas",
+      "difficulty_aria": "Modo de dificultad",
+      "chapter_eyebrow": "Capítulo {chapter}",
+      "sticker_tooltip": "Pegatina: {title}",
+      "stage_stars_aria": "{earned} de 3 estrellas",
+      "stage_unlocked_aria": "Etapa {stage}: {name}, {earned} de 3 estrellas",
+      "stage_locked_aria": "Etapa {stage}: {name} (bloqueada)"
+    },
+    "toasts": {
+      "stage_start": "Etapa {stage}: {name}",
+      "whirlpool_pull": "¡Un remolino te desvía del camino! ¡Usa la Ola de Paz o aléjate!",
+      "rock_drop_one": "¡Cuidado con las rocas! Perdiste una estrella.",
+      "rock_drop_many": "¡Cuidado con las rocas! Perdiste {count} estrellas."
+    },
+    "stickers": {
+      "boat-sunset-sailor": "Marinero del Atardecer",
+      "boat-lantern-keeper": "Guardián del Farol",
+      "boat-brave-heart": "Valiente en la Tormenta",
+      "boat-peace-captain": "Capitán de Paz"
+    },
+    "difficulties": {
+      "easy": {
+        "name": "Pequeño Marinero",
+        "age_label": "3–4 años",
+        "description": "Velocidad muy tranquila, caminos amplios y una gran Ola de Paz dorada."
+      },
+      "normal": {
+        "name": "Explorador Valiente",
+        "age_label": "5–6 años",
+        "description": "Navegación de cuento con olas equilibradas y estrellas suaves."
+      },
+      "challenge": {
+        "name": "Capitán Maestro",
+        "age_label": "7–8 años",
+        "description": "Olas más animadas, senderos extra de estrellas doradas y Olas de Paz con ritmo."
+      }
+    },
+    "chapters": {
+      "1": {
+        "name": "Tarde Dorada",
+        "subtitle": "Primeras Velas y Olas Calmas",
+        "description": "Aguas cálidas bajo el sol, ondas suaves y tus primeras estrellas doradas.",
+        "verse_text": "Jesús les dijo a las olas que se quedaran quietas y en calma. Entonces el viento paró y todo quedó en completa paz.",
+        "verse_ref": "Marcos 4:39"
+      },
+      "2": {
+        "name": "Nubes en el Cielo",
+        "subtitle": "Juncos y Luz del Farol",
+        "description": "Esquiva juncos flotantes, calma olas gemelas y brilla al atardecer.",
+        "verse_text": "No tengas miedo, porque yo estoy contigo. No te asustes, pues yo soy tu Dios.",
+        "verse_ref": "Isaías 41:10"
+      },
+      "3": {
+        "name": "La Tormenta Nocturna",
+        "subtitle": "Paz Bajo las Estrellas",
+        "description": "Confía en Jesús entre olas altas, brisas giratorias y lluvia estrellada.",
+        "verse_text": "Cuando siento miedo, pongo toda mi confianza en ti.",
+        "verse_ref": "Salmos 56:3"
+      },
+      "4": {
+        "name": "Luz de la Mañana en la Orilla",
+        "subtitle": "Palomas del Alba y Puerto Soleado",
+        "description": "Sigue a las palomas blancas sobre el agua turquesa brillante de vuelta a casa.",
+        "verse_text": "Les dejo mi paz y les doy mi paz. No dejen que su corazón se llene de temor.",
+        "verse_ref": "Juan 14:27"
+      }
+    },
+    "stages": {
+      "1": {
+        "name": "Primer Viaje",
+        "subtitle": "Dirección y Arcos de Estrellas",
+        "family_question": "¿Qué te hace sentir tranquilo y feliz cuando sales de paseo?"
+      },
+      "2": {
+        "name": "Olas Suaves",
+        "subtitle": "Conoce la Ola de Paz",
+        "family_question": "¿Cómo crees que se sintieron los amigos de Jesús cuando Él calmó las olas?"
+      },
+      "3": {
+        "name": "Camino Estrellado",
+        "subtitle": "Senderos Curvos de Estrellas",
+        "family_question": "¿Qué canción linda u oración ayuda a que tu corazón sienta paz?"
+      },
+      "4": {
+        "name": "Brisa Susurrante",
+        "subtitle": "Ráfagas de Viento",
+        "family_question": "Cuando el viento suena fuerte afuera, ¿quién está siempre junto a nosotros?"
+      },
+      "5": {
+        "name": "Puerto del Atardecer",
+        "subtitle": "Final del Capítulo 1",
+        "family_question": "¿Por qué cosa de hoy te gustaría dar gracias a Dios esta noche?"
+      },
+      "6": {
+        "name": "Juncos Flotantes",
+        "subtitle": "Esquiva los Troncos",
+        "family_question": "¿Cómo ayuda respirar lento y profundo cuando algo parece difícil?"
+      },
+      "7": {
+        "name": "Olas Gemelas",
+        "subtitle": "Olas Lado a Lado",
+        "family_question": "¿A quién puedes pedirle ayuda cuando te sientes un poco preocupado?"
+      },
+      "8": {
+        "name": "Cielos Giratorios",
+        "subtitle": "Vientos y Nubes de Lluvia",
+        "family_question": "¿Qué te recuerda que Dios está contigo incluso en los días nublados y lluviosos?"
+      },
+      "9": {
+        "name": "Brillo del Farol",
+        "subtitle": "Iluminando el Anochecer",
+        "family_question": "¿Cómo puede nuestra familia ser una luz cálida para alguien esta semana?"
+      },
+      "10": {
+        "name": "Travesía del Crepúsculo",
+        "subtitle": "Final del Capítulo 2",
+        "family_question": "¿Podemos decir juntos: \"No tengo miedo, porque Dios está conmigo\"?"
+      },
+      "11": {
+        "name": "Mar Estrellado",
+        "subtitle": "Luz del Farol en la Noche",
+        "family_question": "¿Qué te ayuda a sentirte seguro cuando el cielo se oscurece a la hora de dormir?"
+      },
+      "12": {
+        "name": "Olas Ondulantes",
+        "subtitle": "Olas Escalonadas",
+        "family_question": "Cuando sientes miedo, ¿qué cosa valiente puedes pedirle a Dios que te ayude a hacer?"
+      },
+      "13": {
+        "name": "Vientos de Galilea",
+        "subtitle": "Brisas Deslizantes",
+        "family_question": "¿Qué se siente saber que Jesús te escucha cada vez que hablas con Él?"
+      },
+      "14": {
+        "name": "Paz en la Oscuridad",
+        "subtitle": "Grupos de Calma",
+        "family_question": "¿Cuál es tu cosa favorita para abrazar o recordar cuando necesitas paz?"
+      },
+      "15": {
+        "name": "Corazón de la Tormenta",
+        "subtitle": "Final del Capítulo 3",
+        "family_question": "¿Cómo te ayudó confiar en Jesús a seguir adelante toda la noche?"
+      },
+      "16": {
+        "name": "Primera Luz",
+        "subtitle": "Amanecer y Palomas",
+        "family_question": "¿Qué hace que las mañanas se sientan frescas y alegres tras una noche de lluvia?"
+      },
+      "17": {
+        "name": "Olas Danzantes",
+        "subtitle": "Corredores de Agua Calma",
+        "family_question": "¿Cómo puedes compartir la paz de Jesús con un amigo o hermano hoy?"
+      },
+      "18": {
+        "name": "Brisa de la Mañana",
+        "subtitle": "Brisas y Juncos",
+        "family_question": "¿Con quién te encanta platicar cuando estás feliz o agradecido?"
+      },
+      "19": {
+        "name": "Casi en Casa",
+        "subtitle": "Mezcla Completa de Galilea",
+        "family_question": "Cuando llegas a casa después de un largo día, ¿qué te da la sonrisa más grande?"
+      },
+      "20": {
+        "name": "El Puerto Soleado",
+        "subtitle": "Gran Final",
+        "family_question": "¿Cuál fue tu parte favorita de navegar con Jesús por las 20 etapas?"
+      }
+    }
+  },
+  "follow_the_star": {
+    "meta": {
+      "title": "Sigue la Estrella — Jugar y Aprender",
+      "game_title": "Sigue la Estrella"
+    },
+    "loading": {
+      "subtitle": "Encendiendo la luz de las estrellas en el desierto…"
+    },
+    "error": {
+      "title": "¡Los camellos todavía se están preparando!",
+      "body": "No pudimos cargar el juego en este momento. Regresa e inténtalo de nuevo en un momento."
+    },
+    "common": {
+      "back_to_games": "Volver a los Juegos",
+      "back_to_play_hub": "Volver al Inicio",
+      "back_to_stage_map": "Volver al Mapa",
+      "stage_map": "Mapa de Etapas",
+      "guide": "Guía",
+      "menu": "Menú",
+      "resume": "Continuar",
+      "replay": "Repetir",
+      "restart_stage": "Reiniciar Etapa",
+      "next_stage": "Siguiente Etapa",
+      "on": "Sí",
+      "off": "No",
+      "quit": "Salir",
+      "quit_stage": "Salir de la Etapa",
+      "keep_playing": "Seguir Jugando",
+      "read_aloud": "Leer en Voz Alta",
+      "hear_story": "Escuchar Historia",
+      "start_playing": "Empezar a Jugar",
+      "jump": "Saltar"
+    },
+    "audio": {
+      "intro_narration": "¡Sigue la Estrella! Hace mucho tiempo, unos viajeros sabios vieron una nueva estrella brillante en el cielo de la noche. Viaja en tu camello amable por el oasis, el cañón y las colinas de olivos rumbo a Belén. Recoge destellos de estrella y encuentra los tres regalos especiales: Oro, Incienso y Mirra. ¡Empecemos juntos este hermoso viaje!"
+    },
+    "hud": {
+      "toolbar_aria": "Controles del juego",
+      "stage_badge": "Etapa {stage} • {scenery}",
+      "gifts_aria": "Regalos reales recogidos",
+      "gifts": {
+        "gold": "Oro",
+        "gold_title": "Oro",
+        "frankincense": "Incienso",
+        "frankincense_title": "Incienso",
+        "frankincense_full": "Incienso",
+        "myrrh": "Mirra",
+        "myrrh_title": "Mirra"
+      },
+      "journey_aria": "Progreso del viaje hacia Belén",
+      "star_counter_aria": "Destellos de estrella recogidos",
+      "guide_aria": "Guía del Juego (G)",
+      "guide_title": "Guía del Juego (G o H)",
+      "pause_aria": "Pausar juego (P)",
+      "resume_aria": "Reanudar juego (P)",
+      "pause_title": "Pausar / Reanudar (P o Esc)",
+      "quit_aria": "Salir de la etapa (Q)",
+      "quit_title": "Salir de la etapa (Q)",
+      "touch_toggle_aria": "Activar o desactivar controles táctiles",
+      "touch_toggle_title": "Controles Táctiles",
+      "mute_music_aria": "Silenciar música",
+      "unmute_music_aria": "Activar música",
+      "music_title": "Música Activada/Desactivada",
+      "mute_sfx_aria": "Silenciar efectos de sonido",
+      "unmute_sfx_aria": "Activar efectos de sonido",
+      "sfx_title": "Efectos de Sonido Activados/Desactivados",
+      "menu_aria": "Menú del juego",
+      "menu_title": "Menú",
+      "canvas_aria": "Viaje interactivo por el desierto en Sigue la Estrella"
+    },
+    "touch": {
+      "controls_aria": "Controles táctiles de movimiento",
+      "joystick_aria": "Control para caminar",
+      "jump_aria": "Saltar",
+      "jump_label": "Saltar"
+    },
+    "welcome": {
+      "eyebrow": "Etapa {stage} de {total} • {name}",
+      "subtitle": "Mateo 2:10 • {stages} Etapas • {sceneries} Escenarios",
+      "controls": {
+        "walk_key": "Izquierda / Derecha",
+        "walk_desc": "Caminar",
+        "jump_key": "Espacio / Arriba",
+        "jump_desc": "Saltar",
+        "guide_key": "G",
+        "guide_desc": "Guía",
+        "pause_key": "P",
+        "pause_desc": "Pausa"
+      },
+      "difficulty_group_aria": "Elegir modo de dificultad",
+      "travel_mode": "Modo de Viaje",
+      "hear_story_aria": "Escuchar narración de la historia",
+      "start_journey": "Empezar Viaje",
+      "how_to_play_guide": "Cómo Jugar / Guía"
+    },
+    "mobile_menu": {
+      "dialog_aria": "Menú del juego",
+      "game_guide": "Guía del Juego",
+      "touch_controls": "Controles Táctiles",
+      "music": "Música",
+      "sound_effects": "Efectos de Sonido"
+    },
+    "map": {
+      "section_aria": "Mapa de Etapas",
+      "summary": "{completed} / {total} Etapas • {stars} / {maxStars} Estrellas",
+      "difficulty_group_aria": "Modo de dificultad",
+      "guide_aria": "Cómo Jugar / Guía",
+      "scenery_eyebrow": "Escenario {id}",
+      "stars_aria": "{earned} de 3 estrellas",
+      "sticker_title": "Pegatina: {title}",
+      "stage_aria": "Etapa {stage}: {name}, {earned} de 3 estrellas",
+      "stage_aria_locked": "Etapa {stage}: {name} (bloqueada)",
+      "stage_toast": "Etapa {stage}: {name}"
+    },
+    "complete": {
+      "badge": "Escenario {scenery} • Etapa {stage} Completada",
+      "badge_initial": "Etapa {stage} Completada",
+      "badge_finale": "¡Gran Final Completada • Las {total} Etapas!",
+      "title": "¡Alegría Bajo la Estrella!",
+      "title_finale": "¡Bienvenidos a Belén!",
+      "gifts_aria": "Regalos reales recogidos",
+      "stars_aria": "Estrellas ganadas",
+      "stars_summary_aria": "Ganaste {earned} de 3 estrellas ({gifts} de 3 regalos reales encontrados)",
+      "family_talk_label": "Pregunta en Familia",
+      "fallback_question": "¿Qué bendición o gesto amable llena hoy de alegría tu corazón?",
+      "sticker_unlocked": "Pegatina Desbloqueada: “{title}”",
+      "fallback_verse_text": "Al ver la estrella, se llenaron de mucha alegría.",
+      "fallback_verse_ref": "Mateo 2:10"
+    },
+    "pause": {
+      "eyebrow": "Descanso Bajo la Estrella",
+      "title": "Juego en Pausa",
+      "subtitle": "Respira tranquilo — tu camello está seguro esperándote.",
+      "open_guide": "Abrir Guía"
+    },
+    "guide": {
+      "eyebrow": "Manual del Viajero",
+      "title": "Cómo Jugar: Sigue la Estrella",
+      "objective_heading": "Objetivo del Juego",
+      "objective_body": "Viaja con calma por el desierto siguiendo la brillante Estrella hacia Belén. Salta sobre rocas y colinas, junta Destellos de Estrella y recoge los 3 regalos especiales: Oro, Incienso y Mirra.",
+      "controls_heading": "Controles y Comandos",
+      "table_aria": "Controles del juego",
+      "row_walk_key_a": "Flechas Izquierda / Derecha",
+      "row_walk_or": "o",
+      "row_walk_key_b": "A / D",
+      "row_walk_desc": "Caminar hacia adelante o retroceder",
+      "row_jump_key_a": "Barra espaciadora",
+      "row_jump_key_b": "Flecha Arriba",
+      "row_jump_key_c": "W",
+      "row_jump_desc": "Salto suave del camello (mantén un poco para saltar más alto)",
+      "row_pause_key_a": "P",
+      "row_pause_key_b": "Esc",
+      "row_pause_desc": "Pausar / Reanudar el juego",
+      "row_guide_key_a": "G",
+      "row_guide_key_b": "H",
+      "row_guide_desc": "Abrir / Cerrar esta Guía del Juego",
+      "row_quit_key": "Q",
+      "row_quit_desc": "Salir de la etapa actual",
+      "touch_note_label": "Tableta y Teléfono:",
+      "touch_note_body": "Usa los botones táctiles para caminar y Saltar que aparecen abajo en la pantalla.",
+      "got_it": "¡Entendido! Volver al Juego",
+      "narration": "Cómo jugar Sigue la Estrella. Viaja con calma por el desierto siguiendo la brillante Estrella hacia Belén. Salta sobre rocas y colinas, junta Destellos de Estrella y recoge los 3 regalos especiales: Oro, Incienso y Mirra. Usa las flechas Izquierda y Derecha o las teclas A y D para caminar. Presiona la Barra espaciadora, Flecha Arriba o W para un salto suave del camello. Presiona P o Esc para pausar, G o H para ver esta guía y Q para descansar. En una tableta o teléfono, usa el control para caminar y el botón Saltar en la parte de abajo de la pantalla."
+    },
+    "quit": {
+      "eyebrow": "Pausa Tranquila",
+      "title": "¿Tomar un descanso de esta etapa?",
+      "subtitle": "Tus estrellas y pegatinas desbloqueadas se guardan de forma segura en este dispositivo."
+    },
+    "toasts": {
+      "gift_gold": "¡Encontraste el Regalo de Oro!",
+      "gift_frankincense": "¡Encontraste el Regalo de Incienso!",
+      "gift_myrrh": "¡Encontraste el Regalo de Mirra!",
+      "gift_generic": "¡Encontraste el Regalo de {name}!",
+      "gift_default_name": "Alegría",
+      "cactus_drop": "¡Uy! Cactus espinoso — se te cayó una estrella.",
+      "cactus_careful": "¡Cuidado con el cactus espinoso! Sáltalo con calma.",
+      "obstacle_stone": "¡Toca Espacio o Arriba para saltar!",
+      "obstacle_boulder": "¡Toca Espacio o Arriba para saltar!",
+      "obstacle_cactus": "¡Salta suavemente sobre el cactus!",
+      "obstacle_wall": "¡Salta sobre el muro bajito!",
+      "obstacle_planter": "¡Salta suavemente sobre la maceta!",
+      "obstacle_bush": "¡Salta suavemente sobre el arbusto!",
+      "roller_tumbleweed": "¡Salta suavemente sobre la rama rodante!",
+      "roller_wind_leaf": "¡Salta suavemente sobre la hoja que gira!",
+      "roller_basket": "¡Salta suavemente sobre la cesta rodante!"
+    },
+    "gifts": {
+      "gold": "Regalo de Oro",
+      "frankincense": "Regalo de Incienso",
+      "myrrh": "Regalo de Mirra",
+      "royal_gift": "Regalo Real"
+    },
+    "stickers": {
+      "star-oasis-traveler": "Viajero del Oasis",
+      "star-canyon-seeker": "Explorador del Cañón",
+      "star-hillside-guide": "Guía de las Colinas",
+      "star-bethlehem-joy": "Estrella de Belén"
+    },
+    "difficulties": {
+      "easy": {
+        "name": "Pequeño Viajero",
+        "age_label": "3–4 años",
+        "description": "Trote suave, salto muy amplio y hojas tranquilas."
+      },
+      "normal": {
+        "name": "Buscador Valiente",
+        "age_label": "5–6 años",
+        "description": "Ritmo equilibrado y divertido para todas las etapas."
+      },
+      "challenge": {
+        "name": "Maestro Astrónomo",
+        "age_label": "7–8 años",
+        "description": "Trote más alegre y saltos un poco más ágiles."
+      }
+    },
+    "sceneries": {
+      "s1": {
+        "name": "Oasis Oriental y Dunas Doradas",
+        "short_name": "Oasis Oriental",
+        "verse_text": "Al ver la estrella, se llenaron de mucha alegría.",
+        "verse_ref": "Mateo 2:10"
+      },
+      "s2": {
+        "name": "Cañón Estrellado del Desierto",
+        "short_name": "Cañón Estrellado",
+        "verse_text": "Vimos salir su estrella y venimos a adorarlo.",
+        "verse_ref": "Mateo 2:2"
+      },
+      "s3": {
+        "name": "Colinas de Olivos de Judea",
+        "short_name": "Colinas de Olivos",
+        "verse_text": "Tu palabra es como una lámpara que ilumina mi camino.",
+        "verse_ref": "Salmo 119:105"
+      },
+      "s4": {
+        "name": "El Camino a Belén",
+        "short_name": "Camino a Belén",
+        "verse_text": "Hoy, en la ciudad de David, les ha nacido un Salvador.",
+        "verse_ref": "Lucas 2:11"
+      }
+    },
+    "stages": {
+      "s1": {
+        "name": "Primeros Pasos Bajo la Estrella",
+        "family_talk": "¿Qué te emociona cuando empiezas una aventura nueva?"
+      },
+      "s2": {
+        "name": "Sendero de las Palmeras",
+        "family_talk": "¿Qué sientes al mirar las estrellas junto con tu familia?"
+      },
+      "s3": {
+        "name": "Cruce del Oasis",
+        "family_talk": "¿Quién te ayuda a guiarte cuando pruebas algo nuevo?"
+      },
+      "s4": {
+        "name": "Saltos en las Dunas Doradas",
+        "family_talk": "¿Qué regalo alegre nos ha dado Dios para disfrutar en familia?"
+      },
+      "s5": {
+        "name": "Saliendo del Oasis",
+        "family_talk": "Cuando vemos algo bueno y brillante como la estrella, ¿cómo podemos compartir alegría?"
+      },
+      "s6": {
+        "name": "Sendero de Roca Roja",
+        "family_talk": "¿Qué te ayuda a mantener la curiosidad y seguir en un camino largo?"
+      },
+      "s7": {
+        "name": "Arcos del Cañón",
+        "family_talk": "¿Quién es alguien valiente en nuestra familia que disfruta ayudar a otros?"
+      },
+      "s8": {
+        "name": "Rocas Gemelas",
+        "family_talk": "Cuando hay dos rocas en el camino, ¿qué plan tranquilo puedes hacer?"
+      },
+      "s9": {
+        "name": "Valle Susurrante",
+        "family_talk": "¿Qué sonidos te gusta escuchar cuando llega la calma de la noche?"
+      },
+      "s10": {
+        "name": "Mirador de la Meseta",
+        "family_talk": "¿Qué significa adorar a Jesús con un corazón agradecido?"
+      },
+      "s11": {
+        "name": "Brisa del Olivar",
+        "family_talk": "¿En qué se parece la Palabra de Dios a un farol encendido en la oscuridad?"
+      },
+      "s12": {
+        "name": "Puentes del Pastor",
+        "family_talk": "¿Quiénes son las personas buenas que te cuidan como un pastor?"
+      },
+      "s13": {
+        "name": "Terrazas de Piedra Caliza",
+        "family_talk": "¿Qué meta pequeña puedes lograr dando un paso firme a la vez?"
+      },
+      "s14": {
+        "name": "Prados de Luciérnagas",
+        "family_talk": "¿Dónde descubres pequeñas sorpresas felices como luciérnagas a tu alrededor?"
+      },
+      "s15": {
+        "name": "Colina Antes de Belén",
+        "family_talk": "¿Cómo se siente saber que Dios siempre ilumina el camino frente a nosotros?"
+      },
+      "s16": {
+        "name": "Camino de los Faroles",
+        "family_talk": "¿Qué hace que un farol encendido se sienta cálido y acogedor por la noche?"
+      },
+      "s17": {
+        "name": "Escalones de la Ladera",
+        "family_talk": "¿Por qué crees que los sabios viajaron tan lejos solo para darle gracias a Jesús?"
+      },
+      "s18": {
+        "name": "Salto por el Patio",
+        "family_talk": "¿Qué regalo amable puedes compartir con alguien sin necesitar dinero?"
+      },
+      "s19": {
+        "name": "Casi en el Establo",
+        "family_talk": "¿Qué le dirías al niño Jesús si lo visitaras en Belén?"
+      },
+      "s20": {
+        "name": "La Estrella se Detiene Sobre Belén",
+        "family_talk": "¿Cuál fue tu parte favorita de seguir la estrella hasta llegar a Jesús?"
+      }
+    }
+  }
+}

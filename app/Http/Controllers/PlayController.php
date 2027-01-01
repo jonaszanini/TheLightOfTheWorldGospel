@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\I18n;
 use Inertia\Response;
 
 class PlayController extends Controller
@@ -9,8 +10,8 @@ class PlayController extends Controller
     public function index(): Response
     {
         return $this->renderInertiaWithSeo('Play/Index', [], [
-            'title' => 'Play & Learn Hub | '.config('app.name'),
-            'description' => 'Calm, ad-free Bible games, family quizzes, coloring activities, and interactive storybook adventures for children ages 3 to 8.',
+            'title' => I18n::t('web.seo.play_index_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.play_index_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play',
         ]);
     }
@@ -18,8 +19,8 @@ class PlayController extends Controller
     public function goodShepherd(): Response
     {
         return $this->renderInertiaWithSeo('Play/GoodShepherd', [], [
-            'title' => "The Good Shepherd's Path | ".config('app.name'),
-            'description' => 'A peaceful, low-stimulation 2D Bible storybook game inspired by Luke 15:4–6 (NIrV). Guide every lost sheep safely home to the sheepfold.',
+            'title' => I18n::t('web.seo.play_good_shepherd_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.play_good_shepherd_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/good-shepherd',
         ]);
     }
@@ -27,8 +28,8 @@ class PlayController extends Controller
     public function boatOfPeace(): Response
     {
         return $this->renderInertiaWithSeo('Play/BoatOfPeace', [], [
-            'title' => 'The Boat of Peace | '.config('app.name'),
-            'description' => 'A calm, low-stimulation 2D Bible sailing game inspired by Mark 4:39 (NIrV). Sail across the Sea of Galilee, gather golden stars, and speak peace to the waves.',
+            'title' => I18n::t('web.seo.play_boat_peace_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.play_boat_peace_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/boat-of-peace',
         ]);
     }
@@ -36,8 +37,8 @@ class PlayController extends Controller
     public function followTheStar(): Response
     {
         return $this->renderInertiaWithSeo('Play/FollowTheStar', [], [
-            'title' => 'Follow the Star | '.config('app.name'),
-            'description' => 'A calm, low-stimulation 2D Bible platforming journey inspired by Matthew 2:10 (NIrV). Ride gently under the bright Star to Bethlehem and gather Gold, Frankincense, and Myrrh.',
+            'title' => I18n::t('web.seo.play_follow_star_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.play_follow_star_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/play/follow-the-star',
         ]);
     }

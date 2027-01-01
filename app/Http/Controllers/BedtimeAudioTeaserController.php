@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\I18n;
+
 class BedtimeAudioTeaserController extends Controller
 {
     public function __invoke()
@@ -9,8 +11,8 @@ class BedtimeAudioTeaserController extends Controller
         return $this->renderInertiaWithSeo('BedtimeAudio/Teaser', [
             'subscriptionsLive' => (bool) config('membership.subscriptions_live'),
         ], [
-            'title' => 'Bedtime audio for members | '.config('app.name'),
-            'description' => 'Gentle narrated Bible stories with a parent-controlled sleep timer. Available with membership after the parental gate.',
+            'title' => I18n::t('web.seo.bedtime_teaser_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.bedtime_teaser_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/bedtime-audio',
         ]);
     }

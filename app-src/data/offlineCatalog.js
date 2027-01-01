@@ -86,6 +86,165 @@ export const EPISODE_FILTERS = [
   { key: 'quiz', label: 'Family Quizzes' },
 ];
 
+export function getLocalizedEpisodeFilters(t) {
+  return EPISODE_FILTERS.map((filter) => ({
+    key: filter.key,
+    label: typeof t === 'function' ? t(`app.videos.filters.${filter.key}`) : filter.label,
+  }));
+}
+
+export function getLocalizedGame(game, t) {
+  if (!game || typeof t !== 'function') {
+    return game;
+  }
+  const base = `app.games.catalog.${game.slug}`;
+  return {
+    ...game,
+    title: t(`${base}.title`),
+    shortTitle: t(`${base}.shortTitle`),
+    scripture: t(`${base}.scripture`),
+    ageRange: t(`${base}.ageRange`),
+    badgeLabel: t(`${base}.badgeLabel`),
+    description: t(`${base}.description`),
+    highlights: [
+      t(`${base}.highlights.h1`),
+      t(`${base}.highlights.h2`),
+      t(`${base}.highlights.h3`),
+    ],
+  };
+}
+
+function readLocalizedParagraphs(messages, pathParts) {
+  let node = messages;
+  for (let i = 0; i < pathParts.length; i += 1) {
+    if (!node || typeof node !== 'object') {
+      return null;
+    }
+    node = node[pathParts[i]];
+  }
+  if (!node || typeof node !== 'object') {
+    return null;
+  }
+  const values = Object.values(node).filter((v) => typeof v === 'string' && v.trim() !== '');
+  return values.length > 0 ? values : null;
+}
+
+export function getLocalizedEpisode(episode, t, messages, locale = 'en') {
+  if (!episode || typeof t !== 'function') {
+    return episode;
+  }
+  const fallbackMatch = OFFLINE_EPISODES.find(
+    (item) =>
+      (episode.youtubeId && item.youtubeId === episode.youtubeId) ||
+      (episode.slug && item.slug === episode.slug) ||
+      (episode.id && item.id === episode.id),
+  );
+  const key = fallbackMatch?.id || episode.slug || episode.id;
+  const entry = key ? messages?.app?.catalog?.episodes?.[key] : null;
+  if (!entry || typeof entry !== 'object') {
+    return episode;
+  }
+  const readAlong = readLocalizedParagraphs(messages, ['app', 'catalog', 'episodes', key, 'readAlong']);
+  // For remote API episodes in English, preserve live API copy when present;
+  // for non-English locales, prefer localized bundled copy from app.json.
+  const preferBundled = locale !== 'en' || Boolean(episode._isOfflineFallback);
+  return {
+    ...episode,
+    title: preferBundled ? entry.title || episode.title : episode.title || entry.title,
+    scripture: preferBundled ? entry.scripture || episode.scripture : episode.scripture || entry.scripture,
+    duration: preferBundled ? entry.duration || episode.duration : episode.duration || entry.duration,
+    tagLabel: preferBundled ? entry.tagLabel || episode.tagLabel : episode.tagLabel || entry.tagLabel,
+    summary: preferBundled ? entry.summary || episode.summary : episode.summary || entry.summary,
+    wonderQuestion: preferBundled
+      ? entry.wonderQuestion || episode.wonderQuestion
+      : episode.wonderQuestion || entry.wonderQuestion,
+    readAlong: preferBundled
+      ? readAlong || episode.readAlong
+      : Array.isArray(episode.readAlong) && episode.readAlong.length > 0
+        ? episode.readAlong
+        : readAlong || [],
+  };
+}
+
+export function getLocalizedStory(story, t, messages, locale = 'en') {
+  if (!story || typeof t !== 'function') {
+    return story;
+  }
+  const key = story.slug;
+  const entry = key ? messages?.app?.catalog?.stories?.[key] : null;
+  if (!entry || typeof entry !== 'object') {
+    return story;
+  }
+  const paragraphs = readLocalizedParagraphs(messages, ['app', 'catalog', 'stories', key, 'paragraphs']);
+  const preferBundled = locale !== 'en' || Boolean(story._isOfflineFallback);
+  return {
+    ...story,
+    title: preferBundled ? entry.title || story.title : story.title || entry.title,
+    scripture: preferBundled ? entry.scripture || story.scripture : story.scripture || entry.scripture,
+    readTime: preferBundled ? entry.readTime || story.readTime : story.readTime || entry.readTime,
+    seriesTitle: preferBundled
+      ? entry.seriesTitle || story.seriesTitle
+      : story.seriesTitle || entry.seriesTitle,
+    summary: preferBundled ? entry.summary || story.summary : story.summary || entry.summary,
+    paragraphs: preferBundled
+      ? paragraphs || story.paragraphs
+      : Array.isArray(story.paragraphs) && story.paragraphs.length > 0
+        ? story.paragraphs
+        : paragraphs || [],
+    wonderQuestion: preferBundled
+      ? entry.wonderQuestion || story.wonderQuestion
+      : story.wonderQuestion || entry.wonderQuestion,
+  };
+}
+
+export function getLocalizedAudioTrack(track, t, messages, locale = 'en') {
+  if (!track || typeof t !== 'function') {
+    return track;
+  }
+  const key = track.slug;
+  const entry = key ? messages?.app?.catalog?.audio?.[key] : null;
+  if (!entry || typeof entry !== 'object') {
+    return track;
+  }
+  const guidedScript = readLocalizedParagraphs(messages, ['app', 'catalog', 'audio', key, 'guidedScript']);
+  const preferBundled = locale !== 'en' || Boolean(track._isOfflineFallback);
+  return {
+    ...track,
+    title: preferBundled ? entry.title || track.title : track.title || entry.title,
+    category: preferBundled ? entry.category || track.category : track.category || entry.category,
+    duration: preferBundled ? entry.duration || track.duration : track.duration || entry.duration,
+    scripture: preferBundled ? entry.scripture || track.scripture : track.scripture || entry.scripture,
+    description: preferBundled
+      ? entry.description || track.description
+      : track.description || entry.description,
+    guidedScript: preferBundled
+      ? guidedScript || track.guidedScript
+      : Array.isArray(track.guidedScript) && track.guidedScript.length > 0
+        ? track.guidedScript
+        : guidedScript || [],
+  };
+}
+
+export function getLocalizedPrintable(item, t, messages, locale = 'en') {
+  if (!item || typeof t !== 'function') {
+    return item;
+  }
+  const key = item.slug;
+  const entry = key ? messages?.app?.catalog?.printables?.[key] : null;
+  if (!entry || typeof entry !== 'object') {
+    return item;
+  }
+  const preferBundled = locale !== 'en' || Boolean(item._isOfflineFallback);
+  return {
+    ...item,
+    title: preferBundled ? entry.title || item.title : item.title || entry.title,
+    category: preferBundled ? entry.category || item.category : item.category || entry.category,
+    ageRange: preferBundled ? entry.ageRange || item.ageRange : item.ageRange || entry.ageRange,
+    pages: preferBundled ? entry.pages || item.pages : item.pages || entry.pages,
+    summary: preferBundled ? entry.summary || item.summary : item.summary || entry.summary,
+  };
+}
+
 export const OFFLINE_EPISODES = [
   {
     id: 'shepherds-and-baby-jesus',
@@ -579,44 +738,86 @@ export const FAMILY_QUIZ_QUESTIONS = [
   },
 ];
 
-export function categorizeEpisode(episode) {
-  const explicit = [episode?.category, ...(episode?.extraCategories ?? [])].filter(Boolean);
-  const haystack = `${episode?.slug ?? ''} ${episode?.id ?? ''} ${episode?.title ?? ''} ${episode?.scripture ?? ''} ${episode?.bibleReference ?? ''} ${episode?.summary ?? ''}`.toLowerCase();
-  const categories = new Set(explicit);
+const CANONICAL_CATEGORIES_BY_YOUTUBE_ID = {
+  R23NnLNR6C4: ['meditation'],
+  '3T9CloBNALI': ['meditation'],
+  xSvuEHdzrII: ['meditation', 'ot'],
+  VD1oYyRl5lk: ['christmas', 'meditation'],
+  ztB7JFEBwXY: ['meditation', 'ot'],
+  Rn4tXzwg44s: ['meditation'],
+  KkvEHgMjlfA: ['meditation'],
+  '2QJff0kwn00': ['meditation', 'ot'],
+  fQVKLthmz4s: ['meditation', 'ot'],
+  pUp5gaAWntM: ['christmas'],
+  vRDPVMerwjs: ['christmas'],
+  ofhWUjZ0y44: ['quiz', 'christmas'],
+  x0OVlwKFsWQ: ['ot', 'meditation'],
+  KRICBime4Kw: ['christmas', 'meditation'],
+  ZMt9QyARqvs: ['quiz', 'christmas'],
+  '9BJX8vlYWcM': ['christmas'],
+  S1JLt999bIY: ['christmas'],
+  LJsZ76rSiDM: ['christmas', 'meditation'],
+  cr03WpO63Og: ['christmas', 'meditation'],
+};
 
-  if (haystack.includes('quiz') || haystack.includes('all 4 right') || haystack.includes('who am i')) {
-    categories.add('quiz');
+const OT_SERIES_SLUGS = new Set([
+  'genesis',
+  'exodus',
+  'joshua',
+  'samuel',
+  '1-samuel',
+  '2-samuel',
+  'psalm',
+  'psalms',
+  'proverbs',
+  'lamentations',
+  'daniel',
+  'jonah',
+]);
+
+const VALID_CATEGORY_IDS = new Set(['christmas', 'meditation', 'ot', 'quiz']);
+
+export function categorizeEpisode(episode) {
+  const categories = new Set();
+
+  if (Array.isArray(episode?.categories)) {
+    episode.categories.forEach((cat) => {
+      if (VALID_CATEGORY_IDS.has(cat)) {
+        categories.add(cat);
+      }
+    });
   }
-  if (
-    haystack.includes('luke 1') ||
-    haystack.includes('luke 2') ||
-    haystack.includes('matthew 1') ||
-    haystack.includes('christmas') ||
-    haystack.includes('zechariah') ||
-    haystack.includes('mary') ||
-    haystack.includes('shepherd') ||
-    haystack.includes('bethlehem') ||
-    haystack.includes('jesus') ||
-    haystack.includes('joseph')
-  ) {
-    categories.add('christmas');
+
+  if (VALID_CATEGORY_IDS.has(episode?.category)) {
+    categories.add(episode.category);
   }
-  if (
-    haystack.includes('meditation') ||
-    haystack.includes('bedtime') ||
-    haystack.includes('morning') ||
-    haystack.includes('dream') ||
-    haystack.includes('rest')
-  ) {
-    categories.add('meditation');
+
+  if (Array.isArray(episode?.extraCategories)) {
+    episode.extraCategories.forEach((cat) => {
+      if (VALID_CATEGORY_IDS.has(cat)) {
+        categories.add(cat);
+      }
+    });
   }
-  if (
-    haystack.includes('genesis') ||
-    haystack.includes('creation') ||
-    haystack.includes('noah') ||
-    haystack.includes('david') ||
-    haystack.includes('psalm')
-  ) {
+
+  const youtubeId = episode?.youtubeId ?? episode?.youtube_id;
+  if (youtubeId && CANONICAL_CATEGORIES_BY_YOUTUBE_ID[youtubeId]) {
+    CANONICAL_CATEGORIES_BY_YOUTUBE_ID[youtubeId].forEach((cat) => categories.add(cat));
+  }
+
+  const slug = String(episode?.slug ?? episode?.id ?? '').toLowerCase();
+  if (slug !== '') {
+    const offlineMeta = OFFLINE_EPISODES.find(
+      (item) => slug === item.id || slug.startsWith(`${item.id}-`),
+    );
+    if (offlineMeta) {
+      categories.add(offlineMeta.category);
+      (offlineMeta.extraCategories ?? []).forEach((cat) => categories.add(cat));
+    }
+  }
+
+  const seriesSlug = String(episode?.seriesSlug ?? episode?.series_slug ?? '').toLowerCase();
+  if (seriesSlug !== '' && OT_SERIES_SLUGS.has(seriesSlug)) {
     categories.add('ot');
   }
 
@@ -634,11 +835,13 @@ export function normalizeBootstrapCatalog(bootstrapData) {
           ...fallback,
           id: ep.slug || ep.id || fallback.id || `episode-${idx}`,
           slug: ep.slug || fallback.slug || `episode-${idx}`,
+          seriesSlug: ep.series_slug || ep.seriesSlug || fallback.seriesSlug || '',
           youtubeId: ytId || fallback.youtubeId,
           title: ep.title || fallback.title || 'Bible Story Episode',
-          scripture: ep.scripture || ep.bible_reference || fallback.scripture || 'NIrV Scripture',
+          scripture: ep.scripture || ep.bible_reference || fallback.scripture || '',
           duration: ep.duration || fallback.duration || '6 min',
           category: ep.category || fallback.category || 'christmas',
+          categories: Array.isArray(ep.categories) ? ep.categories : undefined,
           tagLabel: ep.tag_label || fallback.tagLabel || 'Storybook Episode',
           summary: ep.summary || fallback.summary || '',
           wonderQuestion: ep.wonder_question || ep.wonderQuestion || fallback.wonderQuestion || '',
@@ -646,9 +849,10 @@ export function normalizeBootstrapCatalog(bootstrapData) {
             ? ep.read_along
             : fallback.readAlong || (ep.summary ? [ep.summary] : []),
           thumbnailUrl: ep.thumbnail_url || ep.thumbnailUrl || null,
+          _isOfflineFallback: false,
         };
       })
-    : OFFLINE_EPISODES;
+    : OFFLINE_EPISODES.map((ep) => ({ ...ep, _isOfflineFallback: true }));
 
   const stories = Array.isArray(catalog.stories) && catalog.stories.length > 0
     ? catalog.stories.map((st, idx) => {
@@ -662,16 +866,17 @@ export function normalizeBootstrapCatalog(bootstrapData) {
         return {
           slug: st.slug || `story-${idx}`,
           title: st.title || 'Read-Along Bible Story',
-          scripture: st.scripture || st.bible_reference || 'NIrV Scripture',
+          scripture: st.scripture || st.bible_reference || '',
           readTime: st.read_time || '3 min read',
           seriesTitle: st.series_title || st.book_slug || 'Storybook Series',
           tier: st.tier || 'free',
           summary: st.summary || st.excerpt || paragraphs[0] || '',
           paragraphs: paragraphs.length > 0 ? paragraphs : ['Read this gentle Bible story together with your family.'],
           wonderQuestion: st.wonder_question || 'What part of this Bible story reminded you of God’s love?',
+          _isOfflineFallback: false,
         };
       })
-    : OFFLINE_STORIES;
+    : OFFLINE_STORIES.map((st) => ({ ...st, _isOfflineFallback: true }));
 
   const audioTracks = Array.isArray(catalog.audioTracks) && catalog.audioTracks.length > 0
     ? catalog.audioTracks.map((track, idx) => ({
@@ -679,15 +884,16 @@ export function normalizeBootstrapCatalog(bootstrapData) {
         title: track.title || 'Calm Bedtime Audio',
         category: track.category || 'Bedtime Meditation',
         duration: track.duration || '5 min',
-        scripture: track.scripture || 'Psalm 23 (NIrV)',
+        scripture: track.scripture || '',
         tier: track.tier || 'subscriber',
         description: track.description || 'Gentle bedtime narration and calming prayer.',
         streamUrl: track.stream_url || track.streamUrl || null,
         guidedScript: Array.isArray(track.guidedScript)
           ? track.guidedScript
           : [track.description || 'Take a slow breath and rest in God’s gentle peace tonight.'],
+        _isOfflineFallback: false,
       }))
-    : OFFLINE_AUDIO_TRACKS;
+    : OFFLINE_AUDIO_TRACKS.map((track) => ({ ...track, _isOfflineFallback: true }));
 
   const printables = Array.isArray(catalog.printables) && catalog.printables.length > 0
     ? catalog.printables.map((item, idx) => ({
@@ -701,8 +907,9 @@ export function normalizeBootstrapCatalog(bootstrapData) {
         summary: item.description || item.summary || 'Screen-free calm Bible activity sheets.',
         previewUrl: item.preview_url || item.previewUrl || null,
         externalUrl: item.download_url || `https://thelightoftheworldgospel.com/printables/${item.slug || ''}`,
+        _isOfflineFallback: false,
       }))
-    : OFFLINE_BOOKS_PRINTABLES;
+    : OFFLINE_BOOKS_PRINTABLES.map((item) => ({ ...item, _isOfflineFallback: true }));
 
   return { episodes, stories, audioTracks, printables };
 }

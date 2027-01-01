@@ -1,13 +1,210 @@
-import { CHAPTERS, LEVELS, getLevelById } from './levels.js';
+import {
+  CHAPTERS,
+  LEVELS,
+  getLevelById,
+  getLocalizedChapterText,
+  getLocalizedLevelText,
+} from './levels.js';
 import { createAudioEngine } from './audio.js';
 import { createGameEngine } from './engine.js';
 import { createRenderer } from './renderer.js';
 import { createMinimapRenderer } from './minimap.js';
+import { createTranslator, normalizeLocale } from '../../shared/i18n.js';
 
 const STICKER_BOOK_KEY = 'lotw_sticker_book';
 const PROGRESS_KEY = 'lotw_good_shepherd_progress';
 const WELCOME_NARRATION =
   'Help the Good Shepherd find all the lost sheep and bring them safely home!';
+
+const FALLBACK_EN = {
+  audio: {
+    intro_narration: WELCOME_NARRATION,
+  },
+  hud: {
+    controls_aria: 'Game controls',
+    quit: 'Quit',
+    quit_aria: 'Quit to Games (Q)',
+    quit_title: 'Quit to Games (Q)',
+    progress_safe: '{safe} / {total} Safe',
+    select_level_aria: 'Select level',
+    prev_level_aria: 'Previous level',
+    prev_level_title: 'Previous Level',
+    choose_level_aria: 'Choose level',
+    level_pill: 'Level {current} / {total}',
+    next_level_aria: 'Next level',
+    next_level_title: 'Next Level',
+    flute: 'Flute',
+    flute_aria: "Play Shepherd's Flute",
+    flute_title: 'Play Flute (Spacebar)',
+    guide: 'Guide',
+    guide_aria: 'Open Game Guide (G)',
+    guide_title: 'Game Guide (G)',
+    pause_aria: 'Pause game (P)',
+    resume_aria: 'Resume game (P)',
+    pause_title: 'Pause / Resume (P)',
+    map_aria: 'Toggle map',
+    map_title: 'Show/Hide Map',
+    touch_aria: 'Toggle touch controls',
+    touch_title: 'Toggle Touch Controls',
+    music_mute_aria: 'Mute music',
+    music_unmute_aria: 'Unmute music',
+    music_title: 'Music On/Off',
+    sfx_mute_aria: 'Mute sound effects',
+    sfx_unmute_aria: 'Unmute sound effects',
+    sfx_title: 'Sound Effects On/Off',
+    menu: 'Menu',
+    menu_aria: 'Game menu',
+    menu_title: 'Menu',
+    canvas_aria: "The Good Shepherd's Path interactive storybook meadow",
+    minimap_aria: 'Meadow minimap',
+    minimap_title: 'Ch. {chapter} • {name}',
+    chip_safe: 'Safe in sheepfold',
+    chip_following: 'Following you',
+    chip_lost: 'Waiting to be found',
+    state_on: 'On',
+    state_off: 'Off',
+  },
+  touch: {
+    controls_aria: 'Touch controls',
+    dpad_aria: 'Walk direction pad',
+    flute_aria: "Play Shepherd's Flute",
+    flute_label: 'Flute',
+  },
+  welcome: {
+    level_badge: 'Level {current} of {total} • {name}',
+    title: 'The Good Shepherd’s Path',
+    subtitle: 'Luke 15:4–6 (NIrV) • 4 Chapters • {total} Levels',
+    key_move: 'Arrow Keys / WASD',
+    desc_move: 'Walk gently',
+    key_flute: 'Spacebar',
+    desc_flute: 'Flute & Calm Lambs',
+    hear_story: 'Hear Story',
+    hear_story_aria: 'Listen to story instructions',
+    start_playing: 'Start Playing',
+    choose_level: 'Choose Level',
+  },
+  levels_modal: {
+    title: 'Choose Your Meadow',
+    summary: '{done} / {total} Levels Complete',
+    close_aria: 'Close level selector',
+    chapter_title: 'Chapter {id}: {name}',
+    level_meta: '{count} sheep',
+    level_meta_with_mechanics: '{count} sheep • {mechanics}',
+    level_aria: 'Level {id}: {name}',
+    level_aria_completed: ' (completed)',
+    level_aria_locked: ' (locked)',
+  },
+  complete: {
+    badge: 'Chapter {chapter} • Level {level} Complete',
+    badge_finale: 'Grand Finale Complete • All 20 Levels!',
+    title: 'Every Little Sheep Is Safe!',
+    title_finale: 'Starlight Celebration! Every Lamb Is Home!',
+    family_talk_label: 'Family Talk Question',
+    sticker_unlocked_default: 'Sticker Unlocked: “{title}” added to Sticker Book!',
+    sticker_progress: 'Sticker Progress: “{title}” ({done} / {total} Meadows!)',
+    next_level: 'Next Level',
+    play_again: 'Play Again',
+    all_levels: 'All Levels',
+    more_games: 'More Games',
+  },
+  pause: {
+    badge: 'Chapter {chapter} • Level {level} • {name}',
+    title: 'Game Paused',
+    subtitle: 'Take a gentle breath — your sheep are waiting safely.',
+    resume: 'Resume (P)',
+    guide: 'How to Play Guide (G)',
+    choose_level: 'Choose Level',
+    restart: 'Restart Level',
+    quit: 'Quit to Games (Q)',
+  },
+  guide: {
+    eyebrow: 'Game Guide & Controls',
+    title: 'The Good Shepherd’s Path',
+    objective_heading: 'Objective',
+    objective_body:
+      'Explore the peaceful hills to find every lost little sheep and guide them safely home to the glowing wooden sheepfold pen. Use your Flute to hear where lambs are hiding and to calm shy sheep. Step on glowing floor pads or ring bells to open wooden gates, and check the minimap at the bottom on larger meadows!',
+    controls_heading: 'Controls & Actions',
+    key_move: 'Arrows / WASD',
+    desc_move: 'Walk smoothly',
+    key_flute: 'Space / Enter',
+    desc_flute: 'Play Flute & calm lambs',
+    key_pause: 'P',
+    desc_pause: 'Pause / Resume',
+    key_guide: 'G / ?',
+    desc_guide: 'Open this Guide',
+    key_quit: 'Q',
+    desc_quit: 'Quit to Games',
+    key_touch: 'Touch Pad',
+    desc_touch: 'D-pad & Flute on mobile',
+    back_to_game: 'Back to Game',
+  },
+  mobile_menu: {
+    dialog_aria: 'Game menu',
+    resume: 'Resume',
+    all_levels: 'All Levels ({total})',
+    guide: 'Game Guide',
+    minimap: 'Minimap',
+    touch_controls: 'Touch Controls',
+    music: 'Music',
+    sfx: 'Sound Effects',
+    quit: 'Quit to Games',
+  },
+  toasts: {
+    start_tip: 'Use Arrow Keys or WASD to walk. Press Space to play the flute!',
+    level_banner: 'Level {id}: {name}',
+    level_banner_sub: 'Level {id}: {name} — {subtitle}',
+    play_again: '{name} — let’s find every lamb again!',
+    rescue_1: 'You found a little lamb! Guide it home.',
+    rescue_2: 'Another sweet lamb is following you!',
+    rescue_3: 'Look how happy that little sheep is!',
+    rescue_4: 'Well done, gentle shepherd!',
+    rescue_5: 'Every little lamb knows your voice!',
+    rescue_golden: 'You found Goldie, the special golden lamb! Lead her home!',
+    gate_bell: 'Ding-dong! {gate} swung open!',
+    gate_switch: 'Click! {gate} swung open!',
+    gate_default: 'The wooden gate',
+    shy_calmed: 'The sweet flute calmed the shy lamb!',
+    flock_keep_together: 'Play your Flute to keep a big flock together!',
+    flock_stays_close: 'Your gentle flock hears your Flute and stays close!',
+    fox_nudge: 'A sleepy fox surprised a lamb! Call it back gently.',
+    breeze_nudge: 'A playful breeze nudged a lamb! Guide it back.',
+    safe_plural: 'Welcome home, little lambs!',
+    safe_single: 'Safe inside the sheepfold!',
+    minimap_hint_5: 'Tip: Check the little map below to spot wandering sheep across the brook!',
+  },
+  sticker: {
+    good_shepherd: 'The Good Shepherd',
+  },
+  verses: {
+    default_text: 'He goes after the lost sheep until he finds it.',
+    default_ref: 'Luke 15:4 (NIrV)',
+    finale_text: 'Rejoice with me! I have found my lost sheep.',
+    finale_ref: 'Luke 15:6 (NIrV)',
+  },
+};
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function createGameTranslator(options = {}) {
+  const fallbackTree = { adventures: { good_shepherd: FALLBACK_EN } };
+  const fallbackT = createTranslator(options.messages || {}, fallbackTree);
+  if (typeof options.t === 'function') {
+    return (key, params) => {
+      const value = options.t(key, params);
+      if (typeof value === 'string' && value !== '' && value !== key) {
+        return value;
+      }
+      return fallbackT(key, params);
+    };
+  }
+  return fallbackT;
+}
 
 const ICONS = {
   back: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2B1D14" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>`,
@@ -219,6 +416,10 @@ function buildStarsHtml() {
 }
 
 export function mountGoodShepherdGame(container, options = {}) {
+  const locale = normalizeLocale(options.locale);
+  const t = createGameTranslator(options);
+  const tr = (subKey, params) => t(`adventures.good_shepherd.${subKey}`, params);
+
   const initialLevel = getLevelById(options.initialLevel ?? 1);
   const backUrl = options.backUrl || '/play';
   const onNavigateBack =
@@ -244,6 +445,9 @@ export function mountGoodShepherdGame(container, options = {}) {
   let destroyed = false;
 
   const totalLevels = LEVELS.length;
+  const initialMeta = getLocalizedLevelText(currentLevel, t);
+  const stateOnLabel = tr('hud.state_on');
+  const stateOffLabel = tr('hud.state_off');
 
   const root = document.createElement('div');
   root.className = 'gs-root';
@@ -258,12 +462,12 @@ export function mountGoodShepherdGame(container, options = {}) {
   root.setAttribute('data-minimap-open', minimapOpen ? 'true' : 'false');
 
   root.innerHTML = `
-    <header class="gs-hud" role="toolbar" aria-label="Game controls">
+    <header class="gs-hud" role="toolbar" aria-label="${escapeHtml(tr('hud.controls_aria'))}">
       <div class="gs-hud-left gs-desktop-only">
-        <button type="button" class="gs-btn gs-btn-back gs-btn-quit" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
+        <button type="button" class="gs-btn gs-btn-back gs-btn-quit" data-action="back" aria-label="${escapeHtml(tr('hud.quit_aria'))}" title="${escapeHtml(tr('hud.quit_title'))}">
           ${ICONS.quit}
-          <span class="gs-back-label-long">Quit</span>
-          <span class="gs-back-label-short">Quit</span>
+          <span class="gs-back-label-long">${escapeHtml(tr('hud.quit'))}</span>
+          <span class="gs-back-label-short">${escapeHtml(tr('hud.quit'))}</span>
         </button>
       </div>
 
@@ -276,68 +480,68 @@ export function mountGoodShepherdGame(container, options = {}) {
               <div class="gs-progress-fill" data-role="progress-fill" style="width:0%"></div>
             </div>
           </div>
-          <span class="gs-progress-text" data-role="progress-text">0 / ${currentLevel.sheepSpawns.length} Safe</span>
+          <span class="gs-progress-text" data-role="progress-text">${escapeHtml(tr('hud.progress_safe', { safe: 0, total: currentLevel.sheepSpawns.length }))}</span>
           <span class="gs-following-badge" data-role="following-badge" hidden>+0</span>
         </div>
       </div>
 
       <div class="gs-hud-right">
-        <div class="gs-level-switcher" role="group" aria-label="Select level">
-          <button type="button" class="gs-btn-step gs-desktop-only" data-action="prev-level" aria-label="Previous level" title="Previous Level">
+        <div class="gs-level-switcher" role="group" aria-label="${escapeHtml(tr('hud.select_level_aria'))}">
+          <button type="button" class="gs-btn-step gs-desktop-only" data-action="prev-level" aria-label="${escapeHtml(tr('hud.prev_level_aria'))}" title="${escapeHtml(tr('hud.prev_level_title'))}">
             ${ICONS.chevronLeft}
           </button>
-          <button type="button" class="gs-level-picker-btn" data-action="open-levels" aria-haspopup="dialog" aria-label="Choose level">
-            <span data-role="level-pill-text">Level ${currentLevel.id} / ${totalLevels}</span>
+          <button type="button" class="gs-level-picker-btn" data-action="open-levels" aria-haspopup="dialog" aria-label="${escapeHtml(tr('hud.choose_level_aria'))}">
+            <span data-role="level-pill-text">${escapeHtml(tr('hud.level_pill', { current: currentLevel.id, total: totalLevels }))}</span>
           </button>
-          <button type="button" class="gs-btn-step gs-desktop-only" data-action="next-step-level" aria-label="Next level" title="Next Level">
+          <button type="button" class="gs-btn-step gs-desktop-only" data-action="next-step-level" aria-label="${escapeHtml(tr('hud.next_level_aria'))}" title="${escapeHtml(tr('hud.next_level_title'))}">
             ${ICONS.chevronRight}
           </button>
         </div>
-        <button type="button" class="gs-btn gs-btn-flute gs-desktop-only" data-action="flute" aria-label="Play Shepherd's Flute" title="Play Flute (Spacebar)">
+        <button type="button" class="gs-btn gs-btn-flute gs-desktop-only" data-action="flute" aria-label="${escapeHtml(tr('hud.flute_aria'))}" title="${escapeHtml(tr('hud.flute_title'))}">
           ${ICONS.flute}
-          <span class="gs-flute-label">Flute</span>
+          <span class="gs-flute-label">${escapeHtml(tr('hud.flute'))}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-guide gs-desktop-only" data-action="open-guide" aria-haspopup="dialog" aria-label="Open Game Guide (G)" title="Game Guide (G)">
+        <button type="button" class="gs-btn gs-btn-guide gs-desktop-only" data-action="open-guide" aria-haspopup="dialog" aria-label="${escapeHtml(tr('hud.guide_aria'))}" title="${escapeHtml(tr('hud.guide_title'))}">
           ${ICONS.guide}
-          <span class="gs-guide-label">Guide</span>
+          <span class="gs-guide-label">${escapeHtml(tr('hud.guide'))}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-pause gs-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-pause gs-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="${escapeHtml(tr('hud.pause_aria'))}" title="${escapeHtml(tr('hud.pause_title'))}">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-minimap-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}" aria-label="Toggle map" title="Show/Hide Map">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-minimap-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}" aria-label="${escapeHtml(tr('hud.map_aria'))}" title="${escapeHtml(tr('hud.map_title'))}">
           ${ICONS.map}
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-touch-toggle gs-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Toggle Touch Controls">
+        <button type="button" class="gs-btn gs-btn-icon gs-btn-toggle gs-btn-touch-toggle gs-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="${escapeHtml(tr('hud.touch_aria'))}" title="${escapeHtml(tr('hud.touch_title'))}">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="${escapeHtml(tr('hud.music_mute_aria'))}" title="${escapeHtml(tr('hud.music_title'))}">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="gs-btn gs-btn-icon gs-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="${escapeHtml(tr('hud.sfx_mute_aria'))}" title="${escapeHtml(tr('hud.sfx_title'))}">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
         </button>
-        <button type="button" class="gs-btn gs-btn-menu gs-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+        <button type="button" class="gs-btn gs-btn-menu gs-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="${escapeHtml(tr('hud.menu_aria'))}" title="${escapeHtml(tr('hud.menu_title'))}">
           ${ICONS.menu}
-          <span>Menu</span>
+          <span>${escapeHtml(tr('hud.menu'))}</span>
         </button>
       </div>
     </header>
 
     <div class="gs-stage" data-role="stage">
-      <canvas class="gs-canvas" data-role="canvas" aria-label="The Good Shepherd's Path interactive storybook meadow"></canvas>
+      <canvas class="gs-canvas" data-role="canvas" aria-label="${escapeHtml(tr('hud.canvas_aria'))}"></canvas>
 
       <div class="gs-toast" data-role="toast" role="status" aria-live="polite"></div>
 
-      <div class="gs-minimap" data-role="minimap-panel" aria-label="Meadow minimap">
+      <div class="gs-minimap" data-role="minimap-panel" aria-label="${escapeHtml(tr('hud.minimap_aria'))}">
         <div class="gs-minimap-header">
-          <span data-role="minimap-title">Ch. ${currentLevel.chapterId} • ${currentLevel.name}</span>
+          <span data-role="minimap-title">${escapeHtml(tr('hud.minimap_title', { chapter: currentLevel.chapterId, name: initialMeta.name }))}</span>
           <span class="gs-minimap-size" data-role="minimap-count">0/${currentLevel.sheepSpawns.length}</span>
         </div>
         <canvas class="gs-minimap-canvas" data-role="minimap-canvas"></canvas>
       </div>
 
-      <div class="gs-touch-controls" aria-label="Touch controls">
-        <div class="gs-dpad" data-role="dpad" role="group" aria-label="Walk direction pad">
+      <div class="gs-touch-controls" aria-label="${escapeHtml(tr('touch.controls_aria'))}">
+        <div class="gs-dpad" data-role="dpad" role="group" aria-label="${escapeHtml(tr('touch.dpad_aria'))}">
           <div class="gs-dpad-cross" aria-hidden="true"></div>
           <span class="gs-dpad-arrow is-up" aria-hidden="true">▲</span>
           <span class="gs-dpad-arrow is-down" aria-hidden="true">▼</span>
@@ -346,9 +550,9 @@ export function mountGoodShepherdGame(container, options = {}) {
           <div class="gs-dpad-knob" data-role="dpad-knob" aria-hidden="true"></div>
         </div>
 
-        <button type="button" class="gs-touch-flute" data-action="flute-touch" aria-label="Play Shepherd's Flute">
+        <button type="button" class="gs-touch-flute" data-action="flute-touch" aria-label="${escapeHtml(tr('touch.flute_aria'))}">
           ${ICONS.note}
-          <span>Flute</span>
+          <span>${escapeHtml(tr('touch.flute_label'))}</span>
         </button>
       </div>
 
@@ -356,32 +560,32 @@ export function mountGoodShepherdGame(container, options = {}) {
         <div class="gs-card" role="dialog" aria-modal="true" aria-labelledby="gs-welcome-title">
           <div class="gs-card-eyebrow">
             ${ICONS.sheep}
-            <span data-role="welcome-level-badge">Level ${currentLevel.id} of ${totalLevels} • ${currentLevel.name}</span>
+            <span data-role="welcome-level-badge">${escapeHtml(tr('welcome.level_badge', { current: currentLevel.id, total: totalLevels, name: initialMeta.name }))}</span>
           </div>
-          <h1 id="gs-welcome-title" class="gs-card-title">The Good Shepherd&rsquo;s Path</h1>
-          <p class="gs-card-subtitle">Luke 15:4&ndash;6 (NIrV) &bull; 4 Chapters &bull; ${totalLevels} Levels</p>
+          <h1 id="gs-welcome-title" class="gs-card-title">${escapeHtml(tr('welcome.title'))}</h1>
+          <p class="gs-card-subtitle">${escapeHtml(tr('welcome.subtitle', { total: totalLevels }))}</p>
 
           <div class="gs-controls-grid">
             <div class="gs-control-badge">
-              <span class="gs-control-key">Arrow Keys / WASD</span>
-              <span class="gs-control-desc">Walk gently</span>
+              <span class="gs-control-key">${escapeHtml(tr('welcome.key_move'))}</span>
+              <span class="gs-control-desc">${escapeHtml(tr('welcome.desc_move'))}</span>
             </div>
             <div class="gs-control-badge">
-              <span class="gs-control-key">Spacebar</span>
-              <span class="gs-control-desc">Flute &amp; Calm Lambs</span>
+              <span class="gs-control-key">${escapeHtml(tr('welcome.key_flute'))}</span>
+              <span class="gs-control-desc">${escapeHtml(tr('welcome.desc_flute'))}</span>
             </div>
           </div>
 
           <div class="gs-welcome-actions">
-            <button type="button" class="gs-btn gs-speaker-btn" data-action="narrate" aria-label="Listen to story instructions">
+            <button type="button" class="gs-btn gs-speaker-btn" data-action="narrate" aria-label="${escapeHtml(tr('welcome.hear_story_aria'))}">
               ${ICONS.speakerOn}
-              <span>Hear Story</span>
+              <span>${escapeHtml(tr('welcome.hear_story'))}</span>
             </button>
             <button type="button" class="gs-btn gs-btn-primary" data-action="start">
-              Start Playing
+              ${escapeHtml(tr('welcome.start_playing'))}
             </button>
             <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">
-              Choose Level
+              ${escapeHtml(tr('welcome.choose_level'))}
             </button>
           </div>
         </div>
@@ -391,11 +595,11 @@ export function mountGoodShepherdGame(container, options = {}) {
         <div class="gs-levels-modal" role="dialog" aria-modal="true" aria-labelledby="gs-levels-title">
           <div class="gs-levels-header">
             <div>
-              <h2 id="gs-levels-title" class="gs-levels-title">Choose Your Meadow</h2>
-              <p class="gs-levels-subtitle" data-role="levels-summary">0 / ${totalLevels} Levels Complete</p>
+              <h2 id="gs-levels-title" class="gs-levels-title">${escapeHtml(tr('levels_modal.title'))}</h2>
+              <p class="gs-levels-subtitle" data-role="levels-summary">${escapeHtml(tr('levels_modal.summary', { done: 0, total: totalLevels }))}</p>
             </div>
             <div class="gs-levels-header-actions">
-              <button type="button" class="gs-btn gs-btn-icon" data-action="close-levels" aria-label="Close level selector">
+              <button type="button" class="gs-btn gs-btn-icon" data-action="close-levels" aria-label="${escapeHtml(tr('levels_modal.close_aria'))}">
                 ${ICONS.close}
               </button>
             </div>
@@ -407,129 +611,127 @@ export function mountGoodShepherdGame(container, options = {}) {
       <div class="gs-overlay" data-role="complete-overlay" hidden>
         <div class="gs-stars-layer" aria-hidden="true">${buildStarsHtml()}</div>
         <div class="gs-card" role="dialog" aria-modal="true" aria-labelledby="gs-complete-title">
-          <div class="gs-card-eyebrow" data-role="complete-level-badge">Level ${currentLevel.id} Complete</div>
-          <h2 id="gs-complete-title" class="gs-card-title">Every Little Sheep Is Safe!</h2>
+          <div class="gs-card-eyebrow" data-role="complete-level-badge">${escapeHtml(tr('complete.badge', { chapter: currentLevel.chapterId, level: currentLevel.id }))}</div>
+          <h2 id="gs-complete-title" class="gs-card-title">${escapeHtml(tr('complete.title'))}</h2>
 
           <div class="gs-verse-box">
-            <p class="gs-verse-text" data-role="complete-verse">&ldquo;He goes after the lost sheep until he finds it.&rdquo;</p>
-            <p class="gs-verse-ref" data-role="complete-verse-ref">Luke 15:4 (NIrV)</p>
+            <p class="gs-verse-text" data-role="complete-verse">&ldquo;${escapeHtml(initialMeta.verseText)}&rdquo;</p>
+            <p class="gs-verse-ref" data-role="complete-verse-ref">${escapeHtml(initialMeta.verseRef)}</p>
           </div>
 
           <div class="gs-family-box">
-            <span class="gs-family-label">Family Talk Question</span>
+            <span class="gs-family-label">${escapeHtml(tr('complete.family_talk_label'))}</span>
             <p class="gs-family-text" data-role="complete-question"></p>
           </div>
 
           <div class="gs-sticker-pill" data-role="complete-sticker">
             ${ICONS.star}
-            <span>Sticker Unlocked: &ldquo;The Good Shepherd&rdquo; added to Sticker Book!</span>
+            <span>${escapeHtml(tr('complete.sticker_unlocked_default', { title: initialMeta.stickerTitle }))}</span>
           </div>
 
           <div class="gs-modal-actions">
-            <button type="button" class="gs-btn gs-btn-primary" data-action="next-level">Next Level</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="play-again">Play Again</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">All Levels</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="back">More Games</button>
+            <button type="button" class="gs-btn gs-btn-primary" data-action="next-level">${escapeHtml(tr('complete.next_level'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="play-again">${escapeHtml(tr('complete.play_again'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">${escapeHtml(tr('complete.all_levels'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="back">${escapeHtml(tr('complete.more_games'))}</button>
           </div>
         </div>
       </div>
 
       <div class="gs-overlay gs-overlay-pause" data-role="pause-overlay" hidden>
         <div class="gs-card gs-card-compact" role="dialog" aria-modal="true" aria-labelledby="gs-pause-title">
-          <div class="gs-card-eyebrow" data-role="pause-level-badge">Level ${currentLevel.id} &bull; ${currentLevel.name}</div>
-          <h2 id="gs-pause-title" class="gs-card-title">Game Paused</h2>
-          <p class="gs-card-subtitle">Take a gentle breath &mdash; your sheep are waiting safely.</p>
+          <div class="gs-card-eyebrow" data-role="pause-level-badge">${escapeHtml(tr('pause.badge', { chapter: currentLevel.chapterId, level: currentLevel.id, name: initialMeta.name }))}</div>
+          <h2 id="gs-pause-title" class="gs-card-title">${escapeHtml(tr('pause.title'))}</h2>
+          <p class="gs-card-subtitle">${escapeHtml(tr('pause.subtitle'))}</p>
           <div class="gs-modal-actions gs-modal-actions-stack">
-            <button type="button" class="gs-btn gs-btn-primary" data-action="resume">Resume (P)</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-guide">How to Play Guide (G)</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">Choose Level</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="play-again">Restart Level</button>
-            <button type="button" class="gs-btn gs-btn-secondary" data-action="back">Quit to Games (Q)</button>
+            <button type="button" class="gs-btn gs-btn-primary" data-action="resume">${escapeHtml(tr('pause.resume'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-guide">${escapeHtml(tr('pause.guide'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="open-levels">${escapeHtml(tr('pause.choose_level'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="play-again">${escapeHtml(tr('pause.restart'))}</button>
+            <button type="button" class="gs-btn gs-btn-secondary" data-action="back">${escapeHtml(tr('pause.quit'))}</button>
           </div>
         </div>
       </div>
 
       <div class="gs-overlay gs-overlay-guide" data-role="guide-overlay" hidden>
         <div class="gs-card gs-card-guide" role="dialog" aria-modal="true" aria-labelledby="gs-guide-title">
-          <div class="gs-card-eyebrow">${ICONS.guide}<span>Game Guide &amp; Controls</span></div>
-          <h2 id="gs-guide-title" class="gs-card-title">The Good Shepherd&rsquo;s Path</h2>
+          <div class="gs-card-eyebrow">${ICONS.guide}<span>${escapeHtml(tr('guide.eyebrow'))}</span></div>
+          <h2 id="gs-guide-title" class="gs-card-title">${escapeHtml(tr('guide.title'))}</h2>
 
           <div class="gs-guide-section">
-            <h3 class="gs-guide-heading">Objective</h3>
-            <p class="gs-guide-text">
-              Explore the peaceful hills to find every lost little sheep and guide them safely home to the glowing wooden sheepfold pen. Use your Flute to hear where lambs are hiding and to calm shy sheep. Step on glowing floor pads or ring bells to open wooden gates, and check the minimap at the bottom on larger meadows!
-            </p>
+            <h3 class="gs-guide-heading">${escapeHtml(tr('guide.objective_heading'))}</h3>
+            <p class="gs-guide-text">${escapeHtml(tr('guide.objective_body'))}</p>
           </div>
 
           <div class="gs-guide-section">
-            <h3 class="gs-guide-heading">Controls &amp; Actions</h3>
+            <h3 class="gs-guide-heading">${escapeHtml(tr('guide.controls_heading'))}</h3>
             <div class="gs-controls-grid gs-guide-grid">
               <div class="gs-control-badge">
-                <span class="gs-control-key">Arrows / WASD</span>
-                <span class="gs-control-desc">Walk smoothly</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_move'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_move'))}</span>
               </div>
               <div class="gs-control-badge">
-                <span class="gs-control-key">Space / Enter</span>
-                <span class="gs-control-desc">Play Flute &amp; calm lambs</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_flute'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_flute'))}</span>
               </div>
               <div class="gs-control-badge">
-                <span class="gs-control-key">P</span>
-                <span class="gs-control-desc">Pause / Resume</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_pause'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_pause'))}</span>
               </div>
               <div class="gs-control-badge">
-                <span class="gs-control-key">G / ?</span>
-                <span class="gs-control-desc">Open this Guide</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_guide'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_guide'))}</span>
               </div>
               <div class="gs-control-badge">
-                <span class="gs-control-key">Q</span>
-                <span class="gs-control-desc">Quit to Games</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_quit'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_quit'))}</span>
               </div>
               <div class="gs-control-badge">
-                <span class="gs-control-key">Touch Pad</span>
-                <span class="gs-control-desc">D-pad &amp; Flute on mobile</span>
+                <span class="gs-control-key">${escapeHtml(tr('guide.key_touch'))}</span>
+                <span class="gs-control-desc">${escapeHtml(tr('guide.desc_touch'))}</span>
               </div>
             </div>
           </div>
 
           <div class="gs-modal-actions">
-            <button type="button" class="gs-btn gs-btn-primary" data-action="close-guide">Back to Game</button>
+            <button type="button" class="gs-btn gs-btn-primary" data-action="close-guide">${escapeHtml(tr('guide.back_to_game'))}</button>
           </div>
         </div>
       </div>
 
       <div class="gs-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
-        <div class="gs-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+        <div class="gs-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="${escapeHtml(tr('mobile_menu.dialog_aria'))}">
           <button type="button" class="gs-btn gs-btn-primary gs-menu-item gs-menu-resume" data-action="close-mobile-menu">
             ${ICONS.play}
-            <span>Resume</span>
+            <span>${escapeHtml(tr('mobile_menu.resume'))}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item" data-action="open-levels">
             ${ICONS.sheep}
-            <span>All Levels (${totalLevels})</span>
+            <span>${escapeHtml(tr('mobile_menu.all_levels', { total: totalLevels }))}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item" data-action="open-guide">
             ${ICONS.guide}
-            <span>Game Guide</span>
+            <span>${escapeHtml(tr('mobile_menu.guide'))}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="minimap-toggle" aria-pressed="${minimapOpen ? 'true' : 'false'}">
-            <span>${ICONS.map} Minimap</span>
-            <span class="gs-menu-state" data-role="menu-minimap-state">${minimapOpen ? 'On' : 'Off'}</span>
+            <span>${ICONS.map} ${escapeHtml(tr('mobile_menu.minimap'))}</span>
+            <span class="gs-menu-state" data-role="menu-minimap-state">${escapeHtml(minimapOpen ? stateOnLabel : stateOffLabel)}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
-            <span>${ICONS.gamepad} Touch Controls</span>
-            <span class="gs-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+            <span>${ICONS.gamepad} ${escapeHtml(tr('mobile_menu.touch_controls'))}</span>
+            <span class="gs-menu-state" data-role="menu-touch-state">${escapeHtml(touchUiVisible ? stateOnLabel : stateOffLabel)}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="mute-music" aria-pressed="false">
-            <span>${ICONS.musicOn} Music</span>
-            <span class="gs-menu-state" data-role="menu-music-state">On</span>
+            <span>${ICONS.musicOn} ${escapeHtml(tr('mobile_menu.music'))}</span>
+            <span class="gs-menu-state" data-role="menu-music-state">${escapeHtml(stateOnLabel)}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item gs-menu-toggle" data-action="mute-sfx" aria-pressed="false">
-            <span>${ICONS.speakerOn} Sound Effects</span>
-            <span class="gs-menu-state" data-role="menu-sfx-state">On</span>
+            <span>${ICONS.speakerOn} ${escapeHtml(tr('mobile_menu.sfx'))}</span>
+            <span class="gs-menu-state" data-role="menu-sfx-state">${escapeHtml(stateOnLabel)}</span>
           </button>
           <button type="button" class="gs-btn gs-menu-item gs-menu-quit" data-action="back">
             ${ICONS.quit}
-            <span>Quit to Games</span>
+            <span>${escapeHtml(tr('mobile_menu.quit'))}</span>
           </button>
         </div>
       </div>
@@ -589,7 +791,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   const dpadEl = root.querySelector('[data-role="dpad"]');
   const dpadKnobEl = root.querySelector('[data-role="dpad-knob"]');
 
-  const audio = createAudioEngine();
+  const audio = createAudioEngine({ locale, t });
   const renderer = createRenderer(canvasEl);
   const minimap = createMinimapRenderer(minimapCanvasEl);
 
@@ -610,10 +812,16 @@ export function mountGoodShepherdGame(container, options = {}) {
     root.setAttribute('data-sfx-muted', sfxMuted ? 'true' : 'false');
     root.setAttribute('data-muted', musicMuted && sfxMuted ? 'true' : 'false');
     musicMuteBtn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
-    musicMuteBtn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+    musicMuteBtn.setAttribute(
+      'aria-label',
+      musicMuted ? tr('hud.music_unmute_aria') : tr('hud.music_mute_aria'),
+    );
     musicMuteIcon.innerHTML = musicMuted ? ICONS.musicOff : ICONS.musicOn;
     sfxMuteBtn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
-    sfxMuteBtn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
+    sfxMuteBtn.setAttribute(
+      'aria-label',
+      sfxMuted ? tr('hud.sfx_unmute_aria') : tr('hud.sfx_mute_aria'),
+    );
     sfxMuteIcon.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     root.querySelectorAll('[data-action="mute-music"]').forEach((el) => {
       el.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
@@ -622,10 +830,10 @@ export function mountGoodShepherdGame(container, options = {}) {
       el.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
     });
     if (menuMusicStateEl) {
-      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+      menuMusicStateEl.textContent = musicMuted ? stateOffLabel : stateOnLabel;
     }
     if (menuSfxStateEl) {
-      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+      menuSfxStateEl.textContent = sfxMuted ? stateOffLabel : stateOnLabel;
     }
   }
 
@@ -652,23 +860,49 @@ export function mountGoodShepherdGame(container, options = {}) {
   }
 
   function syncLevelHeader() {
-    levelPillTextEl.textContent = `Level ${currentLevel.id} / ${totalLevels}`;
-    welcomeLevelBadge.textContent = `Level ${currentLevel.id} of ${totalLevels} • ${currentLevel.name}`;
-    minimapTitleEl.textContent = `Ch. ${currentLevel.chapterId} • ${currentLevel.name}`;
+    const meta = getLocalizedLevelText(currentLevel, t);
+    levelPillTextEl.textContent = tr('hud.level_pill', {
+      current: currentLevel.id,
+      total: totalLevels,
+    });
+    welcomeLevelBadge.textContent = tr('welcome.level_badge', {
+      current: currentLevel.id,
+      total: totalLevels,
+      name: meta.name,
+    });
+    minimapTitleEl.textContent = tr('hud.minimap_title', {
+      chapter: currentLevel.chapterId,
+      name: meta.name,
+    });
     prevLevelBtn.disabled = currentLevel.id <= 1;
     nextStepLevelBtn.disabled = currentLevel.id >= totalLevels || !isLevelUnlocked(currentLevel.id + 1);
   }
 
   function renderLevelsModal() {
-    levelsSummaryEl.textContent = `${progress.completedLevels.length} / ${totalLevels} Levels Complete`;
+    levelsSummaryEl.textContent = tr('levels_modal.summary', {
+      done: progress.completedLevels.length,
+      total: totalLevels,
+    });
 
     const html = CHAPTERS.map((chapter) => {
+      const chText = getLocalizedChapterText(chapter, t);
       const cardsHtml = chapter.levels
         .map((lvlId) => {
           const lvl = getLevelById(lvlId);
+          const lvlText = getLocalizedLevelText(lvl, t);
           const done = progress.completedLevels.includes(lvl.id);
           const unlocked = isLevelUnlocked(lvl.id);
           const isCurrent = lvl.id === currentLevel.id;
+          const metaLabel = lvlText.mechanicsLabel
+            ? tr('levels_modal.level_meta_with_mechanics', {
+                count: lvl.sheepSpawns.length,
+                mechanics: lvlText.mechanicsLabel,
+              })
+            : tr('levels_modal.level_meta', { count: lvl.sheepSpawns.length });
+          const ariaLabel =
+            tr('levels_modal.level_aria', { id: lvl.id, name: lvlText.name }) +
+            (done ? tr('levels_modal.level_aria_completed') : '') +
+            (!unlocked ? tr('levels_modal.level_aria_locked') : '');
           return `
             <button
               type="button"
@@ -676,14 +910,14 @@ export function mountGoodShepherdGame(container, options = {}) {
               data-action="level"
               data-level-id="${lvl.id}"
               ${unlocked ? '' : 'disabled'}
-              aria-label="Level ${lvl.id}: ${lvl.name}${done ? ' (completed)' : ''}${!unlocked ? ' (locked)' : ''}"
+              aria-label="${escapeHtml(ariaLabel)}"
             >
               <div class="gs-level-card-top">
                 <span class="gs-level-num">${lvl.id}</span>
                 <span class="gs-level-badge">${done ? ICONS.star : unlocked ? '' : ICONS.lock}</span>
               </div>
-              <span class="gs-level-name">${lvl.name}</span>
-              <span class="gs-level-meta">${lvl.sheepSpawns.length} sheep${lvl.mechanicsLabel ? ` • ${lvl.mechanicsLabel}` : ''}</span>
+              <span class="gs-level-name">${escapeHtml(lvlText.name)}</span>
+              <span class="gs-level-meta">${escapeHtml(metaLabel)}</span>
             </button>
           `;
         })
@@ -693,8 +927,8 @@ export function mountGoodShepherdGame(container, options = {}) {
         <section class="gs-chapter-block">
           <div class="gs-chapter-head">
             <span class="gs-chapter-dot" style="background:${chapter.accent}"></span>
-            <h3 class="gs-chapter-title">Chapter ${chapter.id}: ${chapter.name}</h3>
-            <span class="gs-chapter-sub">${chapter.subtitle}</span>
+            <h3 class="gs-chapter-title">${escapeHtml(tr('levels_modal.chapter_title', { id: chapter.id, name: chText.name }))}</h3>
+            <span class="gs-chapter-sub">${escapeHtml(chText.subtitle)}</span>
           </div>
           <div class="gs-chapter-grid">${cardsHtml}</div>
         </section>
@@ -708,13 +942,21 @@ export function mountGoodShepherdGame(container, options = {}) {
     const isPausedVisual = pauseModalOpen || guideModalOpen || levelModalOpen || mobileMenuOpen;
     root.setAttribute('data-paused', isPausedVisual ? 'true' : 'false');
     pauseBtn.setAttribute('aria-pressed', pauseModalOpen ? 'true' : 'false');
-    pauseBtn.setAttribute('aria-label', pauseModalOpen ? 'Resume game (P)' : 'Pause game (P)');
+    pauseBtn.setAttribute(
+      'aria-label',
+      pauseModalOpen ? tr('hud.resume_aria') : tr('hud.pause_aria'),
+    );
     pauseIcon.innerHTML = pauseModalOpen ? ICONS.play : ICONS.pause;
     if (mobileMenuBtn) {
       mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
     }
     if (pauseLevelBadge) {
-      pauseLevelBadge.textContent = `Chapter ${currentLevel.chapterId} • Level ${currentLevel.id} • ${currentLevel.name}`;
+      const meta = getLocalizedLevelText(currentLevel, t);
+      pauseLevelBadge.textContent = tr('pause.badge', {
+        chapter: currentLevel.chapterId,
+        level: currentLevel.id,
+        name: meta.name,
+      });
     }
   }
 
@@ -855,7 +1097,7 @@ export function mountGoodShepherdGame(container, options = {}) {
     root.setAttribute('data-total-sheep', String(total));
     root.setAttribute('data-game-state', gameState);
 
-    progressTextEl.textContent = `${safe} / ${total} Safe`;
+    progressTextEl.textContent = tr('hud.progress_safe', { safe, total });
     minimapCountEl.textContent = `${safe}/${total}`;
 
     if (following > 0) {
@@ -881,7 +1123,7 @@ export function mountGoodShepherdGame(container, options = {}) {
         sheepIconsEl.innerHTML = orderedStates
           .map(
             (state) =>
-              `<span class="gs-sheep-chip" data-state="${state}" title="${state === 'safe' ? 'Safe in sheepfold' : state === 'following' ? 'Following you' : 'Waiting to be found'}">${ICONS.sheep}</span>`,
+              `<span class="gs-sheep-chip" data-state="${state}" title="${escapeHtml(state === 'safe' ? tr('hud.chip_safe') : state === 'following' ? tr('hud.chip_following') : tr('hud.chip_lost'))}">${ICONS.sheep}</span>`,
           )
           .join('');
       }
@@ -913,19 +1155,23 @@ export function mountGoodShepherdGame(container, options = {}) {
     engine.setPaused(true);
     audio.pauseBackgroundMusic?.();
 
+    const meta = getLocalizedLevelText(lvl, t);
     completeLevelBadge.textContent = lvl.isGrandFinale
-      ? 'Grand Finale Complete • All 20 Levels!'
-      : `Chapter ${lvl.chapterId} • Level ${lvl.id} Complete`;
+      ? tr('complete.badge_finale')
+      : tr('complete.badge', { chapter: lvl.chapterId, level: lvl.id });
     completeTitle.textContent = lvl.isGrandFinale
-      ? 'Starlight Celebration! Every Lamb Is Home!'
-      : 'Every Little Sheep Is Safe!';
-    completeVerse.innerHTML = `&ldquo;${lvl.verse?.text || 'He goes after the lost sheep until he finds it.'}&rdquo;`;
-    completeVerseRef.textContent = lvl.verse?.reference || 'Luke 15:4 (NIrV)';
-    completeQuestion.textContent =
-      lvl.familyTalkQuestion ||
-      'Why do you think the Good Shepherd never gives up looking for even one little sheep?';
-    const stickerTitle = lvl.stickerTitle || 'The Good Shepherd';
-    completeSticker.innerHTML = `${ICONS.star}<span>Sticker Progress: &ldquo;${stickerTitle}&rdquo; (${progress.completedLevels.length} / ${totalLevels} Meadows!)</span>`;
+      ? tr('complete.title_finale')
+      : tr('complete.title');
+    completeVerse.innerHTML = `&ldquo;${escapeHtml(meta.verseText)}&rdquo;`;
+    completeVerseRef.textContent = meta.verseRef;
+    completeQuestion.textContent = meta.familyTalkQuestion;
+    completeSticker.innerHTML = `${ICONS.star}<span>${escapeHtml(
+      tr('complete.sticker_progress', {
+        title: meta.stickerTitle,
+        done: progress.completedLevels.length,
+        total: totalLevels,
+      }),
+    )}</span>`;
 
     const hasNextLevel = LEVELS.some((entry) => entry.id === lvl.id + 1);
     nextLevelBtn.hidden = !hasNextLevel;
@@ -940,6 +1186,7 @@ export function mountGoodShepherdGame(container, options = {}) {
   engine = createGameEngine({
     level: currentLevel,
     audio,
+    t,
     onStateChange: () => {
       if (!destroyed && engine) {
         syncSheepProgress(engine.getSnapshot());
@@ -1000,7 +1247,7 @@ export function mountGoodShepherdGame(container, options = {}) {
       if (nextLevel.minimapHint && !progress.minimapHintSeen) {
         progress.minimapHintSeen = true;
         writeProgress(progress);
-        showToast(nextLevel.minimapHint);
+        showToast(getLocalizedLevelText(nextLevel, t).minimapHint);
       }
     } else {
       setGameState('welcome');
@@ -1061,9 +1308,9 @@ export function mountGoodShepherdGame(container, options = {}) {
       if (currentLevel.minimapHint && !progress.minimapHintSeen) {
         progress.minimapHintSeen = true;
         writeProgress(progress);
-        showToast(currentLevel.minimapHint);
+        showToast(getLocalizedLevelText(currentLevel, t).minimapHint);
       } else {
-        showToast('Use Arrow Keys or WASD to walk. Press Space to play the flute!');
+        showToast(tr('toasts.start_tip'));
       }
       return;
     }
@@ -1098,7 +1345,7 @@ export function mountGoodShepherdGame(container, options = {}) {
 
     if (action === 'narrate') {
       audio.unlock();
-      audio.playWelcomeNarration(WELCOME_NARRATION);
+      audio.playWelcomeNarration(tr('audio.intro_narration'));
       return;
     }
 
@@ -1151,7 +1398,7 @@ export function mountGoodShepherdGame(container, options = {}) {
         el.setAttribute('aria-pressed', minimapOpen ? 'true' : 'false');
       });
       if (menuMinimapStateEl) {
-        menuMinimapStateEl.textContent = minimapOpen ? 'On' : 'Off';
+        menuMinimapStateEl.textContent = minimapOpen ? stateOnLabel : stateOffLabel;
       }
       if (minimapOpen) {
         syncMinimapSize();
@@ -1167,7 +1414,7 @@ export function mountGoodShepherdGame(container, options = {}) {
         el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
       });
       if (menuTouchStateEl) {
-        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+        menuTouchStateEl.textContent = touchUiVisible ? stateOnLabel : stateOffLabel;
       }
       return;
     }
@@ -1189,7 +1436,8 @@ export function mountGoodShepherdGame(container, options = {}) {
         const shouldStart = gameState !== 'welcome';
         loadAndOptionallyStart(currentLevel.id - 1, shouldStart);
         if (shouldStart) {
-          showToast(`Level ${currentLevel.id}: ${currentLevel.name}`);
+          const meta = getLocalizedLevelText(currentLevel, t);
+          showToast(tr('toasts.level_banner', { id: currentLevel.id, name: meta.name }));
         }
       }
       return;
@@ -1200,7 +1448,8 @@ export function mountGoodShepherdGame(container, options = {}) {
         const shouldStart = gameState !== 'welcome';
         loadAndOptionallyStart(currentLevel.id + 1, shouldStart);
         if (shouldStart) {
-          showToast(`Level ${currentLevel.id}: ${currentLevel.name}`);
+          const meta = getLocalizedLevelText(currentLevel, t);
+          showToast(tr('toasts.level_banner', { id: currentLevel.id, name: meta.name }));
         }
       }
       return;
@@ -1213,19 +1462,34 @@ export function mountGoodShepherdGame(container, options = {}) {
         return;
       }
       loadAndOptionallyStart(targetId, true);
-      showToast(`Level ${currentLevel.id}: ${currentLevel.name} — ${currentLevel.subtitle}`);
+      const meta = getLocalizedLevelText(currentLevel, t);
+      showToast(
+        tr('toasts.level_banner_sub', {
+          id: currentLevel.id,
+          name: meta.name,
+          subtitle: meta.subtitle,
+        }),
+      );
       return;
     }
 
     if (action === 'next-level') {
       loadAndOptionallyStart(currentLevel.id + 1, true);
-      showToast(`Level ${currentLevel.id}: ${currentLevel.name} — ${currentLevel.subtitle}`);
+      const meta = getLocalizedLevelText(currentLevel, t);
+      showToast(
+        tr('toasts.level_banner_sub', {
+          id: currentLevel.id,
+          name: meta.name,
+          subtitle: meta.subtitle,
+        }),
+      );
       return;
     }
 
     if (action === 'play-again') {
       loadAndOptionallyStart(currentLevel.id, true);
-      showToast(`${currentLevel.name} — let’s find every lamb again!`);
+      const meta = getLocalizedLevelText(currentLevel, t);
+      showToast(tr('toasts.play_again', { name: meta.name }));
     }
   }
 

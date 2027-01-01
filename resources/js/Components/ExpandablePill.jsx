@@ -25,8 +25,8 @@ export default function ExpandablePill({
 
   const arrowClass =
     tooltipPosition === 'bottom'
-      ? 'bottom-full left-4 -mb-1 border-l-2 border-t-2'
-      : 'top-full left-4 -mt-1 border-b-2 border-r-2';
+      ? 'bottom-full left-4 -mb-1 border-l border-t'
+      : 'top-full left-4 -mt-1 border-b border-r';
 
   const fullContent = tooltipText || children;
 
@@ -48,12 +48,12 @@ export default function ExpandablePill({
       {showTooltip ? (
         <span
           role="tooltip"
-          className={`pointer-events-none absolute left-0 z-40 w-max max-w-[260px] whitespace-normal rounded-2xl border-2 border-bark bg-amberglow px-3.5 py-2 text-left text-xs font-bold normal-case leading-snug tracking-normal text-bark shadow-[0_4px_0_#2B1D14] sm:max-w-[300px] ${positionClass}`}
+          className={`pointer-events-none absolute left-0 z-40 w-max max-w-[260px] whitespace-normal rounded-2xl border border-[#E3D7C3] bg-amberglow px-3.5 py-2 text-left text-xs font-bold normal-case leading-snug tracking-normal text-bark shadow-[0_6px_18px_rgba(43,29,20,0.10)] sm:max-w-[300px] ${positionClass}`}
         >
           {fullContent}
           <span
             aria-hidden="true"
-            className={`absolute h-2.5 w-2.5 rotate-45 border-bark bg-amberglow ${arrowClass}`}
+            className={`absolute h-2.5 w-2.5 rotate-45 border-[#E3D7C3] bg-amberglow ${arrowClass}`}
           />
         </span>
       ) : null}

@@ -1,4 +1,15 @@
-import { CHAPTERS, DIFFICULTIES, STAGES, getChapterById, getDifficultyById, getStageById } from './levels.js';
+import { createTranslator, normalizeLocale } from '../../shared/i18n.js';
+import {
+  CHAPTERS,
+  DIFFICULTIES,
+  STAGES,
+  getChapterById,
+  getDifficultyById,
+  getStageById,
+  localizeChapter,
+  localizeDifficulty,
+  localizeStage,
+} from './levels.js';
 import { createBoatAudio } from './audio.js';
 import { createBoatEngine } from './engine.js';
 import { createBoatRenderer } from './renderer.js';
@@ -21,6 +32,189 @@ const STICKER_TITLES = {
   'boat-brave-heart': 'Brave in the Storm',
   'boat-peace-captain': 'Captain of Peace',
 };
+
+const FALLBACK_EN = {
+  page_title: 'The Boat of Peace — Play & Learn',
+  title: 'The Boat of Peace',
+  loading: 'Preparing the golden sea…',
+  error_title: 'The harbor is still preparing the boat!',
+  error_body: 'We couldn’t load the game right now. Please head back and try again in a moment.',
+  back_to_games: 'Back to Games',
+  audio: {
+    intro_narration: WELCOME_NARRATION,
+  },
+  canvas: {
+    aria_label: 'The Boat of Peace interactive sailing scene',
+    peace_ribbon: 'Peace, be still!',
+  },
+  hud: {
+    toolbar_aria: 'Game controls',
+    quit: 'Quit',
+    quit_aria: 'Quit to Games (Q)',
+    map: 'Map',
+    map_aria: 'Open Stage Map',
+    stage_badge: 'Stage {stage}',
+    voyage_aria: 'Journey progress to harbor',
+    stars_aria: 'Collected stars',
+    peace_wave_aria: 'Send Peace Wave (Spacebar)',
+    peace_wave_title: 'Peace Wave (Spacebar)',
+    guide: 'Guide',
+    guide_aria: 'Game Guide (G)',
+    guide_title: 'Game Guide (G)',
+    pause_aria: 'Pause game (P)',
+    resume_aria: 'Resume game (P)',
+    pause_title: 'Pause / Resume (P)',
+    touch_toggle_aria: 'Toggle touch controls',
+    touch_toggle_title: 'Touch Controls',
+    music_mute_aria: 'Mute music',
+    music_unmute_aria: 'Unmute music',
+    music_title: 'Music On/Off',
+    sfx_mute_aria: 'Mute sound effects',
+    sfx_unmute_aria: 'Unmute sound effects',
+    sfx_title: 'Sound Effects On/Off',
+    menu: 'Menu',
+    menu_aria: 'Game menu',
+    menu_title: 'Menu',
+  },
+  touch: {
+    controls_aria: 'Touch steering controls',
+    joystick_aria: 'Steering joystick',
+    peace_wave_aria: 'Send Peace Wave',
+    peace_wave_line1: 'Peace',
+    peace_wave_line2: 'Wave',
+  },
+  welcome: {
+    eyebrow: 'Stage {stage} of {total} • {name}',
+    subtitle: 'Mark 4:39 (NIrV) • {stages} Stages • {chapters} Chapters',
+    control_steer_key: 'Arrows / WASD',
+    control_steer_desc: 'Sail across whole sea',
+    control_wave_key: 'Spacebar',
+    control_wave_desc: 'Peace Wave',
+    difficulty_aria: 'Choose difficulty mode',
+    sailing_mode: 'Sailing Mode',
+    hear_story: 'Hear Story',
+    hear_story_aria: 'Hear Story instructions',
+    start_sailing: 'Start Sailing',
+    stage_map: 'Stage Map',
+    back_to_games_link: '← Back to Games',
+  },
+  complete: {
+    badge_stage: 'Chapter {chapter} • Stage {stage} Complete',
+    badge_finale: 'Grand Finale Complete • All {total} Stages!',
+    title_stage: 'Safe in the Harbor!',
+    title_finale: 'Welcome to the Sunny Harbor!',
+    stars_aria: 'Earned {earned} of 3 stars ({collected} of {total} golden stars gathered)',
+    family_talk_label: 'Family Talk Question',
+    default_question: 'When something feels stormy or scary, how can we remember that Jesus is right beside us?',
+    sticker_unlocked: 'Sticker Unlocked: “{title}”',
+    next_stage: 'Next Stage',
+    replay: 'Replay',
+    stage_map: 'Stage Map',
+  },
+  pause: {
+    eyebrow: 'Rest a Moment',
+    title: 'Game Paused',
+    subtitle: 'Take a breath — your boat is safe and waiting.',
+    resume: 'Resume Sailing',
+    guide: 'Game Guide',
+    map: 'Stage Map',
+    restart: 'Restart Stage',
+    quit: 'Quit to Games',
+  },
+  guide: {
+    eyebrow: 'Captain’s Handbook',
+    title: 'How to Sail',
+    objective_heading: 'Objective',
+    objective_text: 'Steer your boat anywhere across the entire Sea of Galilee to gather golden stars and reach the glowing harbor. Watch out for sea rocks (they bump loose 1–2 stars) and swirling whirlpools (they gently pull you away from nearby stars). Use your Peace Wave to calm rolling waves, wind gusts, rain clouds, and whirlpools into bonus stars!',
+    controls_heading: 'Controls & Commands',
+    control_1_key: 'Arrows / WASD',
+    control_1_desc: 'Sail anywhere on screen',
+    control_2_key: 'Space / Enter',
+    control_2_desc: 'Send Peace Wave',
+    control_3_key: 'P',
+    control_3_desc: 'Pause / Resume',
+    control_4_key: 'G / ?',
+    control_4_desc: 'Open this Guide',
+    control_5_key: 'Q',
+    control_5_desc: 'Quit to Games',
+    control_6_key: '4-Way Touch Pad',
+    control_6_desc: 'Phone & tablet sailing',
+    got_it: 'Got It! Keep Sailing',
+  },
+  menu: {
+    resume: 'Resume',
+    stage_map: 'Stage Map',
+    guide: 'Game Guide',
+    touch_controls: 'Touch Controls',
+    music: 'Music',
+    sfx: 'Sound Effects',
+    on: 'On',
+    off: 'Off',
+    quit: 'Quit to Games',
+  },
+  map: {
+    aria_label: 'Stage Map',
+    summary: '{completed} / {total} Stages • {stars} / {maxStars} Stars',
+    difficulty_aria: 'Difficulty mode',
+    chapter_eyebrow: 'Chapter {chapter}',
+    sticker_tooltip: 'Sticker: {title}',
+    stage_stars_aria: '{earned} of 3 stars',
+    stage_unlocked_aria: 'Stage {stage}: {name}, {earned} of 3 stars',
+    stage_locked_aria: 'Stage {stage}: {name} (locked)',
+  },
+  toasts: {
+    stage_start: 'Stage {stage}: {name}',
+    whirlpool_pull: 'A whirlpool is pulling you off course! Use Peace Wave or steer wide!',
+    rock_drop_one: 'Careful of the rocks! You dropped a star.',
+    rock_drop_many: 'Careful of the rocks! You dropped {count} stars.',
+  },
+  stickers: { ...STICKER_TITLES },
+  difficulties: Object.fromEntries(
+    Object.values(DIFFICULTIES).map((diff) => [
+      diff.id,
+      { name: diff.name, age_label: diff.ageLabel, description: diff.description },
+    ]),
+  ),
+  chapters: Object.fromEntries(
+    CHAPTERS.map((chapter) => [
+      String(chapter.id),
+      {
+        name: chapter.name,
+        subtitle: chapter.subtitle,
+        description: chapter.description,
+        verse_text: chapter.verse?.text || '',
+        verse_ref: chapter.verse?.reference || '',
+      },
+    ]),
+  ),
+  stages: Object.fromEntries(
+    STAGES.map((stage) => [
+      String(stage.id),
+      {
+        name: stage.name,
+        subtitle: stage.subtitle,
+        family_question: stage.familyTalkQuestion || '',
+      },
+    ]),
+  ),
+};
+
+function createBoatTranslator(options = {}) {
+  const locale = normalizeLocale(options?.locale);
+  const fallbackMessages = { adventures: { boat_of_peace: FALLBACK_EN } };
+  const t = typeof options?.t === 'function'
+    ? options.t
+    : createTranslator(options?.messages || {}, fallbackMessages);
+  const tr = (key, params) => {
+    const fullKey = `adventures.boat_of_peace.${key}`;
+    const value = t(fullKey, params);
+    if (typeof value === 'string' && value !== '' && value !== fullKey) {
+      return value;
+    }
+    return createTranslator(fallbackMessages, fallbackMessages)(fullKey, params);
+  };
+  return { locale, t, tr };
+}
 
 const DIFFICULTY_ORDER = ['easy', 'normal', 'challenge'];
 
@@ -233,9 +427,9 @@ function recordStickerUnlocked(stickerReward, stageId) {
   }
 }
 
-function buildDifficultyPillsHtml(activeDiffId) {
+function buildDifficultyPillsHtml(activeDiffId, t) {
   return DIFFICULTY_ORDER.map((id) => {
-    const diff = getDifficultyById(id);
+    const diff = localizeDifficulty(getDifficultyById(id), t);
     const pressed = diff.id === activeDiffId;
     return `
       <button
@@ -279,6 +473,7 @@ function chapterHeaderGradient(chapter) {
 }
 
 export function mountBoatOfPeaceGame(container, options = {}) {
+  const { locale, t, tr } = createBoatTranslator(options);
   const backUrl = options.backUrl || '/play';
   const onNavigateBack =
     typeof options.onNavigateBack === 'function'
@@ -289,9 +484,12 @@ export function mountBoatOfPeaceGame(container, options = {}) {
 
   let settings = readSettings();
   let progress = readProgress();
-  let currentDifficulty = getDifficultyById(settings.difficulty);
-  let currentStage = getStageById(
-    options.initialStage !== undefined ? options.initialStage : clamp(progress.unlockedUpTo || 1, 1, STAGES.length),
+  let currentDifficulty = localizeDifficulty(getDifficultyById(settings.difficulty), t);
+  let currentStage = localizeStage(
+    getStageById(
+      options.initialStage !== undefined ? options.initialStage : clamp(progress.unlockedUpTo || 1, 1, STAGES.length),
+    ),
+    t,
   );
   let screen = 'welcome';
   let prevScreenBeforeMap = 'welcome';
@@ -318,21 +516,21 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   root.setAttribute('data-touch-ui', touchUiVisible ? 'true' : 'false');
 
   root.innerHTML = `
-    <header class="bop-hud" data-role="hud" role="toolbar" aria-label="Game controls">
+    <header class="bop-hud" data-role="hud" role="toolbar" aria-label="${escapeHtml(tr('hud.toolbar_aria'))}">
       <div class="bop-hud-left">
-        <button type="button" class="bop-btn bop-btn-quit bop-desktop-only" data-action="back" aria-label="Quit to Games (Q)" title="Quit to Games (Q)">
+        <button type="button" class="bop-btn bop-btn-quit bop-desktop-only" data-action="back" aria-label="${escapeHtml(tr('hud.quit_aria'))}" title="${escapeHtml(tr('hud.quit_aria'))}">
           ${ICONS.quit}
-          <span class="bop-hud-back-text">Quit</span>
+          <span class="bop-hud-back-text">${escapeHtml(tr('hud.quit'))}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-map bop-desktop-only" data-action="open-map" aria-label="Open Stage Map">
+        <button type="button" class="bop-btn bop-btn-map bop-desktop-only" data-action="open-map" aria-label="${escapeHtml(tr('hud.map_aria'))}">
           ${ICONS.map}
-          <span class="bop-hud-map-text">Map</span>
+          <span class="bop-hud-map-text">${escapeHtml(tr('hud.map'))}</span>
         </button>
-        <span class="bop-stage-badge" data-role="hud-stage-badge">Stage ${currentStage.id}</span>
+        <span class="bop-stage-badge" data-role="hud-stage-badge">${escapeHtml(tr('hud.stage_badge', { stage: currentStage.id }))}</span>
       </div>
 
       <div class="bop-hud-center">
-        <div class="bop-voyage" aria-label="Journey progress to harbor">
+        <div class="bop-voyage" aria-label="${escapeHtml(tr('hud.voyage_aria'))}">
           <div class="bop-voyage-track">
             <div class="bop-voyage-fill" data-role="voyage-fill"></div>
             <span class="bop-voyage-boat" data-role="voyage-boat">${ICONS.miniBoat}</span>
@@ -342,47 +540,47 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       </div>
 
       <div class="bop-hud-right">
-        <div class="bop-star-counter" data-role="star-counter" aria-live="polite" aria-label="Collected stars">
+        <div class="bop-star-counter" data-role="star-counter" aria-live="polite" aria-label="${escapeHtml(tr('hud.stars_aria'))}">
           ${starSvg(true, 16)}
           <span data-role="star-count">0</span>
         </div>
-        <button type="button" class="bop-hud-peace-btn is-ready bop-desktop-only" data-action="peace-wave" aria-label="Send Peace Wave (Spacebar)" title="Peace Wave (Spacebar)">
+        <button type="button" class="bop-hud-peace-btn is-ready bop-desktop-only" data-action="peace-wave" aria-label="${escapeHtml(tr('hud.peace_wave_aria'))}" title="${escapeHtml(tr('hud.peace_wave_title'))}">
           <svg class="bop-peace-ring-svg" viewBox="0 0 44 44" aria-hidden="true">
             <circle class="bop-peace-ring-bg" cx="22" cy="22" r="${HUD_RING_RADIUS}" />
             <circle class="bop-peace-ring-fg" data-role="hud-peace-ring" cx="22" cy="22" r="${HUD_RING_RADIUS}" stroke-dasharray="${HUD_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="0" />
           </svg>
           ${ICONS.peaceWave}
         </button>
-        <button type="button" class="bop-btn bop-btn-guide bop-desktop-only" data-action="open-guide" aria-label="Game Guide (G)" title="Game Guide (G)">
+        <button type="button" class="bop-btn bop-btn-guide bop-desktop-only" data-action="open-guide" aria-label="${escapeHtml(tr('hud.guide_aria'))}" title="${escapeHtml(tr('hud.guide_title'))}">
           ${ICONS.guide}
-          <span class="bop-guide-label">Guide</span>
+          <span class="bop-guide-label">${escapeHtml(tr('hud.guide'))}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-btn-pause bop-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="Pause game (P)" title="Pause / Resume (P)">
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-pause bop-desktop-only" data-action="toggle-pause" aria-pressed="false" aria-label="${escapeHtml(tr('hud.pause_aria'))}" title="${escapeHtml(tr('hud.pause_title'))}">
           <span data-role="pause-icon">${ICONS.pause}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle bop-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="Toggle touch controls" title="Touch Controls">
+        <button type="button" class="bop-btn bop-btn-icon bop-btn-toggle bop-btn-touch-toggle bop-desktop-only" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}" aria-label="${escapeHtml(tr('hud.touch_toggle_aria'))}" title="${escapeHtml(tr('hud.touch_toggle_title'))}">
           ${ICONS.gamepad}
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-music" aria-pressed="false" aria-label="${escapeHtml(tr('hud.music_mute_aria'))}" title="${escapeHtml(tr('hud.music_title'))}">
           <span data-role="music-mute-icon">${ICONS.musicOn}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+        <button type="button" class="bop-btn bop-btn-icon bop-desktop-only" data-action="mute-sfx" aria-pressed="false" aria-label="${escapeHtml(tr('hud.sfx_mute_aria'))}" title="${escapeHtml(tr('hud.sfx_title'))}">
           <span data-role="sfx-mute-icon">${ICONS.speakerOn}</span>
         </button>
-        <button type="button" class="bop-btn bop-btn-menu bop-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="Game menu" title="Menu">
+        <button type="button" class="bop-btn bop-btn-menu bop-mobile-only" data-action="toggle-mobile-menu" aria-expanded="false" aria-label="${escapeHtml(tr('hud.menu_aria'))}" title="${escapeHtml(tr('hud.menu_title'))}">
           ${ICONS.menu}
-          <span>Menu</span>
+          <span>${escapeHtml(tr('hud.menu'))}</span>
         </button>
       </div>
     </header>
 
     <div class="bop-stage" data-role="stage">
-      <canvas class="bop-canvas" data-role="canvas" aria-label="The Boat of Peace interactive sailing scene"></canvas>
+      <canvas class="bop-canvas" data-role="canvas" aria-label="${escapeHtml(tr('canvas.aria_label'))}"></canvas>
 
       <div class="bop-toast" data-role="toast" role="status" aria-live="polite"></div>
 
-      <div class="bop-touch-controls" aria-label="Touch steering controls">
-        <div class="bop-dpad" data-role="dpad" role="group" aria-label="Steering joystick">
+      <div class="bop-touch-controls" aria-label="${escapeHtml(tr('touch.controls_aria'))}">
+        <div class="bop-dpad" data-role="dpad" role="group" aria-label="${escapeHtml(tr('touch.joystick_aria'))}">
           <div class="bop-dpad-cross" aria-hidden="true"></div>
           <span class="bop-dpad-arrow is-up" aria-hidden="true">▲</span>
           <span class="bop-dpad-arrow is-down" aria-hidden="true">▼</span>
@@ -391,13 +589,13 @@ export function mountBoatOfPeaceGame(container, options = {}) {
           <div class="bop-dpad-knob" data-role="dpad-knob" aria-hidden="true"></div>
         </div>
 
-        <button type="button" class="bop-touch-peace is-ready" data-action="peace-wave-touch" aria-label="Send Peace Wave">
+        <button type="button" class="bop-touch-peace is-ready" data-action="peace-wave-touch" aria-label="${escapeHtml(tr('touch.peace_wave_aria'))}">
           <svg class="bop-peace-ring-svg" viewBox="0 0 92 92" aria-hidden="true">
             <circle class="bop-peace-ring-bg" cx="46" cy="46" r="${TOUCH_RING_RADIUS}" />
             <circle class="bop-peace-ring-fg" data-role="touch-peace-ring" cx="46" cy="46" r="${TOUCH_RING_RADIUS}" stroke-dasharray="${TOUCH_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="0" />
           </svg>
           ${ICONS.peaceWaveLg}
-          <span>Peace<br>Wave</span>
+          <span>${escapeHtml(tr('touch.peace_wave_line1'))}<br>${escapeHtml(tr('touch.peace_wave_line2'))}</span>
         </button>
       </div>
 
@@ -405,45 +603,45 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         <div class="bop-card" role="dialog" aria-modal="true" aria-labelledby="bop-welcome-title">
           <div class="bop-card-eyebrow">
             ${ICONS.miniBoat}
-            <span data-role="welcome-eyebrow">Stage ${currentStage.id} of ${totalStages} &bull; ${escapeHtml(currentStage.name)}</span>
+            <span data-role="welcome-eyebrow">${escapeHtml(tr('welcome.eyebrow', { stage: currentStage.id, total: totalStages, name: currentStage.name }))}</span>
           </div>
-          <h1 id="bop-welcome-title" class="bop-card-title">The Boat of Peace</h1>
-          <p class="bop-card-subtitle">Mark 4:39 (NIrV) &bull; ${totalStages} Stages &bull; ${CHAPTERS.length} Chapters</p>
+          <h1 id="bop-welcome-title" class="bop-card-title">${escapeHtml(tr('title'))}</h1>
+          <p class="bop-card-subtitle">${escapeHtml(tr('welcome.subtitle', { stages: totalStages, chapters: CHAPTERS.length }))}</p>
 
           <div class="bop-controls-grid">
             <div class="bop-control-badge">
-              <span class="bop-control-key">Arrows / WASD</span>
-              <span class="bop-control-desc">Sail across whole sea</span>
+              <span class="bop-control-key">${escapeHtml(tr('welcome.control_steer_key'))}</span>
+              <span class="bop-control-desc">${escapeHtml(tr('welcome.control_steer_desc'))}</span>
             </div>
             <div class="bop-control-badge">
-              <span class="bop-control-key">Spacebar</span>
-              <span class="bop-control-desc">Peace Wave</span>
+              <span class="bop-control-key">${escapeHtml(tr('welcome.control_wave_key'))}</span>
+              <span class="bop-control-desc">${escapeHtml(tr('welcome.control_wave_desc'))}</span>
             </div>
           </div>
 
-          <div class="bop-diff-group" role="group" aria-label="Choose difficulty mode">
-            <span class="bop-diff-label">Sailing Mode</span>
+          <div class="bop-diff-group" role="group" aria-label="${escapeHtml(tr('welcome.difficulty_aria'))}">
+            <span class="bop-diff-label">${escapeHtml(tr('welcome.sailing_mode'))}</span>
             <div class="bop-diff-pills" data-role="welcome-diff-pills">
-              ${buildDifficultyPillsHtml(currentDifficulty.id)}
+              ${buildDifficultyPillsHtml(currentDifficulty.id, t)}
             </div>
           </div>
 
           <div class="bop-welcome-actions">
-            <button type="button" class="bop-btn bop-speaker-btn" data-action="narrate" aria-label="Hear Story instructions">
+            <button type="button" class="bop-btn bop-speaker-btn" data-action="narrate" aria-label="${escapeHtml(tr('welcome.hear_story_aria'))}">
               ${ICONS.speakerOn}
-              <span>Hear Story</span>
+              <span>${escapeHtml(tr('welcome.hear_story'))}</span>
             </button>
             <button type="button" class="bop-btn bop-btn-primary" data-action="start">
-              Start Sailing
+              ${escapeHtml(tr('welcome.start_sailing'))}
             </button>
             <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">
-              Stage Map
+              ${escapeHtml(tr('welcome.stage_map'))}
             </button>
           </div>
 
           <div class="bop-welcome-back-row">
             <button type="button" class="bop-link-subtle" data-action="back">
-              &larr; Back to Games
+              ${escapeHtml(tr('welcome.back_to_games_link'))}
             </button>
           </div>
         </div>
@@ -452,10 +650,10 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       <div class="bop-overlay" data-role="complete-overlay" hidden>
         <div class="bop-stars-layer" aria-hidden="true">${buildFloatStarsHtml()}</div>
         <div class="bop-card" role="dialog" aria-modal="true" aria-labelledby="bop-complete-title">
-          <div class="bop-card-eyebrow" data-role="complete-badge">Stage ${currentStage.id} Complete</div>
-          <h2 id="bop-complete-title" class="bop-card-title">Safe in the Harbor!</h2>
+          <div class="bop-card-eyebrow" data-role="complete-badge">${escapeHtml(tr('complete.badge_stage', { chapter: currentStage.chapterId, stage: currentStage.id }))}</div>
+          <h2 id="bop-complete-title" class="bop-card-title">${escapeHtml(tr('complete.title_stage'))}</h2>
 
-          <div class="bop-earned-stars" data-role="complete-stars" aria-label="Earned stars"></div>
+          <div class="bop-earned-stars" data-role="complete-stars" aria-label="${escapeHtml(tr('complete.stars_aria', { earned: 0, collected: 0, total: 0 }))}"></div>
 
           <div class="bop-verse-box">
             <p class="bop-verse-text" data-role="complete-verse"></p>
@@ -463,139 +661,139 @@ export function mountBoatOfPeaceGame(container, options = {}) {
           </div>
 
           <div class="bop-family-box">
-            <span class="bop-family-label">Family Talk Question</span>
+            <span class="bop-family-label">${escapeHtml(tr('complete.family_talk_label'))}</span>
             <p class="bop-family-text" data-role="complete-question"></p>
           </div>
 
           <div class="bop-sticker-badge" data-role="complete-sticker" hidden></div>
 
           <div class="bop-modal-actions">
-            <button type="button" class="bop-btn bop-btn-primary" data-action="next-stage">Next Stage</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">Replay</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">Stage Map</button>
+            <button type="button" class="bop-btn bop-btn-primary" data-action="next-stage">${escapeHtml(tr('complete.next_stage'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">${escapeHtml(tr('complete.replay'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">${escapeHtml(tr('complete.stage_map'))}</button>
           </div>
         </div>
       </div>
 
       <div class="bop-overlay bop-overlay-pause" data-role="pause-overlay" hidden>
         <div class="bop-card bop-card-compact" role="dialog" aria-modal="true" aria-labelledby="bop-pause-title">
-          <div class="bop-card-eyebrow">Rest a Moment</div>
-          <h2 id="bop-pause-title" class="bop-card-title">Game Paused</h2>
-          <p class="bop-card-subtitle">Take a breath — your boat is safe and waiting.</p>
+          <div class="bop-card-eyebrow">${escapeHtml(tr('pause.eyebrow'))}</div>
+          <h2 id="bop-pause-title" class="bop-card-title">${escapeHtml(tr('pause.title'))}</h2>
+          <p class="bop-card-subtitle">${escapeHtml(tr('pause.subtitle'))}</p>
           <div class="bop-modal-actions bop-modal-actions-stack">
-            <button type="button" class="bop-btn bop-btn-primary" data-action="resume">Resume Sailing</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-guide">Game Guide</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">Stage Map</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">Restart Stage</button>
-            <button type="button" class="bop-btn bop-btn-secondary" data-action="back">Quit to Games</button>
+            <button type="button" class="bop-btn bop-btn-primary" data-action="resume">${escapeHtml(tr('pause.resume'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-guide">${escapeHtml(tr('pause.guide'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="open-map">${escapeHtml(tr('pause.map'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="replay">${escapeHtml(tr('pause.restart'))}</button>
+            <button type="button" class="bop-btn bop-btn-secondary" data-action="back">${escapeHtml(tr('pause.quit'))}</button>
           </div>
         </div>
       </div>
 
       <div class="bop-overlay bop-overlay-guide" data-role="guide-overlay" hidden>
         <div class="bop-card bop-card-guide" role="dialog" aria-modal="true" aria-labelledby="bop-guide-title">
-          <div class="bop-card-eyebrow">Captain's Handbook</div>
-          <h2 id="bop-guide-title" class="bop-card-title">How to Sail</h2>
+          <div class="bop-card-eyebrow">${escapeHtml(tr('guide.eyebrow'))}</div>
+          <h2 id="bop-guide-title" class="bop-card-title">${escapeHtml(tr('guide.title'))}</h2>
 
           <div class="bop-guide-section">
-            <h3 class="bop-guide-heading">Objective</h3>
+            <h3 class="bop-guide-heading">${escapeHtml(tr('guide.objective_heading'))}</h3>
             <p class="bop-guide-text">
-              Steer your boat anywhere across the entire Sea of Galilee to gather golden stars and reach the glowing harbor. Watch out for sea rocks (they bump loose 1–2 stars) and swirling whirlpools (they gently pull you away from nearby stars). Use your Peace Wave to calm rolling waves, wind gusts, rain clouds, and whirlpools into bonus stars!
+              ${escapeHtml(tr('guide.objective_text'))}
             </p>
           </div>
 
           <div class="bop-guide-section">
-            <h3 class="bop-guide-heading">Controls &amp; Commands</h3>
+            <h3 class="bop-guide-heading">${escapeHtml(tr('guide.controls_heading'))}</h3>
             <div class="bop-controls-grid bop-guide-grid">
               <div class="bop-control-badge">
-                <span class="bop-control-key">Arrows / WASD</span>
-                <span class="bop-control-desc">Sail anywhere on screen</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_1_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_1_desc'))}</span>
               </div>
               <div class="bop-control-badge">
-                <span class="bop-control-key">Space / Enter</span>
-                <span class="bop-control-desc">Send Peace Wave</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_2_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_2_desc'))}</span>
               </div>
               <div class="bop-control-badge">
-                <span class="bop-control-key">P</span>
-                <span class="bop-control-desc">Pause / Resume</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_3_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_3_desc'))}</span>
               </div>
               <div class="bop-control-badge">
-                <span class="bop-control-key">G / ?</span>
-                <span class="bop-control-desc">Open this Guide</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_4_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_4_desc'))}</span>
               </div>
               <div class="bop-control-badge">
-                <span class="bop-control-key">Q</span>
-                <span class="bop-control-desc">Quit to Games</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_5_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_5_desc'))}</span>
               </div>
               <div class="bop-control-badge">
-                <span class="bop-control-key">4-Way Touch Pad</span>
-                <span class="bop-control-desc">Phone &amp; tablet sailing</span>
+                <span class="bop-control-key">${escapeHtml(tr('guide.control_6_key'))}</span>
+                <span class="bop-control-desc">${escapeHtml(tr('guide.control_6_desc'))}</span>
               </div>
             </div>
           </div>
 
           <div class="bop-modal-actions">
-            <button type="button" class="bop-btn bop-btn-primary" data-action="close-guide">Got It! Keep Sailing</button>
+            <button type="button" class="bop-btn bop-btn-primary" data-action="close-guide">${escapeHtml(tr('guide.got_it'))}</button>
           </div>
         </div>
       </div>
 
       <div class="bop-mobile-menu-overlay" data-role="mobile-menu-overlay" hidden>
-        <div class="bop-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="Game menu">
+        <div class="bop-mobile-menu-drawer" role="dialog" aria-modal="true" aria-label="${escapeHtml(tr('hud.menu_aria'))}">
           <button type="button" class="bop-btn bop-btn-primary bop-menu-item bop-menu-resume" data-action="close-mobile-menu">
             ${ICONS.play}
-            <span>Resume</span>
+            <span>${escapeHtml(tr('menu.resume'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item" data-action="open-map">
             ${ICONS.map}
-            <span>Stage Map</span>
+            <span>${escapeHtml(tr('menu.stage_map'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item" data-action="open-guide">
             ${ICONS.guide}
-            <span>Game Guide</span>
+            <span>${escapeHtml(tr('menu.guide'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="touch-toggle" aria-pressed="${touchUiVisible ? 'true' : 'false'}">
-            <span>${ICONS.gamepad} Touch Controls</span>
-            <span class="bop-menu-state" data-role="menu-touch-state">${touchUiVisible ? 'On' : 'Off'}</span>
+            <span>${ICONS.gamepad} ${escapeHtml(tr('menu.touch_controls'))}</span>
+            <span class="bop-menu-state" data-role="menu-touch-state">${escapeHtml(touchUiVisible ? tr('menu.on') : tr('menu.off'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="mute-music" aria-pressed="false">
-            <span>${ICONS.musicOn} Music</span>
-            <span class="bop-menu-state" data-role="menu-music-state">On</span>
+            <span>${ICONS.musicOn} ${escapeHtml(tr('menu.music'))}</span>
+            <span class="bop-menu-state" data-role="menu-music-state">${escapeHtml(tr('menu.on'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item bop-menu-toggle" data-action="mute-sfx" aria-pressed="false">
-            <span>${ICONS.speakerOn} Sound Effects</span>
-            <span class="bop-menu-state" data-role="menu-sfx-state">On</span>
+            <span>${ICONS.speakerOn} ${escapeHtml(tr('menu.sfx'))}</span>
+            <span class="bop-menu-state" data-role="menu-sfx-state">${escapeHtml(tr('menu.on'))}</span>
           </button>
           <button type="button" class="bop-btn bop-menu-item bop-menu-quit" data-action="back">
             ${ICONS.quit}
-            <span>Quit to Games</span>
+            <span>${escapeHtml(tr('menu.quit'))}</span>
           </button>
         </div>
       </div>
     </div>
 
-    <section class="bop-map-screen" data-role="map-screen" aria-label="Stage Map" hidden>
+    <section class="bop-map-screen" data-role="map-screen" aria-label="${escapeHtml(tr('map.aria_label'))}" hidden>
       <header class="bop-map-header">
         <div class="bop-map-header-left">
-          <button type="button" class="bop-btn" data-action="back" aria-label="Back to Games">
+          <button type="button" class="bop-btn" data-action="back" aria-label="${escapeHtml(tr('back_to_games'))}">
             ${ICONS.back}
-            <span>Back to Games</span>
+            <span>${escapeHtml(tr('back_to_games'))}</span>
           </button>
           <div class="bop-map-title-wrap">
-            <h2 class="bop-map-title">The Boat of Peace</h2>
-            <p class="bop-map-summary" data-role="map-summary">0 / 60 Stars Earned</p>
+            <h2 class="bop-map-title">${escapeHtml(tr('title'))}</h2>
+            <p class="bop-map-summary" data-role="map-summary">${escapeHtml(tr('map.summary', { completed: 0, total: totalStages, stars: 0, maxStars: totalStages * 3 }))}</p>
           </div>
         </div>
 
         <div class="bop-map-header-right">
-          <div class="bop-diff-pills" data-role="map-diff-pills" role="group" aria-label="Difficulty mode">
-            ${buildDifficultyPillsHtml(currentDifficulty.id)}
+          <div class="bop-diff-pills" data-role="map-diff-pills" role="group" aria-label="${escapeHtml(tr('map.difficulty_aria'))}">
+            ${buildDifficultyPillsHtml(currentDifficulty.id, t)}
           </div>
 
-          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="Mute music" title="Music On/Off">
+          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-music" aria-pressed="false" aria-label="${escapeHtml(tr('hud.music_mute_aria'))}" title="${escapeHtml(tr('hud.music_title'))}">
             <span data-role="map-music-mute-icon">${ICONS.musicOn}</span>
           </button>
-          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="Mute sound effects" title="Sound Effects On/Off">
+          <button type="button" class="bop-btn bop-btn-icon" data-action="mute-sfx" aria-pressed="false" aria-label="${escapeHtml(tr('hud.sfx_mute_aria'))}" title="${escapeHtml(tr('hud.sfx_title'))}">
             <span data-role="map-sfx-mute-icon">${ICONS.speakerOn}</span>
           </button>
         </div>
@@ -656,8 +854,8 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   const dpadEl = root.querySelector('[data-role="dpad"]');
   const dpadKnobEl = root.querySelector('[data-role="dpad-knob"]');
 
-  const audio = createBoatAudio();
-  const renderer = createBoatRenderer(canvasEl);
+  const audio = createBoatAudio({ locale, t });
+  const renderer = createBoatRenderer(canvasEl, { t });
 
   function syncPauseUi() {
     const isPaused = pauseModalOpen || guideModalOpen || mobileMenuOpen;
@@ -667,7 +865,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     }
     if (pauseBtn) {
       pauseBtn.setAttribute('aria-pressed', isPaused ? 'true' : 'false');
-      pauseBtn.setAttribute('aria-label', isPaused ? 'Resume game (P)' : 'Pause game (P)');
+      pauseBtn.setAttribute('aria-label', isPaused ? tr('hud.resume_aria') : tr('hud.pause_aria'));
     }
     if (mobileMenuBtn) {
       mobileMenuBtn.setAttribute('aria-expanded', mobileMenuOpen ? 'true' : 'false');
@@ -802,32 +1000,36 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     sfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     mapSfxMuteIconEl.innerHTML = sfxMuted ? ICONS.speakerOff : ICONS.speakerOn;
     if (menuMusicStateEl) {
-      menuMusicStateEl.textContent = musicMuted ? 'Off' : 'On';
+      menuMusicStateEl.textContent = musicMuted ? tr('menu.off') : tr('menu.on');
     }
     if (menuSfxStateEl) {
-      menuSfxStateEl.textContent = sfxMuted ? 'Off' : 'On';
+      menuSfxStateEl.textContent = sfxMuted ? tr('menu.off') : tr('menu.on');
     }
     root.querySelectorAll('[data-action="mute-music"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', musicMuted ? 'true' : 'false');
-      btn.setAttribute('aria-label', musicMuted ? 'Unmute music' : 'Mute music');
+      btn.setAttribute('aria-label', musicMuted ? tr('hud.music_unmute_aria') : tr('hud.music_mute_aria'));
     });
     root.querySelectorAll('[data-action="mute-sfx"]').forEach((btn) => {
       btn.setAttribute('aria-pressed', sfxMuted ? 'true' : 'false');
-      btn.setAttribute('aria-label', sfxMuted ? 'Unmute sound effects' : 'Mute sound effects');
+      btn.setAttribute('aria-label', sfxMuted ? tr('hud.sfx_unmute_aria') : tr('hud.sfx_mute_aria'));
     });
   }
 
   function syncDifficultyUi() {
     root.setAttribute('data-difficulty', currentDifficulty.id);
-    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id);
+    const pillsHtml = buildDifficultyPillsHtml(currentDifficulty.id, t);
     welcomeDiffPillsEl.innerHTML = pillsHtml;
     mapDiffPillsEl.innerHTML = pillsHtml;
   }
 
   function syncStageHeader() {
     root.setAttribute('data-stage', String(currentStage.id));
-    hudStageBadgeEl.textContent = `Stage ${currentStage.id}`;
-    welcomeEyebrowEl.textContent = `Stage ${currentStage.id} of ${totalStages} • ${currentStage.name}`;
+    hudStageBadgeEl.textContent = tr('hud.stage_badge', { stage: currentStage.id });
+    welcomeEyebrowEl.textContent = tr('welcome.eyebrow', {
+      stage: currentStage.id,
+      total: totalStages,
+      name: currentStage.name,
+    });
   }
 
   function isStageUnlocked(stageId) {
@@ -854,12 +1056,18 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       0,
     );
     const completedCount = Object.values(progress.stars).filter((v) => Number(v) >= 1).length;
-    mapSummaryEl.textContent = `${completedCount} / ${totalStages} Stages • ${totalStarsEarned} / ${totalStages * 3} Stars`;
+    mapSummaryEl.textContent = tr('map.summary', {
+      completed: completedCount,
+      total: totalStages,
+      stars: totalStarsEarned,
+      maxStars: totalStages * 3,
+    });
 
     const recommendedId = findRecommendedStageId();
 
-    const html = CHAPTERS.map((chapter) => {
-      const chapterStages = STAGES.filter((s) => s.chapterId === chapter.id);
+    const html = CHAPTERS.map((rawChapter) => {
+      const chapter = localizeChapter(rawChapter, t);
+      const chapterStages = STAGES.filter((s) => s.chapterId === chapter.id).map((s) => localizeStage(s, t));
       const isDark = chapter.id === 2 || chapter.id === 3;
       const stagesHtml = chapterStages
         .map((stage) => {
@@ -878,12 +1086,16 @@ export function mountBoatOfPeaceGame(container, options = {}) {
           }
 
           const starsRowHtml = unlocked
-            ? `<span class="bop-stage-stars" aria-label="${earned} of 3 stars">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
+            ? `<span class="bop-stage-stars" aria-label="${escapeHtml(tr('map.stage_stars_aria', { earned }))}">${starSvg(earned >= 1, 13)}${starSvg(earned >= 2, 13)}${starSvg(earned >= 3, 13)}</span>`
             : `<span class="bop-stage-lock" aria-hidden="true">${ICONS.lock}</span>`;
 
           const stickerDotHtml = stage.stickerReward
-            ? `<span class="bop-stage-sticker-dot" title="Sticker: ${escapeHtml(stage.stickerReward.title)}">${ICONS.sticker}</span>`
+            ? `<span class="bop-stage-sticker-dot" title="${escapeHtml(tr('map.sticker_tooltip', { title: stage.stickerReward.title }))}">${ICONS.sticker}</span>`
             : '';
+
+          const ariaLabel = unlocked
+            ? tr('map.stage_unlocked_aria', { stage: stage.id, name: stage.name, earned })
+            : tr('map.stage_locked_aria', { stage: stage.id, name: stage.name });
 
           return `
             <button
@@ -892,7 +1104,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
               data-action="select-stage"
               data-stage-id="${stage.id}"
               ${unlocked ? '' : 'disabled'}
-              aria-label="Stage ${stage.id}: ${escapeHtml(stage.name)}${unlocked ? `, ${earned} of 3 stars` : ' (locked)'}"
+              aria-label="${escapeHtml(ariaLabel)}"
             >
               ${stickerDotHtml}
               <span class="bop-stage-num">${stage.id}</span>
@@ -907,7 +1119,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         <article class="bop-chapter-card">
           <div class="bop-chapter-header ${isDark ? 'is-dark' : ''}" style="background:${chapterHeaderGradient(chapter)}">
             <div>
-              <span class="bop-chapter-eyebrow">Chapter ${chapter.id}</span>
+              <span class="bop-chapter-eyebrow">${escapeHtml(tr('map.chapter_eyebrow', { chapter: chapter.id }))}</span>
               <h3 class="bop-chapter-name">${escapeHtml(chapter.name)}</h3>
             </div>
             <span class="bop-chapter-ref">${escapeHtml(chapter.verse?.reference || '')}</span>
@@ -961,11 +1173,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   }
 
   function handleStageComplete(payload) {
-    const completedStage = payload?.stage || currentStage;
+    const completedStage = payload?.stage ? localizeStage(payload.stage, t) : currentStage;
     const earnedStars = clamp(Math.floor(Number(payload?.earnedStars) || 1), 1, 3);
     const starsCollected = Math.max(0, Math.floor(Number(payload?.starsCollected) || 0));
     const totalStars = Math.max(0, Math.floor(Number(payload?.totalStars) || 0));
-    const chapter = getChapterById(completedStage.chapterId);
+    const chapter = localizeChapter(getChapterById(completedStage.chapterId), t);
 
     currentStage = completedStage;
 
@@ -980,15 +1192,16 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     writeProgress(progress);
 
     if (completedStage.stickerReward) {
-      recordStickerUnlocked(completedStage.stickerReward, completedStage.id);
+      const canonicalTitle = STICKER_TITLES[completedStage.stickerReward.id] || completedStage.stickerReward.title;
+      recordStickerUnlocked({ id: completedStage.stickerReward.id, title: canonicalTitle }, completedStage.id);
     }
 
     completeBadgeEl.textContent = completedStage.isGrandFinale
-      ? 'Grand Finale Complete • All 20 Stages!'
-      : `Chapter ${completedStage.chapterId} • Stage ${completedStage.id} Complete`;
+      ? tr('complete.badge_finale', { total: totalStages })
+      : tr('complete.badge_stage', { chapter: completedStage.chapterId, stage: completedStage.id });
     completeTitleEl.textContent = completedStage.isGrandFinale
-      ? 'Welcome to the Sunny Harbor!'
-      : 'Safe in the Harbor!';
+      ? tr('complete.title_finale')
+      : tr('complete.title_stage');
 
     completeStarsEl.innerHTML = [1, 2, 3]
       .map(
@@ -998,23 +1211,23 @@ export function mountBoatOfPeaceGame(container, options = {}) {
       .join('');
     completeStarsEl.setAttribute(
       'aria-label',
-      `Earned ${earnedStars} of 3 stars (${starsCollected} of ${totalStars} golden stars gathered)`,
+      tr('complete.stars_aria', { earned: earnedStars, collected: starsCollected, total: totalStars }),
     );
 
     const verse = completedStage.verse || chapter?.verse || {
-      text: 'He said to the waves, "Quiet! Be still!" Then the wind died down. It was completely calm.',
-      reference: 'Mark 4:39 (NIrV)',
+      text: tr('chapters.1.verse_text'),
+      reference: tr('chapters.1.verse_ref'),
     };
     completeVerseEl.innerHTML = `&ldquo;${escapeHtml(verse.text)}&rdquo;`;
-    completeVerseRefEl.textContent = verse.reference || 'Mark 4:39 (NIrV)';
+    completeVerseRefEl.textContent = verse.reference || tr('chapters.1.verse_ref');
 
     completeQuestionEl.textContent =
-      completedStage.familyTalkQuestion ||
-      'When something feels stormy or scary, how can we remember that Jesus is right beside us?';
+      completedStage.familyTalkQuestion || tr('complete.default_question');
 
     if (completedStage.stickerReward) {
+      const localizedStickerTitle = tr(`stickers.${completedStage.stickerReward.id}`) || completedStage.stickerReward.title;
       completeStickerEl.hidden = false;
-      completeStickerEl.innerHTML = `${ICONS.sticker}<span>Sticker Unlocked: &ldquo;${escapeHtml(completedStage.stickerReward.title)}&rdquo;</span>`;
+      completeStickerEl.innerHTML = `${ICONS.sticker}<span>${escapeHtml(tr('complete.sticker_unlocked', { title: localizedStickerTitle }))}</span>`;
     } else {
       completeStickerEl.hidden = true;
       completeStickerEl.innerHTML = '';
@@ -1037,6 +1250,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     stage: currentStage,
     difficulty: currentDifficulty,
     audio,
+    t,
     onStateChange: () => {
       if (!destroyed && engine) {
         syncHudFromSnapshot(engine.getSnapshot());
@@ -1066,7 +1280,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
   }
 
   function startStage(stageId) {
-    currentStage = getStageById(stageId);
+    currentStage = localizeStage(getStageById(stageId), t);
     audio.unlock();
     audio.stopNarration?.();
     audio.startOceanAmbience?.();
@@ -1088,7 +1302,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (engine) {
       syncHudFromSnapshot(engine.getSnapshot());
     }
-    showToast(`Stage ${currentStage.id}: ${currentStage.name}`);
+    showToast(tr('toasts.stage_start', { stage: currentStage.id, name: currentStage.name }));
   }
 
   function openMap() {
@@ -1116,7 +1330,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
     if (!DIFFICULTIES[diffId]) {
       return;
     }
-    currentDifficulty = getDifficultyById(diffId);
+    currentDifficulty = localizeDifficulty(getDifficultyById(diffId), t);
     settings.difficulty = currentDifficulty.id;
     writeSettings(settings);
     syncDifficultyUi();
@@ -1194,7 +1408,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
 
     if (action === 'narrate') {
       audio.unlock();
-      audio.playWelcomeNarration(WELCOME_NARRATION);
+      audio.playWelcomeNarration(tr('audio.intro_narration'));
       return;
     }
 
@@ -1266,7 +1480,7 @@ export function mountBoatOfPeaceGame(container, options = {}) {
         el.setAttribute('aria-pressed', touchUiVisible ? 'true' : 'false');
       });
       if (menuTouchStateEl) {
-        menuTouchStateEl.textContent = touchUiVisible ? 'On' : 'Off';
+        menuTouchStateEl.textContent = touchUiVisible ? tr('menu.on') : tr('menu.off');
       }
       return;
     }

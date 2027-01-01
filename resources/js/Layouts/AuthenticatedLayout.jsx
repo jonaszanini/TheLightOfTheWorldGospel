@@ -1,39 +1,43 @@
 import Dropdown from '@/Components/Dropdown';
 import LampLogo from '@/Components/LampLogo';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+import { useI18n } from '@/hooks/useI18n';
 import { Link, usePage } from '@inertiajs/react';
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 
 export default function AuthenticatedLayout({ header, children }) {
   const user = usePage().props.auth.user;
+  const { t } = useI18n();
   const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
 
   return (
     <div className="paper-texture min-h-screen bg-parchment text-bark">
-      <nav className="sticky top-0 z-40 border-b-2 border-bark bg-parchment/95 backdrop-blur-md">
+      <nav className="sticky top-0 z-40 border-b border-[#E3D7C3] bg-parchment/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 justify-between">
             <div className="flex items-center gap-6">
               <Link href={route('home')} className="flex shrink-0 items-center gap-2.5">
                 <LampLogo className="h-10 w-10" decorative />
                 <span className="hidden font-story text-base font-bold text-bark sm:inline">
-                  The Light of the World
+                  {t('common.brand.name')}
                 </span>
               </Link>
 
               <div className="hidden items-center gap-2 sm:flex">
                 <NavLink href={route('account.show')} active={route().current('account.show')}>
-                  Account
+                  {t('common.layouts.account')}
                 </NavLink>
                 <NavLink href={route('profile.edit')} active={route().current('profile.edit')}>
-                  Profile
+                  {t('common.layouts.profile')}
                 </NavLink>
               </div>
             </div>
 
-            <div className="hidden sm:flex sm:items-center">
+            <div className="hidden items-center gap-2.5 sm:flex">
+              <LanguageSwitcher variant="header" />
               <Dropdown>
                 <Dropdown.Trigger>
                   <button
@@ -52,10 +56,14 @@ export default function AuthenticatedLayout({ header, children }) {
                 </Dropdown.Trigger>
 
                 <Dropdown.Content>
-                  <Dropdown.Link href={route('account.show')}>Account</Dropdown.Link>
-                  <Dropdown.Link href={route('profile.edit')}>Profile</Dropdown.Link>
+                  <Dropdown.Link href={route('account.show')}>
+                    {t('common.layouts.account')}
+                  </Dropdown.Link>
+                  <Dropdown.Link href={route('profile.edit')}>
+                    {t('common.layouts.profile')}
+                  </Dropdown.Link>
                   <Dropdown.Link href={route('logout')} method="post" as="button">
-                    Log Out
+                    {t('common.layouts.log_out')}
                   </Dropdown.Link>
                 </Dropdown.Content>
               </Dropdown>
@@ -66,7 +74,7 @@ export default function AuthenticatedLayout({ header, children }) {
                 type="button"
                 onClick={() => setShowingNavigationDropdown((prev) => !prev)}
                 className="storybook-btn rounded-xl bg-limestone p-2 text-bark"
-                aria-label="Toggle navigation"
+                aria-label={t('common.layouts.toggle_nav')}
               >
                 {showingNavigationDropdown ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </button>
@@ -75,13 +83,13 @@ export default function AuthenticatedLayout({ header, children }) {
         </div>
 
         {showingNavigationDropdown ? (
-          <div className="space-y-3 border-t-2 border-bark bg-limestone px-4 py-4 sm:hidden">
+          <div className="space-y-3 border-t border-[#E3D7C3] bg-limestone px-4 py-4 sm:hidden">
             <div className="space-y-1">
               <ResponsiveNavLink href={route('account.show')} active={route().current('account.show')}>
-                Account
+                {t('common.layouts.account')}
               </ResponsiveNavLink>
               <ResponsiveNavLink href={route('profile.edit')} active={route().current('profile.edit')}>
-                Profile
+                {t('common.layouts.profile')}
               </ResponsiveNavLink>
             </div>
             <div className="border-t border-sanddark pt-3">
@@ -90,15 +98,16 @@ export default function AuthenticatedLayout({ header, children }) {
                 <p className="text-xs font-semibold text-barksoft">{user.email}</p>
               </div>
               <ResponsiveNavLink method="post" href={route('logout')} as="button">
-                Log Out
+                {t('common.layouts.log_out')}
               </ResponsiveNavLink>
             </div>
+            <LanguageSwitcher variant="drawer" />
           </div>
         ) : null}
       </nav>
 
       {header ? (
-        <header className="border-b-2 border-sanddark bg-limestone/60">
+        <header className="border-b border-[#E3D7C3] bg-limestone/60">
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">{header}</div>
         </header>
       ) : null}

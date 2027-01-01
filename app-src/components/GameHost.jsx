@@ -6,8 +6,10 @@ import {
   resolveAssetUrl,
   triggerHaptic,
 } from '@shared/platform-bridge.js';
+import { useAppI18n } from '../lib/i18n.jsx';
 
 export default function GameHost({ game, onClose }) {
+  const { locale, t, messages } = useAppI18n();
   const containerRef = useRef(null);
   const [loadError, setLoadError] = useState(false);
   const [isReady, setIsReady] = useState(false);
@@ -95,6 +97,9 @@ export default function GameHost({ game, onClose }) {
           initialLevel: 1,
           backUrl: '#games',
           onNavigateBack: () => handleExit(),
+          locale,
+          t,
+          messages,
         });
 
         setIsReady(true);
@@ -135,7 +140,7 @@ export default function GameHost({ game, onClose }) {
         apiClient.syncProgress().catch(() => {});
       }
     };
-  }, [game, handleExit]);
+  }, [game, handleExit, locale, messages, t]);
 
   if (!game) {
     return null;
@@ -156,7 +161,7 @@ export default function GameHost({ game, onClose }) {
           <div className="storybook-card max-w-sm space-y-3 rounded-3xl bg-limestone p-7">
             <p className="font-story text-2xl font-bold text-bark">{game.title}</p>
             <p className="text-sm font-bold text-barksoft">
-              Preparing your peaceful Bible adventure&hellip;
+              {t('adventures.host.loading')}
             </p>
           </div>
         </div>
@@ -166,10 +171,10 @@ export default function GameHost({ game, onClose }) {
         <div className="absolute inset-0 z-20 flex items-center justify-center bg-parchment p-6 text-center text-bark">
           <div className="storybook-card max-w-md space-y-4 rounded-3xl bg-limestone p-8">
             <h2 className="font-story text-2xl font-bold text-bark">
-              This adventure is still waking up!
+              {t('adventures.host.error_title')}
             </h2>
             <p className="text-sm font-semibold text-barksoft">
-              We couldn&rsquo;t load {game.title} right now. Please head back to Games and try again.
+              {t('adventures.host.error_body', { title: game.title })}
             </p>
             <button
               type="button"
@@ -177,7 +182,7 @@ export default function GameHost({ game, onClose }) {
               className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-amberlamp px-6 py-3 text-sm font-extrabold text-bark hover:bg-amberdeep"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              Back to Games
+              {t('adventures.host.back_to_games')}
             </button>
           </div>
         </div>

@@ -19,6 +19,7 @@ export default defineConfig({
         alias: {
             '@shared': path.resolve(__dirname, 'public/assets/shared'),
             '@playlearn': path.resolve(__dirname, 'resources/js/Components/PlayLearn'),
+            '@lang': path.resolve(__dirname, 'lang'),
         },
     },
 });

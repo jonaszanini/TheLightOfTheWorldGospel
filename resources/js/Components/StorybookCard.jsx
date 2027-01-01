@@ -8,7 +8,7 @@ export default function StorybookCard({
 }) {
   const hoverClass =
     hover && variant !== 'form'
-      ? 'hover:-translate-y-0.5 hover:shadow-[0_7px_0_#2B1D14]'
+      ? 'storybook-card-interactive'
       : '';
   const baseClass =
     variant === 'form'

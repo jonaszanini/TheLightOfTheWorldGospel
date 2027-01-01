@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class LinkInBioLink extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -25,6 +27,7 @@ class LinkInBioLink extends Model
     {
         return [
             'is_active' => 'boolean',
+            'translations' => 'array',
         ];
     }
 }

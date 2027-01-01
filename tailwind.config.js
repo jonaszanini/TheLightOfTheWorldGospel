@@ -28,6 +28,9 @@ export default {
         dusk: '#355570',
         duskdeep: '#243B4F',
         dusklight: '#DCE7F0',
+        surface: '#FFFDF9',
+        sandline: '#E3D7C3',
+        sandedge: '#DDD0BA',
 
         // Harmonized legacy aliases for full backwards compatibility
         cream: '#FAF5EA',
@@ -58,9 +61,10 @@ export default {
         3: '3px',
       },
       boxShadow: {
-        storybook: '0 5px 0 #2B1D14',
-        'storybook-soft': '0 4px 0 #2B1D14',
-        'storybook-btn': '0 4px 0 #2B1D14',
+        storybook: '0 6px 20px rgba(43, 29, 20, 0.05)',
+        'storybook-soft': '0 4px 14px rgba(43, 29, 20, 0.05)',
+        'storybook-interactive': '0 3px 0 rgba(43, 29, 20, 0.08), 0 8px 18px rgba(43, 29, 20, 0.05)',
+        'storybook-btn': '0 2px 0 rgba(43, 29, 20, 0.10)',
       },
     },
   },

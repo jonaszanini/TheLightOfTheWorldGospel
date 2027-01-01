@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Storage;
 class Episode extends Model
 {
     use HasFactory;
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -51,6 +53,7 @@ class Episode extends Model
             'published_at' => 'datetime',
             'published_for_members_at' => 'datetime',
             'published_public_at' => 'datetime',
+            'translations' => 'array',
         ];
     }
 

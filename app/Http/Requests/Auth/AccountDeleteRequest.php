@@ -34,7 +34,7 @@ class AccountDeleteRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'confirm_text.in' => 'Please type DELETE to confirm permanent account deletion.',
+            'confirm_text.in' => __('auth.account_delete_confirm'),
         ];
     }
 }

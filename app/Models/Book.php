@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Book extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -30,6 +32,7 @@ class Book extends Model
     {
         return [
             'published_at' => 'datetime',
+            'translations' => 'array',
         ];
     }
 

@@ -1,6 +1,8 @@
+import { useI18n } from '@/hooks/useI18n';
 import { useState } from 'react';
 
 export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
+  const { t } = useI18n();
   const [revealedStep, setRevealedStep] = useState(1);
   const [selectedAnswer, setSelectedAnswer] = useState(null);
 
@@ -21,23 +23,23 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
   };
 
   const choices = [
-    { key: 'king-david', emoji: '🪨', label: 'King David' },
-    { key: 'zechariah', emoji: '🪵', label: 'Zechariah' },
-    { key: 'noah', emoji: '🕊️', label: 'Noah' },
+    { key: 'king-david', emoji: '🪨', label: t('common.who_am_i.choice_king_david') },
+    { key: 'zechariah', emoji: '🪵', label: t('common.who_am_i.choice_zechariah') },
+    { key: 'noah', emoji: '🕊️', label: t('common.who_am_i.choice_noah') },
   ];
 
   return (
-    <section id={id} className="border-b-2 border-bark bg-dusk py-16 text-parchment sm:py-20">
+    <section id={id} className="border-b border-[#E3D7C3] bg-dusk py-16 text-parchment sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-bark bg-amberglow px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-bark">
-            🪵 Family Interactive Preview • Luke 1 Quiz
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7C3] bg-amberglow px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-bark">
+            🪵 {t('common.who_am_i.eyebrow')}
           </span>
           <h2 className="font-story text-3xl font-bold text-parchment sm:text-4xl">
-            “Who Am I in the Bible?” Mini Game
+            {t('common.who_am_i.title')}
           </h2>
           <p className="text-base font-semibold text-dusklight">
-            Gather around! Tap through the 3 gentle clues from hardest to easiest, then guess which Bible friend this is.
+            {t('common.who_am_i.description')}
           </p>
         </div>
 
@@ -45,12 +47,12 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             {/* Left Visual: Wooden Wax Writing Tablet SVG */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-2xl border-2 border-bark bg-limestone p-5 text-center">
+              <div className="relative rounded-2xl border border-[#E3D7C3] bg-limestone p-5 text-center">
                 <svg
                   viewBox="0 0 280 230"
                   className="mx-auto h-auto w-full max-w-[250px]"
                   role="img"
-                  aria-label="Storybook illustration of an ancient wooden wax writing tablet and stylus"
+                  aria-label={t('common.who_am_i.tablet_aria')}
                 >
                   <circle cx="140" cy="115" r="86" fill="#FFF3D1" stroke="#E5D3B3" strokeWidth="2" />
                   <rect x="48" y="34" width="174" height="156" rx="14" fill="#B6763E" stroke="#2B1D14" strokeWidth="3" />
@@ -65,7 +67,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                     fontWeight="bold"
                     fontSize="19"
                   >
-                    “JOHN”
+                    {t('common.who_am_i.tablet_word')}
                   </text>
                   <path d="M96 144 Q135 148 174 143" stroke="#E09F3E" strokeWidth="3" strokeLinecap="round" fill="none" />
                   <g transform="translate(185, 65) rotate(28)">
@@ -74,7 +76,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                   </g>
                 </svg>
                 <p className="mt-2 text-xs font-extrabold text-barksoft">
-                  Scripture Hint: Luke 1:5–25 &amp; Luke 1:57–64 (NIrV)
+                  {t('common.who_am_i.scripture_hint')}
                 </p>
               </div>
             </div>
@@ -87,7 +89,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                   onClick={() => revealUpTo(1)}
                   className="storybook-btn rounded-xl bg-amberlamp px-4 py-2 text-xs font-extrabold text-bark sm:text-sm"
                 >
-                  Clue 1 (Hardest)
+                  {t('common.who_am_i.clue_1_btn')}
                 </button>
                 <button
                   type="button"
@@ -96,7 +98,9 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                     revealedStep >= 2 ? 'bg-amberlamp' : 'bg-limestone hover:bg-sanddark'
                   }`}
                 >
-                  {revealedStep >= 2 ? 'Clue 2 Revealed' : '🔒 Reveal Clue 2'}
+                  {revealedStep >= 2
+                    ? t('common.who_am_i.clue_2_revealed')
+                    : `🔒 ${t('common.who_am_i.clue_2_locked')}`}
                 </button>
                 <button
                   type="button"
@@ -105,38 +109,40 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                     revealedStep >= 3 ? 'bg-amberlamp' : 'bg-limestone hover:bg-sanddark'
                   }`}
                 >
-                  {revealedStep >= 3 ? 'Clue 3 Revealed' : '🔒 Reveal Clue 3 (Easiest)'}
+                  {revealedStep >= 3
+                    ? t('common.who_am_i.clue_3_revealed')
+                    : `🔒 ${t('common.who_am_i.clue_3_locked')}`}
                 </button>
               </div>
 
               <div className="space-y-3">
-                <div className="rounded-2xl border-2 border-bark bg-amberglow/70 p-4">
+                <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow/70 p-4">
                   <span className="block text-xs font-extrabold uppercase text-amberdeep">
-                    Clue #1 • Temple Service
+                    {t('common.who_am_i.clue_1_label')}
                   </span>
                   <p className="mt-0.5 text-base font-bold text-bark">
-                    “I was an old priest burning sweet-smelling incense inside God’s temple in Jerusalem when the angel Gabriel appeared right beside the altar!”
+                    {t('common.who_am_i.clue_1_text')}
                   </p>
                 </div>
 
                 {revealedStep >= 2 ? (
-                  <div className="rounded-2xl border-2 border-bark bg-olivelight p-4">
+                  <div className="rounded-2xl border border-[#E3D7C3] bg-olivelight p-4">
                     <span className="block text-xs font-extrabold uppercase text-olive">
-                      Clue #2 • Quiet Waiting
+                      {t('common.who_am_i.clue_2_label')}
                     </span>
                     <p className="mt-0.5 text-base font-bold text-bark">
-                      “Because I doubted the angel’s joyful news, I could not speak a single word for nine whole months until our baby boy was born.”
+                      {t('common.who_am_i.clue_2_text')}
                     </p>
                   </div>
                 ) : null}
 
                 {revealedStep >= 3 ? (
-                  <div className="rounded-2xl border-2 border-bark bg-dusklight p-4">
+                  <div className="rounded-2xl border border-[#E3D7C3] bg-dusklight p-4">
                     <span className="block text-xs font-extrabold uppercase text-dusk">
-                      Clue #3 • The Wooden Writing Tablet
+                      {t('common.who_am_i.clue_3_label')}
                     </span>
                     <p className="mt-0.5 text-base font-bold text-bark">
-                      “I asked for a wooden writing tablet and surprised all my neighbours by writing: ‘His name is John!’—and right away my voice came back to praise God!”
+                      {t('common.who_am_i.clue_3_text')}
                     </p>
                   </div>
                 ) : null}
@@ -144,7 +150,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
 
               <div className="pt-1">
                 <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-barksoft">
-                  Tap your family’s answer:
+                  {t('common.who_am_i.tap_answer')}
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {choices.map((choice) => {
@@ -163,7 +169,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                         onClick={() => handleAnswer(choice.key)}
                         className={`storybook-btn flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold text-bark ${highlightClass}`}
                       >
-                        <span>{choice.emoji}</span>
+                        <span aria-hidden="true">{choice.emoji}</span>
                         <span>{choice.label}</span>
                       </button>
                     );
@@ -172,16 +178,18 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
               </div>
 
               {selectedAnswer === 'zechariah' ? (
-                <div className="rounded-2xl border-2 border-bark bg-olivelight p-4 text-bark">
+                <div className="rounded-2xl border border-[#E3D7C3] bg-olivelight p-4 text-bark">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex items-start gap-3">
-                      <span className="text-2xl">🌟✨🌟</span>
+                      <span className="text-2xl" aria-hidden="true">🌟✨🌟</span>
                       <div>
                         <p className="font-story text-lg font-bold text-bark">
-                          Wonderful job! I am Zechariah! (Luke 1:57–64)
+                          {t('common.who_am_i.correct_title')}
                         </p>
                         <p className="mt-0.5 text-sm font-semibold text-barksoft">
-                          As soon as Zechariah wrote <strong>“His name is John”</strong> on the wooden tablet, God brought his voice right back—and he praised the Lord with joy!
+                          {t('common.who_am_i.correct_prefix')}{' '}
+                          <strong>{t('common.who_am_i.correct_quote')}</strong>{' '}
+                          {t('common.who_am_i.correct_suffix')}
                         </p>
                       </div>
                     </div>
@@ -190,14 +198,14 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
                       onClick={resetQuiz}
                       className="text-xs font-extrabold text-dusk underline underline-offset-4 hover:text-bark"
                     >
-                      Play again
+                      {t('common.who_am_i.play_again')}
                     </button>
                   </div>
                 </div>
               ) : selectedAnswer ? (
-                <div className="rounded-2xl border-2 border-bark bg-amberglow p-4 text-bark">
+                <div className="rounded-2xl border border-[#E3D7C3] bg-amberglow p-4 text-bark">
                   <p className="text-sm font-bold">
-                    🌿 Gentle try! That’s a wonderful Bible friend too—try revealing the next clue above about the wooden writing tablet in Luke chapter 1!
+                    🌿 {t('common.who_am_i.retry_text')}
                   </p>
                 </div>
               ) : null}

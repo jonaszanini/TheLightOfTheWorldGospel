@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Auth\AccountDeleteRequest;
 use App\Services\Auth\AccountDeletionService;
+use App\Support\I18n;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,6 @@ class AccountDeletionController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('status', 'Your account has been permanently deleted.');
+        return redirect('/')->with('status', I18n::t('auth.delete_instructions.account_deleted_flash'));
     }
 }

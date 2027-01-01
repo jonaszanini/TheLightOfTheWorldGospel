@@ -1,7 +1,11 @@
+import { useI18n } from '@/hooks/useI18n';
+
 export default function LampLogo({ className = 'h-12 w-12', decorative = false, ...props }) {
+  const { t } = useI18n();
+
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center rounded-2xl border-2 border-bark bg-amberglow shadow-[0_3px_0_#2B1D14] ${className}`.trim()}
+      className={`inline-flex shrink-0 items-center justify-center rounded-2xl border border-[#D8CBB4] bg-amberglow shadow-[0_2px_6px_rgba(43,29,20,0.08)] ${className}`.trim()}
       aria-hidden={decorative || undefined}
       {...props}
     >
@@ -9,7 +13,7 @@ export default function LampLogo({ className = 'h-12 w-12', decorative = false, 
         viewBox="0 0 64 64"
         className="h-3/4 w-3/4"
         role={decorative ? undefined : 'img'}
-        aria-label={decorative ? undefined : 'The Light of the World glowing clay oil lamp'}
+        aria-label={decorative ? undefined : t('common.lamp_logo.aria_label')}
       >
         <circle cx="44" cy="20" r="13" fill="#FFF3D1" className="lamp-halo" />
         <circle cx="44" cy="20" r="8" fill="#FFE08A" />

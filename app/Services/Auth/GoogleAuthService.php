@@ -22,7 +22,7 @@ class GoogleAuthService
         if (config('services.google_auth.enabled') !== true) {
             throw new GoogleAuthException(
                 'GOOGLE_AUTH_DISABLED',
-                'Google sign-in is currently disabled.',
+                __('auth.google.disabled'),
                 503,
             );
         }
@@ -70,7 +70,7 @@ class GoogleAuthService
 
                     throw new GoogleAuthException(
                         'ADMIN_GOOGLE_BLOCKED',
-                        'Admin accounts must sign in with email and password.',
+                        __('auth.google.admin_blocked'),
                         403,
                     );
                 }
@@ -80,7 +80,7 @@ class GoogleAuthService
 
                     throw new GoogleAuthException(
                         'ACCOUNT_INACTIVE',
-                        'This account has been deactivated.',
+                        __('auth.google.inactive'),
                         403,
                     );
                 }
@@ -106,7 +106,7 @@ class GoogleAuthService
 
                     throw new GoogleAuthException(
                         'ADMIN_GOOGLE_BLOCKED',
-                        'Admin accounts must sign in with email and password.',
+                        __('auth.google.admin_blocked'),
                         403,
                     );
                 }
@@ -115,7 +115,7 @@ class GoogleAuthService
 
                 throw new GoogleAuthException(
                     'ACCOUNT_EXISTS_LINK_REQUIRED',
-                    'An account with this email already exists. Please sign in with your password first, then link Google in Account Settings.',
+                    __('auth.google.link_required'),
                     409,
                 );
             }
@@ -127,7 +127,7 @@ class GoogleAuthService
                 return [
                     'status' => 'parent_confirmation_required',
                     'code' => 'PARENT_CONFIRMATION_REQUIRED',
-                    'message' => 'Please confirm that you are 18 or older to create a parent account.',
+                    'message' => __('auth.google.parent_confirmation_required'),
                     'pending_confirmation_token' => $pendingToken,
                     'email_hint' => $this->maskEmail($claims['email']),
                 ];
@@ -172,7 +172,7 @@ class GoogleAuthService
 
             throw new GoogleAuthException(
                 'ADMIN_GOOGLE_BLOCKED',
-                'Admin accounts cannot be linked to Google sign-in.',
+                __('auth.google.admin_link_blocked'),
                 403,
             );
         }
@@ -197,7 +197,7 @@ class GoogleAuthService
 
                 throw new GoogleAuthException(
                     'GOOGLE_ACCOUNT_ALREADY_LINKED',
-                    'This Google account is already linked to another family account.',
+                    __('auth.google.already_linked'),
                     409,
                 );
             }
@@ -224,7 +224,7 @@ class GoogleAuthService
 
             throw new GoogleAuthException(
                 'PASSWORD_REQUIRED_BEFORE_UNLINK',
-                'Please set a password before unlinking Google so you do not lose access to your account.',
+                __('auth.google.password_required_before_unlink'),
                 422,
             );
         }
@@ -265,7 +265,7 @@ class GoogleAuthService
         } catch (DecryptException) {
             throw new GoogleAuthException(
                 'INVALID_PENDING_TOKEN',
-                'Your confirmation step expired. Please try Google sign-in again.',
+                __('auth.google.invalid_pending_token'),
                 401,
             );
         }
@@ -280,7 +280,7 @@ class GoogleAuthService
             || ! is_string($decoded['name'] ?? null)) {
             throw new GoogleAuthException(
                 'INVALID_PENDING_TOKEN',
-                'Your confirmation step expired. Please try Google sign-in again.',
+                __('auth.google.invalid_pending_token'),
                 401,
             );
         }

@@ -5,6 +5,9 @@
  * and inside a Capacitor Android/iOS WebView.
  *
  * COPPA / PIPEDA: No third-party trackers, no ad SDKs, no ungated external links.
+ *
+ * i18n Note: Returned `message` strings on native billing / Google Sign-In responses are
+ * English fallbacks; UI callers should map `status` / `code` to localized copy when needed.
  */
 
 const YOUTUBE_IFRAME_API_SRC = 'https://www.youtube.com/iframe_api';

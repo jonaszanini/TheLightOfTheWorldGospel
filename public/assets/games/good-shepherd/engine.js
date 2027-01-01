@@ -54,12 +54,12 @@ const COMPLETION_DELAY = 1.0;
 const FINALE_COMPLETION_DELAY = 1.45;
 const MAX_DT = 0.05;
 
-const RESCUE_TOASTS = [
-    'You found a little lamb! Guide it home.',
-    'Another sweet lamb is following you!',
-    'Look how happy that little sheep is!',
-    'Well done, gentle shepherd!',
-    'Every little lamb knows your voice!',
+const RESCUE_TOAST_KEYS = [
+    { key: 'adventures.good_shepherd.toasts.rescue_1', fallback: 'You found a little lamb! Guide it home.' },
+    { key: 'adventures.good_shepherd.toasts.rescue_2', fallback: 'Another sweet lamb is following you!' },
+    { key: 'adventures.good_shepherd.toasts.rescue_3', fallback: 'Look how happy that little sheep is!' },
+    { key: 'adventures.good_shepherd.toasts.rescue_4', fallback: 'Well done, gentle shepherd!' },
+    { key: 'adventures.good_shepherd.toasts.rescue_5', fallback: 'Every little lamb knows your voice!' },
 ];
 
 const BUTTERFLY_COLORS = ['#FFF3D1', '#F5D594', '#B6D3E6', '#F4C6A8', '#FAF5EA'];
@@ -373,7 +373,23 @@ export function createGameEngine({
     onStateChange,
     onToast,
     onLevelComplete,
+    t,
 } = {}) {
+    function tr(key, fallback, params) {
+        if (typeof t === 'function') {
+            const value = t(key, params);
+            if (typeof value === 'string' && value !== '' && value !== key) {
+                return value;
+            }
+        }
+        if (params && typeof params === 'object') {
+            return String(fallback).replace(/\{([a-zA-Z0-9_]+)\}/g, (match, token) =>
+                Object.prototype.hasOwnProperty.call(params, token) ? String(params[token]) : match,
+            );
+        }
+        return fallback;
+    }
+
     let currentLevel = null;
     let fenceSegments = [];
 
@@ -904,10 +920,17 @@ export function createGameEngine({
         }
 
         if (openedGate) {
+            const gateKey = openedGate.id
+                ? `adventures.good_shepherd.gates.${String(openedGate.id).replace(/-/g, '_')}`
+                : '';
+            const defaultGate = tr('adventures.good_shepherd.toasts.gate_default', 'The wooden gate');
+            const gateLabel = gateKey
+                ? tr(gateKey, openedGate.label || defaultGate)
+                : openedGate.label || defaultGate;
             onToast?.(
                 sw.type === 'bell'
-                    ? `Ding-dong! ${openedGate.label || 'The wooden gate'} swung open!`
-                    : `Click! ${openedGate.label || 'The wooden gate'} swung open!`,
+                    ? tr('adventures.good_shepherd.toasts.gate_bell', 'Ding-dong! {gate} swung open!', { gate: gateLabel })
+                    : tr('adventures.good_shepherd.toasts.gate_switch', 'Click! {gate} swung open!', { gate: gateLabel }),
             );
         }
         onStateChange?.(getCounts());
@@ -975,7 +998,9 @@ export function createGameEngine({
 
         if (calmedAny) {
             audio?.playCalmChime?.();
-            onToast?.('The sweet flute calmed the shy lamb!');
+            onToast?.(
+                tr('adventures.good_shepherd.toasts.shy_calmed', 'The sweet flute calmed the shy lamb!'),
+            );
         }
     }
 
@@ -1111,9 +1136,13 @@ export function createGameEngine({
                     offscreenHint = null;
                 }
 
+                const toastEntry = RESCUE_TOAST_KEYS[rescueToastCount % RESCUE_TOAST_KEYS.length];
                 const message = lamb.isGoldenLamb
-                    ? 'You found Goldie, the special golden lamb! Lead her home!'
-                    : RESCUE_TOASTS[rescueToastCount % RESCUE_TOASTS.length];
+                    ? tr(
+                          'adventures.good_shepherd.toasts.rescue_golden',
+                          'You found Goldie, the special golden lamb! Lead her home!',
+                      )
+                    : tr(toastEntry.key, toastEntry.fallback);
                 rescueToastCount += 1;
                 onToast?.(message);
                 onStateChange?.(getCounts());
@@ -1245,7 +1274,12 @@ export function createGameEngine({
                     color: '#E09F3E',
                     scale: 1,
                 });
-                onToast?.('Play your Flute to keep a big flock together!');
+                onToast?.(
+                    tr(
+                        'adventures.good_shepherd.toasts.flock_keep_together',
+                        'Play your Flute to keep a big flock together!',
+                    ),
+                );
                 onStateChange?.(getCounts());
             }
             flockCalmTimer = 10.0;
@@ -1305,8 +1339,14 @@ export function createGameEngine({
                     });
                     onToast?.(
                         h.type === 'fox'
-                            ? 'A sleepy fox surprised a lamb! Call it back gently.'
-                            : 'A playful breeze nudged a lamb! Guide it back.',
+                            ? tr(
+                                  'adventures.good_shepherd.toasts.fox_nudge',
+                                  'A sleepy fox surprised a lamb! Call it back gently.',
+                              )
+                            : tr(
+                                  'adventures.good_shepherd.toasts.breeze_nudge',
+                                  'A playful breeze nudged a lamb! Guide it back.',
+                              ),
                     );
                     onStateChange?.(getCounts());
                 }
@@ -1512,8 +1552,8 @@ export function createGameEngine({
         if (counts.safe < counts.total) {
             onToast?.(
                 list.length > 1
-                    ? 'Welcome home, little lambs!'
-                    : 'Safe inside the sheepfold!',
+                    ? tr('adventures.good_shepherd.toasts.safe_plural', 'Welcome home, little lambs!')
+                    : tr('adventures.good_shepherd.toasts.safe_single', 'Safe inside the sheepfold!'),
             );
         } else if (counts.total > 0 && !completed && completionTimer === null) {
             if (currentLevel?.isGrandFinale) {
@@ -1650,7 +1690,12 @@ export function createGameEngine({
                 }
             }
             audio?.playCalmChime?.();
-            onToast?.('Your gentle flock hears your Flute and stays close!');
+            onToast?.(
+                tr(
+                    'adventures.good_shepherd.toasts.flock_stays_close',
+                    'Your gentle flock hears your Flute and stays close!',
+                ),
+            );
         }
 
         // Ring any bell switch within Flute range!

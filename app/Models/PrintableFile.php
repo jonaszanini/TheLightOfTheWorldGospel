@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class PrintableFile extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -20,6 +22,16 @@ class PrintableFile extends Model
         'file_kind',
         'pages',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'translations' => 'array',
+        ];
+    }
 
     /**
      * @return BelongsTo<Printable, $this>

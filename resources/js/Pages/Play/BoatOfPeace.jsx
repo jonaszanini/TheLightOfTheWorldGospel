@@ -1,7 +1,9 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/hooks/useI18n';
 
 export default function BoatOfPeace() {
+  const { locale, t, messages } = useI18n();
   const containerRef = useRef(null);
   const [loadError, setLoadError] = useState(false);
 
@@ -33,6 +35,9 @@ export default function BoatOfPeace() {
         gameInstance = mod.mountBoatOfPeaceGame(containerRef.current, {
           backUrl: route('play.index'),
           onNavigateBack: () => router.visit(route('play.index')),
+          locale,
+          t,
+          messages,
         });
       } catch (error) {
         console.error('Failed to mount Boat of Peace game:', error);
@@ -55,11 +60,11 @@ export default function BoatOfPeace() {
       body.style.overflow = prevBodyOverflow;
       body.style.margin = prevBodyMargin;
     };
-  }, []);
+  }, [locale, messages, t]);
 
   return (
     <>
-      <Head title="The Boat of Peace — Play & Learn">
+      <Head title={t('adventures.boat_of_peace.page_title')}>
         <link rel="stylesheet" href="/assets/games/boat-of-peace/game.css" />
       </Head>
 
@@ -78,16 +83,16 @@ export default function BoatOfPeace() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="storybook-card max-w-md space-y-4 rounded-3xl bg-limestone p-8">
               <h1 className="font-story text-2xl font-bold text-bark">
-                The harbor is still preparing the boat!
+                {t('adventures.boat_of_peace.error_title')}
               </h1>
               <p className="text-sm font-semibold text-barksoft">
-                We couldn&rsquo;t load the game right now. Please head back and try again in a moment.
+                {t('adventures.boat_of_peace.error_body')}
               </p>
               <Link
                 href={route('play.index')}
                 className="storybook-btn inline-flex items-center justify-center rounded-2xl bg-amberlamp px-6 py-3 text-sm font-extrabold text-bark"
               >
-                Back to Games
+                {t('adventures.boat_of_peace.back_to_games')}
               </Link>
             </div>
           </div>
@@ -95,10 +100,10 @@ export default function BoatOfPeace() {
           <div className="flex h-full w-full items-center justify-center bg-parchment p-6 text-center text-bark">
             <div className="space-y-3">
               <p className="font-story text-2xl font-bold text-bark">
-                The Boat of Peace
+                {t('adventures.boat_of_peace.title')}
               </p>
               <p className="text-sm font-bold text-barksoft">
-                Preparing the golden sea&hellip;
+                {t('adventures.boat_of_peace.loading')}
               </p>
             </div>
           </div>

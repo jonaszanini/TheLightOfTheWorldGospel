@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Billing;
 use App\Http\Controllers\Concerns\RendersInertiaWithSeo;
 use App\Http\Controllers\Controller;
 use App\Services\Billing\StripeBillingConfig;
+use App\Support\I18n;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
@@ -15,7 +16,7 @@ class JoinController extends Controller
     public function show(Request $request): Response
     {
         $user = $request->user();
-        $country = $user?->country ?? 'US';
+        $country = $user?->country ?? 'CA';
         $currency = strtolower((string) $request->query('currency', StripeBillingConfig::currencyForCountry($country)));
 
         $available = StripeBillingConfig::availableCheckoutCurrencies();
@@ -43,12 +44,12 @@ class JoinController extends Controller
                 'yearlyUsd' => (int) ($usd['yearly_cents'] ?? 0),
                 'trialDays' => (int) config('membership.trial_days', 0),
             ],
-            'waitlistConsent' => (string) config('membership.waitlist.consent_text'),
-            'marketingConsentText' => (string) config('membership.waitlist.marketing_consent_text'),
+            'waitlistConsent' => I18n::t('web.join.waitlist_consent'),
+            'marketingConsentText' => I18n::t('web.join.waitlist_marketing'),
             'status' => session('status'),
         ], [
-            'title' => 'Membership for calm Bible stories | '.config('app.name'),
-            'description' => 'Adult membership and family resources for The Light of the World, The Gospel Animated. Plans in CAD and USD with a 7-day free trial.',
+            'title' => I18n::t('web.seo.join_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.join_description'),
             'canonical' => $canonical,
         ]);
     }
@@ -56,9 +57,9 @@ class JoinController extends Controller
     public function unavailable(): Response
     {
         return $this->renderInertiaWithSeo('Join/Unavailable', [
-            'message' => 'Membership checkout is not available yet.',
+            'message' => I18n::t('web.seo.join_unavailable_message'),
         ], [
-            'title' => 'Membership | '.config('app.name'),
+            'title' => I18n::t('web.seo.join_unavailable_title', ['app' => config('app.name')]),
             'robots' => 'noindex, nofollow',
         ]);
     }

@@ -13,17 +13,19 @@ import {
   readHiddenObjectsProgress,
   STICKER_ITEMS,
 } from '@shared/play-learn-catalog.js';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import SiteLayout from '@/Layouts/SiteLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { readStickerBook, unlockSticker } from '@/lib/stickerBook';
 import { Head, Link } from '@inertiajs/react';
 import { Award, CheckCircle2, Compass, Palette, Play, Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const TABS = [
-  { id: 'hidden-objects', label: 'Hidden Objects', Icon: Search },
-  { id: 'coloring-studio', label: 'Coloring Studio', Icon: Palette },
-  { id: 'family-quiz', label: 'Family Quiz', Icon: Sparkles },
-  { id: 'adventures', label: 'Adventures', Icon: Compass },
+  { id: 'hidden-objects', labelKey: 'play.hub.tabs.hidden_objects', Icon: Search },
+  { id: 'coloring-studio', labelKey: 'play.hub.tabs.coloring_studio', Icon: Palette },
+  { id: 'family-quiz', labelKey: 'play.hub.tabs.family_quiz', Icon: Sparkles },
+  { id: 'adventures', labelKey: 'play.hub.tabs.adventures', Icon: Compass },
 ];
 
 function StickerIcon({ type, unlocked }) {
@@ -222,7 +224,7 @@ function BoatOfPeaceIllustration() {
   return (
     <svg
       viewBox="0 0 520 340"
-      className="h-auto w-full rounded-2xl border-2 border-bark bg-[#F4D06F]"
+      className="h-auto w-full rounded-2xl border border-[#E3D7C3] bg-[#F4D06F]"
       role="img"
       aria-label="Warm storybook illustration of a wooden boat with a cream sail and glowing bow lantern gliding calmly across a golden sunset Sea of Galilee"
     >
@@ -352,7 +354,7 @@ function GoodShepherdIllustration() {
   return (
     <svg
       viewBox="0 0 520 340"
-      className="h-auto w-full rounded-2xl border-2 border-bark bg-[#D7E8F2]"
+      className="h-auto w-full rounded-2xl border border-[#E3D7C3] bg-[#D7E8F2]"
       role="img"
       aria-label="Warm storybook illustration of the Good Shepherd standing on a sunny olive meadow beside gentle lost sheep and a wooden sheepfold"
     >
@@ -479,7 +481,7 @@ function FollowTheStarIllustration() {
   return (
     <svg
       viewBox="0 0 520 340"
-      className="h-auto w-full rounded-2xl border-2 border-bark bg-[#1E3145]"
+      className="h-auto w-full rounded-2xl border border-[#E3D7C3] bg-[#1E3145]"
       role="img"
       aria-label="Warm storybook illustration of a friendly Wise Man riding a camel across golden desert dunes under the radiant Star of Bethlehem with an oasis palm and three royal gifts"
     >
@@ -627,6 +629,7 @@ function FollowTheStarIllustration() {
 }
 
 export default function PlayIndex() {
+  const { locale, t } = useI18n();
   const [activeTab, setActiveTab] = useState('adventures');
   const [stickerBook, setStickerBook] = useState({ unlocked: [], stickers: {} });
   const [stickerModalOpen, setStickerModalOpen] = useState(false);
@@ -701,46 +704,47 @@ export default function PlayIndex() {
 
   return (
     <SiteLayout>
-      <Head title="Play & Learn Hub" />
+      <Head title={t('play.meta.page_title')} />
 
       <div className="space-y-8">
         {/* Hero Header */}
-        <section className="storybook-card rounded-3xl bg-limestone/80 p-6 sm:p-9">
+        <section className="storybook-card rounded-3xl bg-limestone/65 p-6 sm:p-9">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl space-y-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="storybook-badge gap-1.5 bg-olivelight px-3 py-1 text-xs text-bark">
                   <span className="h-2 w-2 rounded-full bg-olive" aria-hidden="true" />
-                  Kids Safe Mode
+                  {t('play.hub.safe_mode')}
                 </span>
                 <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                  Zero Ads
+                  {t('play.hub.zero_ads')}
                 </span>
                 <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
-                  Calm Pacing
+                  {t('play.hub.calm_pacing')}
                 </span>
               </div>
 
               <h1 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl lg:text-5xl">
-                Play &amp; Learn Hub
+                {t('play.hub.title')}
               </h1>
               <p className="text-base font-semibold leading-relaxed text-barksoft sm:text-lg">
-                Peaceful, low-stimulation Bible games, printable activities, and family quizzes designed for ages 3 to 8 — zero timers, zero ads, and plenty of gentle wonder.
+                {t('play.hub.subtitle')}
               </p>
             </div>
 
-            <div className="shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+              <LanguageSwitcher variant="hub" className="lg:hidden" />
               <button
                 type="button"
                 onClick={() => {
                   refreshStickers();
                   setStickerModalOpen(true);
                 }}
-                className="storybook-btn inline-flex items-center gap-3 rounded-2xl bg-amberglow px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-amberlamp sm:text-base"
+                className="storybook-btn inline-flex items-center gap-3 rounded-2xl bg-amberlamp px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-amberdeep sm:text-base"
               >
                 <Award className="h-5 w-5 shrink-0 text-bark" aria-hidden="true" />
-                <span>Sticker Book</span>
-                <span className="inline-flex items-center rounded-full border-2 border-bark bg-parchment px-2.5 py-0.5 text-xs font-extrabold text-bark">
+                <span>{t('play.hub.sticker_book')}</span>
+                <span className="inline-flex items-center rounded-full border border-bark/10/15 bg-amberglow px-2.5 py-0.5 text-xs font-extrabold text-bark">
                   {unlockedCount} / {STICKER_ITEMS.length}
                 </span>
               </button>
@@ -752,10 +756,10 @@ export default function PlayIndex() {
         <section className="space-y-6">
           <div
             role="tablist"
-            aria-label="Play and Learn activities"
+            aria-label={t('play.hub.tabs_aria')}
             className="grid grid-cols-2 gap-3 sm:grid-cols-4"
           >
-            {TABS.map(({ id, label, Icon }) => {
+            {TABS.map(({ id, labelKey, Icon }) => {
               const isSelected = activeTab === id;
               return (
                 <button
@@ -773,19 +777,19 @@ export default function PlayIndex() {
                   }`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{label}</span>
+                  <span>{t(labelKey)}</span>
                   {id === 'hidden-objects' && moduleBadges.hoDone > 0 ? (
-                    <span className="rounded-full border border-bark/30 bg-olivelight px-1.5 py-0.5 text-[10px] font-extrabold">
+                    <span className="rounded-full border border-bark/10/10 bg-olivelight px-1.5 py-0.5 text-[10px] font-extrabold text-bark">
                       {moduleBadges.hoDone}/{HIDDEN_OBJECT_SCENES.length}
                     </span>
                   ) : null}
                   {id === 'coloring-studio' && moduleBadges.csDone > 0 ? (
-                    <span className="rounded-full border border-bark/30 bg-dusklight px-1.5 py-0.5 text-[10px] font-extrabold">
+                    <span className="rounded-full border border-bark/10/10 bg-dusklight px-1.5 py-0.5 text-[10px] font-extrabold text-bark">
                       {moduleBadges.csDone}/{COLORING_SHEETS.length}
                     </span>
                   ) : null}
                   {id === 'family-quiz' && moduleBadges.qzDone > 0 ? (
-                    <span className="rounded-full border border-bark/30 bg-amberglow px-1.5 py-0.5 text-[10px] font-extrabold">
+                    <span className="rounded-full border border-bark/10/10 bg-amberglow px-1.5 py-0.5 text-[10px] font-extrabold text-bark">
                       {moduleBadges.qzDone}/{QUIZ_DECKS.length}
                     </span>
                   ) : null}
@@ -800,9 +804,11 @@ export default function PlayIndex() {
               id="panel-hidden-objects"
               role="tabpanel"
               aria-labelledby="tab-hidden-objects"
-              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
+              className="rounded-3xl border border-[#E3D7C3] bg-[#FFFDF9] p-5 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-8"
             >
               <HiddenObjectsModule
+                locale={locale}
+                t={t}
                 unlockSticker={unlockSticker}
                 onProgressChanged={refreshStickers}
                 onOpenStickerBook={() => {
@@ -819,9 +825,11 @@ export default function PlayIndex() {
               id="panel-coloring-studio"
               role="tabpanel"
               aria-labelledby="tab-coloring-studio"
-              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
+              className="rounded-3xl border border-[#E3D7C3] bg-[#FFFDF9] p-5 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-8"
             >
               <ColoringStudioModule
+                locale={locale}
+                t={t}
                 unlockSticker={unlockSticker}
                 onProgressChanged={refreshStickers}
               />
@@ -834,9 +842,11 @@ export default function PlayIndex() {
               id="panel-family-quiz"
               role="tabpanel"
               aria-labelledby="tab-family-quiz"
-              className="storybook-card rounded-3xl bg-white p-5 sm:p-8"
+              className="rounded-3xl border border-[#E3D7C3] bg-[#FFFDF9] p-5 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-8"
             >
               <FamilyQuizModule
+                locale={locale}
+                t={t}
                 unlockSticker={unlockSticker}
                 onProgressChanged={refreshStickers}
                 onOpenStickerBook={() => {
@@ -855,55 +865,55 @@ export default function PlayIndex() {
               aria-labelledby="tab-adventures"
               className="space-y-6"
             >
-              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+              <div className="rounded-3xl border border-[#E3D7C3] bg-parchment/70 p-6 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-9">
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-6">
                     <img
                       src="/assets/games/good-shepherd/cover.jpg"
-                      alt="The Good Shepherd's Path — a young shepherd guiding three little lambs along a sunny path"
-                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                      alt={t('play.hub.adventures.good_shepherd.cover_alt')}
+                      className="h-auto w-full rounded-2xl border border-[#E3D7C3] object-cover shadow-[0_6px_18px_rgba(43,29,20,0.08)]"
                     />
                   </div>
 
                   <div className="space-y-4 lg:col-span-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                        Featured Interactive Game
+                        {t('play.hub.adventures.good_shepherd.badge')}
                       </span>
                       {shepherdRecord ? (
                         <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
                           <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
-                          Sticker Earned
+                          {t('play.hub.sticker_earned')}
                         </span>
                       ) : null}
                     </div>
 
                     <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
-                      The Good Shepherd&rsquo;s Path
+                      {t('play.hub.adventures.good_shepherd.title')}
                     </h2>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
-                        Zero Timers
+                      <span className="rounded-full border border-bark/10/10 bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.badge_zero_timers')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
-                        Keyboard &amp; Touch
+                      <span className="rounded-full border border-bark/10/10 bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.badge_keyboard_touch')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
-                        20 Levels • 4 Chapters
+                      <span className="rounded-full border border-bark/10/10 bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.adventures.good_shepherd.levels_badge')}
                       </span>
                     </div>
 
                     <p className="text-base font-semibold leading-relaxed text-barksoft">
-                      Walk gently across sunny meadows, wooden bridges, and starlit hills. Play the Shepherd&rsquo;s flute to hear every lost little lamb reply, then guide them safely home to the sheepfold!
+                      {t('play.hub.adventures.good_shepherd.description')}
                     </p>
 
-                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                    <blockquote className="rounded-2xl border border-[#E3D7C3] bg-amberglow/60 px-4 py-3 text-sm font-bold text-bark">
                       <span className="font-story italic">
-                        &ldquo;He goes after the lost sheep until he finds it.&rdquo;
+                        {t('play.hub.adventures.good_shepherd.quote')}
                       </span>{' '}
                       <span className="text-xs font-extrabold text-barksoft">
-                        — Luke 15:4 (NIrV)
+                        {t('play.hub.adventures.good_shepherd.scripture')}
                       </span>
                     </blockquote>
 
@@ -913,7 +923,7 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
                       >
                         <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
-                        <span>Play Now</span>
+                        <span>{t('play.hub.play_now')}</span>
                       </Link>
                       <button
                         type="button"
@@ -924,62 +934,62 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
                       >
                         <Award className="h-4 w-4" aria-hidden="true" />
-                        <span>View Stickers</span>
+                        <span>{t('play.hub.view_stickers')}</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+              <div className="rounded-3xl border border-[#E3D7C3] bg-parchment/70 p-6 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-9">
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-6">
                     <img
                       src="/assets/games/boat-of-peace/cover.jpg"
-                      alt="The Boat of Peace — a joyful child sailing a wooden boat with a glowing lantern toward a sunny Galilean harbor"
-                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                      alt={t('play.hub.adventures.boat_of_peace.cover_alt')}
+                      className="h-auto w-full rounded-2xl border border-[#E3D7C3] object-cover shadow-[0_6px_18px_rgba(43,29,20,0.08)]"
                     />
                   </div>
 
                   <div className="space-y-4 lg:col-span-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="storybook-badge bg-dusklight px-3 py-1 text-xs text-bark">
-                        Calm Sailing Adventure
+                        {t('play.hub.adventures.boat_of_peace.badge')}
                       </span>
                       {boatStickersEarned > 0 ? (
                         <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
                           <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
-                          {boatStickersEarned} / {boatStickerIds.length} Stickers Earned
+                          {t('play.hub.stickers_earned_count', { count: boatStickersEarned, total: boatStickerIds.length })}
                         </span>
                       ) : null}
                     </div>
 
                     <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
-                      The Boat of Peace
+                      {t('play.hub.adventures.boat_of_peace.title')}
                     </h2>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
-                        Zero Timers
+                      <span className="rounded-full border border-bark/10/10 bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.badge_zero_timers')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
-                        3 Difficulty Modes
+                      <span className="rounded-full border border-bark/10/10 bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.adventures.boat_of_peace.modes_badge')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
-                        20 Stages • 4 Chapters
+                      <span className="rounded-full border border-bark/10/10 bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.adventures.boat_of_peace.stages_badge')}
                       </span>
                     </div>
 
                     <p className="text-base font-semibold leading-relaxed text-barksoft">
-                      Steer your cozy wooden boat from golden afternoon through starlit waves to morning light on the shore. Gather glowing stars and send out a gentle Peace Wave to calm the sea!
+                      {t('play.hub.adventures.boat_of_peace.description')}
                     </p>
 
-                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                    <blockquote className="rounded-2xl border border-[#E3D7C3] bg-amberglow/60 px-4 py-3 text-sm font-bold text-bark">
                       <span className="font-story italic">
-                        &ldquo;He said to the waves, &lsquo;Quiet! Be still!&rsquo; Then the wind died down. It was completely calm.&rdquo;
+                        {t('play.hub.adventures.boat_of_peace.quote')}
                       </span>{' '}
                       <span className="text-xs font-extrabold text-barksoft">
-                        — Mark 4:39 (NIrV)
+                        {t('play.hub.adventures.boat_of_peace.scripture')}
                       </span>
                     </blockquote>
 
@@ -989,7 +999,7 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
                       >
                         <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
-                        <span>Play Now</span>
+                        <span>{t('play.hub.play_now')}</span>
                       </Link>
                       <button
                         type="button"
@@ -1000,62 +1010,62 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
                       >
                         <Award className="h-4 w-4" aria-hidden="true" />
-                        <span>View Stickers</span>
+                        <span>{t('play.hub.view_stickers')}</span>
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="storybook-card rounded-3xl bg-parchment p-6 sm:p-9">
+              <div className="rounded-3xl border border-[#E3D7C3] bg-parchment/70 p-6 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-9">
                 <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-6">
                     <img
                       src="/assets/games/follow-the-star/cover.jpg"
-                      alt="Follow the Star — a joyful Wise Man riding a camel across golden dunes beneath the glowing Star of Bethlehem"
-                      className="h-auto w-full rounded-2xl border-2 border-bark object-cover shadow-[0_3px_0_#2B1D14]"
+                      alt={t('play.hub.adventures.follow_the_star.cover_alt')}
+                      className="h-auto w-full rounded-2xl border border-[#E3D7C3] object-cover shadow-[0_6px_18px_rgba(43,29,20,0.08)]"
                     />
                   </div>
 
                   <div className="space-y-4 lg:col-span-6">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-                        Starlit Desert Journey
+                        {t('play.hub.adventures.follow_the_star.badge')}
                       </span>
                       {starStickersEarned > 0 ? (
                         <span className="storybook-badge gap-1 bg-olivelight px-3 py-1 text-xs text-bark">
                           <CheckCircle2 className="h-3.5 w-3.5 text-olive" aria-hidden="true" />
-                          {starStickersEarned} / {starStickerIds.length} Stickers Earned
+                          {t('play.hub.stickers_earned_count', { count: starStickersEarned, total: starStickerIds.length })}
                         </span>
                       ) : null}
                     </div>
 
                     <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl">
-                      Follow the Star
+                      {t('play.hub.adventures.follow_the_star.title')}
                     </h2>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border-2 border-bark bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
-                        Zero Timers
+                      <span className="rounded-full border border-bark/10/10 bg-olivelight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.badge_zero_timers')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
-                        20 Stages • 4 Sceneries
+                      <span className="rounded-full border border-bark/10/10 bg-dusklight px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.adventures.follow_the_star.stages_badge')}
                       </span>
-                      <span className="rounded-full border-2 border-bark bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
-                        3 Royal Gifts
+                      <span className="rounded-full border border-bark/10/10 bg-limestone px-3 py-1 text-xs font-extrabold text-bark">
+                        {t('play.hub.adventures.follow_the_star.gifts_badge')}
                       </span>
                     </div>
 
                     <p className="text-base font-semibold leading-relaxed text-barksoft">
-                      Ride gently across golden dunes, starlit canyons, and olive hills following the bright Star to Bethlehem. Hop over rocks, gather Star Sparkles, and collect Gold, Frankincense, and Myrrh!
+                      {t('play.hub.adventures.follow_the_star.description')}
                     </p>
 
-                    <blockquote className="rounded-2xl border-2 border-bark bg-amberglow/80 px-4 py-3 text-sm font-bold text-bark">
+                    <blockquote className="rounded-2xl border border-[#E3D7C3] bg-amberglow/60 px-4 py-3 text-sm font-bold text-bark">
                       <span className="font-story italic">
-                        &ldquo;When they saw the star, they were filled with joy.&rdquo;
+                        {t('play.hub.adventures.follow_the_star.quote')}
                       </span>{' '}
                       <span className="text-xs font-extrabold text-barksoft">
-                        — Matthew 2:10 (NIrV)
+                        {t('play.hub.adventures.follow_the_star.scripture')}
                       </span>
                     </blockquote>
 
@@ -1065,7 +1075,7 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2.5 rounded-2xl bg-amberlamp px-7 py-4 font-story text-lg font-bold text-bark hover:bg-amberdeep"
                       >
                         <Play className="h-5 w-5 fill-bark" aria-hidden="true" />
-                        <span>Play Now</span>
+                        <span>{t('play.hub.play_now')}</span>
                       </Link>
                       <button
                         type="button"
@@ -1076,7 +1086,7 @@ export default function PlayIndex() {
                         className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-limestone px-5 py-3.5 text-sm font-extrabold text-bark hover:bg-sanddark"
                       >
                         <Award className="h-4 w-4" aria-hidden="true" />
-                        <span>View Stickers</span>
+                        <span>{t('play.hub.view_stickers')}</span>
                       </button>
                     </div>
                   </div>
@@ -1103,17 +1113,19 @@ export default function PlayIndex() {
           <div className="storybook-card relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white">
             <StickerBookModule
               inModal
+              locale={locale}
+              t={t}
               unlockedIds={stickerBook.unlocked}
               onClose={() => setStickerModalOpen(false)}
             />
 
-            <div className="shrink-0 flex justify-end border-t-2 border-sanddark bg-parchment/85 px-5 py-3.5 sm:px-7">
+            <div className="shrink-0 flex justify-end border-t border-[#E3D7C3] bg-parchment/85 px-5 py-3.5 sm:px-7">
               <button
                 type="button"
                 onClick={() => setStickerModalOpen(false)}
                 className="storybook-btn rounded-2xl bg-amberlamp px-6 py-2.5 text-sm font-extrabold text-bark hover:bg-amberdeep"
               >
-                Back to Games
+                {t('play.hub.back_to_games')}
               </button>
             </div>
           </div>

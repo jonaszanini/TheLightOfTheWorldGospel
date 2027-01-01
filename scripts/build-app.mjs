@@ -174,12 +174,23 @@ function verifyOutput() {
         }
     }
 
-    // Verify Play & Learn production asset count (120) and ZERO _answer spoiler files in app-dist/
+    // Verify Play & Learn production asset count (124), transparent PNG coloring sheets (10), and ZERO _answer spoiler files in app-dist/
     const playLearnDistDir = path.join(appDistDir, 'assets', 'play-learn');
     ensureExists(playLearnDistDir, 'Play & Learn assets directory in app-dist');
     const playLearnStats = collectBundleStats(playLearnDistDir);
-    if (playLearnStats.fileCount !== 120) {
-        throw new Error(`Expected 120 Play & Learn production files in app-dist/assets/play-learn/, found ${playLearnStats.fileCount}`);
+    if (playLearnStats.fileCount !== 124) {
+        throw new Error(`Expected 124 Play & Learn production files in app-dist/assets/play-learn/, found ${playLearnStats.fileCount}`);
+    }
+
+    const coloringDistDir = path.join(playLearnDistDir, 'coloring-studio');
+    const coloringFiles = fs.readdirSync(coloringDistDir);
+    const pngSheets = coloringFiles.filter((name) => name.endsWith('_sheet.png'));
+    const legacySvgSheets = coloringFiles.filter((name) => name.endsWith('_sheet.svg'));
+    if (pngSheets.length !== 10) {
+        throw new Error(`Expected 10 transparent PNG coloring sheets in app-dist/assets/play-learn/coloring-studio/, found ${pngSheets.length}`);
+    }
+    if (legacySvgSheets.length > 0) {
+        throw new Error(`Legacy SVG coloring sheets should not be bundled in app-dist/: ${legacySvgSheets.join(', ')}`);
     }
 
     function assertNoAnswerSpoilers(dir) {

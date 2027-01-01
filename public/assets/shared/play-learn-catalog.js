@@ -161,6 +161,34 @@ export const COLORING_SHEETS = [
     sheetPath: 'assets/play-learn/coloring-studio/cs_06_adam_naming_animals_sheet.png',
     iconPath: 'assets/play-learn/coloring-studio/cs_06_adam_naming_animals_icon.webp',
   },
+  {
+    id: 'cs_07_angel_gabriel_visits_mary',
+    title: 'Angel Gabriel Visits Mary',
+    scripture: 'Luke 1:26–38 (NIrV)',
+    sheetPath: 'assets/play-learn/coloring-studio/cs_07_angel_gabriel_visits_mary_sheet.png',
+    iconPath: 'assets/play-learn/coloring-studio/cs_07_angel_gabriel_visits_mary_sheet.png',
+  },
+  {
+    id: 'cs_08_mary_visits_elizabeth',
+    title: 'Mary Visits Elizabeth',
+    scripture: 'Luke 1:39–56 (NIrV)',
+    sheetPath: 'assets/play-learn/coloring-studio/cs_08_mary_visits_elizabeth_sheet.png',
+    iconPath: 'assets/play-learn/coloring-studio/cs_08_mary_visits_elizabeth_sheet.png',
+  },
+  {
+    id: 'cs_09_eve_in_the_garden',
+    title: 'Eve in the Garden',
+    scripture: 'Genesis 1–2 (NIrV)',
+    sheetPath: 'assets/play-learn/coloring-studio/cs_09_eve_in_the_garden_sheet.png',
+    iconPath: 'assets/play-learn/coloring-studio/cs_09_eve_in_the_garden_sheet.png',
+  },
+  {
+    id: 'cs_10_joseph_workshop_young_jesus',
+    title: "Joseph's Workshop and Young Jesus",
+    scripture: 'Luke 2:39–52 (NIrV)',
+    sheetPath: 'assets/play-learn/coloring-studio/cs_10_joseph_workshop_young_jesus_sheet.png',
+    iconPath: 'assets/play-learn/coloring-studio/cs_10_joseph_workshop_young_jesus_sheet.png',
+  },
 ];
 
 export const QUIZ_DECKS = [
@@ -602,22 +630,44 @@ export const SCENE_BACKGROUNDS = [
 ];
 
 export const STORYBOOK_PALETTE = [
+  // Neutrals (4)
+  { name: 'Soft White', hex: '#FFFFFF' },
   { name: 'Cream', hex: '#FAF5EA' },
-  { name: 'Butter Gold', hex: '#F4CE74' },
-  { name: 'Warm Amber', hex: '#E09F3E' },
+  { name: 'Soft Gray', hex: '#B8B4AE' },
+  { name: 'Charcoal', hex: '#4F565C' },
+  // Skin Tones & Browns (6)
+  { name: 'Light Peach', hex: '#F8DBC4' },
   { name: 'Peach Skin', hex: '#F2C59B' },
+  { name: 'Honey Tan', hex: '#D8A878' },
   { name: 'Warm Tan', hex: '#C99364' },
   { name: 'Olive Bark', hex: '#7A5434' },
   { name: 'Espresso', hex: '#4A3525' },
-  { name: 'Soft Rose', hex: '#D98E8E' },
+  // Yellows & Oranges (6)
+  { name: 'Pale Butter', hex: '#FBF0B2' },
+  { name: 'Butter Gold', hex: '#F4CE74' },
+  { name: 'Golden Sun', hex: '#EBBF4B' },
+  { name: 'Warm Amber', hex: '#E09F3E' },
+  { name: 'Soft Apricot', hex: '#E8A376' },
   { name: 'Terracotta', hex: '#C46F4B' },
-  { name: 'Plum', hex: '#7A526B' },
+  // Reds & Pinks (4)
+  { name: 'Soft Blush', hex: '#ECC1C1' },
+  { name: 'Soft Rose', hex: '#D98E8E' },
+  { name: 'Berry Coral', hex: '#C9645B' },
+  { name: 'Brick Red', hex: '#9E463C' },
+  // Purples & Blues (7)
+  { name: 'Pale Lilac', hex: '#CEC2DC' },
   { name: 'Lavender', hex: '#A595B8' },
+  { name: 'Plum', hex: '#7A526B' },
+  { name: 'Powder Blue', hex: '#B9D5E8' },
   { name: 'Sky Blue', hex: '#8DB3D1' },
+  { name: 'Royal Blue', hex: '#4D749E' },
   { name: 'Slate Blue', hex: '#355570' },
+  // Greens & Teals (5)
+  { name: 'Soft Mint', hex: '#B4D6C8' },
   { name: 'Soft Sage', hex: '#9BB387' },
+  { name: 'Meadow Green', hex: '#7EA35C' },
   { name: 'Olive Green', hex: '#6B8058' },
-  { name: 'Charcoal', hex: '#4F565C' },
+  { name: 'Forest Green', hex: '#425D3F' },
 ];
 
 export function isStickerIdUnlocked(stickerItem, unlockedList = []) {

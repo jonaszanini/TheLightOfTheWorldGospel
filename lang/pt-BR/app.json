@@ -1,0 +1,558 @@
+{
+  "meta": {
+    "domain_title": "Aplicativo da Família",
+    "html_title": "The Light of the World — Plataforma Familiar",
+    "html_description": "The Light of the World — Jogos bíblicos calmos e sem anúncios, atividades ilustradas, áudio para dormir e episódios para crianças de 3 a 8 anos.",
+    "app_title": "Light of the World"
+  },
+  "shell": {
+    "brand_subtitle": "Plataforma Bíblica Calma para Famílias",
+    "nav": {
+      "home": "Início",
+      "games": "Jogos",
+      "activities": "Atividades",
+      "videos": "Vídeos",
+      "parents": "Pais"
+    },
+    "nav_primary_aria": "Navegação principal",
+    "nav_mobile_aria": "Navegação móvel",
+    "online": "Online",
+    "offline_ready": "Pronto Offline",
+    "online_title": "Conectado — jogos offline também prontos",
+    "offline_title": "Modo Offline — jogos e histórias prontos"
+  },
+  "home": {
+    "launch_free_badge": "Acesso Grátis de Lançamento por {months} Meses — Tudo Liberado!",
+    "safe_mode_badge": "Modo Seguro Infantil • Sem Anúncios",
+    "hero_title": "Aventuras Bíblicas Tranquilas para Pequenos Corações",
+    "hero_body_before": "Boas-vindas ao ",
+    "hero_body_brand": "The Light of the World",
+    "hero_body_after": " — jogos bíblicos calmos e de baixo estímulo, atividades interativas de colorir e procurar, áudio para dormir e histórias feitas para crianças de 3 a 8 anos.",
+    "cta_play_games": "Jogar Jogos Bíblicos",
+    "cta_sticker_album": "Álbum de Figurinhas",
+    "logo_alt": "Emblema da lamparina de The Light of the World",
+    "games_eyebrow": "Jogue Offline a Qualquer Hora",
+    "games_title": "Nossos 3 Jogos Bíblicos",
+    "games_view_all": "Ver todos os detalhes →",
+    "stages_count": "{completed}/{total} fases",
+    "play_now": "Jogar Agora",
+    "cover_alt": "Ilustração de capa de {title}",
+    "explore_eyebrow": "Biblioteca Calma da Família",
+    "explore_title": "Explore Atividades, Histórias e Vídeos",
+    "explore_activities_title": "Atividades e Arte",
+    "explore_activities_desc": "Objetos Escondidos, Estúdio de Colorir, Quiz em Família e Álbum de Figurinhas.",
+    "explore_videos_title": "Episódios Bíblicos em Vídeo",
+    "explore_videos_desc": "Histórias calmas narradas no YouTube com texto de leitura offline.",
+    "explore_audio_title": "Histórias e Áudio para Dormir",
+    "explore_audio_desc": "Histórias bíblicas para ler juntos e reflexões suaves para a hora de dormir.",
+    "explore_books_title": "Livros e Atividades para Imprimir",
+    "explore_books_desc": "Coleção ilustrada de 10 livros, diários de oração e pacotes tranquilos para colorir.",
+    "promise_eyebrow": "Feito para Momentos Calmos em Família",
+    "promise_title": "Sem Anúncios. Sem Cronômetros. Jogos 100% Prontos Offline.",
+    "promise_body": "Cada jogo e atividade funciona perfeitamente sem Wi-Fi em viagens, domingos tranquilos ou antes de dormir. Todas as contas dos pais, planos e links externos ficam protegidos pela Área dos Pais.",
+    "promise_cta": "Abrir Estúdio de Colorir"
+  },
+  "games": {
+    "badge": "Jogos Bíblicos Offline • 3 a 8 anos",
+    "title": "Aventuras Bíblicas",
+    "subtitle": "Toque em qualquer aventura abaixo para abrir em tela cheia com narração suave, controles de toque e teclado e sem cronômetros.",
+    "sticker_album_count": "Álbum de Figurinhas ({unlocked}/{total})",
+    "access": {
+      "launch_free": "Grátis no Lançamento",
+      "free_tier": "Sempre Grátis",
+      "entitled": "Liberado",
+      "family_plan": "Plano Família"
+    },
+    "cover_alt": "Capa do jogo {title}",
+    "stages_progress": "{completed} / {total} fases",
+    "stars_count": "{count} estrelas",
+    "stickers_progress": "{earned}/{total} figurinhas",
+    "play_cta": "Jogar {title}",
+    "unlock_cta": "Peça a um Adulto para Liberar",
+    "catalog": {
+      "good-shepherd": {
+        "title": "O Caminho do Bom Pastor",
+        "shortTitle": "Bom Pastor",
+        "scripture": "Lucas 15:4–6",
+        "ageRange": "3 a 8 anos",
+        "badgeLabel": "20 Fases no Prado Ensolarado",
+        "description": "Caminhe em paz pelas colinas ensolaradas da Judeia, toque a flauta suave e guie cada ovelhinha perdida de volta ao aprisco de madeira.",
+        "highlights": {
+          "h1": "Sem Cronômetros",
+          "h2": "Controles de Toque e Teclado",
+          "h3": "Narração Suave"
+        }
+      },
+      "boat-of-peace": {
+        "title": "O Barco da Paz",
+        "shortTitle": "Barco da Paz",
+        "scripture": "Marcos 4:39",
+        "ageRange": "3 a 8 anos",
+        "badgeLabel": "20 Fases • 4 Capítulos",
+        "description": "Navegue em um barquinho de madeira pelo Mar da Galileia, recolha estrelas douradas e envie uma Onda de Paz sempre que o vento e as ondas soprarem.",
+        "highlights": {
+          "h1": "3 Níveis Suaves",
+          "h2": "Lanterna Onda de Paz",
+          "h3": "4 Figurinhas Colecionáveis"
+        }
+      },
+      "follow-the-star": {
+        "title": "Siga a Estrela",
+        "shortTitle": "Siga a Estrela",
+        "scripture": "Mateus 2:10",
+        "ageRange": "3 a 8 anos",
+        "badgeLabel": "20 Fases • 4 Cenários",
+        "description": "Viaje de camelo sob a brilhante Estrela de Belém, salte com cuidado sobre as pedras do deserto e recolha Ouro, Incenso e Mirra a caminho de Belém.",
+        "highlights": {
+          "h1": "Salto Suave de Camelo",
+          "h2": "3 Presentes Reais",
+          "h3": "4 Figurinhas Colecionáveis"
+        }
+      }
+    }
+  },
+  "activities": {
+    "badge": "Espaço Interativo • Funciona Offline",
+    "title": "Atividades, Histórias e Imprimíveis",
+    "subtitle": "Brinque de procurar objetos, pinte páginas bíblicas calmas, aproveite nosso quiz em família, colecione figurinhas e aconchegue-se com histórias e áudios para dormir.",
+    "stickers_count": "{unlocked} / {total} Figurinhas",
+    "tabs_aria": "Abas de Atividades e Biblioteca",
+    "tabs": {
+      "hidden-objects": "Objetos Escondidos",
+      "coloring-studio": "Estúdio de Colorir",
+      "family-quiz": "Quiz em Família",
+      "sticker-album": "Álbum de Figurinhas",
+      "stories-audio": "Histórias e Áudio",
+      "books-printables": "Livros e Imprimíveis"
+    },
+    "stories": {
+      "badge": "Histórias Bíblicas para Ler Juntos",
+      "title": "Leitura Tranquila em Família",
+      "subtitle": "Histórias infantis acolhedoras inspiradas nas Escrituras, prontas para ler no colo — mesmo sem Wi-Fi.",
+      "default_read_time": "3 min de leitura",
+      "default_series": "Coleção de Histórias",
+      "default_scripture": "Referência Bíblica",
+      "default_title": "História Bíblica para Ler Juntos",
+      "default_paragraph": "Leiam juntos esta história bíblica tranquila em família.",
+      "default_wonder": "Qual parte desta história mais lembrou você do amor de Deus?",
+      "read_together": "Ler História Juntos →",
+      "modal_close_aria": "Fechar leitor de história",
+      "wonder_heading": "Pergunta em Família"
+    },
+    "audio": {
+      "badge_launch_free": "Áudio para Dormir • Liberado Grátis no Lançamento",
+      "badge_default": "Áudio para Dormir e Acordar",
+      "title": "Cantinho de Áudio para Dormir e Acordar",
+      "subtitle": "Orações suaves de respiração e reflexões tranquilas para ajudar os pequenos corações a descansar.",
+      "timer_label": "Timer:",
+      "timer_off": "Desl.",
+      "timer_minutes": "{minutes}m",
+      "now_playing": "Reproduzindo • {scripture}",
+      "sleep_timer_active": " • Timer {minutes}m",
+      "stop_btn": "Parar Áudio",
+      "play_aria": "Reproduzir {title}",
+      "pause_aria": "Pausar {title}",
+      "default_title": "Áudio Calmo para Dormir",
+      "default_category": "Meditação para Dormir",
+      "default_duration": "5 min",
+      "default_scripture": "Salmos 23",
+      "default_description": "Narração suave para dormir e oração tranquila.",
+      "default_script": "Respire bem devagar e descanse na paz carinhosa de Deus esta noite."
+    },
+    "printables": {
+      "badge_launch_free": "Grátis no Lançamento • Downloads na Área dos Pais",
+      "badge_default": "Recursos para Família Longe das Telas",
+      "title": "Livros e Pacotes Calmos para Imprimir",
+      "subtitle": "Livros bíblicos ilustrados, folhas para colorir e diários de oração. Downloads externos ficam protegidos pela Área dos Pais.",
+      "download_cta": "Baixar / Ver Pacote (Pais)",
+      "gate_default_title": "Pacote Calmo para Imprimir",
+      "gate_description": "Downloads em PDF e links externos de livros abrem fora do Modo Seguro Infantil. Confirme que um adulto está abrindo este link.",
+      "gate_action": "Abrir Recurso ↗",
+      "default_title": "Pacote Calmo para Imprimir",
+      "default_category": "Atividade para Imprimir",
+      "default_age": "3 a 8 anos",
+      "default_pages": "Pacote PDF para Imprimir",
+      "default_summary": "Folhas calmas de atividades bíblicas longe das telas."
+    }
+  },
+  "videos": {
+    "badge": "Episódios Calmos Narrados • Player Seguro",
+    "title": "Vídeos de Histórias Bíblicas",
+    "subtitle": "Assista a histórias bíblicas calmas e de baixo estímulo dentro do aplicativo — ou abra o texto de leitura a qualquer momento, mesmo offline.",
+    "filters_aria": "Filtrar episódios em vídeo",
+    "filters": {
+      "all": "Todos os Episódios",
+      "christmas": "Natal e Lucas 1–2",
+      "meditation": "Dormir e Manhã",
+      "ot": "Antigo Testamento",
+      "quiz": "Quizzes em Família"
+    },
+    "now_playing": "Reproduzindo Agora",
+    "watch_episode": "Assistir Episódio",
+    "read_btn": "Ler",
+    "read_along_eyebrow": "Leitura Offline • {scripture}",
+    "read_along_close_aria": "Fechar leitura guiada",
+    "wonder_heading": "Pergunta em Família",
+    "default_title": "Episódio Bíblico",
+    "default_tag": "Episódio Ilustrado",
+    "default_scripture": "Referência Bíblica",
+    "default_duration": "6 min",
+    "embed": {
+      "fallback_title": "Episódio Bíblico",
+      "offline_title": "Você está Offline — a Leitura Continua!",
+      "offline_body": "Conecte-se à internet para assistir a este episódio no YouTube ou aproveite a história escrita logo abaixo agora mesmo.",
+      "offline_open_read": "Abrir Leitura Offline",
+      "read_along_btn": "Texto para Ler Juntos",
+      "open_youtube_btn": "Abrir no YouTube",
+      "gate_title": "Abrir Vídeo no YouTube (App ou Navegador Externo)",
+      "gate_description": "O YouTube é um site/aplicativo externo fora do nosso Modo Seguro Infantil. Confirme que um adulto está abrindo este link.",
+      "gate_action": "Abrir YouTube ↗",
+      "wonder_prefix": "Pergunta em Família:"
+    }
+  },
+  "parents": {
+    "locked_badge": "Área de Pais e Responsáveis",
+    "locked_title": "Conta da Família e Configurações",
+    "locked_subtitle": "Protegida pela nossa conta por extenso na Área dos Pais para segurança infantil COPPA e PIPEDA.",
+    "gate_title": "Desbloquear Painel dos Pais, Conta e Planos",
+    "gate_description": "Entre para sincronizar as figurinhas e o progresso dos jogos da sua família, conferir seu acesso grátis de lançamento por 4 meses ou ajustar configurações opcionais.",
+    "gate_action": "Abrir Área dos Pais →",
+    "unlocked_badge": "Responsável Verificado • {platform} {mode}",
+    "mode_native": "(App Android)",
+    "mode_web": "(Web / PWA)",
+    "unlocked_title": "Painel da Família e Configurações",
+    "unlocked_subtitle": "Gerencie a conta da família, a sincronização na nuvem, o status do lançamento e os controles de segurança infantil.",
+    "lock_btn": "Bloquear Área dos Pais",
+    "tiers": {
+      "free": "Conta da Família Gratuita",
+      "subscriber": "Assinante Família",
+      "lifetime_pass": "Passe Vitalício da Família"
+    },
+    "plan_badge": "Plano e Acesso",
+    "launch_free_title": "Lançamento Grátis por {months} Meses Ativo!",
+    "launch_free_body": "Todos os 3 jogos bíblicos, áudios para dormir, histórias e pacotes para imprimir estão liberados grátis durante nossa comemoração de lançamento. Nenhum pagamento é necessário hoje.",
+    "included_free": "Incluído Grátis",
+    "choose_plan": "Escolher Plano",
+    "restore_btn": "Restaurar Compras / Atualizar Plano",
+    "plan_default_ok": "Solicitação processada com sucesso.",
+    "plan_default_err": "Não foi possível iniciar o plano agora.",
+    "plan_launch_free_msg": "Tudo está liberado gratuitamente durante nosso período de lançamento de {months} meses — não é preciso comprar agora!",
+    "plan_web_redirect_msg": "Redirecionando para o checkout web dos pais.",
+    "plan_parental_gate_msg": "Um pai ou responsável precisa passar pela Área dos Pais antes de gerenciar planos.",
+    "plan_invalid_msg": "Selecione um plano familiar válido.",
+    "restore_default_info": "Registros de compras e assinatura verificados.",
+    "restore_refreshed_msg": "Status da assinatura atualizado.",
+    "restore_offline_msg": "Não foi possível conectar ao servidor; exibindo o status salvo neste dispositivo.",
+    "plans": {
+      "lotw_family_monthly": {
+        "label": "Família Mensal",
+        "description": "Acesso familiar ilimitado a todos os jogos bíblicos, histórias, áudios para dormir e imprimíveis."
+      },
+      "lotw_family_annual": {
+        "label": "Família Anual",
+        "description": "Um ano inteiro de acesso familiar com pacotes sazonais bônus para imprimir."
+      },
+      "lotw_lifetime_pass": {
+        "label": "Passe Vitalício da Família",
+        "description": "Passe único da família liberando todas as aventuras bíblicas atuais e futuras para sempre."
+      }
+    },
+    "auth_badge": "Conta dos Pais",
+    "auth_signed_in": "Conectado",
+    "auth_sign_in": "Entrar na Conta da Família",
+    "auth_default_parent": "Conta de Responsável Verificada",
+    "auth_fallback_name": "Responsável",
+    "auth_method_label": "Método de entrada:",
+    "auth_method_both": "E-mail e Senha + Google",
+    "auth_method_google": "Google",
+    "auth_method_email": "E-mail e Senha",
+    "sign_out_btn": "Sair",
+    "unlink_google_btn": "Desvincular Google",
+    "link_google_btn": "Vincular Google",
+    "delete_account_btn": "Excluir Conta",
+    "delete_password_prompt": "Digite sua senha para excluir permanentemente esta conta:",
+    "delete_confirm_prompt": "Digite DELETE para excluir permanentemente esta conta vinculada ao Google:",
+    "delete_password_placeholder": "Senha",
+    "delete_confirm_btn": "Confirmar Exclusão",
+    "delete_deleting": "Excluindo…",
+    "cancel_btn": "Cancelar",
+    "sign_in_intro": "Opcional: entre com sua conta de responsável para sincronizar figurinhas e progresso dos jogos entre a web e o Android.",
+    "email_label": "E-mail do Responsável",
+    "email_placeholder": "parent@family.com",
+    "password_label": "Senha",
+    "password_placeholder": "••••••••",
+    "sign_in_btn": "Entrar como Responsável",
+    "signing_in": "Entrando…",
+    "google_confirm_title": "Confirme que você tem 18+ para criar a conta dos pais:",
+    "google_confirm_title_email": "Confirme que você tem 18+ para criar a conta dos pais ({email}):",
+    "google_confirm_check": "Tenho 18 anos ou mais e estou criando esta conta para mim como pai, mãe ou responsável.",
+    "google_complete_btn": "Concluir Cadastro",
+    "google_continue_btn": "Continuar com o Google",
+    "auth_error_fallback": "Não foi possível entrar. Verifique seu e-mail e sua senha.",
+    "auth_signed_in_msg": "Conectado como {name}.",
+    "auth_signed_out_msg": "Você saiu da sua conta. As figurinhas e o progresso locais continuam salvos com segurança neste dispositivo.",
+    "auth_google_signed_in_msg": "Conectado com o Google como {name}.",
+    "auth_google_created_msg": "Conta de responsável criada com o Google!",
+    "sync_badge": "Backup de Progresso",
+    "sync_title": "Sincronização na Nuvem",
+    "stickers_collected": "Figurinhas Coletadas",
+    "sync_btn": "Sincronizar Progresso Agora",
+    "sync_busy": "Sincronizando Progresso…",
+    "sync_ok_msg": "Progresso e figurinhas sincronizados na nuvem sem perder o progresso local!",
+    "sync_unauth_msg": "Entre acima para sincronizar figurinhas e progresso entre dispositivos.",
+    "sync_offline_msg": "Você está offline agora — seu progresso está salvo com segurança neste dispositivo.",
+    "sync_error_msg": "Não foi possível conectar ao servidor agora. Seu progresso local continua salvo com segurança.",
+    "api_title": "Servidor da API (Opcional)",
+    "api_desc_before": "Na web o app usa o site atual automaticamente; no Android o padrão é ",
+    "api_desc_after": ". Você pode alterar esse endereço apenas para testes locais.",
+    "save_url_btn": "Salvar URL",
+    "api_saved_msg": "Endereço da API salvo: {url}",
+    "api_reset_msg": "Restaurado para a detecção automática padrão.",
+    "pledge_title": "Compromisso de Segurança Infantil COPPA e PIPEDA",
+    "pledge_item_1": "Zero anúncios, zero redes publicitárias e zero rastreadores comportamentais.",
+    "pledge_item_2": "As crianças nunca acessam links externos ou telas de compra sem passar pela Área dos Pais.",
+    "pledge_item_3": "Os 3 jogos bíblicos, o álbum de figurinhas, o estúdio de colorir, os objetos escondidos e as histórias offline funcionam perfeitamente sem internet."
+  },
+  "catalog": {
+    "episodes": {
+      "shepherds-and-baby-jesus": {
+        "title": "Os Pastores e o Menino Jesus | História Bíblica Calma de Natal",
+        "scripture": "Lucas 2:8–20",
+        "duration": "7 min",
+        "tagLabel": "Série Lucas 2",
+        "summary": "Em uma colina tranquila perto de Belém, pastores ouvem um anjo anunciar o nascimento de Jesus e vão rapidamente encontrá-lo na manjedoura.",
+        "wonderQuestion": "Para quem o anjo contou primeiro sobre o menino Jesus, e por que essa foi uma notícia tão alegre?",
+        "readAlong": {
+          "p1": "Era madrugada, e os pastores cuidavam de suas ovelhas em uma colina silenciosa fora de Belém. De repente, uma luz dourada e suave brilhou no céu.",
+          "p2": "Um anjo do Senhor trouxe a melhor notícia do mundo: o Salvador havia nascido e estava deitado em uma manjedoura, envolto em faixas de pano.",
+          "p3": "Os pastores correram para Belém e encontraram o menino Jesus exatamente como o anjo disse. Maria guardou cada palavra como um tesouro no coração."
+        }
+      },
+      "birth-of-jesus": {
+        "title": "O Nascimento de Jesus",
+        "scripture": "Lucas 2:1–7",
+        "duration": "7 min",
+        "tagLabel": "Série Lucas 2",
+        "summary": "Maria e José viajam com calma até Belém, onde o menino Jesus nasce e é colocado suavemente sobre a palha macia de uma manjedoura.",
+        "wonderQuestion": "Como você imagina que Maria e José se sentiram ao receber o menino Jesus na pequena Belém?",
+        "readAlong": {
+          "p1": "José e Maria viajaram juntos pelas colinas até Belém. Quando chegou a hora de o bebê nascer, Deus preparou um abrigo quentinho e tranquilo.",
+          "p2": "Maria envolveu o menino Jesus com carinho em panos macios e o deitou numa manjedoura. Deus cumpriu Sua promessa de enviar o nosso Salvador!"
+        }
+      },
+      "god-rested": {
+        "title": "A História da Criação para Crianças | História Calma para Dormir",
+        "scripture": "Gênesis 1:1–2:3",
+        "duration": "7 min",
+        "tagLabel": "História Calma da Criação",
+        "summary": "Viaje com suavidade pelos seis dias da Criação e descubra por que Deus abençoou o sétimo dia como um presente tranquilo de descanso.",
+        "wonderQuestion": "Qual é a coisa tranquila criada por Deus que mais ajuda seu coração a ficar em paz?",
+        "readAlong": {
+          "p1": "No princípio, Deus criou os céus e a terra. Com palavras cheias de amor, Ele fez a luz brilhar na escuridão, separou as águas azuis e encheu o céu de passarinhos cantando.",
+          "p2": "Quando Deus criou as pessoas à Sua imagem, Ele olhou para tudo — cada estrela cintilante, oliveira alta e ovelhinha sonolenta — e viu que era muito bom.",
+          "p3": "No sétimo dia, Deus terminou toda a Sua obra maravilhosa. Ele não estava cansado, porque Deus nunca se cansa! Ele parou para contemplar o que criou e nos mostrou que o descanso em paz é um presente sagrado."
+        }
+      },
+      "josephs-dream": {
+        "title": "O Sonho de José | História Bíblica Calma de Natal",
+        "scripture": "Mateus 1:18–25",
+        "duration": "6 min",
+        "tagLabel": "Sonhos e Paz",
+        "summary": "Enquanto o fiel carpinteiro José dorme sob o céu tranquilo de Nazaré, um anjo do Senhor traz paz e consolo em um sonho suave.",
+        "wonderQuestion": "Como saber que “Emanuel — Deus conosco” ajuda a gente a dormir em paz hoje à noite?",
+        "readAlong": {
+          "p1": "José era um carpinteiro bondoso e cuidadoso que sempre queria fazer o certo. Enquanto pensava com calma em Maria e no bebê, ele adormeceu.",
+          "p2": "Em um sonho tranquilo, um anjo do Senhor apareceu e disse: “José, não tenha medo de receber Maria como sua esposa. Dê ao menino o nome de Jesus, porque Ele salvará o Seu povo.”",
+          "p3": "Quando José acordou, seu coração preocupado estava calmo e firme, lembrando a promessa de Deus: Emanuel, que quer dizer “Deus conosco”."
+        }
+      },
+      "zechariah-voice-back": {
+        "title": "O Nascimento de João (Zacarias Volta a Falar!) | História Calma",
+        "scripture": "Lucas 1:57–80",
+        "duration": "6 min",
+        "tagLabel": "Série Lucas 1",
+        "summary": "Vizinhos se reúnem para celebrar o bebê recém-nascido de Isabel. Quando Zacarias escreve “Seu nome é João” numa tabuinha de madeira, sua voz volta em louvor!",
+        "wonderQuestion": "Qual foi a primeira coisa que Zacarias escolheu fazer assim que sua voz voltou?",
+        "readAlong": {
+          "p1": "Quando chegou o tempo de o bebê de Isabel nascer, todos os vizinhos se alegraram. Zacarias pediu uma tabuinha de madeira e escreveu claramente: “Seu nome é João.”",
+          "p2": "Na mesma hora, Zacarias voltou a falar e começou a louvar a Deus por enviar a luz da salvação como o sol da manhã."
+        }
+      },
+      "zechariah-silent": {
+        "title": "Zacarias e o Anjo | História Bíblica Calma para Dormir",
+        "scripture": "Lucas 1:5–25",
+        "duration": "7 min",
+        "tagLabel": "Série Lucas 1",
+        "summary": "Dentro do silencioso templo de Jerusalém, o idoso sacerdote Zacarias recebe uma notícia admirável do anjo Gabriel sobre um filho prometido.",
+        "wonderQuestion": "Mesmo quando Zacarias precisou esperar em silêncio por nove meses, como Deus continuou cumprindo Sua promessa?",
+        "readAlong": {
+          "p1": "Um dia tranquilo, Zacarias oferecia incenso no templo do Senhor quando o anjo Gabriel apareceu: “Não tenha medo, Zacarias! Deus ouviu a sua oração.”",
+          "p2": "Zacarias permaneceu em silêncio até o dia alegre em que o bebê João nasceu e a promessa de Deus se cumpriu."
+        }
+      },
+      "angel-visited-mary": {
+        "title": "Maria e o Anjo Gabriel | História Bíblica Calma para Dormir",
+        "scripture": "Lucas 1:26–38",
+        "duration": "6 min",
+        "tagLabel": "Série Lucas 1",
+        "summary": "Na pequena cidade de Nazaré, a jovem Maria ouve a saudação de paz de Gabriel e confia no plano especial de Deus com coração humilde.",
+        "wonderQuestion": "O que ajudou Maria a dizer “Que se cumpra em mim a tua palavra” mesmo diante de uma surpresa tão grande?",
+        "readAlong": {
+          "p1": "Deus enviou o anjo Gabriel a Nazaré para visitar Maria: “Não tenha medo, Maria. Você terá um filho e deverá chamá-lo de Jesus.”",
+          "p2": "Com coragem e paz, Maria respondeu: “Eu sirvo ao Senhor. Que aconteça comigo exatamente como você disse.”"
+        }
+      },
+      "family-quiz-luke1": {
+        "title": "Sua Família Acerta as 4? Quiz Bíblico Calmo para Crianças",
+        "scripture": "Revisão de Lucas 1",
+        "duration": "4 min",
+        "tagLabel": "Quiz em Família",
+        "summary": "Reúna crianças, pais e avós para quatro perguntas tranquilas e ilustradas celebrando Gabriel, Zacarias, Maria e o pequeno João!",
+        "wonderQuestion": "Para qual pessoa de Lucas capítulo 1 você gostaria de fazer uma pergunta se visitasse a Judeia?",
+        "readAlong": {
+          "p1": "Pergunta 1: Qual era o nome do anjo mensageiro de Deus que visitou Zacarias e Maria? (Resposta: Gabriel!)",
+          "p2": "Pergunta 2: O que Zacarias pediu para escrever o nome do bebê? (Resposta: Uma tabuinha de madeira!)",
+          "p3": "Pergunta 3: O que aconteceu quando Maria cumprimentou Isabel? (Resposta: O bebê João pulou de alegria!)",
+          "p4": "Pergunta 4: Existe alguma coisa impossível para Deus? (Resposta: Não! Lucas 1:37.)"
+        }
+      }
+    },
+    "stories": {
+      "the-good-shepherd-and-the-little-lamb": {
+        "title": "O Bom Pastor e a Ovelhinha Perdida",
+        "scripture": "Lucas 15:4–6",
+        "readTime": "3 min de leitura",
+        "seriesTitle": "Parábolas de Paz",
+        "summary": "Uma história carinhosa para dormir sobre como o Bom Pastor sente falta até de uma única ovelhinha e a leva para casa com alegria.",
+        "paragraphs": {
+          "p1": "Quando o sol dourado descia devagar atrás das oliveiras, um pastor bondoso contava seu rebanho no portão de madeira. Noventa e sete, noventa e oito, noventa e nove… espera! Uma ovelhinha fofa estava faltando!",
+          "p2": "O pastor deixou as noventa e nove ovelhas seguras dentro do aprisco quentinho, pegou seu cajado e sua lamparina acesa e caminhou em silêncio pelo prado.",
+          "p3": "Atrás de uma pedra perto do riacho, ele ouviu um pequenino “Béé!” O pastor sorriu, colocou a ovelhinha nos ombros e voltou para casa cantando alegremente.",
+          "p4": "Jesus também é o nosso Bom Pastor — Ele conhece o nosso nome, cuida de nós com ternura e sempre ama nos trazer para bem perto dele."
+        },
+        "wonderQuestion": "Como é saber que Jesus se importa com cada ovelhinha pelo nome?"
+      },
+      "jesus-calms-the-sea-of-galilee": {
+        "title": "Paz, Acalme-se no Mar da Galileia",
+        "scripture": "Marcos 4:35–41",
+        "readTime": "3 min de leitura",
+        "seriesTitle": "Milagres de Consolo",
+        "summary": "Quando o vento da noite sopra sobre as águas azuis, Jesus fala palavras de paz sobre o barco e sobre cada coração preocupado.",
+        "paragraphs": {
+          "p1": "Depois de um longo dia contando histórias maravilhosas na praia, Jesus e Seus amigos entraram em um firme barco de pesca para atravessar o Mar da Galileia ao entardecer.",
+          "p2": "Jesus encostou a cabeça numa almofada e dormiu profundamente. Logo um vento forte começou a balançar o barco e jogar água fria pelas bordas.",
+          "p3": "Os amigos acordaram Jesus com cuidado. Ele se levantou com calma, olhou para as ondas e disse: “Silêncio! Acalme-se!” Na hora, o vento virou uma brisa suave e o lago ficou lisinho como vidro.",
+          "p4": "Sempre que as sombras da noite ou sentimentos grandes parecerem uma tempestade, podemos respirar devagar e lembrar que Jesus está bem ali no barco conosco."
+        },
+        "wonderQuestion": "O que ajuda você a sentir calma e coragem quando o vento sopra forte lá fora?"
+      },
+      "the-star-that-guided-the-wise-men": {
+        "title": "A Estrela Brilhante sobre Belém",
+        "scripture": "Mateus 2:1–12",
+        "readTime": "4 min de leitura",
+        "seriesTitle": "Natal em Lucas e Mateus",
+        "summary": "Sob um céu aveludado do deserto, os sábios do Oriente preparam presentes preciosos e seguem uma estrela brilhante até Jesus.",
+        "paragraphs": {
+          "p1": "Bem longe, no Oriente, observadores gentis olharam para o céu noturno e viram uma estrela novinha brilhando mais forte e acolhedora do que qualquer outra.",
+          "p2": "Eles sabiam que Deus anunciava o nascimento de um Rei maravilhoso. Então prepararam três tesouros especiais — ouro brilhante, incenso perfumado e mirra preciosa — e partiram com seus camelos.",
+          "p3": "Noite após noite, pelas dunas douradas e colinas de oliveiras, a estrela luminosa mostrou o caminho até parar sobre a casa tranquila em Belém onde Jesus estava.",
+          "p4": "Quando viram a estrela parar, o coração deles transbordou de alegria! Eles se curvaram com carinho e entregaram a Jesus seus melhores presentes."
+        },
+        "wonderQuestion": "Se você pudesse levar um presente alegre para Jesus hoje — como uma música, um abraço ou um desenho — qual seria?"
+      },
+      "god-blessed-the-day-of-rest": {
+        "title": "Quando Deus Abençoou o Dia de Descanso",
+        "scripture": "Gênesis 1:1–2:3",
+        "readTime": "3 min de leitura",
+        "seriesTitle": "Calma da Criação",
+        "summary": "Das estrelas cintilantes às ovelhinhas sonolentas, Deus fez um mundo maravilhoso e nos deu o presente tranquilo do descanso.",
+        "paragraphs": {
+          "p1": "No comecinho de tudo, Deus fez a luz dourada brilhar no céu escuro, abriu os oceanos profundos e plantou oliveiras altas e flores silvestres pelas colinas verdes.",
+          "p2": "Ele colocou o sol brilhante para as brincadeiras do dia e a lua prateada com as estrelas para o descanso quentinho da noite. Depois encheu a terra de pássaros, peixinhos, ovelhas fofas e pessoas feitas à Sua imagem.",
+          "p3": "No sétimo dia, Deus parou para admirar tudo o que criou — e viu que era muito bom. O descanso é uma das bênçãos mais doces de Deus para corpinhos pequenos e corações ocupados."
+        },
+        "wonderQuestion": "Qual é uma coisa que Deus criou pela qual você quer agradecer a Ele hoje à noite?"
+      }
+    },
+    "audio": {
+      "bedtime-good-shepherd-rest": {
+        "title": "Dormindo Seguro com o Bom Pastor",
+        "category": "Meditação para Dormir",
+        "duration": "6 min",
+        "scripture": "Salmos 23:1–3",
+        "description": "Uma oração lenta de respiração e uma história acolhedora no prado para acalmar os pequenos antes de dormir.",
+        "guidedScript": {
+          "p1": "Feche os olhos bem devagar e puxe o ar calmamente… depois solte suavemente como uma brisa de verão.",
+          "p2": "Imagine um prado verdinho e macio ao lado de águas tranquilas e brilhantes. Você está seguro e amado, porque o Senhor é o seu Bom Pastor.",
+          "p3": "Sussurre obrigado a Jesus por cuidar do seu quarto durante toda a noite. Durma em doce paz."
+        }
+      },
+      "bedtime-peace-be-still": {
+        "title": "Paz, Acalme-se — Canção do Barco ao Anoitecer",
+        "category": "Meditação para Dormir",
+        "duration": "5 min",
+        "scripture": "Marcos 4:39",
+        "description": "Reflexão suave à beira do lago lembrando que Jesus permanece pertinho em todas as noites silenciosas.",
+        "guidedScript": {
+          "p1": "Imagine balançar bem devagar em um lago tranquilo sob estrelas douradas, com uma lamparina quentinha brilhando por perto.",
+          "p2": "Jesus diz: “Paz, acalme-se.” Todo pensamento agitado de hoje pode descansar agora.",
+          "p3": "Deus está com você esta noite e sempre. Boa noite, querida criança de luz."
+        }
+      },
+      "morning-thank-you-sunshine": {
+        "title": "Bom Dia, Obrigado Deus!",
+        "category": "Manhã Tranquila",
+        "duration": "4 min",
+        "scripture": "Salmos 118:24",
+        "description": "Uma oração matinal alegre e sem pressa para começar o dia com gratidão, bondade e paz.",
+        "guidedScript": {
+          "p1": "Espreguice os braços bem alto para a luz da manhã e dê um sorriso!",
+          "p2": "Este é o dia que o Senhor fez. Vamos nos alegrar e celebrar juntos.",
+          "p3": "Pense em um jeito carinhoso de compartilhar a luz de Deus com alguém da sua família hoje."
+        }
+      },
+      "bedtime-immanuel-god-with-us": {
+        "title": "Emanuel — Deus Conosco Esta Noite",
+        "category": "Meditação para Dormir",
+        "duration": "7 min",
+        "scripture": "Mateus 1:23",
+        "description": "Inspirado no sonho tranquilo de José, celebrando a doce promessa de Deus de ficar bem ao nosso lado.",
+        "guidedScript": {
+          "p1": "Apoie a cabeça confortavelmente no travesseiro e escute o silêncio tranquilo ao seu redor.",
+          "p2": "Assim como Deus enviou um anjo com palavras de consolo a José em um sonho, o amor de Deus abraça nossa família esta noite.",
+          "p3": "Emanuel significa “Deus conosco”. Descanse em paz no cuidado dele."
+        }
+      }
+    },
+    "printables": {
+      "30-day-heart-peace-journal": {
+        "title": "Diário de 30 Dias de Paz, Oração e Colorir",
+        "category": "Diário Companheiro",
+        "ageRange": "4 a 8 anos",
+        "pages": "32 Páginas para Imprimir",
+        "summary": "Versículos bíblicos curtinhos para cada dia, perguntas simples de gratidão e molduras calmas para colorir."
+      },
+      "luke-1-2-hidden-objects-pack": {
+        "title": "Pacote Tranquilo de Objetos Escondidos — Lucas 1–2",
+        "category": "Imprimível de Procurar",
+        "ageRange": "3 a 7 anos",
+        "pages": "8 Folhas Ilustradas",
+        "summary": "Encontre lamparinas, pergaminhos, ramos de oliveira e ovelhinhas escondidos em nossas cenas de Nazaré e Belém."
+      },
+      "good-shepherd-coloring-sheets": {
+        "title": "Pacote para Colorir do Prado do Bom Pastor",
+        "category": "Pacote para Colorir",
+        "ageRange": "3 a 8 anos",
+        "pages": "12 Páginas de Traço Grosso",
+        "summary": "Desenhos calmos de traço grosso que combinam com o jogo do Bom Pastor — ideais para momentos tranquilos à mesa."
+      },
+      "ten-book-storybook-series": {
+        "title": "Coleção Ilustrada de 10 Livros Quadrados",
+        "category": "Coleção de Livros Físicos",
+        "ageRange": "3 a 8 anos",
+        "pages": "Livros 21 × 21 cm foscos",
+        "summary": "Livros ilustrados colecionáveis para a hora de dormir com arte suave em aquarela inspirada nas Escrituras."
+      }
+    }
+  }
+}

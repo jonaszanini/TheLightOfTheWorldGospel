@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Printable extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     public function getRouteKeyName(): string
@@ -48,6 +50,7 @@ class Printable extends Model
     {
         return [
             'published_at' => 'datetime',
+            'translations' => 'array',
         ];
     }
 

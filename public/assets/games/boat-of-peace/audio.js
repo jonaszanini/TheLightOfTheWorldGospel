@@ -3,6 +3,8 @@
  * Zero external requests required; optional local MP3 overrides supported.
  */
 
+import { getSpeechLocale, normalizeLocale, pickSpeechVoice } from '../../shared/i18n.js';
+
 const MUTE_STORAGE_KEY = 'lotw_boat_peace_muted';
 const MUSIC_MUTE_STORAGE_KEY = 'lotw_boat_peace_music_muted';
 const SFX_MUTE_STORAGE_KEY = 'lotw_boat_peace_sfx_muted';
@@ -62,6 +64,8 @@ export class BoatOfPeaceAudio {
     this._soundOverrides = { ...(options.soundOverrides || {}) };
     this._narrationAudio = null;
     this._narrationUrl = options.narrationUrl || '/assets/games/boat-of-peace/intro.mp3';
+    this._locale = normalizeLocale(options.locale);
+    this._t = typeof options.t === 'function' ? options.t : null;
     this._destroyed = false;
     this._ambience = null;
     this._ambienceWanted = false;
@@ -918,11 +922,19 @@ export class BoatOfPeaceAudio {
     }
   }
 
+  setLocale(locale) {
+    this._locale = normalizeLocale(locale);
+  }
+
+  setTranslator(t) {
+    this._t = typeof t === 'function' ? t : null;
+  }
+
   /**
-   * Plays the recorded welcome narration audio (intro.mp3) with gentle volume.
-   * Falls back softly to speechSynthesis (or playPeaceWave) if playback fails.
+   * Speaks localized welcome narration via Web Speech API using the active locale's voice.
+   * Falls back gently to a calm Peace Wave chime when speech synthesis or a matching voice is unavailable.
    */
-  _speakWelcomeFallback(text) {
+  _speakLocalizedNarration(text, locale) {
     const cleanText = typeof text === 'string' ? text.trim() : '';
     if (
       !cleanText ||
@@ -934,24 +946,32 @@ export class BoatOfPeaceAudio {
       return;
     }
 
+    const calmVoice = pickSpeechVoice(locale);
+    if (!calmVoice) {
+      this.playPeaceWave();
+      return;
+    }
+
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.85;
+      utterance.lang = getSpeechLocale(locale);
+      utterance.voice = calmVoice;
+      utterance.rate = 0.86;
       utterance.pitch = 1.03;
-      utterance.volume = 0.85;
-
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const calmVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
-      if (calmVoice) {
-        utterance.voice = calmVoice;
-      }
-
+      utterance.volume = 0.88;
       window.speechSynthesis.speak(utterance);
     } catch {
       this.playPeaceWave();
     }
+  }
+
+  /**
+   * Plays recorded English narration audio (intro.mp3) when locale === 'en',
+   * or speaks localized TTS narration (with calm chime fallback) for non-English locales.
+   */
+  _speakWelcomeFallback(text) {
+    this._speakLocalizedNarration(text, this._locale || 'en');
   }
 
   playWelcomeNarration(text) {
@@ -962,6 +982,18 @@ export class BoatOfPeaceAudio {
     this.stopNarration();
     this._bgmRequestId += 1;
     this._stopBgmSource(true);
+
+    const locale = normalizeLocale(this._locale);
+    if (locale !== 'en') {
+      const key = 'adventures.boat_of_peace.audio.intro_narration';
+      const localized = this._t ? this._t(key) : '';
+      const narrationText =
+        typeof localized === 'string' && localized.trim() && localized !== key
+          ? localized.trim()
+          : text;
+      this._speakLocalizedNarration(narrationText, locale);
+      return;
+    }
 
     if (this._narrationUrl && typeof Audio !== 'undefined') {
       try {

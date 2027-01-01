@@ -89,23 +89,27 @@ trait BuildsAppPayloads
             ->with(['series', 'story'])
             ->orderByDesc('published_at')
             ->get()
-            ->map(fn (Episode $episode): array => [
-                'slug' => $episode->slug,
-                'title' => $episode->title,
-                'youtube_id' => $episode->youtube_id,
-                'summary' => $episode->summary,
-                'scripture' => $episode->bible_reference,
-                'verse_text' => $episode->verse_text,
-                'duration' => $this->formatDuration($episode->duration_seconds),
-                'duration_seconds' => $episode->duration_seconds,
-                'category' => $episode->series?->title ?? ($episode->video_type === 'short' ? 'Short' : 'Bible Story'),
-                'video_type' => $episode->video_type,
-                'wonder_question' => $this->firstWonderQuestion($episode->parent_questions),
-                'parent_questions' => is_array($episode->parent_questions) ? array_values($episode->parent_questions) : [],
-                'thumbnail_url' => $episode->thumbnailUrl(),
-                'published_at' => $episode->published_at?->toIso8601String(),
-                'tier' => 'free',
-            ])
+            ->map(function (Episode $episode): array {
+                $parentQuestions = $episode->translated('parent_questions');
+
+                return [
+                    'slug' => $episode->slug,
+                    'title' => $episode->translated('title'),
+                    'youtube_id' => $episode->youtube_id,
+                    'summary' => $episode->translated('summary'),
+                    'scripture' => $episode->translated('bible_reference'),
+                    'verse_text' => $episode->translated('verse_text'),
+                    'duration' => $this->formatDuration($episode->duration_seconds),
+                    'duration_seconds' => $episode->duration_seconds,
+                    'category' => $episode->series?->translated('title') ?? ($episode->video_type === 'short' ? 'Short' : 'Bible Story'),
+                    'video_type' => $episode->video_type,
+                    'wonder_question' => $this->firstWonderQuestion($parentQuestions),
+                    'parent_questions' => is_array($parentQuestions) ? array_values($parentQuestions) : [],
+                    'thumbnail_url' => $episode->thumbnailUrl(),
+                    'published_at' => $episode->published_at?->toIso8601String(),
+                    'tier' => 'free',
+                ];
+            })
             ->values()
             ->all();
     }
@@ -121,20 +125,22 @@ trait BuildsAppPayloads
             ->orderByDesc('published_at')
             ->get()
             ->map(function (Story $story): array {
-                $plainBody = trim(preg_replace('/\s+/', ' ', strip_tags((string) $story->body)) ?? '');
+                $body = (string) $story->translated('body');
+                $seoDescription = $story->translated('seo_description');
+                $plainBody = trim(preg_replace('/\s+/', ' ', strip_tags($body)) ?? '');
                 $excerpt = $plainBody !== '' ? Str::limit($plainBody, 240) : null;
-                $summary = $story->seo_description ?: ($plainBody !== '' ? Str::limit($plainBody, 180) : null);
+                $summary = $seoDescription ?: ($plainBody !== '' ? Str::limit($plainBody, 180) : null);
 
                 return [
                     'slug' => $story->slug,
-                    'title' => $story->title,
-                    'scripture' => $story->bible_reference,
-                    'verse_text' => $story->verse_text,
+                    'title' => $story->translated('title'),
+                    'scripture' => $story->translated('bible_reference'),
+                    'verse_text' => $story->translated('verse_text'),
                     'summary' => $summary,
                     'excerpt' => $excerpt,
-                    'body' => $story->body,
+                    'body' => $body,
                     'book_slug' => $story->series?->slug,
-                    'book_title' => $story->series?->title,
+                    'book_title' => $story->series?->translated('title'),
                     'testament' => $story->series?->testament,
                     'episode_slug' => $story->episode?->slug,
                     'published_at' => $story->published_at?->toIso8601String(),
@@ -169,9 +175,9 @@ trait BuildsAppPayloads
 
                 return [
                     'slug' => $book->slug,
-                    'title' => $book->title,
-                    'subtitle' => $book->subtitle,
-                    'description' => $book->description,
+                    'title' => $book->translated('title'),
+                    'subtitle' => $book->translated('subtitle'),
+                    'description' => $book->translated('description'),
                     'cover_url' => $coverUrl,
                     'external_url' => $book->external_url,
                     'price_display' => $book->price_display,
@@ -192,7 +198,7 @@ trait BuildsAppPayloads
         return AudioTrack::query()
             ->published()
             ->with([
-                'episode:id,slug,title,summary',
+                'episode:id,slug,title,summary,translations',
                 'backgroundDesktopAsset',
                 'backgroundMobileAsset',
             ])
@@ -211,10 +217,10 @@ trait BuildsAppPayloads
 
                 return [
                     'slug' => $track->slug,
-                    'title' => $track->title,
+                    'title' => $track->translated('title'),
                     'duration' => $this->formatDuration($track->duration_seconds),
                     'duration_seconds' => $track->duration_seconds,
-                    'description' => $track->episode?->summary
+                    'description' => $track->episode?->translated('summary')
                         ?? sprintf('Calm %s Bible audio for children.', $category),
                     'category' => $category,
                     'episode_slug' => $track->episode?->slug,
@@ -245,15 +251,18 @@ trait BuildsAppPayloads
                     $previewUrl = PrintablePreviewStorage::publicUrlForPath($firstPreview->mediaAsset->path);
                 }
 
+                $summary = $printable->translated('summary');
+                $description = $printable->translated('description');
+
                 return [
                     'slug' => $printable->slug,
-                    'title' => $printable->title,
-                    'description' => $printable->summary ?? $printable->description,
-                    'summary' => $printable->summary,
+                    'title' => $printable->translated('title'),
+                    'description' => $summary ?? $description,
+                    'summary' => $summary,
                     'preview_url' => $previewUrl,
                     'category' => $printable->printable_type ?? 'activity_pack',
                     'age_range' => $printable->age_range,
-                    'scripture' => $printable->verse_reference,
+                    'scripture' => $printable->translated('verse_reference'),
                     'episode_slug' => $printable->episode?->slug,
                     'access' => $printable->access,
                     'tier' => $printable->access === 'free' ? 'free' : 'subscriber',

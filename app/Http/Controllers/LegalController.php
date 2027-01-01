@@ -2,21 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\I18n;
+
 class LegalController extends Controller
 {
     public function privacy()
     {
         return $this->renderInertiaWithSeo('Privacy', [], [
-            'title' => 'Privacy Policy | The Light of the World, The Gospel Animated',
-            'description' => 'How we handle information on our official site. We do not collect personal data from children. COPPA and PIPEDA aware practices for families in the US and Canada.',
+            'title' => I18n::t('legal.meta.privacy_seo_title'),
+            'description' => I18n::t('legal.meta.privacy_seo_description'),
         ]);
     }
 
     public function terms()
     {
         return $this->renderInertiaWithSeo('Terms', [], [
-            'title' => 'Terms of Use | The Light of the World, The Gospel Animated',
-            'description' => 'Terms of use for the official website of The Light of the World, The Gospel Animated.',
+            'title' => I18n::t('legal.meta.terms_seo_title'),
+            'description' => I18n::t('legal.meta.terms_seo_description'),
         ]);
     }
 }

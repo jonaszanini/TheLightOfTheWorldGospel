@@ -1,10 +1,14 @@
+import { useI18n } from '@/hooks/useI18n';
+
 export function HeroJudeaScene() {
+  const { t } = useI18n();
+
   return (
     <svg
       viewBox="0 0 640 430"
       className="block h-auto w-full"
       role="img"
-      aria-label="2D storybook illustration of Judean hills at dusk with a glowing clay oil lamp on a window sill under a starry sky"
+      aria-label={t('common.scenes.hero_aria')}
     >
       <defs>
         <linearGradient id="duskSkyHero" x1="0" y1="0" x2="0" y2="1">
@@ -85,6 +89,8 @@ export function HeroJudeaScene() {
 }
 
 export default function EpisodeSceneSvg({ sceneKey, className = 'h-full w-full object-cover' }) {
+  const { t } = useI18n();
+
   switch (sceneKey) {
     case 'god-rested':
       return (
@@ -139,7 +145,7 @@ export default function EpisodeSceneSvg({ sceneKey, className = 'h-full w-full o
           <rect x="108" y="34" width="144" height="132" rx="12" fill="#B6763E" stroke="#2B1D14" strokeWidth="2.8" />
           <rect x="122" y="48" width="116" height="104" rx="6" fill="#463529" stroke="#2B1D14" strokeWidth="2.2" />
           <text x="180" y="108" textAnchor="middle" fill="#FFF3D1" fontFamily="Fraunces, Georgia, serif" fontWeight="bold" fontSize="22">
-            JOHN
+            {t('common.scenes.john_word')}
           </text>
         </svg>
       );

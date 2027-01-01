@@ -20,7 +20,7 @@ export default function HomeHero({ hero }) {
 
   return (
     <div className="storybook-card overflow-hidden rounded-3xl bg-dusk p-3 sm:p-4">
-      <div className="relative overflow-hidden rounded-2xl border-2 border-bark">
+      <div className="relative overflow-hidden rounded-2xl border border-[#E3D7C3]">
         <picture>
           {squareSrcSet ? (
             <source media="(min-width: 640px)" type="image/webp" sizes={sizes} srcSet={squareSrcSet} />

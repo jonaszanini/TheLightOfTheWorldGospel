@@ -3,7 +3,7 @@ import LampLogo from '@/Components/LampLogo';
 export default function ArtSlot({ name = 'hero', className = '' }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border-2 border-bark bg-gradient-to-br from-duskdeep via-dusk to-olive/80 ${className}`}
+      className={`relative overflow-hidden rounded-2xl border border-[#E3D7C3] bg-gradient-to-br from-duskdeep via-dusk to-olive/80 ${className}`}
       data-art-slot={name}
       aria-hidden="true"
     >

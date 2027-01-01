@@ -12,10 +12,12 @@ import {
   findMatchingCatalogEntry,
   formatDurationLabel,
 } from '@/data/storybookCatalog';
+import { useI18n } from '@/hooks/useI18n';
 import { Head } from '@inertiajs/react';
 import { useMemo, useState } from 'react';
 
 export default function EpisodesIndex({ episodes = [], shorts = [] }) {
+  const { t } = useI18n();
   const [activeFilter, setActiveFilter] = useState('all');
   const [modalEpisode, setModalEpisode] = useState(null);
   const [modalTab, setModalTab] = useState('watch');
@@ -65,7 +67,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
       wonderQuestion:
         (Array.isArray(ep.parentQuestions) && ep.parentQuestions[0]) ||
         match?.wonderQuestion ||
-        'What part of this Bible story reminded you most of God’s love?',
+        t('web.episodes.default_wonder_question'),
       readAlong,
       episodeUrl: route('episodes.show', ep.slug),
       storyUrl: ep.storyUrl || null,
@@ -75,25 +77,26 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
 
   return (
     <SiteLayout fullBleed>
-      <Head title="Episodes" />
+      <Head title={t('web.episodes.head_title')} />
 
-      <section className="border-b-2 border-bark bg-parchment py-12 sm:py-16">
+      <section className="border-b border-[#E3D7C3] bg-parchment py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="Calm Episode Theater • Watch"
-              title="Bible story episodes"
-              description="Long-form calm NIrV animations and meditations for families and Sunday School classrooms. Quick #Shorts appear below."
+              eyebrow={t('web.episodes.eyebrow')}
+              title={t('web.episodes.title')}
+              description={t('web.episodes.description')}
             />
-            <div className="rounded-xl border-2 border-bark bg-limestone px-3.5 py-2 text-xs font-extrabold text-bark">
-              🛡️ Zero Ads • Privacy-Enhanced Playback
+            <div className="rounded-xl border border-[#E3D7C3] bg-limestone px-3.5 py-2 text-xs font-extrabold text-bark">
+              {t('web.episodes.trust_pill')}
             </div>
           </div>
 
           {enrichedEpisodes.length > 0 ? (
-            <div className="mb-9 flex flex-wrap items-center gap-2.5" role="tablist" aria-label="Filter Bible Stories">
+            <div className="mb-9 flex flex-wrap items-center gap-2.5" role="tablist" aria-label={t('web.episodes.filter_aria')}>
               {EPISODE_FILTERS.map((filter) => {
                 const isActive = activeFilter === filter.key;
+                const label = t(`web.episodes.filters.${filter.key}`);
                 return (
                   <button
                     key={filter.key}
@@ -105,7 +108,9 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
                       isActive ? 'bg-amberlamp' : 'bg-parchment hover:bg-limestone'
                     }`}
                   >
-                    {filter.key === 'all' ? `${filter.label} (${enrichedEpisodes.length})` : filter.label}
+                    {filter.key === 'all'
+                      ? t('web.episodes.filters.all_count', { label, count: enrichedEpisodes.length })
+                      : label}
                   </button>
                 );
               })}
@@ -114,7 +119,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
                   href="#quick-moments"
                   className="storybook-btn rounded-full bg-limestone px-4 py-2 text-sm font-extrabold text-bark hover:bg-amberglow"
                 >
-                  ⚡ Quick Moments (#Shorts)
+                  {t('web.episodes.quick_moments_link')}
                 </a>
               ) : null}
             </div>
@@ -122,20 +127,20 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
 
           {enrichedEpisodes.length === 0 ? (
             <StorybookCard className="bg-limestone p-8 text-center">
-              <p className="font-story text-xl font-bold text-bark">New calm episodes are arriving soon</p>
+              <p className="font-story text-xl font-bold text-bark">{t('web.episodes.empty_title')}</p>
               <p className="mt-2 text-sm font-semibold text-barksoft">
-                Published episodes will appear here automatically. Check back shortly or explore our interactive Luke 1 quiz below!
+                {t('web.episodes.empty_body')}
               </p>
             </StorybookCard>
           ) : filteredEpisodes.length === 0 ? (
             <StorybookCard className="bg-limestone p-8 text-center">
-              <p className="font-story text-lg font-bold text-bark">No stories match this filter yet.</p>
+              <p className="font-story text-lg font-bold text-bark">{t('web.episodes.no_match')}</p>
               <button
                 type="button"
                 onClick={() => setActiveFilter('all')}
                 className="storybook-btn mt-4 rounded-xl bg-amberlamp px-5 py-2.5 text-sm font-extrabold text-bark"
               >
-                Show All Stories
+                {t('web.episodes.show_all')}
               </button>
             </StorybookCard>
           ) : (
@@ -153,16 +158,16 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
           )}
 
           {shorts.length > 0 ? (
-            <section id="quick-moments" className="mt-16 border-t-2 border-sanddark pt-12">
+            <section id="quick-moments" className="mt-16 border-t border-[#E3D7C3] pt-12">
               <div className="mb-6">
                 <h2 className="flex flex-wrap items-center gap-2 font-story text-2xl font-bold text-bark sm:text-3xl">
-                  <span>✨ Quick Moments</span>
-                  <span className="rounded-full border-2 border-bark bg-amberglow px-2.5 py-0.5 font-sans text-xs font-extrabold">
-                    {shorts.length} Calm #Shorts
+                  <span>{t('web.episodes.quick_moments_title')}</span>
+                  <span className="rounded-full border border-[#E3D7C3] bg-amberglow px-2.5 py-0.5 font-sans text-xs font-extrabold">
+                    {t('web.episodes.quick_moments_count', { count: shorts.length })}
                   </span>
                 </h2>
                 <p className="mt-1 text-sm font-semibold text-barksoft">
-                  Short, gentle Bible moments from our channel. Full calm episodes stay at the top of the page.
+                  {t('web.episodes.quick_moments_desc')}
                 </p>
               </div>
               <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -185,8 +190,8 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
         onClose={() => setModalEpisode(null)}
         onRequestPrintable={(ep) =>
           setGateConfig({
-            destinationTitle: `Download Coloring Sheet — ${ep.title}`,
-            description: 'Verify you are a grown-up to download the printable PDF coloring page for this episode.',
+            destinationTitle: t('web.episodes.gate_coloring_title', { title: ep.title }),
+            description: t('web.episodes.gate_coloring_desc'),
           })
         }
       />

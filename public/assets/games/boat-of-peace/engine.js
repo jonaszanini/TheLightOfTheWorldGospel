@@ -504,10 +504,21 @@ export function createBoatEngine({
     stage: initialStage,
     difficulty: initialDifficulty,
     audio = null,
+    t = null,
     onStateChange = null,
     onToast = null,
     onStageComplete = null,
 } = {}) {
+    function translate(key, params, fallback) {
+        if (typeof t === 'function') {
+            const value = t(key, params);
+            if (typeof value === 'string' && value !== '' && value !== key) {
+                return value;
+            }
+        }
+        return fallback;
+    }
+
     let stage = normalizeStage(initialStage);
     let difficulty = normalizeDifficulty(initialDifficulty);
 
@@ -1077,7 +1088,11 @@ export function createBoatEngine({
                         callAudio('playWhirlpoolPull');
                         if (!whirlpoolToastShown && typeof onToast === 'function') {
                             whirlpoolToastShown = true;
-                            onToast('A whirlpool is pulling you off course! Use Peace Wave or steer wide!');
+                            onToast(translate(
+                                'adventures.boat_of_peace.toasts.whirlpool_pull',
+                                undefined,
+                                'A whirlpool is pulling you off course! Use Peace Wave or steer wide!',
+                            ));
                         }
                     }
                     pendingStateEmit = true;
@@ -1134,8 +1149,16 @@ export function createBoatEngine({
                         if (typeof onToast === 'function') {
                             onToast(
                                 loss === 1
-                                    ? 'Careful of the rocks! You dropped a star.'
-                                    : `Careful of the rocks! You dropped ${loss} stars.`,
+                                    ? translate(
+                                        'adventures.boat_of_peace.toasts.rock_drop_one',
+                                        undefined,
+                                        'Careful of the rocks! You dropped a star.',
+                                    )
+                                    : translate(
+                                        'adventures.boat_of_peace.toasts.rock_drop_many',
+                                        { count: loss },
+                                        `Careful of the rocks! You dropped ${loss} stars.`,
+                                    ),
                             );
                         }
                     }

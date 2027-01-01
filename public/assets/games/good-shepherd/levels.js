@@ -2851,3 +2851,64 @@ export function getChapterForLevel(levelId) {
   const numericId = Number(levelId);
   return CHAPTERS.find((chapter) => chapter.levels.includes(numericId)) || CHAPTERS[0];
 }
+
+function translateWithFallback(t, key, fallback) {
+  if (typeof t === 'function') {
+    const value = t(key);
+    if (typeof value === 'string' && value !== '' && value !== key) {
+      return value;
+    }
+  }
+  return fallback;
+}
+
+export function getLocalizedChapterText(chapter, t) {
+  const prefix = `adventures.good_shepherd.chapters.${chapter.id}`;
+  return {
+    name: translateWithFallback(t, `${prefix}.name`, chapter.name),
+    subtitle: translateWithFallback(t, `${prefix}.subtitle`, chapter.subtitle),
+    description: translateWithFallback(t, `${prefix}.description`, chapter.description),
+  };
+}
+
+export function getLocalizedLevelText(level, t) {
+  const prefix = `adventures.good_shepherd.levels.${level.id}`;
+  const isFinale = Boolean(level.isGrandFinale);
+  const verseTextKey = isFinale
+    ? 'adventures.good_shepherd.verses.finale_text'
+    : 'adventures.good_shepherd.verses.default_text';
+  const verseRefKey = isFinale
+    ? 'adventures.good_shepherd.verses.finale_ref'
+    : 'adventures.good_shepherd.verses.default_ref';
+
+  return {
+    name: translateWithFallback(t, `${prefix}.name`, level.name),
+    subtitle: translateWithFallback(t, `${prefix}.subtitle`, level.subtitle),
+    mechanicsLabel: level.mechanicsLabel
+      ? translateWithFallback(t, `${prefix}.mechanics`, level.mechanicsLabel)
+      : '',
+    familyTalkQuestion: translateWithFallback(
+      t,
+      `${prefix}.question`,
+      level.familyTalkQuestion,
+    ),
+    verseText: translateWithFallback(t, verseTextKey, level.verse?.text || VERSE_DEFAULT.text),
+    verseRef: translateWithFallback(
+      t,
+      verseRefKey,
+      level.verse?.reference || VERSE_DEFAULT.reference,
+    ),
+    minimapHint: level.minimapHint
+      ? translateWithFallback(
+          t,
+          `adventures.good_shepherd.toasts.minimap_hint_${level.id}`,
+          level.minimapHint,
+        )
+      : null,
+    stickerTitle: translateWithFallback(
+      t,
+      'adventures.good_shepherd.sticker.good_shepherd',
+      level.stickerTitle || 'The Good Shepherd',
+    ),
+  };
+}

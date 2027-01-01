@@ -1,0 +1,646 @@
+{
+  "meta": {
+    "domain_title": "Play & Learn",
+    "page_title": "Play & Learn Hub"
+  },
+  "hub": {
+    "safe_mode": "Kids Safe Mode",
+    "zero_ads": "Zero Ads",
+    "calm_pacing": "Calm Pacing",
+    "title": "Play & Learn Hub",
+    "subtitle": "Peaceful, low-stimulation Bible games, printable activities, and family quizzes designed for ages 3 to 8 — zero timers, zero ads, and plenty of gentle wonder.",
+    "sticker_book": "Sticker Book",
+    "tabs_aria": "Play and Learn activities",
+    "tabs": {
+      "hidden_objects": "Hidden Objects",
+      "coloring_studio": "Coloring Studio",
+      "family_quiz": "Family Quiz",
+      "adventures": "Adventures"
+    },
+    "play_now": "Play Now",
+    "view_stickers": "View Stickers",
+    "back_to_games": "Back to Games",
+    "sticker_earned": "Sticker Earned",
+    "stickers_earned_count": "{count} / {total} Stickers Earned",
+    "badge_zero_timers": "Zero Timers",
+    "badge_keyboard_touch": "Keyboard & Touch",
+    "adventures": {
+      "good_shepherd": {
+        "badge": "Featured Interactive Game",
+        "title": "The Good Shepherd’s Path",
+        "levels_badge": "20 Levels • 4 Chapters",
+        "description": "Walk gently across sunny meadows, wooden bridges, and starlit hills. Play the Shepherd’s flute to hear every lost little lamb reply, then guide them safely home to the sheepfold!",
+        "quote": "“He goes after the lost sheep until he finds it.”",
+        "scripture": "— Luke 15:4 (NIrV)",
+        "cover_alt": "The Good Shepherd’s Path — a young shepherd guiding three little lambs along a sunny path"
+      },
+      "boat_of_peace": {
+        "badge": "Calm Sailing Adventure",
+        "title": "The Boat of Peace",
+        "modes_badge": "3 Difficulty Modes",
+        "stages_badge": "20 Stages • 4 Chapters",
+        "description": "Steer your cozy wooden boat from golden afternoon through starlit waves to morning light on the shore. Gather glowing stars and send out a gentle Peace Wave to calm the sea!",
+        "quote": "“He said to the waves, ‘Quiet! Be still!’ Then the wind died down. It was completely calm.”",
+        "scripture": "— Mark 4:39 (NIrV)",
+        "cover_alt": "The Boat of Peace — a joyful child sailing a wooden boat with a glowing lantern toward a sunny Galilean harbor"
+      },
+      "follow_the_star": {
+        "badge": "Starlit Desert Journey",
+        "title": "Follow the Star",
+        "stages_badge": "20 Stages • 4 Sceneries",
+        "gifts_badge": "3 Royal Gifts",
+        "description": "Ride gently across golden dunes, starlit canyons, and olive hills following the bright Star to Bethlehem. Hop over rocks, gather Star Sparkles, and collect Gold, Frankincense, and Myrrh!",
+        "quote": "“When they saw the star, they were filled with joy.”",
+        "scripture": "— Matthew 2:10 (NIrV)",
+        "cover_alt": "Follow the Star — a joyful Wise Man riding a camel across golden dunes beneath the glowing Star of Bethlehem"
+      }
+    }
+  },
+  "hidden_objects": {
+    "gallery_eyebrow": "Hidden Objects • 6 Calm Bible Scenes",
+    "gallery_title": "Choose a Scene to Explore",
+    "gallery_subtitle": "Take your time with zero timers! Tap each hidden treasure when you spot it.",
+    "complete_badge": "Complete",
+    "found_progress": "{found} / {total} Found",
+    "scenes_btn": "Scenes",
+    "hint_btn": "Gentle Hint",
+    "play_again": "Play Again",
+    "found_banner": "You found the {item}! Wonderful eye.",
+    "tray_heading": "Find these 5 treasures:",
+    "all_found_badge": "All 5 Treasures Found!",
+    "all_found_title": "Wonderful Exploring!",
+    "next_scene": "Next Scene →",
+    "sticker_book": "Sticker Book",
+    "look_again": "Look Again",
+    "scenes": {
+      "ho_01_bethlehem_stable": {
+        "title": "Bethlehem Stable",
+        "scripture": "Luke 2:7 (NIrV)",
+        "prompt": "Look closely inside the quiet stable to spot all 5 hidden treasures.",
+        "takeaway": "Jesus was born in a humble, peaceful stable, and God surrounded him with love.",
+        "objects": {
+          "star": "Star",
+          "staff": "Staff",
+          "lamb": "Lamb",
+          "lantern": "Lantern",
+          "dove": "Dove"
+        }
+      },
+      "ho_02_garden_of_eden": {
+        "title": "Garden of Eden",
+        "scripture": "Genesis 1:24–25 (NIrV)",
+        "prompt": "Explore the sunny garden with Adam to find all 5 gentle friends and flowers.",
+        "takeaway": "God filled the earth with animals, birds, and flowers—and called his creation very good.",
+        "objects": {
+          "butterfly": "Butterfly",
+          "rabbit": "Rabbit",
+          "lily": "Lily",
+          "bird": "Bird",
+          "turtle": "Turtle"
+        }
+      },
+      "ho_03_carpenter_workshop": {
+        "title": "Joseph’s Carpenter Workshop",
+        "scripture": "Matthew 13:55 (NIrV)",
+        "prompt": "Look around the sunny wooden workshop to spot all 5 everyday items.",
+        "takeaway": "Joseph cared for his family through honest, patient work each day.",
+        "objects": {
+          "wooden_mallet": "Wooden Mallet",
+          "clay_jug": "Clay Jug",
+          "grape_basket": "Grape Basket",
+          "bread_loaf": "Bread Loaf",
+          "coiled_rope": "Coiled Rope"
+        }
+      },
+      "ho_04_shepherds_hillside": {
+        "title": "Shepherds on the Hillside",
+        "scripture": "Luke 2:8 (NIrV)",
+        "prompt": "Scan the quiet night hillside to find all 5 items the shepherds brought along.",
+        "takeaway": "Shepherds took good care of their flocks even through the quiet night.",
+        "objects": {
+          "wooden_flute": "Wooden Flute",
+          "wool_blanket": "Wool Blanket",
+          "clay_bowl": "Clay Bowl",
+          "leather_pouch": "Leather Pouch",
+          "fig_basket": "Fig Basket"
+        }
+      },
+      "ho_05_wise_men_journey": {
+        "title": "Journey of the Wise Men",
+        "scripture": "Matthew 2:1–2 (NIrV)",
+        "prompt": "Look across the golden desert trail to spot all 5 hidden items.",
+        "takeaway": "The Wise Men traveled patiently across the desert to worship Jesus.",
+        "objects": {
+          "dates_bowl": "Dates Bowl",
+          "water_skin": "Water Skin",
+          "pomegranate": "Pomegranate",
+          "woven_mat": "Woven Mat",
+          "turtle": "Turtle"
+        }
+      },
+      "ho_06_temple_courts": {
+        "title": "The Holy Family at the Temple",
+        "scripture": "Luke 2:22–28 (NIrV)",
+        "prompt": "Find all 5 quiet treasures in the sunlit temple courtyard.",
+        "takeaway": "Simeon thanked God with great joy when he saw baby Jesus.",
+        "objects": {
+          "lily": "Lily",
+          "closed_scroll": "Closed Scroll",
+          "sandal": "Sandal",
+          "clay_cup": "Clay Cup",
+          "linen_bundle": "Linen Bundle"
+        }
+      }
+    }
+  },
+  "coloring": {
+    "gallery_eyebrow": "Coloring Studio • 10 Storybook Pages",
+    "gallery_title": "Pick a Drawing to Color",
+    "gallery_subtitle": "Use Tap-to-Fill or the soft brush. Crisp thin outlines stay safe on top!",
+    "phone_tip_title": "For the best coloring experience, we recommend using a tablet or computer.",
+    "phone_tip_subtitle": "You can also pinch with two fingers to zoom in.",
+    "phone_pill": "Best on tablet/computer · Pinch 2 fingers to zoom",
+    "dismiss_tip": "Dismiss tip",
+    "saved_badge": "Saved",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "dialog_aria": "Coloring Studio: {title}",
+    "back_to_gallery": "Back to Gallery",
+    "gallery_short": "Gallery",
+    "undo": "Undo",
+    "redo": "Redo",
+    "download": "Download",
+    "download_aria": "Download picture",
+    "erase_colors": "Erase Colors",
+    "erase_confirm": "Erase Colors? Tap again",
+    "move": "Move",
+    "move_on_aria": "Turn off move mode",
+    "move_off_aria": "Turn on move mode to drag canvas",
+    "move_title": "Drag zoomed picture",
+    "zoom_controls_aria": "Zoom controls",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "zoom_reset_title": "Reset zoom to 100%",
+    "zoom_pct_aria": "Current zoom {pct} percent. Tap to reset to 100 percent",
+    "preparing_sheet": "Preparing crisp coloring sheet…",
+    "all_colors_aria": "All 32 Storybook Colors",
+    "all_colors_title": "All 32 Colors",
+    "close_colors": "Close colors",
+    "storybook_colors": "Storybook Colors",
+    "all_btn": "All",
+    "all_aria": "Show all colors",
+    "coloring_tools": "Coloring Tools",
+    "fill": "Fill",
+    "brush": "Brush",
+    "eraser": "Eraser",
+    "active_color": "Active Color",
+    "active_color_aria": "Active color: {name}",
+    "brush_size": "Brush Size",
+    "eraser_size": "Eraser Size",
+    "size_aria": "{label}: {size}",
+    "sizes": {
+      "S": "Small",
+      "M": "Medium",
+      "L": "Big"
+    },
+    "toast_erased": "Colors erased — ready for a fresh start!",
+    "toast_share_ready": "Ready to save or share!",
+    "toast_gallery_saved": "Saved in your gallery! (Direct Photos download coming soon)",
+    "toast_downloaded": "Downloaded!",
+    "sheets": {
+      "cs_01_holy_family_manger": {
+        "title": "Holy Family at the Manger",
+        "scripture": "Luke 2:7 (NIrV)"
+      },
+      "cs_02_shepherds_and_star": {
+        "title": "Shepherds and the Star",
+        "scripture": "Luke 2:8–15 (NIrV)"
+      },
+      "cs_03_mary_hillside_path": {
+        "title": "Mary on the Hillside Path",
+        "scripture": "Luke 1:39–40 (NIrV)"
+      },
+      "cs_04_shepherd_and_lamb": {
+        "title": "Shepherd and Lamb",
+        "scripture": "Luke 15:4–6 (NIrV)"
+      },
+      "cs_05_wise_men_and_camels": {
+        "title": "Wise Men and Camels",
+        "scripture": "Matthew 2:1–11 (NIrV)"
+      },
+      "cs_06_adam_naming_animals": {
+        "title": "Adam Naming the Animals",
+        "scripture": "Genesis 2:19–20 (NIrV)"
+      },
+      "cs_07_angel_gabriel_visits_mary": {
+        "title": "Angel Gabriel Visits Mary",
+        "scripture": "Luke 1:26–38 (NIrV)"
+      },
+      "cs_08_mary_visits_elizabeth": {
+        "title": "Mary Visits Elizabeth",
+        "scripture": "Luke 1:39–56 (NIrV)"
+      },
+      "cs_09_eve_in_the_garden": {
+        "title": "Eve in the Garden",
+        "scripture": "Genesis 1–2 (NIrV)"
+      },
+      "cs_10_joseph_workshop_young_jesus": {
+        "title": "Joseph's Workshop and Young Jesus",
+        "scripture": "Luke 2:39–52 (NIrV)"
+      }
+    },
+    "colors": {
+      "ffffff": "Soft White",
+      "faf5ea": "Cream",
+      "b8b4ae": "Soft Gray",
+      "4f565c": "Charcoal",
+      "f8dbc4": "Light Peach",
+      "f2c59b": "Peach Skin",
+      "d8a878": "Honey Tan",
+      "c99364": "Warm Tan",
+      "7a5434": "Olive Bark",
+      "4a3525": "Espresso",
+      "fbf0b2": "Pale Butter",
+      "f4ce74": "Butter Gold",
+      "ebbf4b": "Golden Sun",
+      "e09f3e": "Warm Amber",
+      "e8a376": "Soft Apricot",
+      "c46f4b": "Terracotta",
+      "ecc1c1": "Soft Blush",
+      "d98e8e": "Soft Rose",
+      "c9645b": "Berry Coral",
+      "9e463c": "Brick Red",
+      "cec2dc": "Pale Lilac",
+      "a595b8": "Lavender",
+      "7a526b": "Plum",
+      "b9d5e8": "Powder Blue",
+      "8db3d1": "Sky Blue",
+      "4d749e": "Royal Blue",
+      "355570": "Slate Blue",
+      "b4d6c8": "Soft Mint",
+      "9bb387": "Soft Sage",
+      "7ea35c": "Meadow Green",
+      "6b8058": "Olive Green",
+      "425d3f": "Forest Green"
+    }
+  },
+  "family_quiz": {
+    "gallery_eyebrow": "Family Bible Quiz • 6 Illustrated Decks",
+    "gallery_title": "Read & Answer Together",
+    "gallery_subtitle": "Five gentle picture questions in every deck—no timers, no wrong-answer penalties!",
+    "complete_badge": "5 / 5 Complete!",
+    "complete_title": "Well Done Together!",
+    "complete_subtitle": "You finished all 5 Bible picture questions in {deck} ({scripture}).",
+    "play_again": "Play Again",
+    "more_quizzes": "More Quizzes",
+    "sticker_book": "Sticker Book",
+    "decks_btn": "Decks",
+    "question_meta": "Question {current} of {total} • {scripture}",
+    "read_aloud": "Read Aloud",
+    "try_another": "Let’s try another answer together!",
+    "finish_deck": "Finish Deck",
+    "next": "Next",
+    "decks": {
+      "qz_01_birth_of_jesus": {
+        "title": "Birth of Jesus",
+        "scripture": "Luke 2:1–20 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "Which town were Mary and Joseph walking to along the hillside road?",
+            "choices_0": "Bethlehem",
+            "choices_1": "Egypt",
+            "choices_2": "Jericho",
+            "note": "Luke 2:4 tells us Joseph and Mary traveled up to Bethlehem."
+          },
+          "q2": {
+            "prompt": "What were the shepherds watching on the quiet hill at night?",
+            "choices_0": "Boats on the sea",
+            "choices_1": "Their flock of sheep",
+            "choices_2": "Desert camels",
+            "note": "Luke 2:8 says shepherds stayed out in the fields taking care of their sheep."
+          },
+          "q3": {
+            "prompt": "Who appeared to the shepherds to share the good news about Jesus?",
+            "choices_0": "A king on a horse",
+            "choices_1": "A shining angel",
+            "choices_2": "A fisherman",
+            "note": "In Luke 2:9–10, an angel brought joyful news of great happiness for everyone."
+          },
+          "q4": {
+            "prompt": "What did the big group of angels do together in the starry sky?",
+            "choices_0": "They praised God",
+            "choices_1": "They sailed away",
+            "choices_2": "They fell asleep",
+            "note": "Luke 2:13–14 describes angels praising God and announcing peace on earth."
+          },
+          "q5": {
+            "prompt": "Where was baby Jesus sleeping when the shepherds came to visit?",
+            "choices_0": "In a soft wooden manger",
+            "choices_1": "On a tall throne",
+            "choices_2": "Inside a boat",
+            "note": "Luke 2:16 says the shepherds hurried and found baby Jesus lying in a manger."
+          }
+        }
+      },
+      "qz_02_creation_and_adam": {
+        "title": "Creation and Adam",
+        "scripture": "Genesis 1–2 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "What did God create first when the sun-warm glow appeared over the water?",
+            "choices_0": "Light",
+            "choices_1": "Bicycles",
+            "choices_2": "Stone castles",
+            "note": "Genesis 1:3 tells us God spoke and made light, and saw that it was good."
+          },
+          "q2": {
+            "prompt": "What flows gently through the green valley beside the wildflowers?",
+            "choices_0": "A peaceful river",
+            "choices_1": "A sandy highway",
+            "choices_2": "A waterfall of snow",
+            "note": "Genesis 2:10 tells us a river flowed through the garden to water it."
+          },
+          "q3": {
+            "prompt": "What kind of special home did God plant with warm fruit trees?",
+            "choices_0": "A garden",
+            "choices_1": "A noisy market",
+            "choices_2": "A mountain cave",
+            "note": "Genesis 2:8 says God planted a wonderful garden in Eden."
+          },
+          "q4": {
+            "prompt": "Which tall animal is standing near the elephant and sheep by the river?",
+            "choices_0": "A giraffe",
+            "choices_1": "A whale",
+            "choices_2": "A penguin",
+            "note": "Genesis 1:25 says God made all kinds of wild and gentle animals."
+          },
+          "q5": {
+            "prompt": "Who are sitting peacefully on the hill next to the fluffy white sheep?",
+            "choices_0": "Adam and Eve",
+            "choices_1": "Moses and Joshua",
+            "choices_2": "Peter and John",
+            "note": "Genesis 2 tells us God created Adam and Eve and gave them a lovely garden home."
+          }
+        }
+      },
+      "qz_03_ancient_scroll": {
+        "title": "The Ancient Scrolls",
+        "scripture": "Luke 1–2 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "Long ago, what did people write God’s stories on instead of modern books?",
+            "choices_0": "Rolled scrolls",
+            "choices_1": "Plastic cards",
+            "choices_2": "Paper airplanes",
+            "note": "God’s promises were carefully written on rolled scrolls to share with families."
+          },
+          "q2": {
+            "prompt": "What is Zechariah holding carefully as he stands in the stone temple arches?",
+            "choices_0": "A scroll",
+            "choices_1": "A fishing net",
+            "choices_2": "A trumpet",
+            "note": "In Luke 1, Zechariah served faithfully at the temple and trusted God’s word."
+          },
+          "q3": {
+            "prompt": "How does Mary look with her hands over her heart in this quiet room?",
+            "choices_0": "Peaceful and trusting",
+            "choices_1": "Sleepy and bored",
+            "choices_2": "Cross and hurried",
+            "note": "Luke 1:38 shows Mary answering God with calm faith and a willing heart."
+          },
+          "q4": {
+            "prompt": "Where is the elderly man resting patiently as he looks out toward the hills?",
+            "choices_0": "Outside by a doorway",
+            "choices_1": "Inside a sailing ship",
+            "choices_2": "On top of a palm tree",
+            "note": "God rewards patient hearts who watch and wait for his good promises (Luke 2:25)."
+          },
+          "q5": {
+            "prompt": "Who is Simeon holding so gently in the temple courtyard?",
+            "choices_0": "Baby Jesus",
+            "choices_1": "A little lamb",
+            "choices_2": "A clay lamp",
+            "note": "Luke 2:28 tells us Simeon held baby Jesus in his arms and praised God."
+          }
+        }
+      },
+      "qz_04_shepherds_and_angels": {
+        "title": "The Shepherds and the Angels",
+        "scripture": "Luke 2:8–20 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "What are the shepherds holding to help guide their gentle sheep?",
+            "choices_0": "Wooden staffs",
+            "choices_1": "Metal shields",
+            "choices_2": "Heavy hammers",
+            "note": "A shepherd’s curved wooden staff helped protect and lead the flock safely."
+          },
+          "q2": {
+            "prompt": "How do the shepherds feel as they look up after hearing the angel’s news?",
+            "choices_0": "Surprised and joyful",
+            "choices_1": "Angry and grumpy",
+            "choices_2": "Too tired to listen",
+            "note": "The angel told the shepherds not to be afraid because the news brought great joy (Luke 2:10)."
+          },
+          "q3": {
+            "prompt": "Where are the four shepherds hurrying under the bright moon?",
+            "choices_0": "To the town of Bethlehem",
+            "choices_1": "To the middle of the sea",
+            "choices_2": "Back into a cave",
+            "note": "Luke 2:15 says the shepherds decided to go right away to Bethlehem."
+          },
+          "q4": {
+            "prompt": "What are the shepherds doing beside baby Jesus inside the stable?",
+            "choices_0": "Kneeling quietly to see him",
+            "choices_1": "Shouting loudly",
+            "choices_2": "Playing hide-and-seek",
+            "note": "The shepherds knelt joyfully to see Jesus and shared what the angel said (Luke 2:16–17)."
+          },
+          "q5": {
+            "prompt": "As the shepherds walked back with their sheep in the morning, what did they do?",
+            "choices_0": "They praised God",
+            "choices_1": "They hid in a tent",
+            "choices_2": "They forgot everything",
+            "note": "Luke 2:20 says the shepherds returned giving glory and praise to God."
+          }
+        }
+      },
+      "qz_05_wise_men": {
+        "title": "The Wise Men",
+        "scripture": "Matthew 2:1–12 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "What bright sign in the night sky guided the Wise Men on their camels?",
+            "choices_0": "A shining star",
+            "choices_1": "A rainbow kite",
+            "choices_2": "A fireworks rocket",
+            "note": "Matthew 2:2 tells us the Wise Men saw his star rise and followed it."
+          },
+          "q2": {
+            "prompt": "Where did the bright star stop and shine directly above?",
+            "choices_0": "The house where Jesus stayed",
+            "choices_1": "A stone bridge",
+            "choices_2": "A tall lighthouse",
+            "note": "Matthew 2:9–10 says the star stopped over the place where Jesus was, filling them with joy."
+          },
+          "q3": {
+            "prompt": "Who is smiling tenderly while holding young Jesus on her lap?",
+            "choices_0": "His mother Mary",
+            "choices_1": "A baker from town",
+            "choices_2": "A sheep farmer",
+            "note": "Matthew 2:11 says the Wise Men saw the child with his mother Mary and worshiped him."
+          },
+          "q4": {
+            "prompt": "Look at the woven mat: what are inside the three special gifts?",
+            "choices_0": "Gold, frankincense, and myrrh",
+            "choices_1": "Apples, bread, and honey",
+            "choices_2": "Seashells, leaves, and clay",
+            "note": "Matthew 2:11 tells us they opened their treasures and gave gold, frankincense, and myrrh."
+          },
+          "q5": {
+            "prompt": "What animals carried the Wise Men safely back home along the desert trail?",
+            "choices_0": "Camels",
+            "choices_1": "Elephants",
+            "choices_2": "Donkeys",
+            "note": "God guided the Wise Men safely back to their own country by another road (Matthew 2:12)."
+          }
+        }
+      },
+      "qz_06_mary_visits_elizabeth": {
+        "title": "Mary Visits Elizabeth",
+        "scripture": "Luke 1:39–56 (NIrV)",
+        "questions": {
+          "q1": {
+            "prompt": "What kind of peaceful countryside is Mary walking through with her jug?",
+            "choices_0": "Olive-tree hills",
+            "choices_1": "A snowy glacier",
+            "choices_2": "A sandy island",
+            "note": "Luke 1:39 says Mary hurried into the hill country to visit her relative Elizabeth."
+          },
+          "q2": {
+            "prompt": "How do Mary and Elizabeth look sitting side by side inside the house?",
+            "choices_0": "Warm, happy, and smiling",
+            "choices_1": "Tired and upset",
+            "choices_2": "Hiding from each other",
+            "note": "Mary and Elizabeth encouraged each other with joy about God’s promises."
+          },
+          "q3": {
+            "prompt": "What happy surprise was Elizabeth waiting for with God’s help?",
+            "choices_0": "A baby boy",
+            "choices_1": "A new barn",
+            "choices_2": "A golden crown",
+            "note": "Elizabeth was expecting baby John, who would grow up to point people to Jesus (Luke 1:41)."
+          },
+          "q4": {
+            "prompt": "Outside under the warm sky, what is Mary doing with open hands?",
+            "choices_0": "Praising God with a joyful song",
+            "choices_1": "Counting pebbles",
+            "choices_2": "Closing the shutters",
+            "note": "Luke 1:46–47 records Mary praising the Lord with a joyful, thankful heart."
+          },
+          "q5": {
+            "prompt": "Mary stayed to help and spend gentle time with Elizabeth. Who were they trusting together?",
+            "choices_0": "God’s loving promises",
+            "choices_1": "Only themselves",
+            "choices_2": "No one at all",
+            "note": "Luke 1:45 reminds us God blesses those who trust that his promises will come true."
+          }
+        }
+      }
+    }
+  },
+  "sticker_book": {
+    "eyebrow": "Sticker Album & Scene Board",
+    "title": "My Sticker Book",
+    "subtitle": "Unlock all 12 Bible stickers by exploring activities and adventures, then arrange them on your scene board!",
+    "close_aria": "Close Sticker Book",
+    "views_aria": "Sticker Book views",
+    "tab_stickers": "My Stickers",
+    "tab_board": "Scene Board",
+    "add_to_scene": "Add to Scene",
+    "added_toast": "Added “{title}” to your Scene Board! Drag it anywhere on your scene!",
+    "board_title": "My Sticker Scene Board",
+    "board_subtitle": "Drag unlocked stickers anywhere on the background. Everything saves automatically!",
+    "backgrounds": {
+      "meadow": "Sunny Meadow",
+      "starry-hills": "Starry Hills",
+      "golden-desert": "Golden Desert"
+    },
+    "empty_board": "No stickers placed yet! Pick an unlocked sticker to decorate this scene.",
+    "choose_stickers": "Choose Stickers",
+    "move_sticker_aria": "Move {title}",
+    "scales": {
+      "sm": "Small",
+      "md": "Medium",
+      "lg": "Big"
+    },
+    "bring_forward": "Bring forward",
+    "send_back": "Send back",
+    "remove": "Remove",
+    "add_more_stickers": "Add More Stickers",
+    "clear_scene": "Clear Scene",
+    "clear_confirm": "Tap Again to Clear",
+    "stickers": {
+      "st_01_baby_jesus_in_manger": {
+        "title": "Baby Jesus in the Manger",
+        "subtitle": "Hidden Objects • Bethlehem Stable",
+        "hint": "Find all 5 items in Bethlehem Stable"
+      },
+      "st_02_lamb_and_butterfly": {
+        "title": "Lamb and Butterfly",
+        "subtitle": "Hidden Objects • Garden of Eden",
+        "hint": "Find all 5 items in Garden of Eden"
+      },
+      "st_03_shining_star": {
+        "title": "Shining Star",
+        "subtitle": "Quiz: Birth of Jesus • Follow the Star",
+        "hint": "Finish the Birth of Jesus quiz (or Follow the Star Stage 1)"
+      },
+      "st_04_sunrise_over_valley": {
+        "title": "Sunrise over the Valley",
+        "subtitle": "Coloring Studio • First Artwork",
+        "hint": "Color and save any 1 drawing in Coloring Studio"
+      },
+      "st_05_smiling_lamb": {
+        "title": "Smiling Lamb",
+        "subtitle": "Good Shepherd • Shepherd & Lamb",
+        "hint": "Color Shepherd and Lamb (or finish Good Shepherd Level 1)"
+      },
+      "st_06_ancient_scroll": {
+        "title": "Ancient Scroll",
+        "subtitle": "Quiz • The Ancient Scrolls",
+        "hint": "Complete The Ancient Scrolls family quiz"
+      },
+      "st_07_shepherd_staff": {
+        "title": "Shepherd Staff",
+        "subtitle": "Hidden Objects • Shepherds Hillside",
+        "hint": "Find all items in Shepherds on the Hillside (or Good Shepherd Lv. 5)"
+      },
+      "st_08_gift_chest": {
+        "title": "Gift Chest",
+        "subtitle": "Quiz • The Wise Men",
+        "hint": "Complete The Wise Men family quiz"
+      },
+      "st_09_camel": {
+        "title": "Camel",
+        "subtitle": "Coloring • Follow the Star",
+        "hint": "Color Wise Men and Camels (or finish Follow the Star Stage 1)"
+      },
+      "st_10_dove": {
+        "title": "Dove",
+        "subtitle": "Boat of Peace • Mary & Elizabeth",
+        "hint": "Complete Mary Visits Elizabeth quiz (or Boat of Peace Stage 1)"
+      },
+      "st_11_olive_branch": {
+        "title": "Olive Branch",
+        "subtitle": "Hidden Objects • 3 Scenes",
+        "hint": "Complete any 3 Hidden Objects scenes"
+      },
+      "st_12_little_donkey": {
+        "title": "Little Donkey",
+        "subtitle": "Coloring Studio • Bethlehem Journey",
+        "hint": "Color Holy Family at the Manger or Mary on the Hillside Path"
+      }
+    }
+  }
+}

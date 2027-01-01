@@ -1,9 +1,11 @@
 import StorybookButton from '@/Components/StorybookButton';
 import StorybookField from '@/Components/StorybookField';
 import GuestLayout from '@/Layouts/GuestLayout';
+import { useI18n } from '@/hooks/useI18n';
 import { Head, useForm } from '@inertiajs/react';
 
 export default function ConfirmPassword() {
+  const { t } = useI18n();
   const { data, setData, post, processing, errors, reset } = useForm({
     password: '',
   });
@@ -17,13 +19,13 @@ export default function ConfirmPassword() {
 
   return (
     <GuestLayout>
-      <Head title="Confirm Password">
+      <Head title={t('auth.confirm_password.head_title')}>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
 
-      <h1 className="font-story text-2xl font-bold text-bark">Confirm Password</h1>
+      <h1 className="font-story text-2xl font-bold text-bark">{t('auth.confirm_password.title')}</h1>
       <p className="mt-2 text-sm font-semibold text-barksoft">
-        This is a secure adult area. Please confirm your password before continuing.
+        {t('auth.confirm_password.subtitle')}
       </p>
 
       <form onSubmit={submit} className="mt-6 space-y-4">
@@ -31,7 +33,7 @@ export default function ConfirmPassword() {
           id="password"
           type="password"
           name="password"
-          label="Password"
+          label={t('auth.confirm_password.password_label')}
           autoComplete="current-password"
           value={data.password}
           onChange={(event) => setData('password', event.target.value)}
@@ -40,7 +42,7 @@ export default function ConfirmPassword() {
 
         <div className="flex justify-end">
           <StorybookButton type="submit" variant="amber" disabled={processing}>
-            Confirm
+            {t('auth.confirm_password.submit')}
           </StorybookButton>
         </div>
       </form>

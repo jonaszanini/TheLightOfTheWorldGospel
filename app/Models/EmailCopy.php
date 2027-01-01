@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EmailCopy extends Model
 {
+    use HasTranslations;
     use SoftDeletes;
 
     protected $fillable = [
@@ -24,6 +26,7 @@ class EmailCopy extends Model
     {
         return [
             'approved_at' => 'datetime',
+            'translations' => 'array',
         ];
     }
 }

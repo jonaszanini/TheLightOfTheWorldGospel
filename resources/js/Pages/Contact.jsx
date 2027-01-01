@@ -5,9 +5,11 @@ import StorybookCard from '@/Components/StorybookCard';
 import StorybookField from '@/Components/StorybookField';
 import SiteLayout from '@/Layouts/SiteLayout';
 import { formStatusSuccessClass } from '@/lib/formControls';
+import { useI18n } from '@/hooks/useI18n';
 import { Head, useForm, usePage } from '@inertiajs/react';
 
 export default function Contact() {
+  const { t } = useI18n();
   const { flash } = usePage().props;
   const { data, setData, post, processing, errors, reset } = useForm({
     name: '',
@@ -27,25 +29,25 @@ export default function Contact() {
 
   return (
     <SiteLayout>
-      <Head title="Contact" />
+      <Head title={t('web.contact.head_title')} />
 
       <FormPageSection className="mx-auto max-w-3xl">
         <StorybookCard variant="form" className="w-full p-7 pt-9 sm:p-10 sm:pt-12">
           <SectionHeading
-            eyebrow="Parent Support Desk"
-            title="Contact (adults only)"
-            description="This form is for parents, guardians, teachers, and other adults supporting kids who watch our channel. If you are under 18, please ask a parent or teacher to contact us on your behalf. We do not collect information from children."
+            eyebrow={t('web.contact.eyebrow')}
+            title={t('web.contact.title')}
+            description={t('web.contact.description')}
           />
 
           {flash.status === 'contact-sent' ? (
             <p className={`mt-6 ${formStatusSuccessClass}`} role="status" data-testid="contact-success">
-              Thank you. We received your message and will reply by email when we can.
+              {t('web.contact.success')}
             </p>
           ) : null}
 
           <form onSubmit={submit} className="relative mt-8 space-y-5">
             <div className="hp-field" aria-hidden="true">
-              <label htmlFor="company">Company</label>
+              <label htmlFor="company">{t('web.contact.honeypot_label')}</label>
               <input
                 id="company"
                 name="company"
@@ -59,7 +61,7 @@ export default function Contact() {
 
             <StorybookField
               id="name"
-              label="Your name"
+              label={t('web.contact.name_label')}
               value={data.name}
               onChange={(event) => setData('name', event.target.value)}
               error={errors.name}
@@ -69,7 +71,7 @@ export default function Contact() {
 
             <StorybookField
               id="email"
-              label="Email address"
+              label={t('web.contact.email_label')}
               type="email"
               value={data.email}
               onChange={(event) => setData('email', event.target.value)}
@@ -80,7 +82,7 @@ export default function Contact() {
 
             <StorybookField
               id="subject"
-              label="Subject (optional)"
+              label={t('web.contact.subject_label')}
               value={data.subject}
               onChange={(event) => setData('subject', event.target.value)}
               error={errors.subject}
@@ -89,7 +91,7 @@ export default function Contact() {
 
             <StorybookField
               id="body"
-              label="Message"
+              label={t('web.contact.body_label')}
               multiline
               rows={6}
               value={data.body}
@@ -99,7 +101,7 @@ export default function Contact() {
             />
 
             <StorybookButton type="submit" variant="amber" disabled={processing} className="w-full py-3.5 sm:w-auto sm:px-8">
-              Send message
+              {t('web.contact.submit')}
             </StorybookButton>
           </form>
         </StorybookCard>

@@ -8,6 +8,10 @@
  * - LAUNCH_FREE_MODE: true & PAYWALL_ENABLED: false grants free access to all content
  *   during the 4-month launch period while keeping Google Play Billing / Web Checkout
  *   hooks cleanly wired behind the Parental Gate.
+ *
+ * i18n Note: Returned `message` strings are English fallbacks only; UI layers should
+ * localize plan labels/descriptions by `plan.id` and status messages by `reason`/`mode`
+ * using `lang/{en,pt-BR,es}/app.json`.
  */
 
 import { apiClient as defaultApiClient, STORAGE_KEYS } from './api-client.js';

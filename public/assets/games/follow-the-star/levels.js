@@ -1124,3 +1124,71 @@ export function getStageById(id) {
   const numericId = Number(id);
   return STAGES.find((stage) => stage.id === numericId) || STAGES[0];
 }
+
+function translateOrFallback(t, key, fallback) {
+  if (typeof t === 'function') {
+    const value = t(key);
+    if (typeof value === 'string' && value !== '' && value !== key) {
+      return value;
+    }
+  }
+  return fallback;
+}
+
+export function localizeScenery(scenery, t) {
+  if (!scenery) {
+    return null;
+  }
+  const prefix = `adventures.follow_the_star.sceneries.s${scenery.id}`;
+  return {
+    ...scenery,
+    name: translateOrFallback(t, `${prefix}.name`, scenery.name),
+    shortName: translateOrFallback(t, `${prefix}.short_name`, scenery.shortName || scenery.name),
+    stickerTitle: scenery.stickerId
+      ? translateOrFallback(t, `adventures.follow_the_star.stickers.${scenery.stickerId}`, scenery.stickerTitle)
+      : scenery.stickerTitle,
+    verse: {
+      text: translateOrFallback(t, `${prefix}.verse_text`, scenery.verse?.text || ''),
+      reference: translateOrFallback(t, `${prefix}.verse_ref`, scenery.verse?.reference || ''),
+    },
+  };
+}
+
+export function localizeDifficulty(diff, t) {
+  if (!diff) {
+    return null;
+  }
+  const prefix = `adventures.follow_the_star.difficulties.${diff.id}`;
+  return {
+    ...diff,
+    name: translateOrFallback(t, `${prefix}.name`, diff.name),
+    ageLabel: translateOrFallback(t, `${prefix}.age_label`, diff.ageLabel),
+    description: translateOrFallback(t, `${prefix}.description`, diff.description),
+  };
+}
+
+export function localizeStage(stage, t) {
+  if (!stage) {
+    return null;
+  }
+  const scenery = localizeScenery(getSceneryById(stage.sceneryId), t);
+  const prefix = `adventures.follow_the_star.stages.s${stage.id}`;
+  return {
+    ...stage,
+    name: translateOrFallback(t, `${prefix}.name`, stage.name),
+    familyTalkQuestion: translateOrFallback(t, `${prefix}.family_talk`, stage.familyTalkQuestion),
+    verse: scenery ? { ...scenery.verse } : { ...stage.verse },
+    localizedStickerTitle: stage.stickerReward?.id
+      ? translateOrFallback(t, `adventures.follow_the_star.stickers.${stage.stickerReward.id}`, stage.stickerReward.title)
+      : null,
+  };
+}
+
+export function getLocalizedGiftName(giftKey, t) {
+  const key = String(giftKey || '').toLowerCase();
+  const fallback = GIFT_NAMES[key] || 'Royal Gift';
+  if (Object.prototype.hasOwnProperty.call(GIFT_NAMES, key)) {
+    return translateOrFallback(t, `adventures.follow_the_star.gifts.${key}`, fallback);
+  }
+  return translateOrFallback(t, 'adventures.follow_the_star.gifts.royal_gift', fallback);
+}

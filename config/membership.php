@@ -4,7 +4,9 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Approved display pricing (CAD). Checkout still uses Stripe price IDs from env.
+    | Approved public display pricing is standardized strictly to CAD$.
+    | Legacy 'usd' array key is kept only for internal/test compatibility.
+    | Checkout still uses Stripe price IDs from env.
     |--------------------------------------------------------------------------
     */
     'display' => [

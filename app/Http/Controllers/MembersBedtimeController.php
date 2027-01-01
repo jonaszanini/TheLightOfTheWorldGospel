@@ -6,6 +6,7 @@ use App\Models\AudioTrack;
 use App\Models\User;
 use App\Services\Audio\AudioTrackBackgroundStorage;
 use App\Services\Entitlements\Entitlements;
+use App\Support\I18n;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
@@ -38,8 +39,8 @@ class MembersBedtimeController extends Controller
             'subscriptionsLive' => (bool) config('membership.subscriptions_live'),
             'signedMediaTtlMinutes' => (int) config('site.signed_media_ttl_minutes', 10),
         ], [
-            'title' => 'Bedtime audio | '.config('app.name'),
-            'description' => 'Member bedtime and morning audio with optional sleep timer.',
+            'title' => I18n::t('web.seo.members_bedtime_title', ['app' => config('app.name')]),
+            'description' => I18n::t('web.seo.members_bedtime_description'),
             'canonical' => rtrim((string) config('site.canonical_url'), '/').'/members/bedtime',
             'robots' => 'noindex, nofollow',
         ]);
@@ -65,7 +66,7 @@ class MembersBedtimeController extends Controller
     {
         return [
             'slug' => $track->slug,
-            'title' => $track->title,
+            'title' => $track->translated('title'),
             'category' => $track->category ?? 'bedtime',
             'isDraft' => $track->status === 'draft',
             'durationSeconds' => $track->duration_seconds,

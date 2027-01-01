@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "domain_title": "Privacidad y Términos",
+    "privacy_seo_title": "Política de Privacidad | The Light of the World, The Gospel Animated",
+    "privacy_seo_description": "Cómo cuidamos la información en nuestro sitio oficial. No recopilamos datos personales de niños. Prácticas acordes con COPPA y PIPEDA para familias en EE. UU. y Canadá.",
+    "terms_seo_title": "Términos de Uso | The Light of the World, The Gospel Animated",
+    "terms_seo_description": "Términos de uso del sitio oficial de The Light of the World, The Gospel Animated."
+  },
+  "translation_notice": {
+    "badge": "Referencia legal",
+    "body": "Para fines de referencia legal, la versión en inglés de este documento prevalece hasta que se complete la revisión legal humana de esta traducción."
+  },
+  "nirv": {
+    "en_notice": "Las citas bíblicas de este sitio utilizan la versión en inglés cuando se muestran en inglés.",
+    "paraphrase_notice": "Las referencias bíblicas se presentan como paráfrasis originales y cálidas para niños, citando únicamente el libro, el capítulo y el versículo. No son traducciones bíblicas oficiales."
+  },
+  "privacy": {
+    "head_title": "Política de Privacidad",
+    "title": "Política de Privacidad",
+    "badges": {
+      "compliance": "Cumple con COPPA y PIPEDA",
+      "effective": "Fecha de entrada en vigor: 31 de diciembre de 2026"
+    },
+    "intro": {
+      "before_brand": "Te damos la bienvenida a ",
+      "after_brand_before_site": ". Esta Política de Privacidad explica cómo manejamos la información en nuestro sitio web oficial (",
+      "after_site_before_package": ") y en nuestra aplicación móvil para Android (ID de paquete: ",
+      "after_package": ")."
+    },
+    "sections": {
+      "overview": {
+        "heading": "1. Resumen",
+        "body": "The Light of the World ofrece historias bíblicas tranquilas, juegos educativos suaves, historias en audio, materiales imprimibles y videos para toda la familia, pensados para padres, tutores, familias que educan en casa, líderes de escuela dominical y niños. Nuestra misión es brindar un espacio seguro, de baja estimulación y basado en las Escrituras, sin anuncios ni rastreo intrusivo.",
+        "card_app_label": "Aplicación y Sitio Web",
+        "card_contact_label": "Correo de Contacto"
+      },
+      "children": {
+        "heading": "2. Privacidad Infantil (Cumplimiento con COPPA y PIPEDA)",
+        "body_before_pipeda": "Nuestro sitio web y aplicación móvil están diseñados para ser seguros para familias y niños (de 3 a 8 años con la guía de padres, tutores o maestros). Seguimos los principios de la ley canadiense ",
+        "pipeda_name": "Personal Information Protection and Electronic Documents Act (PIPEDA)",
+        "body_between": " y la ley estadounidense ",
+        "coppa_name": "Children's Online Privacy Protection Act (COPPA)",
+        "body_after": ".",
+        "not_word": "No",
+        "bullet_no_ads": "{not} mostramos publicidad conductual de terceros ni redes de anuncios en ningún lugar de la aplicación o del sitio web.",
+        "bullet_no_collect": "{not} recopilamos intencionalmente información personal directamente de niños menores de 13 años sin la participación y el consentimiento de sus padres.",
+        "bullet_no_accounts": "{not} ofrecemos cuentas infantiles ni recopilamos nombres, fotos, voces, ubicación precisa ni identificadores publicitarios de niños.",
+        "bullet_gate_before": "Un ",
+        "bullet_gate_strong": "Acceso para Padres",
+        "bullet_gate_after": " con desafío matemático protege el inicio de sesión, el registro, las pantallas de suscripción/compra, las descargas imprimibles y los enlaces externos (como abrir YouTube externamente) para que los niños no accedan por accidente."
+      },
+      "collect": {
+        "heading": "3. Información que Recopilamos",
+        "intro": "Recopilamos únicamente la información mínima necesaria para operar el sitio web y la aplicación:",
+        "adult_label": "Información de cuenta para adultos (opcional):",
+        "adult_before_google": " Cuando un padre, madre, tutor o educador crea una cuenta, guardamos su nombre, correo electrónico, país (EE. UU. o Canadá) y una contraseña protegida con hash seguro. Si eliges la opción ",
+        "adult_google_strong": "Iniciar sesión con Google",
+        "adult_before_scopes": " (solo para adultos mayores de 18 años, detrás del Acceso para Padres; puede estar desactivada o no disponible hasta habilitarse en una futura versión), recibimos únicamente tu identificador básico de cuenta de Google, correo electrónico verificado y nombre para mostrar usando los alcances mínimos ",
+        "adult_scopes_and": " y ",
+        "adult_after_scopes_before_not1": ". ",
+        "adult_not_strong": "No",
+        "adult_after_not1_before_not2": " accedemos a Google Drive, Gmail, Contactos, Calendario ni a datos de tu cuenta de YouTube, y ",
+        "adult_after_not2": " obtenemos ni almacenamos fotos de perfil de Google. En la aplicación Android, tu token de autenticación se guarda en el almacenamiento cifrado del dispositivo (Android Keystore).",
+        "subscription_label": "Estado de suscripción y membresía:",
+        "subscription_before_stripe": " Si te suscribes a un plan de pago en el sitio web, los pagos se procesan mediante ",
+        "subscription_stripe_strong": "Stripe",
+        "subscription_after_stripe": ". Solo recibimos el estado de tu suscripción y los ID de referencia; nunca vemos ni almacenamos números de tarjeta de crédito. En Android, los futuros planes de pago opcionales se procesarán mediante Google Play Billing detrás del Acceso para Padres.",
+        "local_label": "Almacenamiento local y sincronización opcional de progreso:",
+        "local_before_code": " Para permitir el uso sin conexión, la aplicación y el sitio web guardan el progreso de los juegos, las pegatinas desbloqueadas, los ajustes de sonido y las preferencias de dificultad localmente en tu navegador o aplicación (",
+        "local_after_code": "). Si un adulto inicia sesión, este progreso no personal de juegos y pegatinas puede sincronizarse con esa cuenta adulta.",
+        "locale_label": "Preferencia de idioma (estrictamente funcional):",
+        "locale_body_before_cookie": " Para recordar el idioma que elegiste (English, Português (Brasil) o Español) en futuras visitas sin rastrearte, el sitio web guarda una cookie propia estrictamente funcional llamada ",
+        "locale_body_between": " (SameSite=Lax, vigencia de 1 año) y la aplicación sin conexión guarda la misma clave en ",
+        "locale_body_after": ". Solo contiene el código de idioma y nunca se utiliza para publicidad ni análisis.",
+        "contact_label": "Mensajes del formulario de contacto (solo adultos):",
+        "contact_body": " Nombre, correo electrónico, asunto opcional y contenido del mensaje cuando decides escribirnos.",
+        "cookies_label": "Cookies esenciales y registros técnicos:",
+        "cookies_before_not": " Cookies esenciales de sesión/CSRF para el inicio de sesión y los formularios seguros, nuestra cookie estrictamente funcional de preferencia de idioma (",
+        "cookies_mid_not": "), y registros estándar del servidor (como la dirección IP para seguridad básica y prevención de abusos). ",
+        "cookies_not_strong": "No",
+        "cookies_after_not": " utilizamos píxeles de análisis de terceros, widgets sociales de rastreo ni perfiles conductuales."
+      },
+      "use": {
+        "heading": "4. Cómo Usamos la Información",
+        "bullet_1": "Operar y mantener el sitio web, los recursos de juegos sin conexión y la aplicación Android.",
+        "bullet_2": "Ofrecer historias bíblicas, juegos, contenido en audio y recursos imprimibles para familias.",
+        "bullet_3": "Gestionar cuentas opcionales para adultos, acceso parental y beneficios de suscripción.",
+        "bullet_4": "Sincronizar el progreso de los juegos familiares y el álbum de pegatinas cuando un padre elige iniciar sesión.",
+        "bullet_5": "Responder a solicitudes de soporte, privacidad o eliminación de cuenta.",
+        "bullet_6": "Enviar boletines opcionales para padres con doble confirmación (double opt-in) solo cuando se soliciten explícitamente."
+      },
+      "sharing": {
+        "heading": "5. Intercambio de Datos y Servicios de Terceros",
+        "intro": "{not} vendemos, alquilamos ni intercambiamos información personal con terceros. Dependemos únicamente de los servicios esenciales de infraestructura indicados a continuación:",
+        "intro_not_strong": "No",
+        "hostinger_label": "Alojamiento Web (Hostinger):",
+        "hostinger_body": " Aloja nuestro sitio web, base de datos y API backend mediante HTTPS cifrado.",
+        "stripe_label": "Procesamiento de Pagos (Stripe):",
+        "stripe_body": " Procesa membresías pagas opcionales en el sitio web mediante pago alojado. Los scripts de Stripe no se cargan en páginas de contenido infantil.",
+        "resend_label": "Envío de Correos (Resend):",
+        "resend_body": " Envía correos transaccionales de la cuenta y boletines opcionales para padres con doble confirmación.",
+        "google_label": "Inicio de sesión con Google (opcional, solo adultos):",
+        "google_before_scopes": " Cuando se habilite en una futura versión (actualmente opcional y puede estar desactivado), los padres y tutores mayores de 18 años podrán iniciar sesión o vincular su cuenta mediante Google Identity Services (web, cargado solo en páginas adultas de inicio de sesión o cuenta) o Android Credential Manager (app, detrás del Acceso para Padres). Verificamos el token de ID criptográfico de Google en nuestro servidor y solicitamos únicamente ",
+        "google_scopes_and": " y ",
+        "google_after_scopes": ". Puedes revocar el acceso en cualquier momento desde la configuración de tu Cuenta de Google o desvincular Google dentro de tu Cuenta Familiar.",
+        "youtube_label": "Video Incorporado (YouTube):",
+        "youtube_before_facade": " Los videos de historias bíblicas tanto en nuestro sitio web como en la aplicación Android usan una ",
+        "youtube_facade_strong": "portada de clic para reproducir",
+        "youtube_between_facade_domain": " con inserciones de YouTube de privacidad mejorada (",
+        "youtube_between_domain_rel": ") y ",
+        "youtube_between_rel_adid": ". No se carga ningún iframe ni script del reproductor de YouTube hasta que pulsas Reproducir. Nuestra aplicación en sí no contiene anuncios, ni ",
+        "youtube_after_adid": ", ni SDK de publicidad. Una vez que pulsas Reproducir, YouTube/Google puede recibir datos técnicos estándar para transmitir y proteger la reproducción, incluyendo tu dirección IP (ubicación aproximada), interacciones de reproducción, diagnósticos de rendimiento/errores e identificadores de sesión o reproductor de YouTube. Los reproductores incorporados usan aislamiento (sandbox) estricto para evitar salidas accidentales de la aplicación, y los enlaces explícitos para abrir YouTube externamente están protegidos detrás del Acceso para Padres con desafío matemático.",
+        "callout": "Todas las fuentes tipográficas están alojadas en nuestro propio dominio. No utilizamos Google Analytics, Meta Pixel, SDK de anuncios ni rastreadores conductuales de terceros."
+      },
+      "security": {
+        "heading": "6. Seguridad y Retención de Datos",
+        "body_1": "Empleamos medidas administrativas y técnicas razonables para proteger tu información, incluyendo conexiones HTTPS cifradas, contraseñas protegidas con hash, autenticación basada en tokens para la aplicación móvil y acceso restringido al servidor.",
+        "body_2": "Conservamos la información de cuenta y contacto solo durante el tiempo necesario para prestar el servicio, gestionar suscripciones activas, responder consultas o cumplir obligaciones legales. El progreso local permanece en tu dispositivo hasta que lo borres o desinstales la aplicación."
+      },
+      "rights": {
+        "heading": "7. Derechos de los Padres y Eliminación de Datos",
+        "body_1": "Los padres, tutores y usuarios adultos en Canadá, Estados Unidos y otros lugares pueden solicitar acceso, corrección o eliminación completa de su cuenta y datos personales en cualquier momento.",
+        "body_2_before_link": "Puedes eliminar tu cuenta permanentemente tú mismo en cualquier momento en nuestra ",
+        "body_2_link": "Página de Eliminación de Cuenta (/account/delete)",
+        "body_2_between": " o dentro de la aplicación Android en la pestaña ",
+        "body_2_parents_strong": "Padres",
+        "body_2_after": ". La eliminación revoca de inmediato las sesiones y tokens activos, elimina tu identificador de Google vinculado (si está conectado) y borra el progreso familiar sincronizado.",
+        "body_3_before_email": "También puedes escribir a ",
+        "body_3_between": " indicando el correo electrónico asociado a tu cuenta (o mensaje de contacto). Intentamos responder dentro de ",
+        "body_3_days_strong": "5 días hábiles",
+        "body_3_after": " y te enviaremos una confirmación una vez que tus datos personales hayan sido eliminados (en un plazo de 30 días, salvo cuando la ley o los registros de pago exijan una conservación limitada)."
+      },
+      "changes": {
+        "heading": "8. Cambios en Esta Política",
+        "body": "Si actualizamos nuestras prácticas o agregamos nuevas funciones (como Google Play Billing para suscripciones opcionales), publicaremos la Política de Privacidad revisada en esta página con una nueva fecha de entrada en vigor."
+      }
+    },
+    "footer": {
+      "effective": "Fecha de entrada en vigor: 31 de diciembre de 2026",
+      "contact_link": "Formulario de Contacto"
+    }
+  },
+  "terms": {
+    "head_title": "Términos de Uso",
+    "badge": "Términos para Familias y Aulas",
+    "title": "Términos de Uso",
+    "intro": "Al usar este sitio web aceptas estos términos. Si no estás de acuerdo, por favor no utilices el sitio.",
+    "sections": {
+      "who": {
+        "heading": "Quién puede usar el sitio",
+        "body": "Cualquier persona puede ver las páginas públicas, pero las funciones de cuenta, pago y formularios de contacto están destinadas a adultos (padres, tutores, maestros y otros cuidadores). Los niños pueden ver nuestros videos con un adulto, pero no deben enviar información personal aquí."
+      },
+      "content": {
+        "heading": "Contenido",
+        "body": "En español, las referencias bíblicas se presentan como paráfrasis originales y cálidas para niños, citando únicamente el libro, el capítulo y el versículo. El contenido de video, audio, imprimible y escrito pertenece a Jonas Zanini y sus licenciantes. No puedes copiar, redistribuir ni explotar comercialmente los materiales salvo permiso por escrito de nuestra parte."
+      },
+      "acceptable": {
+        "heading": "Uso aceptable",
+        "body": "No intentes interrumpir el sitio, extraer contenido de forma excesiva, buscar vulnerabilidades ni usar el formulario de contacto para spam. Podemos bloquear direcciones IP abusivas y eliminar mensajes que incumplan estos términos."
+      },
+      "subscriptions": {
+        "heading": "Suscripciones",
+        "body": "El acceso pago para miembros se describe con claridad al finalizar la compra. La facturación se realiza de forma segura mediante Stripe en dólares canadienses (CAD$)."
+      },
+      "disclaimer": {
+        "heading": "Descargo de responsabilidad",
+        "body": "Los materiales se proporcionan con fines devocionales y educativos. Hacemos esfuerzos razonables para mantener el sitio disponible, pero no garantizamos un acceso ininterrumpido."
+      },
+      "contact": {
+        "heading": "Contacto",
+        "body": "Las preguntas sobre estos términos pueden enviarse a través de la página de contacto (solo adultos)."
+      }
+    },
+    "effective": "Fecha de entrada en vigor: 2 de diciembre de 2026"
+  },
+  "errors": {
+    "code_label": "Error {code}",
+    "back_home": "Volver al Inicio",
+    "back_play": "Jugar y Aprender",
+    "retry": "Actualizar Página",
+    "404": {
+      "title": "Página No Encontrada",
+      "heading": "Este camino parece estar descansando",
+      "body": "No pudimos encontrar la página que buscabas. Puedes volver al inicio o visitar Jugar y Aprender para seguir explorando."
+    },
+    "419": {
+      "title": "Página Expirada",
+      "heading": "Actualicemos esta página juntos",
+      "body": "Por la seguridad de tu familia, la sesión de este formulario venció. Actualiza la página e inténtalo de nuevo."
+    },
+    "500": {
+      "title": "Algo Salió Mal",
+      "heading": "Estamos tomando una pequeña pausa",
+      "body": "Ocurrió algo inesperado de nuestro lado. Inténtalo de nuevo en un momento o vuelve al inicio."
+    }
+  },
+  "notifications": {
+    "coloring_pack": {
+      "subject": "Tu paquete gratuito de 5 páginas para colorear",
+      "greeting": "Hola,",
+      "line_1": "Aquí tienes tu paquete gratuito de 5 páginas para colorear, tal como lo solicitaste en nuestro sitio web.",
+      "action": "Descargar paquete",
+      "line_2": "Este enlace es válido durante 7 días.",
+      "line_3": "Solo solicitaste este paquete. No te enviaremos nada más a menos que aceptes por separado más adelante."
+    },
+    "welcome_member": {
+      "subject": "Te damos la bienvenida a The Light of the World",
+      "greeting": "Hola, {name}:",
+      "line_1": "Gracias por crear una cuenta para adultos. El contenido de la membresía llegará en una futura actualización."
+    }
+  }
+}

@@ -1,11 +1,17 @@
 import ArtSlot from '@/Components/ArtSlot';
 import ExpandablePill from '@/Components/ExpandablePill';
+import { useI18n } from '@/hooks/useI18n';
 import { Link } from '@inertiajs/react';
 import { BookOpen, Play } from 'lucide-react';
 
 export default function EpisodeCard({ episode, onWatch, onRead }) {
+  const { t } = useI18n();
   const href = route('episodes.show', episode.slug);
-  const ageLabel = episode.ageRange || 'Ages 3 to 8';
+  const rawAge = typeof episode.ageRange === 'string' ? episode.ageRange.trim() : '';
+  const ageLabel =
+    !rawAge || /^ages?\s*3\s*(to|[-–—])\s*8$/i.test(rawAge)
+      ? t('common.episode_card.ages_default')
+      : rawAge;
 
   const handleThumbClick = (event) => {
     if (onWatch) {
@@ -20,8 +26,8 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
         <Link
           href={href}
           onClick={handleThumbClick}
-          className="relative block aspect-[16/9] w-full overflow-hidden rounded-t-[21px] border-b-2 border-bark bg-limestone focus:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
-          aria-label={`Play ${episode.title}`}
+          className="relative block aspect-[16/9] w-full overflow-hidden rounded-t-[23px] border-b border-[#E3D7C3] bg-limestone focus:outline-none focus-visible:ring-2 focus-visible:ring-amberlamp"
+          aria-label={t('common.episode_card.play_aria', { title: episode.title })}
         >
           {episode.thumbnailUrl ? (
             <img
@@ -35,7 +41,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
           ) : (
             <ArtSlot name={`episode-${episode.slug}`} className="h-full w-full rounded-none border-0" />
           )}
-          <span className="absolute left-3 top-3 rounded-full border-2 border-bark bg-parchment/95 px-2.5 py-1 text-[11px] font-extrabold text-bark">
+          <span className="absolute left-3 top-3 rounded-full border border-bark/10/10 bg-parchment/95 px-2.5 py-1 text-[11px] font-extrabold text-bark">
             {ageLabel}
           </span>
           {episode.duration ? (
@@ -43,7 +49,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
               {episode.duration}
             </span>
           ) : null}
-          <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-bark bg-amberlamp shadow-[0_3px_0_#2B1D14] transition group-hover:bg-amberdeep">
+          <span className="absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#C98A2E] bg-amberlamp shadow-[0_3px_0_#B87B22] transition group-hover:bg-amberdeep">
             <Play className="ml-0.5 h-5 w-5 fill-bark text-bark" aria-hidden="true" />
           </span>
         </Link>
@@ -51,7 +57,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
         <div className="space-y-2.5 p-5">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {episode.bibleReference ? (
-              <ExpandablePill className="border border-bark bg-amberglow px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-bark">
+              <ExpandablePill className="border border-bark/10 bg-amberglow px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-bark">
                 {episode.bibleReference}
               </ExpandablePill>
             ) : null}
@@ -80,7 +86,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
             className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
-            <span>Watch Calm Story</span>
+            <span>{t('common.episode_card.watch_calm_story')}</span>
           </button>
         ) : (
           <Link
@@ -88,7 +94,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
             className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
-            <span>Watch Calm Story</span>
+            <span>{t('common.episode_card.watch_calm_story')}</span>
           </Link>
         )}
         {onRead ? (
@@ -96,19 +102,19 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
             type="button"
             onClick={() => onRead(episode)}
             className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
-            title="Open Read-Along Written Story"
+            title={t('common.episode_card.read_title')}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>Read</span>
+            <span>{t('common.episode_card.read')}</span>
           </button>
         ) : (
           <Link
             href={href}
             className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
-            title="Open Story Details"
+            title={t('common.episode_card.details_title')}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>Details</span>
+            <span>{t('common.episode_card.details')}</span>
           </Link>
         )}
       </div>

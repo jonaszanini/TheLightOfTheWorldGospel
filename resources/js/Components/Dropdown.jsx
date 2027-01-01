@@ -68,7 +68,7 @@ const Content = ({
             leaveTo="opacity-0 scale-95"
         >
             <div
-                className={`absolute z-50 mt-2 rounded-2xl border-2 border-bark shadow-[0_4px_0_#2B1D14] ${alignmentClasses} ${widthClasses}`}
+                className={`absolute z-50 mt-2 rounded-2xl border border-[#E3D7C3] shadow-[0_6px_18px_rgba(43,29,20,0.06)] ${alignmentClasses} ${widthClasses}`}
                 onClick={() => setOpen(false)}
             >
                 <div className={`overflow-hidden rounded-[14px] ${contentClasses}`}>

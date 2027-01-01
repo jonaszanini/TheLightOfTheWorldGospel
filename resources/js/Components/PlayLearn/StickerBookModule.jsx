@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { resolvePlayLearnI18n } from './playLearnI18n.js';
 
 const SCALE_PRESETS = [
   { id: 'sm', label: 'Small', px: 76 },
@@ -49,12 +50,24 @@ const SCROLLBAR_STYLES = `
 }
 `;
 
-export default function StickerBookModule({ unlockedIds = [], inModal = false, onClose }) {
+export default function StickerBookModule({
+  unlockedIds = [],
+  inModal = false,
+  onClose,
+  locale,
+  t: tProp,
+}) {
+  const { t } = resolvePlayLearnI18n(locale, tProp);
   const [board, setBoard] = useState(() => readStickerBoardState());
   const [activeSubTab, setActiveSubTab] = useState('stickers'); // 'stickers' | 'board'
   const [selectedUid, setSelectedUid] = useState(null);
   const [clearArmed, setClearArmed] = useState(false);
-  const [addedToast, setAddedToast] = useState('');
+  const [addedStickerId, setAddedStickerId] = useState(null);
+
+  const getStickerTitle = (stickerId) => t(`play.sticker_book.stickers.${stickerId}.title`);
+  const getStickerHint = (stickerId) => t(`play.sticker_book.stickers.${stickerId}.hint`);
+  const getBgLabel = (bgId) => t(`play.sticker_book.backgrounds.${bgId}`);
+  const getScaleLabel = (scaleId) => t(`play.sticker_book.scales.${scaleId}`);
 
   const boardRef = useRef(null);
   const dragRef = useRef(null);
@@ -103,12 +116,12 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
     saveBoard(nextBoard);
     setSelectedUid(uid);
     setClearArmed(false);
-    setAddedToast(`Added "${stickerItem.title}" to your Scene Board!`);
+    setAddedStickerId(stickerItem.id);
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => {
-      setAddedToast('');
+      setAddedStickerId(null);
       toastTimerRef.current = null;
     }, 2600);
     switchSubTab('board');
@@ -188,28 +201,28 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
       <div
         className={
           inModal
-            ? 'shrink-0 space-y-4 border-b-2 border-sanddark bg-parchment/85 px-5 pb-4 pt-5 sm:px-7 sm:pt-6'
+            ? 'shrink-0 space-y-4 border-b border-[#E3D7C3] bg-parchment/85 px-5 pb-4 pt-5 sm:px-7 sm:pt-6'
             : 'space-y-4'
         }
       >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <span className="storybook-badge bg-amberglow px-3 py-1 text-xs text-bark">
-              Sticker Album &amp; Scene Board
+              {t('play.sticker_book.eyebrow')}
             </span>
             <h2
               id={inModal ? 'sticker-book-title' : undefined}
               className="mt-2 font-story text-2xl font-bold text-bark sm:text-3xl"
             >
-              My Sticker Book
+              {t('play.sticker_book.title')}
             </h2>
             <p className="mt-0.5 text-sm font-semibold text-barksoft">
-              Unlock all 12 Bible stickers by exploring activities and adventures, then arrange them on your scene board!
+              {t('play.sticker_book.subtitle')}
             </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-2xl border-2 border-bark bg-olivelight px-3.5 py-2 text-xs font-extrabold text-bark sm:text-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-2xl border border-bark/10 bg-olivelight px-3.5 py-2 text-xs font-extrabold text-bark sm:text-sm">
               <Award className="h-4 w-4 text-olive" aria-hidden="true" />
               {unlockedCount} / {STICKER_ITEMS.length}
             </span>
@@ -217,7 +230,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close Sticker Book"
+                aria-label={t('play.sticker_book.close_aria')}
                 className="storybook-btn inline-flex h-10 w-10 items-center justify-center rounded-xl bg-limestone text-bark hover:bg-amberglow"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -229,7 +242,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
         {/* Two-Tab Switcher */}
         <div
           role="tablist"
-          aria-label="Sticker Book views"
+          aria-label={t('play.sticker_book.views_aria')}
           className="grid grid-cols-2 gap-2.5 sm:inline-flex"
         >
           <button
@@ -244,8 +257,8 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
             }`}
           >
             <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>My Stickers</span>
-            <span className="rounded-full border border-bark/30 bg-parchment px-2 py-0.5 text-[11px] font-extrabold text-bark">
+            <span>{t('play.sticker_book.tab_stickers')}</span>
+            <span className="rounded-full border border-bark/10/10 bg-parchment px-2 py-0.5 text-[11px] font-extrabold text-bark">
               {unlockedCount}/{STICKER_ITEMS.length}
             </span>
           </button>
@@ -262,8 +275,8 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
             }`}
           >
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Scene Board</span>
-            <span className="rounded-full border border-bark/30 bg-parchment px-2 py-0.5 text-[11px] font-extrabold text-bark">
+            <span>{t('play.sticker_book.tab_board')}</span>
+            <span className="rounded-full border border-bark/10/10 bg-parchment px-2 py-0.5 text-[11px] font-extrabold text-bark">
               {board.items.length}
             </span>
           </button>
@@ -280,23 +293,24 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
         }
       >
         {activeSubTab === 'stickers' ? (
-          <div role="tabpanel" aria-label="My Stickers" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <div role="tabpanel" aria-label={t('play.sticker_book.tab_stickers')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {STICKER_ITEMS.map((sticker) => {
               const unlocked = isStickerIdUnlocked(sticker, unlockedIds);
+              const stickerTitle = getStickerTitle(sticker.id);
               return (
                 <div
                   key={sticker.id}
                   data-testid={`sticker-card-${sticker.id}`}
-                  className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-center transition ${
+                  className={`flex flex-col items-center gap-2 rounded-2xl border p-3 text-center transition ${
                     unlocked
-                      ? 'border-bark bg-parchment shadow-storybook-soft'
-                      : 'border-bark/25 bg-limestone/70'
+                      ? 'border-[#DDD0BA] bg-[#FFFDF9] shadow-[0_4px_12px_rgba(43,29,20,0.05)]'
+                      : 'border-[#E3D7C3] bg-limestone/55'
                   }`}
                 >
                   <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-white/60 p-1">
                     <img
                       src={resolveAssetUrl(sticker.iconPath)}
-                      alt={sticker.title}
+                      alt={stickerTitle}
                       className={`h-full w-full object-contain ${
                         unlocked ? '' : 'opacity-25 grayscale contrast-75'
                       }`}
@@ -313,7 +327,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                     )}
                   </div>
                   <h3 className="font-story text-sm font-bold leading-snug text-bark">
-                    {sticker.title}
+                    {stickerTitle}
                   </h3>
                   {unlocked ? (
                     <button
@@ -322,11 +336,11 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                       className="storybook-btn mt-auto inline-flex min-h-[36px] items-center gap-1 rounded-xl bg-amberlamp px-3 py-1.5 text-[11px] font-extrabold text-bark hover:bg-amberdeep"
                     >
                       <Plus className="h-3 w-3" aria-hidden="true" />
-                      Add to Scene
+                      {t('play.sticker_book.add_to_scene')}
                     </button>
                   ) : (
                     <p className="mt-auto text-[11px] font-semibold leading-snug text-barksoft">
-                      {sticker.hint}
+                      {getStickerHint(sticker.id)}
                     </p>
                   )}
                 </div>
@@ -336,20 +350,20 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
         ) : (
           <div
             role="tabpanel"
-            aria-label="Scene Board"
-            className="space-y-4 rounded-3xl border-[2.5px] border-bark bg-parchment p-4 sm:p-5"
+            aria-label={t('play.sticker_book.tab_board')}
+            className="space-y-4 rounded-3xl border border-[#E3D7C3] bg-[#FFFDF9] p-4 shadow-[0_6px_20px_rgba(43,29,20,0.05)] sm:p-5"
           >
-            {addedToast ? (
+            {addedStickerId ? (
               <div className="rounded-2xl border-2 border-olive/50 bg-olivelight px-4 py-2 text-center text-xs font-extrabold text-bark sm:text-sm">
-                {addedToast} Drag it anywhere on your scene!
+                {t('play.sticker_book.added_toast', { title: getStickerTitle(addedStickerId) })}
               </div>
             ) : null}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-story text-xl font-bold text-bark">My Sticker Scene Board</h3>
+                <h3 className="font-story text-xl font-bold text-bark">{t('play.sticker_book.board_title')}</h3>
                 <p className="text-xs font-semibold text-barksoft">
-                  Drag unlocked stickers anywhere on the background. Everything saves automatically!
+                  {t('play.sticker_book.board_subtitle')}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -358,13 +372,13 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                     key={bg.id}
                     type="button"
                     onClick={() => saveBoard({ ...board, backgroundId: bg.id })}
-                    className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold ${
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-extrabold ${
                       board.backgroundId === bg.id
-                        ? 'border-bark bg-dusk text-parchment'
-                        : 'border-bark/25 bg-white text-bark'
+                        ? 'border-[#2A455C] bg-dusk text-parchment shadow-[0_2px_0_#21374A]'
+                        : 'border-[#DDD0BA] bg-white text-bark'
                     }`}
                   >
-                    {bg.label}
+                    {getBgLabel(bg.id)}
                   </button>
                 ))}
               </div>
@@ -376,13 +390,13 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
               onPointerMove={handleBoardPointerMove}
               onPointerUp={handleBoardPointerUp}
               onPointerCancel={handleBoardPointerUp}
-              className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border-2 border-bark"
+              className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#DDD0BA]"
               style={{ background: activeBg.style, touchAction: 'none' }}
             >
               {board.items.length === 0 ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-6 text-center">
                   <p className="text-sm font-extrabold text-bark/80">
-                    No stickers placed yet! Pick an unlocked sticker to decorate this scene.
+                    {t('play.sticker_book.empty_board')}
                   </p>
                   <button
                     type="button"
@@ -390,7 +404,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                     className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-amberlamp px-4 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep"
                   >
                     <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Choose Stickers
+                    {t('play.sticker_book.choose_stickers')}
                   </button>
                 </div>
               ) : null}
@@ -400,6 +414,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                 if (!meta) {
                   return null;
                 }
+                const metaTitle = getStickerTitle(meta.id);
                 const scaleObj = SCALE_PRESETS.find((s) => s.id === item.scale) || SCALE_PRESETS[1];
                 const isSelected = selectedUid === item.uid;
                 return (
@@ -407,7 +422,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                     key={item.uid}
                     type="button"
                     onPointerDown={(e) => handleStickerPointerDown(e, item)}
-                    aria-label={`Move ${meta.title}`}
+                    aria-label={t('play.sticker_book.move_sticker_aria', { title: metaTitle })}
                     className={`absolute -translate-x-1/2 -translate-y-1/2 cursor-grab select-none rounded-2xl p-1 active:cursor-grabbing ${
                       isSelected ? 'ring-2 ring-amberlamp ring-offset-1' : ''
                     }`}
@@ -421,7 +436,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                   >
                     <img
                       src={resolveAssetUrl(meta.stickerPath)}
-                      alt={meta.title}
+                      alt={metaTitle}
                       draggable={false}
                       className="h-full w-full select-none object-contain"
                     />
@@ -439,40 +454,40 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                       key={preset.id}
                       type="button"
                       onClick={() => updateItem(selectedItem.uid, { scale: preset.id })}
-                      className={`rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold ${
+                      className={`rounded-xl border px-3 py-1.5 text-xs font-extrabold ${
                         selectedItem.scale === preset.id
-                          ? 'border-bark bg-amberlamp text-bark'
-                          : 'border-bark/25 bg-white text-bark'
+                          ? 'border-[#C98A2E] bg-amberlamp text-bark shadow-[0_2px_0_#B87B22]'
+                          : 'border-[#DDD0BA] bg-white text-bark'
                       }`}
                     >
-                      {preset.label}
+                      {getScaleLabel(preset.id)}
                     </button>
                   ))}
                   <button
                     type="button"
                     onClick={() => reorderItem(selectedItem.uid, 1)}
-                    className="rounded-xl border-2 border-bark/25 bg-white p-1.5 text-bark"
-                    title="Bring forward"
-                    aria-label="Bring forward"
+                    className="rounded-xl border border-[#DDD0BA] bg-white p-1.5 text-bark"
+                    title={t('play.sticker_book.bring_forward')}
+                    aria-label={t('play.sticker_book.bring_forward')}
                   >
                     <ArrowUp className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => reorderItem(selectedItem.uid, -1)}
-                    className="rounded-xl border-2 border-bark/25 bg-white p-1.5 text-bark"
-                    title="Send back"
-                    aria-label="Send back"
+                    className="rounded-xl border border-[#DDD0BA] bg-white p-1.5 text-bark"
+                    title={t('play.sticker_book.send_back')}
+                    aria-label={t('play.sticker_book.send_back')}
                   >
                     <ArrowDown className="h-4 w-4" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
                     onClick={() => removeItem(selectedItem.uid)}
-                    className="inline-flex items-center gap-1 rounded-xl border-2 border-bark/25 bg-white px-2.5 py-1.5 text-xs font-extrabold text-bark"
+                    className="inline-flex items-center gap-1 rounded-xl border border-[#DDD0BA] bg-white px-2.5 py-1.5 text-xs font-extrabold text-bark"
                   >
                     <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Remove
+                    {t('play.sticker_book.remove')}
                   </button>
                 </div>
               ) : (
@@ -482,7 +497,7 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                   className="storybook-btn inline-flex items-center gap-1 rounded-xl bg-limestone px-3 py-1.5 text-xs font-extrabold text-bark hover:bg-amberglow"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Add More Stickers
+                  {t('play.sticker_book.add_more_stickers')}
                 </button>
               )}
 
@@ -498,12 +513,12 @@ export default function StickerBookModule({ unlockedIds = [], inModal = false, o
                     setSelectedUid(null);
                     setClearArmed(false);
                   }}
-                  className={`inline-flex items-center gap-1 rounded-xl border-2 px-3 py-1.5 text-xs font-extrabold ${
-                    clearArmed ? 'border-bark bg-amberlamp text-bark' : 'border-bark/25 bg-white text-barksoft'
+                  className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-extrabold ${
+                    clearArmed ? 'border-[#C98A2E] bg-amberlamp text-bark shadow-[0_2px_0_#B87B22]' : 'border-[#DDD0BA] bg-white text-barksoft'
                   }`}
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  {clearArmed ? 'Tap Again to Clear' : 'Clear Scene'}
+                  {clearArmed ? t('play.sticker_book.clear_confirm') : t('play.sticker_book.clear_scene')}
                 </button>
               ) : null}
             </div>

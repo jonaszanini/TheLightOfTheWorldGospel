@@ -11,7 +11,7 @@ export default function ResponsiveNavLink({
             {...props}
             className={`flex w-full items-center rounded-xl border-2 px-4 py-2.5 text-start text-sm font-extrabold transition focus:outline-none ${
                 active
-                    ? 'border-bark bg-dusk text-parchment shadow-[0_2px_0_#2B1D14]'
+                    ? 'border-bark bg-dusk text-parchment shadow-[0_2px_0_rgba(43,29,20,0.08)]'
                     : 'border-transparent text-bark hover:bg-parchment'
             } ${className}`.trim()}
         >

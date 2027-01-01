@@ -1,6 +1,7 @@
 import EpisodeSceneSvg from '@/Components/EpisodeSceneSvg';
 import ExpandablePill from '@/Components/ExpandablePill';
 import YouTubeFacade from '@/Components/YouTubeFacade';
+import { useI18n } from '@/hooks/useI18n';
 import { Link } from '@inertiajs/react';
 import { Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -11,6 +12,7 @@ export default function CalmStoryModal({
   onClose,
   onRequestPrintable,
 }) {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState(initialTab);
   const [isPlaying, setIsPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -69,7 +71,7 @@ export default function CalmStoryModal({
 
   const readAlong = Array.isArray(episode.readAlong) && episode.readAlong.length > 0
     ? episode.readAlong
-    : [episode.summary || 'Gather together and read this Bible story gently aloud with your child.'];
+    : [episode.summary || t('common.calm_modal.fallback_read_along')];
 
   const handleTabSwitch = (tab) => {
     setActiveTab(tab);
@@ -92,7 +94,7 @@ export default function CalmStoryModal({
     >
       <div className="storybook-card my-auto w-full max-w-4xl overflow-hidden rounded-3xl bg-parchment">
         {/* Modal Top Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-bark bg-limestone px-5 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3D7C3] bg-limestone px-5 py-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               {episode.scripture || episode.bibleReference ? (
@@ -103,8 +105,8 @@ export default function CalmStoryModal({
                   {episode.scripture || episode.bibleReference}
                 </ExpandablePill>
               ) : null}
-              <span className="rounded-full border border-bark bg-olivelight px-2.5 py-0.5 text-xs font-extrabold text-bark">
-                Ages 3 to 8{episode.duration ? ` • ${episode.duration}` : ''}
+              <span className="rounded-full border border-bark/10 bg-olivelight px-2.5 py-0.5 text-xs font-extrabold text-bark">
+                {t('common.calm_modal.ages_default')}{episode.duration ? ` • ${episode.duration}` : ''}
               </span>
             </div>
             <h3 id="modalEpisodeTitle" className="mt-1 font-story text-xl font-bold text-bark sm:text-2xl">
@@ -114,16 +116,16 @@ export default function CalmStoryModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close Story Player"
+            aria-label={t('common.calm_modal.close_aria')}
             className="storybook-btn rounded-xl bg-parchment px-3.5 py-2 text-sm font-extrabold text-bark hover:bg-amberglow"
           >
-            ✕ Close Theater
+            {t('common.calm_modal.close_btn')}
           </button>
         </div>
 
         {/* Mode Toggle Tabs: Watch Animation vs Read Written Story */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sanddark bg-parchment px-5 pb-3 pt-4">
-          <div className="inline-flex rounded-xl border-2 border-bark bg-limestone p-1">
+          <div className="inline-flex rounded-xl border border-[#E3D7C3] bg-limestone p-1">
             <button
               type="button"
               onClick={() => handleTabSwitch('watch')}
@@ -133,7 +135,7 @@ export default function CalmStoryModal({
                   : 'text-barksoft hover:text-bark'
               }`}
             >
-              🎬 Watch Animation
+              🎬 {t('common.calm_modal.tab_watch')}
             </button>
             <button
               type="button"
@@ -144,12 +146,12 @@ export default function CalmStoryModal({
                   : 'text-barksoft hover:text-bark'
               }`}
             >
-              📖 Read Written Story (Read-Along Text)
+              📖 {t('common.calm_modal.tab_read')}
             </button>
           </div>
           <span className="flex items-center gap-1.5 text-xs font-extrabold text-olive">
-            <span>🛡️</span>
-            <span>youtube-nocookie.com Privacy Mode • No Suggested Videos</span>
+            <span aria-hidden="true">🛡️</span>
+            <span>{t('common.calm_modal.privacy_note')}</span>
           </span>
         </div>
 
@@ -165,7 +167,7 @@ export default function CalmStoryModal({
                   summary={episode.summary}
                 />
               ) : (
-                <div className="relative flex aspect-video flex-col justify-between overflow-hidden rounded-2xl border-2 border-bark bg-dusk p-5 text-parchment sm:p-8">
+                <div className="relative flex aspect-video flex-col justify-between overflow-hidden rounded-2xl border border-[#E3D7C3] bg-dusk p-5 text-parchment sm:p-8">
                   {episode.sceneKey ? (
                     <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-35">
                       <EpisodeSceneSvg sceneKey={episode.sceneKey} className="h-full w-full object-cover" />
@@ -174,10 +176,10 @@ export default function CalmStoryModal({
 
                   <div className="relative z-10 flex items-center justify-between">
                     <span className="rounded-full border border-parchment/30 bg-bark/75 px-3 py-1 text-xs font-extrabold text-amberglow">
-                      🔒 Privacy-Enhanced Embed (youtube-nocookie.com)
+                      🔒 {t('common.calm_modal.embed_badge')}
                     </span>
                     <span className="hidden text-xs font-bold text-dusklight sm:inline">
-                      Low-Stimulation Audio • -16 LUFS
+                      {t('common.calm_modal.audio_lufs')}
                     </span>
                   </div>
 
@@ -185,8 +187,8 @@ export default function CalmStoryModal({
                     <button
                       type="button"
                       onClick={() => setIsPlaying((value) => !value)}
-                      aria-label={isPlaying ? 'Pause Calm Story' : 'Play Calm Story'}
-                      className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-[3px] border-bark bg-amberlamp text-bark shadow-[0_4px_0_#2B1D14] transition hover:scale-105 hover:bg-amberdeep"
+                      aria-label={isPlaying ? t('common.calm_modal.pause_aria') : t('common.calm_modal.play_aria')}
+                      className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[#C98A2E] bg-amberlamp text-bark shadow-[0_3px_0_#B87B22] transition hover:scale-105 hover:bg-amberdeep"
                     >
                       {isPlaying ? (
                         <Pause className="h-9 w-9 fill-bark" aria-hidden="true" />
@@ -196,10 +198,10 @@ export default function CalmStoryModal({
                     </button>
                     <p className="font-story text-lg font-bold text-amberglow sm:text-xl">
                       {progress >= 100
-                        ? 'Story Complete • Resting quietly (No auto-play)'
+                        ? t('common.calm_modal.state_complete')
                         : isPlaying
-                          ? 'Now Playing in Calm 2D Theater Mode...'
-                          : 'Tap Play to begin peaceful 2D playback'}
+                          ? t('common.calm_modal.state_playing')
+                          : t('common.calm_modal.state_ready')}
                     </p>
                     <p className="text-xs font-semibold text-dusklight sm:text-sm">{episode.summary}</p>
                   </div>
@@ -214,12 +216,12 @@ export default function CalmStoryModal({
                     <div className="flex justify-between text-[11px] font-bold text-dusklight">
                       <span>
                         {progress >= 100
-                          ? 'Finished • Tap Read Written Story above to review together'
+                          ? t('common.calm_modal.bar_complete')
                           : isPlaying
-                            ? 'Warm Narration & Gentle Harp'
-                            : '0:00 • Gentle Acoustic Intro'}
+                            ? t('common.calm_modal.bar_playing')
+                            : t('common.calm_modal.bar_ready')}
                       </span>
-                      <span>Auto-Play Next: OFF (Calm Stop)</span>
+                      <span>{t('common.calm_modal.autoplay_off')}</span>
                     </div>
                   </div>
                 </div>
@@ -231,16 +233,16 @@ export default function CalmStoryModal({
                     href={episode.episodeUrl}
                     className="text-xs font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep"
                   >
-                    Open Full Episode Page →
+                    {t('common.calm_modal.open_episode_page')}
                   </Link>
                 </div>
               ) : null}
             </div>
           ) : (
-            <div className="calm-scroll max-h-[360px] space-y-4 overflow-y-auto rounded-2xl border-2 border-bark bg-limestone/60 p-5 sm:p-7">
+            <div className="calm-scroll max-h-[360px] space-y-4 overflow-y-auto rounded-2xl border border-[#E3D7C3] bg-limestone/60 p-5 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sanddark pb-3">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-olive">
-                  Parent &amp; Child Read-Along Storybook Text
+                  {t('common.calm_modal.read_along_heading')}
                 </span>
                 <span className="text-xs font-extrabold text-bark">
                   {episode.scripture || episode.bibleReference}
@@ -257,7 +259,7 @@ export default function CalmStoryModal({
                     href={episode.storyUrl}
                     className="text-xs font-extrabold text-dusk underline underline-offset-4 hover:text-amberdeep"
                   >
-                    Open Full Read-Along Story Page →
+                    {t('common.calm_modal.open_story_page')}
                   </Link>
                 </div>
               ) : null}
@@ -265,13 +267,13 @@ export default function CalmStoryModal({
           )}
 
           {/* Bottom Family Discussion Prompt */}
-          <div className="mt-5 flex flex-col justify-between gap-4 rounded-2xl border-2 border-bark bg-amberglow/60 p-4 sm:flex-row sm:items-center">
+          <div className="mt-5 flex flex-col justify-between gap-4 rounded-2xl border border-[#E3D7C3] bg-amberglow/60 p-4 sm:flex-row sm:items-center">
             <div>
               <span className="block text-xs font-extrabold uppercase text-amberdeep">
-                💬 Gentle Family Wonder Question
+                💬 {t('common.calm_modal.wonder_heading')}
               </span>
               <p className="mt-0.5 text-sm font-bold text-bark">
-                {episode.wonderQuestion || 'What part of this Bible story reminded you most of God’s love?'}
+                {episode.wonderQuestion || t('common.calm_modal.wonder_default')}
               </p>
             </div>
             <button
@@ -284,7 +286,7 @@ export default function CalmStoryModal({
               }}
               className="storybook-btn shrink-0 rounded-xl bg-parchment px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-limestone"
             >
-              🖍️ Print Episode Coloring Page
+              🖍️ {t('common.calm_modal.print_coloring_btn')}
             </button>
           </div>
         </div>

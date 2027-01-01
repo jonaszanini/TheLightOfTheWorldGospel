@@ -1,6 +1,8 @@
 import InfoPolicyModal from '@/Components/InfoPolicyModal';
 import LampLogo from '@/Components/LampLogo';
+import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import ParentalGateModal from '@/Components/ParentalGateModal';
+import { useI18n } from '@/hooks/useI18n';
 import { Link, usePage } from '@inertiajs/react';
 import { Lock, Menu, X } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
@@ -11,12 +13,13 @@ export default function SiteLayout({ children, fullBleed = false }) {
     youtubeChannelUrl = '',
     siteDomain = 'thelightoftheworldgospel.com',
   } = usePage().props;
+  const { locale, t } = useI18n();
 
   const user = auth?.user ?? null;
   const domain =
     typeof siteDomain === 'string' && siteDomain.trim() !== ''
       ? siteDomain.trim()
-      : 'thelightoftheworldgospel.com';
+      : t('common.brand.domain');
   const youtubeUrl =
     typeof youtubeChannelUrl === 'string' && youtubeChannelUrl.trim() !== ''
       ? youtubeChannelUrl.trim()
@@ -50,7 +53,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
       destinationTitle: config.title,
       description: config.description,
       externalUrl: config.externalUrl ?? null,
-      externalLabel: config.externalLabel ?? 'Continue ↗',
+      externalLabel: config.externalLabel ?? t('common.site.continue_external'),
       preferredPlan: config.preferredPlan ?? '',
     });
   };
@@ -58,60 +61,64 @@ export default function SiteLayout({ children, fullBleed = false }) {
   return (
     <div className="paper-texture flex min-h-screen flex-col bg-parchment text-bark selection:bg-amberglow selection:text-bark">
       {/* Top Safety & Trust Banner */}
-      <div className="border-b-2 border-bark bg-dusk px-4 py-2 text-xs text-parchment sm:text-sm">
+      <div className="border-b border-duskdeep/30 bg-dusk px-4 py-2 text-xs text-parchment sm:text-sm">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-semibold">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-bark bg-olivelight px-2.5 py-0.5 text-xs font-extrabold text-bark">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-bark/10/10 bg-olivelight px-2.5 py-0.5 text-xs font-extrabold text-bark">
               <span className="inline-block h-2 w-2 rounded-full bg-olive" aria-hidden="true" />
-              Kids Safe Mode: ON
+              {t('common.site.safe_mode_on')}
             </span>
             <span className="hidden text-dusklight sm:inline">
-              Zero Ads • Low-Stimulation Pacing • COPPA &amp; PIPEDA Compliant
+              {t('common.site.safe_mode_details')}
             </span>
           </div>
           <div className="flex items-center gap-3 text-xs font-bold text-amberglow">
-            <span>🇨🇦 🇺🇸 Built for Families, Homeschoolers &amp; Ministries</span>
+            <span>{t('common.site.banner_families')}</span>
           </div>
         </div>
       </div>
 
       {/* Header & Dual-Mode Navigation */}
-      <header className="sticky top-0 z-40 border-b-2 border-bark bg-parchment/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href={route('home')} className="group flex items-center gap-3 focus:outline-none" onClick={closeMobile}>
-            <LampLogo className="h-12 w-12" decorative />
-            <div>
-              <span className="block font-story text-lg font-bold leading-tight text-bark sm:text-xl">
-                The Light of the World
+      <header className="sticky top-0 z-40 border-b border-[#E3D7C3] bg-parchment/92 shadow-[0_2px_12px_rgba(43,29,20,0.04)] backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 xl:gap-4">
+          <Link href={route('home')} className="group flex min-w-0 items-center gap-2 focus:outline-none sm:gap-3 lg:shrink-0" onClick={closeMobile}>
+            <LampLogo className="h-9 w-9 shrink-0 sm:h-12 sm:w-12" decorative />
+            <div className="min-w-0">
+              <span className="block truncate font-story text-[15px] font-bold leading-tight text-bark sm:text-lg lg:overflow-visible lg:whitespace-nowrap xl:text-xl">
+                {t('common.brand.name')}
               </span>
-              <span className="block text-xs font-extrabold uppercase tracking-wide text-olive">
-                The Gospel Animated
+              <span className="block truncate text-[10px] font-extrabold uppercase tracking-wide text-olive sm:text-[11px] lg:overflow-visible lg:whitespace-nowrap">
+                {t('common.brand.tagline')}
               </span>
             </div>
           </Link>
 
-          <nav aria-label="Main Navigation" className="hidden items-center gap-3.5 text-xs font-bold text-bark lg:flex xl:gap-5 xl:text-sm">
+          <nav
+            aria-label={t('common.site.main_nav_aria')}
+            className="hidden min-w-0 flex-1 items-center justify-center gap-3 text-[13px] font-bold leading-tight text-bark lg:flex xl:gap-5 xl:text-sm"
+          >
             <Link href={route('episodes.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              Episodes
+              {t('common.nav.short.episodes')}
             </Link>
             <Link href={route('play.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              Play &amp; Learn
+              {t('common.nav.short.play_learn')}
             </Link>
             <Link href={`${route('home')}#interactive-quiz`} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              Interactive Quiz
+              {t('common.nav.short.quiz')}
             </Link>
             <Link href={route('printables.index')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              Printables &amp; Books
+              {t('common.nav.short.printables')}
             </Link>
             <Link href={route('bedtime-audio.show')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              Bedtime Audio
+              {t('common.nav.short.audio')}
             </Link>
             <Link href={route('join.show')} className="whitespace-nowrap py-1 transition-colors hover:text-amberdeep">
-              For Parents &amp; Pricing
+              {t('common.nav.short.parents')}
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+            <LanguageSwitcher variant="header" className="hidden lg:inline-flex" />
             {user ? (
               <>
                 {user.isAdmin ? (
@@ -119,14 +126,14 @@ export default function SiteLayout({ children, fullBleed = false }) {
                     href={route('admin.dashboard')}
                     className="storybook-btn hidden whitespace-nowrap rounded-xl bg-dusk px-3.5 py-2 text-xs font-extrabold text-parchment hover:bg-duskdeep sm:inline-flex"
                   >
-                    Admin Studio
+                    {t('common.site.admin_studio')}
                   </Link>
                 ) : null}
                 <Link
                   href={route('account.show')}
                   className="storybook-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
                 >
-                  <span>Family Account</span>
+                  <span>{t('common.nav.family_account')}</span>
                 </Link>
               </>
             ) : (
@@ -134,16 +141,14 @@ export default function SiteLayout({ children, fullBleed = false }) {
                 type="button"
                 onClick={() =>
                   openGate({
-                    title: 'Parent Login & Family Dashboard',
-                    description:
-                      'Sign in to manage your family profile, download weekly calm packs, or explore membership plans in CAD$.',
+                    title: t('common.site.parent_gate_title'),
+                    description: t('common.site.parent_gate_description'),
                   })
                 }
-                className="storybook-btn inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-amberlamp px-3.5 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:px-4 sm:text-sm"
+                className="storybook-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-3 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
               >
                 <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="hidden sm:inline">Parent Login / Subscribe</span>
-                <span className="sm:hidden">Parents</span>
+                <span>{t('common.nav.login')}</span>
               </button>
             )}
 
@@ -152,7 +157,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
               onClick={() => setMobileOpen((open) => !open)}
               aria-controls={panelId}
               aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? 'Close menu' : 'Toggle Menu'}
+              aria-label={mobileOpen ? t('common.site.close_menu') : t('common.site.open_menu')}
               className="storybook-btn rounded-xl bg-limestone p-2.5 text-bark lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
@@ -164,67 +169,68 @@ export default function SiteLayout({ children, fullBleed = false }) {
         {mobileOpen ? (
           <nav
             id={panelId}
-            aria-label="Mobile Navigation"
-            className="space-y-2 border-t-2 border-bark bg-limestone px-4 py-4 lg:hidden"
+            aria-label={t('common.site.mobile_nav_aria')}
+            className="space-y-2 border-t border-[#E3D7C3] bg-limestone/95 px-4 py-4 shadow-sm lg:hidden"
           >
             <Link
               href={route('episodes.index')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🎬 Calm Episodes
+              🎬 {t('common.site.mobile_episodes')}
             </Link>
             <Link
               href={route('play.index')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🐑 Play &amp; Learn
+              🐑 {t('common.site.mobile_play_learn')}
             </Link>
             <Link
               href={`${route('home')}#interactive-quiz`}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🧩 Interactive Bible Quiz
+              🧩 {t('common.site.mobile_quiz')}
             </Link>
             <Link
               href={route('printables.index')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🖍️ Printables &amp; Storybooks
+              🖍️ {t('common.site.mobile_printables')}
             </Link>
             <Link
               href={route('bedtime-audio.show')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🌙 Bedtime Audio Meditations
+              🌙 {t('common.site.mobile_bedtime')}
             </Link>
             <Link
               href={route('join.show')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              🌿 For Parents &amp; Pricing (CAD$)
+              🌿 {t('common.site.mobile_pricing')}
             </Link>
             <Link
               href={route('contact.create')}
               onClick={closeMobile}
               className="block rounded-xl px-3 py-2 font-extrabold text-bark hover:bg-parchment"
             >
-              ✉️ Contact Parent Support
+              ✉️ {t('common.site.mobile_contact')}
             </Link>
             {user?.isAdmin ? (
               <Link
                 href={route('admin.dashboard')}
                 onClick={closeMobile}
-                className="block rounded-xl border-2 border-bark bg-dusk px-3 py-2 font-extrabold text-parchment"
+                className="block rounded-xl border border-[#2A455C] bg-dusk px-3 py-2 font-extrabold text-parchment"
               >
-                ⚙️ Admin Studio
+                ⚙️ {t('common.site.mobile_admin')}
               </Link>
             ) : null}
+            <LanguageSwitcher variant="drawer" />
           </nav>
         ) : null}
       </header>
@@ -238,63 +244,68 @@ export default function SiteLayout({ children, fullBleed = false }) {
         </main>
       )}
 
-      {/* Footer (NIrV Biblica Copyright + COPPA & PIPEDA Statement) */}
-      <footer className="mt-auto border-t-2 border-bark bg-bark pb-12 pt-14 text-parchment">
+      {/* Footer (Conditional Scripture Attribution + COPPA & PIPEDA Statement) */}
+      <footer className="mt-auto border-t border-[#E3D7C3]/20 bg-bark pb-12 pt-14 text-parchment">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 border-b border-parchment/20 pb-10 md:grid-cols-12">
             {/* Brand Column */}
             <div className="space-y-4 md:col-span-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-parchment bg-amberglow">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-parchment/40 bg-amberglow">
                   <span className="text-xl" aria-hidden="true">🪔</span>
                 </div>
                 <div>
-                  <p className="font-story text-xl font-bold text-parchment">The Light of the World</p>
+                  <p className="font-story text-xl font-bold text-parchment">{t('common.brand.name')}</p>
                   <p className="text-xs font-extrabold uppercase tracking-wider text-amberlamp">
-                    The Gospel Animated
+                    {t('common.brand.tagline')}
                   </p>
                 </div>
               </div>
               <p className="max-w-md text-sm leading-relaxed text-limestone/85">
-                Peaceful, low-stimulation 2D animated Bible stories, interactive quizzes, and printable calm packs created to help children ages 3 to 8 rest in God’s Word alongside the grown-ups who love them.
+                {t('common.site.footer_description')}
               </p>
               <p className="text-xs font-bold text-amberglow">
-                {domain} • Serving Families in Canada &amp; the United States
+                {t('common.site.footer_serving', { domain })}
               </p>
+              <div className="pt-1">
+                <LanguageSwitcher variant="footer" />
+              </div>
             </div>
 
             {/* Navigation Links */}
             <div className="space-y-2.5 md:col-span-3">
-              <h4 className="font-story text-base font-bold text-amberglow">Explore Together</h4>
+              <h4 className="font-story text-base font-bold text-amberglow">
+                {t('common.site.footer_explore_heading')}
+              </h4>
               <ul className="space-y-2 text-sm font-semibold text-limestone">
                 <li>
                   <Link href={route('episodes.index')} className="transition hover:text-amberlamp">
-                    Calm Episodes Theater
+                    {t('common.site.footer_episodes')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('play.index')} className="transition hover:text-amberlamp">
-                    Play &amp; Learn
+                    {t('common.glossary.play_and_learn')}
                   </Link>
                 </li>
                 <li>
                   <Link href={`${route('home')}#interactive-quiz`} className="transition hover:text-amberlamp">
-                    “Who Am I?” Bible Quiz
+                    {t('common.site.footer_quiz')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('printables.index')} className="transition hover:text-amberlamp">
-                    Printables &amp; Storybooks
+                    {t('common.site.footer_printables')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('bedtime-audio.show')} className="transition hover:text-amberlamp">
-                    Bedtime &amp; Morning Audio
+                    {t('common.site.footer_bedtime')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('join.show')} className="transition hover:text-amberlamp">
-                    Family &amp; Ministry Plans (CAD$)
+                    {t('common.site.footer_plans')}
                   </Link>
                 </li>
                 <li>
@@ -302,16 +313,15 @@ export default function SiteLayout({ children, fullBleed = false }) {
                     type="button"
                     onClick={() =>
                       openGate({
-                        title: 'Official YouTube Channel (Adult Gate)',
-                        description:
-                          'You are leaving our Ad-Free Calm Sanctuary to visit our official @TheLightOfTheWorldGospel YouTube channel.',
+                        title: t('common.site.footer_youtube_gate_title'),
+                        description: t('common.site.footer_youtube_gate_desc'),
                         externalUrl: youtubeUrl,
-                        externalLabel: 'Open Official YouTube Channel ↗',
+                        externalLabel: t('common.site.footer_youtube_gate_btn'),
                       })
                     }
                     className="text-left transition hover:text-amberlamp"
                   >
-                    Official YouTube Channel ↗
+                    {t('common.site.footer_youtube')}
                   </button>
                 </li>
               </ul>
@@ -319,42 +329,43 @@ export default function SiteLayout({ children, fullBleed = false }) {
 
             {/* Policies & Support */}
             <div className="space-y-2.5 md:col-span-4">
-              <h4 className="font-story text-base font-bold text-amberglow">Parent Trust &amp; Policies</h4>
+              <h4 className="font-story text-base font-bold text-amberglow">
+                {t('common.site.footer_trust_heading')}
+              </h4>
               <ul className="space-y-2 text-sm font-semibold text-limestone">
                 <li>
                   <Link href={route('privacy')} className="transition hover:text-amberlamp">
-                    Privacy Policy (COPPA &amp; PIPEDA)
+                    {t('common.site.footer_privacy')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('terms')} className="transition hover:text-amberlamp">
-                    Terms of Membership &amp; Classroom Use
+                    {t('common.site.footer_terms')}
                   </Link>
                 </li>
                 <li>
                   <Link href={route('contact.create')} className="transition hover:text-amberlamp">
-                    Contact Parent Support
+                    {t('common.site.footer_contact')}
                   </Link>
                 </li>
               </ul>
               <div className="mt-4 rounded-2xl border border-parchment/20 bg-parchment/10 p-3.5 text-xs leading-relaxed text-limestone">
                 <strong className="mb-1 block text-amberglow">
-                  🇨🇦 🇺🇸 Child Privacy Guarantee (COPPA &amp; PIPEDA):
+                  {t('common.site.footer_coppa_heading')}
                 </strong>
-                We never collect, store, or sell personal information from children. All memberships, downloads, and support messages are strictly gated for verified parents, guardians, and educators.
+                {t('common.site.footer_coppa_body')}
               </div>
             </div>
           </div>
 
           <div className="space-y-3 pt-8 text-xs leading-relaxed text-limestone/75">
-            <p>
-              <strong>Scripture Attribution (NIrV):</strong> Scripture references and story adaptations are based on the Holy Bible, New International Reader’s Version® (NIrV®). Copyright © 1995, 1996, 1998, 2014 by Biblica, Inc.™ Used by permission. All rights reserved worldwide.
+            <p data-scripture-attribution={locale === 'en' ? 'nirv' : 'paraphrase'}>
+              <strong>{t('common.site.footer_scripture_label')}</strong>{' '}
+              {t('common.site.footer_scripture_body')}
             </p>
             <div className="flex flex-col justify-between gap-2 pt-2 text-limestone/65 sm:flex-row sm:items-center">
-              <p>
-                &copy; {new Date().getFullYear()} The Light of the World, The Gospel Animated (thelightoftheworldgospel.com). All rights reserved.
-              </p>
-              <p>Crafted with peaceful 2D storybook art • Zero Ads • Zero Tracking Pixels</p>
+              <p>{t('common.site.footer_copyright', { year: new Date().getFullYear(), domain })}</p>
+              <p>{t('common.site.footer_craft')}</p>
             </div>
           </div>
         </div>

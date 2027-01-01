@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactMessageRequest;
 use App\Models\ContactMessage;
+use App\Support\I18n;
 use Illuminate\Http\RedirectResponse;
 
 class ContactController extends Controller
@@ -11,8 +12,8 @@ class ContactController extends Controller
     public function create()
     {
         return $this->renderInertiaWithSeo('Contact', [], [
-            'title' => 'Contact (Adults Only) | The Light of the World, The Gospel Animated',
-            'description' => 'Contact our team for questions from parents, teachers, and other adults. This form is not for children.',
+            'title' => I18n::t('web.seo.contact_title'),
+            'description' => I18n::t('web.seo.contact_description'),
         ]);
     }
 
