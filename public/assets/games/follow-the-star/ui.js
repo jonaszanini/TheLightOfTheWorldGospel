@@ -100,8 +100,10 @@ const FALLBACK_EN = {
     subtitle: 'Matthew 2:10 (NIrV) • {stages} Stages • {sceneries} Sceneries',
     controls: {
       walk_key: 'Left / Right',
+      touch_walk_key: 'Touch Joystick',
       walk_desc: 'Walk',
       jump_key: 'Space / Up',
+      touch_jump_key: 'Jump Button',
       jump_desc: 'Jump',
       guide_key: 'G',
       guide_desc: 'Guide',
@@ -655,6 +657,14 @@ function sceneryHeaderGradient(scenery) {
   return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 100%)`;
 }
 
+function isTouchOrMobileViewport() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return Boolean(coarse || window.innerWidth < 768);
+}
+
 export function mountFollowTheStarGame(container, options = {}) {
   const locale = normalizeLocale(options?.locale);
   const t = makeTranslator(options);
@@ -794,11 +804,11 @@ export function mountFollowTheStarGame(container, options = {}) {
 
           <div class="fts-controls-grid fts-welcome-controls">
             <div class="fts-control-badge">
-              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.walk_key'))}</span>
+              <span class="fts-control-key">${escapeHtml(tk(isTouchOrMobileViewport() ? 'welcome.controls.touch_walk_key' : 'welcome.controls.walk_key'))}</span>
               <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.walk_desc'))}</span>
             </div>
             <div class="fts-control-badge">
-              <span class="fts-control-key">${escapeHtml(tk('welcome.controls.jump_key'))}</span>
+              <span class="fts-control-key">${escapeHtml(tk(isTouchOrMobileViewport() ? 'welcome.controls.touch_jump_key' : 'welcome.controls.jump_key'))}</span>
               <span class="fts-control-desc">${escapeHtml(tk('welcome.controls.jump_desc'))}</span>
             </div>
             <div class="fts-control-badge">

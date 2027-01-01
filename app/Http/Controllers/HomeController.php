@@ -73,7 +73,7 @@ class HomeController extends Controller
             'summary' => $episode->translated('summary'),
             'bibleReference' => $episode->translated('bible_reference'),
             'verseText' => $episode->translated('verse_text'),
-            'ageRange' => $episode->age_range,
+            'ageRange' => $episode->translated('age_range'),
             'youtubeId' => $episode->youtube_id,
             'durationSeconds' => $episode->duration_seconds,
             'parentQuestions' => $episode->translated('parent_questions') ?? [],

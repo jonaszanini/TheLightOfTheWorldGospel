@@ -757,7 +757,7 @@ export default function PlayIndex() {
           <div
             role="tablist"
             aria-label={t('play.hub.tabs_aria')}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+            className="grid grid-cols-2 gap-3 lg:grid-cols-4"
           >
             {TABS.map(({ id, labelKey, Icon }) => {
               const isSelected = activeTab === id;

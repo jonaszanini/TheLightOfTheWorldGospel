@@ -1,5 +1,5 @@
 @php
-    $activeLocale = \App\Support\I18n::normalize(app()->getLocale());
+    $activeLocale = \App\Support\I18n::resolveFromRequest(request());
     $pageTitle = \App\Support\I18n::t('legal.errors.419.title', [], $activeLocale);
     $codeLabel = \App\Support\I18n::t('legal.errors.code_label', ['code' => '419'], $activeLocale);
     $heading = \App\Support\I18n::t('legal.errors.419.heading', [], $activeLocale);

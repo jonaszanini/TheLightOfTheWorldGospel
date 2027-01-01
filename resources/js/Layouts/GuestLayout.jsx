@@ -13,7 +13,7 @@ export default function GuestLayout({ children }) {
           <span className="block font-story text-lg font-bold leading-tight text-bark">
             {t('common.brand.name')}
           </span>
-          <span className="block text-xs font-extrabold uppercase tracking-wide text-olive">
+          <span className="block text-xs font-extrabold uppercase tracking-wide text-olivedeep">
             {t('common.brand.tagline')}
           </span>
         </div>

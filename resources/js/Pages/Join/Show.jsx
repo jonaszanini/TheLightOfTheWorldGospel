@@ -56,7 +56,7 @@ export default function Join({
 
       <div className="mx-auto max-w-5xl space-y-10 py-4">
         <div className="mx-auto max-w-3xl space-y-3 text-center">
-          <span className="inline-block rounded-full border border-[#E3D7C3] bg-olivelight px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-olive">
+          <span className="inline-block rounded-full border border-[#E3D7C3] bg-olivelight px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-olivedeep">
             {t('web.join.eyebrow')}
           </span>
           <h1 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl lg:text-5xl">
@@ -100,11 +100,11 @@ export default function Join({
         </div>
 
         <div className="flex flex-col items-center justify-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#E3D7C3] bg-limestone p-1.5 shadow-[0_3px_0_rgba(43,29,20,0.08),0_6px_14px_rgba(43,29,20,0.05)]">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-[#E3D7C3] bg-limestone p-1.5 shadow-[0_3px_0_rgba(43,29,20,0.08),0_6px_14px_rgba(43,29,20,0.05)]">
             <button
               type="button"
               onClick={() => setInterval('monthly')}
-              className={`rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
+              className={`min-h-[40px] rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
                 interval === 'monthly'
                   ? 'border border-[#E3D7C3] bg-parchment text-bark'
                   : 'text-barksoft hover:text-bark'
@@ -115,14 +115,14 @@ export default function Join({
             <button
               type="button"
               onClick={() => setInterval('yearly')}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
+              className={`flex min-h-[40px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
                 interval === 'yearly'
                   ? 'border border-[#E3D7C3] bg-parchment text-bark'
                   : 'text-barksoft hover:text-bark'
               }`}
             >
               <span>{t('web.join.billing_annual')}</span>
-              <span className="rounded-full bg-olive px-2.5 py-0.5 text-[11px] font-extrabold text-parchment">
+              <span className="rounded-full bg-olivedeep px-2.5 py-0.5 text-[11px] font-extrabold text-parchment">
                 {t('web.join.best_value')}
               </span>
             </button>
@@ -154,14 +154,14 @@ export default function Join({
                     {interval === 'yearly' ? t('web.join.per_year') : t('web.join.per_month')}
                   </span>
                 </div>
-                <p className="mt-1 text-xs font-extrabold text-olive">
+                <p className="mt-1 text-xs font-extrabold text-olivedeep">
                   {t('web.join.trial_line', { days: pricing.trialDays })}
                 </p>
               </div>
               <ul className="space-y-2.5 text-sm font-bold text-bark">
                 {BENEFIT_KEYS.map((key) => (
                   <li key={key} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-olive">✔</span>
+                    <span className="mt-0.5 text-olivedeep">✔</span>
                     <span>{t(key)}</span>
                   </li>
                 ))}
@@ -274,7 +274,7 @@ export default function Join({
                     </label>
                   </fieldset>
 
-                  <p className="text-xs font-bold text-olive">
+                  <p className="text-xs font-bold text-olivedeep">
                     {t('web.join.cad_billing_note')}
                   </p>
 

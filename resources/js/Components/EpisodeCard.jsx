@@ -62,7 +62,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
               </ExpandablePill>
             ) : null}
             {episode.seriesTitle ? (
-              <span className="shrink-0 text-[11px] font-extrabold text-olive">• {episode.seriesTitle}</span>
+              <span className="shrink-0 text-[11px] font-extrabold text-olivedeep">• {episode.seriesTitle}</span>
             ) : null}
           </div>
           <h3 className="font-story text-xl font-bold leading-snug text-bark">
@@ -83,7 +83,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
           <button
             type="button"
             onClick={() => onWatch(episode)}
-            className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+            className="storybook-btn inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
             <span>{t('common.episode_card.watch_calm_story')}</span>
@@ -91,7 +91,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
         ) : (
           <Link
             href={href}
-            className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+            className="storybook-btn inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
             <span>{t('common.episode_card.watch_calm_story')}</span>
@@ -101,7 +101,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
           <button
             type="button"
             onClick={() => onRead(episode)}
-            className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
+            className="storybook-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
             title={t('common.episode_card.read_title')}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
@@ -110,7 +110,7 @@ export default function EpisodeCard({ episode, onWatch, onRead }) {
         ) : (
           <Link
             href={href}
-            className="storybook-btn inline-flex items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
+            className="storybook-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
             title={t('common.episode_card.details_title')}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />

@@ -29,7 +29,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
   ];
 
   return (
-    <section id={id} className="border-b border-[#E3D7C3] bg-dusk py-16 text-parchment sm:py-20">
+    <section id={id} className="scroll-mt-28 border-b border-[#E3D7C3] bg-dusk py-16 text-parchment sm:scroll-mt-32 sm:py-20">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto mb-10 max-w-2xl space-y-3 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3D7C3] bg-amberglow px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-bark">
@@ -127,7 +127,7 @@ export default function WhoAmIQuiz({ id = 'interactive-quiz' }) {
 
                 {revealedStep >= 2 ? (
                   <div className="rounded-2xl border border-[#E3D7C3] bg-olivelight p-4">
-                    <span className="block text-xs font-extrabold uppercase text-olive">
+                    <span className="block text-xs font-extrabold uppercase text-olivedeep">
                       {t('common.who_am_i.clue_2_label')}
                     </span>
                     <p className="mt-0.5 text-base font-bold text-bark">

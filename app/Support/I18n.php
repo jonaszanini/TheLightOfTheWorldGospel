@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
 class I18n
@@ -76,6 +77,59 @@ class I18n
         }
 
         return in_array($locale, self::SUPPORTED_LOCALES, true);
+    }
+
+    /**
+     * Resolve the active locale from a request (useful in error views where
+     * route middleware may not have executed).
+     */
+    public static function resolveFromRequest(?Request $request = null): string
+    {
+        $req = $request ?? (app()->bound('request') ? app('request') : null);
+
+        if ($req instanceof Request) {
+            $queryLang = $req->query('lang');
+            if (is_string($queryLang) && trim($queryLang) !== '') {
+                return self::normalize($queryLang);
+            }
+
+            $cookieLang = $req->cookie(self::COOKIE_NAME);
+            if (is_string($cookieLang) && trim($cookieLang) !== '') {
+                return self::normalize($cookieLang);
+            }
+
+            $rawCookie = $_COOKIE[self::COOKIE_NAME] ?? null;
+            if (is_string($rawCookie) && trim($rawCookie) !== '') {
+                return self::normalize($rawCookie);
+            }
+
+            if ($req->hasSession()) {
+                $sessionLang = $req->session()->get(self::COOKIE_NAME);
+                if (is_string($sessionLang) && trim($sessionLang) !== '') {
+                    return self::normalize($sessionLang);
+                }
+            }
+        }
+
+        return self::normalize(app()->getLocale());
+    }
+
+    /**
+     * Strip English-only NIrV / Biblica attributions whenever locale is not `en`.
+     */
+    public static function stripEnglishBibleAttribution(?string $text, ?string $locale = null): ?string
+    {
+        if ($text === null || self::normalize($locale ?? app()->getLocale()) === self::DEFAULT_LOCALE) {
+            return $text;
+        }
+
+        $cleaned = preg_replace('/\s*\(\s*NIrV\s*\)/iu', '', $text) ?? $text;
+        $cleaned = preg_replace('/\s*[—–-]\s*NIrV\b/iu', '', $cleaned) ?? $cleaned;
+        $cleaned = preg_replace('/\bNIrV\b/iu', '', $cleaned) ?? $cleaned;
+        $cleaned = preg_replace('/\bBiblica\b/iu', '', $cleaned) ?? $cleaned;
+        $cleaned = preg_replace('/\s{2,}/u', ' ', $cleaned) ?? $cleaned;
+
+        return trim($cleaned, " \t\n\r\0\x0B·•–—-");
     }
 
     /**

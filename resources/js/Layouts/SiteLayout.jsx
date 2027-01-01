@@ -80,14 +80,14 @@ export default function SiteLayout({ children, fullBleed = false }) {
 
       {/* Header & Dual-Mode Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#E3D7C3] bg-parchment/92 shadow-[0_2px_12px_rgba(43,29,20,0.04)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 xl:gap-4">
-          <Link href={route('home')} className="group flex min-w-0 items-center gap-2 focus:outline-none sm:gap-3 lg:shrink-0" onClick={closeMobile}>
-            <LampLogo className="h-9 w-9 shrink-0 sm:h-12 sm:w-12" decorative />
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1.5 px-2.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8 xl:gap-4">
+          <Link href={route('home')} className="group flex min-w-0 items-center gap-1.5 focus:outline-none sm:gap-3 lg:shrink-0" onClick={closeMobile}>
+            <LampLogo className="h-8 w-8 shrink-0 sm:h-12 sm:w-12" decorative />
             <div className="min-w-0">
-              <span className="block truncate font-story text-[15px] font-bold leading-tight text-bark sm:text-lg lg:overflow-visible lg:whitespace-nowrap xl:text-xl">
+              <span className="block truncate font-story text-[13.5px] font-bold leading-tight text-bark min-[380px]:text-[15px] sm:text-lg lg:overflow-visible lg:whitespace-nowrap xl:text-xl">
                 {t('common.brand.name')}
               </span>
-              <span className="block truncate text-[10px] font-extrabold uppercase tracking-wide text-olive sm:text-[11px] lg:overflow-visible lg:whitespace-nowrap">
+              <span className="block truncate text-[9px] font-extrabold uppercase tracking-wide text-olivedeep min-[380px]:text-[10px] sm:text-[11px] lg:overflow-visible lg:whitespace-nowrap">
                 {t('common.brand.tagline')}
               </span>
             </div>
@@ -131,7 +131,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
                 ) : null}
                 <Link
                   href={route('account.show')}
-                  className="storybook-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-4 py-2.5 text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+                  className="storybook-btn inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-3 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep sm:px-4 sm:py-2.5 sm:text-sm"
                 >
                   <span>{t('common.nav.family_account')}</span>
                 </Link>
@@ -145,7 +145,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
                     description: t('common.site.parent_gate_description'),
                   })
                 }
-                className="storybook-btn inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-3 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
+                className="storybook-btn inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-xl bg-amberlamp px-2.5 py-2 text-xs font-extrabold text-bark hover:bg-amberdeep sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
               >
                 <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t('common.nav.login')}</span>
@@ -158,7 +158,7 @@ export default function SiteLayout({ children, fullBleed = false }) {
               aria-controls={panelId}
               aria-expanded={mobileOpen}
               aria-label={mobileOpen ? t('common.site.close_menu') : t('common.site.open_menu')}
-              className="storybook-btn rounded-xl bg-limestone p-2.5 text-bark lg:hidden"
+              className="storybook-btn inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl bg-limestone p-2 text-bark lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
             </button>

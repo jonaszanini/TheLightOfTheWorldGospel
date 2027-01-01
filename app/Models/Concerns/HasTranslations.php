@@ -30,12 +30,32 @@ trait HasTranslations
                     };
 
                     if ($hasValue) {
-                        return $value;
+                        return $this->sanitizeNonEnglishTranslation($value, $resolvedLocale);
                     }
                 }
             }
+
+            return $this->sanitizeNonEnglishTranslation($this->getAttribute($attribute), $resolvedLocale);
         }
 
         return $this->getAttribute($attribute);
+    }
+
+    private function sanitizeNonEnglishTranslation(mixed $value, string $resolvedLocale): mixed
+    {
+        if (is_string($value)) {
+            return I18n::stripEnglishBibleAttribution($value, $resolvedLocale);
+        }
+
+        if (is_array($value)) {
+            return array_map(
+                fn (mixed $item): mixed => is_string($item)
+                    ? I18n::stripEnglishBibleAttribution($item, $resolvedLocale)
+                    : $item,
+                $value,
+            );
+        }
+
+        return $value;
     }
 }

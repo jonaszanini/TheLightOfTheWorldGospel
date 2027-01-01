@@ -50,7 +50,7 @@ export default function ShortCard({ short, onWatch }) {
         {short.bibleReference ? (
           <p
             title={short.bibleReference}
-            className="line-clamp-1 text-[11px] font-extrabold text-olive"
+            className="line-clamp-1 text-[11px] font-extrabold text-olivedeep"
           >
             {short.bibleReference}
           </p>

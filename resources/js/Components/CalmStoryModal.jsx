@@ -149,7 +149,7 @@ export default function CalmStoryModal({
               📖 {t('common.calm_modal.tab_read')}
             </button>
           </div>
-          <span className="flex items-center gap-1.5 text-xs font-extrabold text-olive">
+          <span className="flex items-center gap-1.5 text-xs font-extrabold text-olivedeep">
             <span aria-hidden="true">🛡️</span>
             <span>{t('common.calm_modal.privacy_note')}</span>
           </span>
@@ -241,7 +241,7 @@ export default function CalmStoryModal({
           ) : (
             <div className="calm-scroll max-h-[360px] space-y-4 overflow-y-auto rounded-2xl border border-[#E3D7C3] bg-limestone/60 p-5 sm:p-7">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sanddark pb-3">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-olive">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-olivedeep">
                   {t('common.calm_modal.read_along_heading')}
                 </span>
                 <span className="text-xs font-extrabold text-bark">

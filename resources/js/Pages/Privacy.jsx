@@ -45,7 +45,7 @@ export default function Privacy() {
           <header className="space-y-3 border-b border-[#E3D7C3] pb-5">
             <div className="flex flex-wrap items-center gap-2">
               <StorybookBadge tone="olive">{t('legal.privacy.badges.compliance')}</StorybookBadge>
-              <StorybookBadge tone="amber">{t('legal.privacy.badges.effective')}</StorybookBadge>
+              <StorybookBadge tone="amber" allowWrap>{t('legal.privacy.badges.effective')}</StorybookBadge>
             </div>
             <h1 className="font-story text-3xl font-bold text-bark sm:text-4xl">
               {t('legal.privacy.title')}

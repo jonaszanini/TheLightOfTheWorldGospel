@@ -5,6 +5,7 @@ export default function ExpandablePill({
   className = '',
   tooltipText = '',
   tooltipPosition = 'top',
+  allowWrap = false,
 }) {
   const pillRef = useRef(null);
   const [showTooltip, setShowTooltip] = useState(false);
@@ -40,7 +41,9 @@ export default function ExpandablePill({
     >
       <span
         ref={pillRef}
-        className={`block max-w-full truncate rounded-full ${className}`.trim()}
+        className={`block max-w-full rounded-full ${
+          allowWrap ? 'whitespace-normal text-center sm:whitespace-nowrap' : 'truncate'
+        } ${className}`.trim()}
       >
         {children}
       </span>

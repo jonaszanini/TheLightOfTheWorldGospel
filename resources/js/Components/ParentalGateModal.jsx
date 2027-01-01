@@ -195,7 +195,7 @@ export default function ParentalGateModal({
                 <p className="text-sm font-extrabold text-bark">
                   {t('common.parental_gate.verified_title')}
                 </p>
-                <p className="text-xs font-bold text-olive">{resolvedTitle}</p>
+                <p className="text-xs font-bold text-olivedeep">{resolvedTitle}</p>
               </div>
             </div>
 
@@ -244,7 +244,7 @@ export default function ParentalGateModal({
                   <Link
                     href={route('printables.index')}
                     onClick={onClose}
-                    className="storybook-btn flex items-center justify-center rounded-2xl bg-olive px-4 py-3 text-center text-sm font-extrabold text-parchment hover:bg-[#5B6E4A]"
+                    className="storybook-btn flex items-center justify-center rounded-2xl bg-olivedeep px-4 py-3 text-center text-sm font-extrabold text-parchment hover:bg-[#3F4F33]"
                   >
                     {t('common.parental_gate.btn_printables')}
                   </Link>

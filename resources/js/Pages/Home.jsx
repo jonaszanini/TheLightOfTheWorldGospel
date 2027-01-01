@@ -208,7 +208,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                 </a>
               </div>
 
-              <p className="flex items-center gap-2 text-xs font-bold text-olive sm:text-sm">
+              <p className="flex items-center gap-2 text-xs font-bold text-olivedeep sm:text-sm">
                 <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{t('home.hero.reassurance')}</span>
               </p>
@@ -230,7 +230,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                         <Play className="ml-0.5 h-4 w-4 fill-bark" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block text-[11px] font-extrabold uppercase tracking-wider text-olive">
+                        <span className="block text-[11px] font-extrabold uppercase tracking-wider text-olivedeep">
                           {featuredEpisode.duration
                             ? t('home.hero.featured_story_duration', { duration: featuredEpisode.duration })
                             : t('home.hero.featured_story')}
@@ -289,11 +289,11 @@ export default function Home({ episodes = [], shorts = [] }) {
       </section>
 
       {/* 3. CALM EPISODE THEATER & FILTERABLE CATALOG */}
-      <section id="episodes" className="border-b border-[#E3D7C3] bg-parchment py-16 sm:py-20">
+      <section id="episodes" className="scroll-mt-28 border-b border-[#E3D7C3] bg-parchment py-16 sm:scroll-mt-32 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2">
-              <span className="inline-block rounded-full border border-bark/10 bg-olivelight px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-olive">
+              <span className="inline-block rounded-full border border-bark/10 bg-olivelight px-3 py-1 text-xs font-extrabold uppercase tracking-widest text-olivedeep">
                 {t('home.theater.eyebrow')}
               </span>
               <h2 className="font-story text-3xl font-bold text-bark sm:text-4xl">
@@ -327,7 +327,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveFilter(filter.key)}
-                  className={`storybook-btn rounded-full px-4 py-2.5 text-sm font-extrabold text-bark ${
+                  className={`storybook-btn inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-sm font-extrabold text-bark ${
                     isActive ? 'bg-amberlamp' : 'bg-parchment hover:bg-limestone'
                   }`}
                 >
@@ -339,7 +339,7 @@ export default function Home({ episodes = [], shorts = [] }) {
             })}
             <a
               href="#quick-moments"
-              className="storybook-btn inline-flex items-center gap-1.5 rounded-full bg-limestone px-4 py-2.5 text-sm font-extrabold text-bark hover:bg-amberglow"
+              className="storybook-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-limestone px-4 py-2 text-sm font-extrabold text-bark hover:bg-amberglow"
             >
               <span>⚡ {t('home.theater.quick_moments_pill')}</span>
             </a>
@@ -403,7 +403,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                             {ep.scripture}
                           </ExpandablePill>
                         ) : null}
-                        <span className="shrink-0 text-[11px] font-extrabold text-olive">• {ep.tagLabel}</span>
+                        <span className="shrink-0 text-[11px] font-extrabold text-olivedeep">• {ep.tagLabel}</span>
                       </div>
                       <h3 className="line-clamp-2 font-story text-xl font-bold leading-snug text-bark">
                         {ep.episodeUrl ? (
@@ -426,7 +426,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                     <button
                       type="button"
                       onClick={() => openEpisodeModal(ep, 'watch')}
-                      className="storybook-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
+                      className="storybook-btn inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-amberlamp px-3 py-2.5 text-center text-xs font-extrabold text-bark hover:bg-amberdeep sm:text-sm"
                     >
                       <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden="true" />
                       <span>{t('home.theater.watch_calm_story')}</span>
@@ -434,7 +434,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                     <button
                       type="button"
                       onClick={() => openEpisodeModal(ep, 'read')}
-                      className="storybook-btn rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
+                      className="storybook-btn inline-flex min-h-[40px] items-center rounded-xl bg-limestone px-3 py-2.5 text-xs font-extrabold text-bark hover:bg-amberglow sm:text-sm"
                       title={t('home.theater.read_title')}
                     >
                       📖 {t('home.theater.read_short')}
@@ -446,7 +446,7 @@ export default function Home({ episodes = [], shorts = [] }) {
           )}
 
           {/* Horizontal "Quick Moments (#Shorts)" Strip */}
-          <div id="quick-moments" className="mt-16 border-t border-[#E3D7C3] pt-12">
+          <div id="quick-moments" className="mt-16 scroll-mt-28 border-t border-[#E3D7C3] pt-12 sm:scroll-mt-32">
             <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h3 className="flex flex-wrap items-center gap-2 font-story text-2xl font-bold text-bark">
@@ -533,7 +533,7 @@ export default function Home({ episodes = [], shorts = [] }) {
               </button>
               <Link
                 href={route('printables.index')}
-                className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-olive px-5 py-3 text-sm font-extrabold text-parchment hover:bg-[#5B6E4A]"
+                className="storybook-btn inline-flex items-center gap-2 rounded-2xl bg-olivedeep px-5 py-3 text-sm font-extrabold text-parchment hover:bg-[#3F4F33]"
               >
                 <span>🖍️ {t('home.printables.browse_all')}</span>
               </Link>
@@ -563,7 +563,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                     </g>
                   </svg>
                 </div>
-                <span className="text-xs font-extrabold uppercase text-olive">
+                <span className="text-xs font-extrabold uppercase text-olivedeep">
                   {t('home.printables.cards.coloring.eyebrow')}
                 </span>
                 <h3 className="mt-1 font-story text-xl font-bold text-bark">
@@ -593,7 +593,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                     <ellipse cx="115" cy="56" rx="9" ry="5" fill="#C97E42" stroke="#2B1D14" strokeWidth="1.8" />
                   </svg>
                 </div>
-                <span className="text-xs font-extrabold uppercase text-olive">
+                <span className="text-xs font-extrabold uppercase text-olivedeep">
                   {t('home.printables.cards.hidden.eyebrow')}
                 </span>
                 <h3 className="mt-1 font-story text-xl font-bold text-bark">
@@ -676,7 +676,7 @@ export default function Home({ episodes = [], shorts = [] }) {
       <section id="parents-pricing" className="border-b border-[#E3D7C3] bg-parchment py-16 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-12 max-w-3xl space-y-4 text-center">
-            <span className="inline-block rounded-full border border-[#E3D7C3] bg-olivelight px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-olive">
+            <span className="inline-block rounded-full border border-[#E3D7C3] bg-olivelight px-4 py-1 text-xs font-extrabold uppercase tracking-widest text-olivedeep">
               {t('home.pricing.eyebrow')}
             </span>
             <h2 className="font-story text-3xl font-bold leading-tight text-bark sm:text-4xl lg:text-[2.65rem]">
@@ -715,11 +715,11 @@ export default function Home({ episodes = [], shorts = [] }) {
           </div>
 
           <div className="mb-10 flex flex-col items-center justify-center">
-            <div className="inline-flex items-center rounded-2xl border border-[#E3D7C3] bg-limestone p-1.5 shadow-[0_3px_0_rgba(43,29,20,0.08),0_6px_14px_rgba(43,29,20,0.05)]">
+            <div className="inline-flex items-center gap-2 rounded-2xl border border-[#E3D7C3] bg-limestone p-1.5 shadow-[0_3px_0_rgba(43,29,20,0.08),0_6px_14px_rgba(43,29,20,0.05)]">
               <button
                 type="button"
                 onClick={() => setBillingCycle('monthly')}
-                className={`rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
+                className={`min-h-[40px] rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
                   billingCycle === 'monthly'
                     ? 'border border-[#E3D7C3] bg-parchment text-bark'
                     : 'text-barksoft hover:text-bark'
@@ -730,14 +730,14 @@ export default function Home({ episodes = [], shorts = [] }) {
               <button
                 type="button"
                 onClick={() => setBillingCycle('annual')}
-                className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
+                className={`flex min-h-[40px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-extrabold transition ${
                   billingCycle === 'annual'
                     ? 'border border-[#E3D7C3] bg-parchment text-bark'
                     : 'text-barksoft hover:text-bark'
                 }`}
               >
                 <span>{t('home.pricing.annual_billing')}</span>
-                <span className="rounded-full bg-olive px-2.5 py-0.5 text-[11px] font-extrabold text-parchment">
+                <span className="rounded-full bg-olivedeep px-2.5 py-0.5 text-[11px] font-extrabold text-parchment">
                   {t('home.pricing.save_badge')}
                 </span>
               </button>
@@ -770,20 +770,20 @@ export default function Home({ episodes = [], shorts = [] }) {
                     </span>
                     <span className="text-sm font-bold text-barksoft">{t('home.pricing.per_month')}</span>
                   </div>
-                  <p className="mt-1 text-xs font-bold text-olive">{t('home.pricing.plans.free.note')}</p>
+                  <p className="mt-1 text-xs font-bold text-olivedeep">{t('home.pricing.plans.free.note')}</p>
                 </div>
 
                 <ul className="space-y-3 text-sm font-bold text-bark">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.free.feature_1')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.free.feature_2')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.free.feature_3')}</span>
                   </li>
                 </ul>
@@ -830,7 +830,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                       {billingCycle === 'annual' ? t('home.pricing.per_year') : t('home.pricing.per_month')}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-extrabold text-olive">
+                  <p className="mt-1 text-xs font-extrabold text-olivedeep">
                     {billingCycle === 'annual'
                       ? t('home.pricing.plans.family.note_annual')
                       : t('home.pricing.plans.family.note_monthly')}
@@ -839,19 +839,19 @@ export default function Home({ episodes = [], shorts = [] }) {
 
                 <ul className="space-y-3 text-sm font-bold text-bark">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.family.feature_1')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.family.feature_2')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.family.feature_3')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.family.feature_4')}</span>
                   </li>
                 </ul>
@@ -894,7 +894,7 @@ export default function Home({ episodes = [], shorts = [] }) {
                       {billingCycle === 'annual' ? t('home.pricing.per_year') : t('home.pricing.per_month')}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs font-extrabold text-olive">
+                  <p className="mt-1 text-xs font-extrabold text-olivedeep">
                     {billingCycle === 'annual'
                       ? t('home.pricing.plans.ministry.note_annual')
                       : t('home.pricing.plans.ministry.note_monthly')}
@@ -903,19 +903,19 @@ export default function Home({ episodes = [], shorts = [] }) {
 
                 <ul className="space-y-3 text-sm font-bold text-bark">
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.ministry.feature_1')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.ministry.feature_2')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.ministry.feature_3')}</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <span className="mt-0.5 text-olive" aria-hidden="true">✔</span>
+                    <span className="mt-0.5 text-olivedeep" aria-hidden="true">✔</span>
                     <span>{t('home.pricing.plans.ministry.feature_4')}</span>
                   </li>
                 </ul>

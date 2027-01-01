@@ -197,3 +197,19 @@ it('maintains 100% key parity, non-empty values, and matching :placeholder token
         }
     }
 });
+
+it('renders localized 404 content from lotw_locale cookie and strips NIrV outside English', function () {
+    foreach (['pt-BR', 'es'] as $locale) {
+        $res = $this->withUnencryptedCookie(I18n::COOKIE_NAME, $locale)->get('/this-page-does-not-exist-404');
+        $res->assertNotFound();
+        $res->assertSee("<html lang=\"{$locale}\"", false);
+        $res->assertSee(I18n::t('legal.errors.404.heading', [], $locale));
+        $res->assertSee(I18n::t('legal.errors.back_home', [], $locale));
+        $res->assertSee(I18n::t('legal.errors.back_play', [], $locale));
+    }
+
+    expect(I18n::stripEnglishBibleAttribution('Luke 2:7 (NIrV)', 'en'))->toBe('Luke 2:7 (NIrV)');
+    expect(I18n::stripEnglishBibleAttribution('Luke 2:7 (NIrV)', 'pt-BR'))->toBe('Luke 2:7');
+    expect(I18n::stripEnglishBibleAttribution('Luke 2:7 (NIrV)', 'es'))->toBe('Luke 2:7');
+    expect(I18n::stripEnglishBibleAttribution('Psalm 23 — NIrV Biblica', 'pt-BR'))->toBe('Psalm 23');
+});

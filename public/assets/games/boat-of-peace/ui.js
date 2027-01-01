@@ -87,8 +87,10 @@ const FALLBACK_EN = {
     eyebrow: 'Stage {stage} of {total} • {name}',
     subtitle: 'Mark 4:39 (NIrV) • {stages} Stages • {chapters} Chapters',
     control_steer_key: 'Arrows / WASD',
+    touch_control_steer_key: 'Touch Joystick',
     control_steer_desc: 'Sail across whole sea',
     control_wave_key: 'Spacebar',
+    touch_control_wave_key: 'Peace Wave Button',
     control_wave_desc: 'Peace Wave',
     difficulty_aria: 'Choose difficulty mode',
     sailing_mode: 'Sailing Mode',
@@ -472,6 +474,14 @@ function chapterHeaderGradient(chapter) {
   return `linear-gradient(110deg, ${sky[0]} 0%, ${sky[1] || sky[0]} 100%)`;
 }
 
+function isTouchOrMobileViewport() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return Boolean(coarse || window.innerWidth < 768);
+}
+
 export function mountBoatOfPeaceGame(container, options = {}) {
   const { locale, t, tr } = createBoatTranslator(options);
   const backUrl = options.backUrl || '/play';
@@ -610,11 +620,11 @@ export function mountBoatOfPeaceGame(container, options = {}) {
 
           <div class="bop-controls-grid">
             <div class="bop-control-badge">
-              <span class="bop-control-key">${escapeHtml(tr('welcome.control_steer_key'))}</span>
+              <span class="bop-control-key">${escapeHtml(tr(isTouchOrMobileViewport() ? 'welcome.touch_control_steer_key' : 'welcome.control_steer_key'))}</span>
               <span class="bop-control-desc">${escapeHtml(tr('welcome.control_steer_desc'))}</span>
             </div>
             <div class="bop-control-badge">
-              <span class="bop-control-key">${escapeHtml(tr('welcome.control_wave_key'))}</span>
+              <span class="bop-control-key">${escapeHtml(tr(isTouchOrMobileViewport() ? 'welcome.touch_control_wave_key' : 'welcome.control_wave_key'))}</span>
               <span class="bop-control-desc">${escapeHtml(tr('welcome.control_wave_desc'))}</span>
             </div>
           </div>

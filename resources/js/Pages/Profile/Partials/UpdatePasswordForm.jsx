@@ -116,7 +116,7 @@ export default function UpdatePasswordForm({ className = '' }) {
             leave="transition ease-in-out"
             leaveTo="opacity-0"
           >
-            <p className="text-sm font-extrabold text-olive">{t('auth.profile.saved')}</p>
+            <p className="text-sm font-extrabold text-olivedeep">{t('auth.profile.saved')}</p>
           </Transition>
         </div>
       </form>

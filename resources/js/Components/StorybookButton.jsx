@@ -4,7 +4,7 @@ const variants = {
   amber: 'bg-amberlamp hover:bg-amberdeep text-bark',
   parchment: 'bg-parchment hover:bg-amberglow text-bark',
   limestone: 'bg-limestone hover:bg-sanddark text-bark',
-  olive: 'bg-olive hover:bg-[#5B6E4A] text-parchment',
+  olive: 'bg-olivedeep hover:bg-[#3F4F33] text-parchment',
   dusk: 'bg-dusk hover:bg-duskdeep text-parchment',
   danger: 'bg-coral hover:bg-coralLight text-parchment',
   // Harmonized legacy aliases
@@ -12,7 +12,7 @@ const variants = {
   sky: 'bg-dusk hover:bg-duskdeep text-parchment',
   coral: 'bg-coral hover:bg-coralLight text-parchment',
   white: 'bg-parchment hover:bg-amberglow text-bark',
-  meadow: 'bg-olive hover:bg-[#5B6E4A] text-parchment',
+  meadow: 'bg-olivedeep hover:bg-[#3F4F33] text-parchment',
   starry: 'bg-dusk hover:bg-duskdeep text-parchment',
 };
 

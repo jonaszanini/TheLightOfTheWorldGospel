@@ -104,7 +104,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveFilter(filter.key)}
-                    className={`storybook-btn rounded-full px-4 py-2 text-sm font-extrabold text-bark ${
+                    className={`storybook-btn inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-sm font-extrabold text-bark ${
                       isActive ? 'bg-amberlamp' : 'bg-parchment hover:bg-limestone'
                     }`}
                   >
@@ -117,7 +117,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
               {shorts.length > 0 ? (
                 <a
                   href="#quick-moments"
-                  className="storybook-btn rounded-full bg-limestone px-4 py-2 text-sm font-extrabold text-bark hover:bg-amberglow"
+                  className="storybook-btn inline-flex min-h-[40px] items-center rounded-full bg-limestone px-4 py-2 text-sm font-extrabold text-bark hover:bg-amberglow"
                 >
                   {t('web.episodes.quick_moments_link')}
                 </a>
@@ -158,7 +158,7 @@ export default function EpisodesIndex({ episodes = [], shorts = [] }) {
           )}
 
           {shorts.length > 0 ? (
-            <section id="quick-moments" className="mt-16 border-t border-[#E3D7C3] pt-12">
+            <section id="quick-moments" className="mt-16 scroll-mt-28 border-t border-[#E3D7C3] pt-12 sm:scroll-mt-32">
               <div className="mb-6">
                 <h2 className="flex flex-wrap items-center gap-2 font-story text-2xl font-bold text-bark sm:text-3xl">
                   <span>{t('web.episodes.quick_moments_title')}</span>

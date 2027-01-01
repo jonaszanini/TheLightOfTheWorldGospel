@@ -57,7 +57,7 @@ export default function InfoPolicyModal({
           <Link
             href={route('printables.index')}
             onClick={onClose}
-            className="storybook-btn rounded-xl bg-olive px-4 py-2.5 text-xs font-extrabold text-parchment hover:bg-[#5B6E4A]"
+            className="storybook-btn rounded-xl bg-olivedeep px-4 py-2.5 text-xs font-extrabold text-parchment hover:bg-[#3F4F33]"
           >
             {t('common.info_modal.browse_printables')}
           </Link>

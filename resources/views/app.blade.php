@@ -15,7 +15,7 @@
             $jsonLdBlocks = is_array($seo['json_ld'] ?? null) ? $seo['json_ld'] : [];
         @endphp
 
-        <title>{{ $pageTitle }}</title>
+        <title inertia>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $pageDescription }}">
         <link rel="canonical" href="{{ $canonical }}">
         <meta name="robots" content="{{ $robots }}">

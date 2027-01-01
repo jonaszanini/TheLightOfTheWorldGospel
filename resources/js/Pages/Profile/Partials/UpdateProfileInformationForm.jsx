@@ -77,7 +77,7 @@ export default function UpdateProfileInformation({
             </p>
 
             {status === 'verification-link-sent' ? (
-              <div className="mt-2 font-extrabold text-olive">
+              <div className="mt-2 font-extrabold text-olivedeep">
                 {t('auth.profile.verification_sent')}
               </div>
             ) : null}
@@ -94,7 +94,7 @@ export default function UpdateProfileInformation({
             leave="transition ease-in-out"
             leaveTo="opacity-0"
           >
-            <p className="text-sm font-extrabold text-olive">{t('auth.profile.saved')}</p>
+            <p className="text-sm font-extrabold text-olivedeep">{t('auth.profile.saved')}</p>
           </Transition>
         </div>
       </form>

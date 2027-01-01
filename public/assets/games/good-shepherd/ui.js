@@ -75,8 +75,10 @@ const FALLBACK_EN = {
     title: 'The Good Shepherd’s Path',
     subtitle: 'Luke 15:4–6 (NIrV) • 4 Chapters • {total} Levels',
     key_move: 'Arrow Keys / WASD',
+    touch_key_move: 'Touch Joystick',
     desc_move: 'Walk gently',
     key_flute: 'Spacebar',
+    touch_key_flute: 'Flute Button',
     desc_flute: 'Flute & Calm Lambs',
     hear_story: 'Hear Story',
     hear_story_aria: 'Listen to story instructions',
@@ -415,6 +417,14 @@ function buildStarsHtml() {
     .join('');
 }
 
+function isTouchOrMobileViewport() {
+  if (typeof window === 'undefined') {
+    return false;
+  }
+  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+  return Boolean(coarse || window.innerWidth < 768);
+}
+
 export function mountGoodShepherdGame(container, options = {}) {
   const locale = normalizeLocale(options.locale);
   const t = createGameTranslator(options);
@@ -567,11 +577,11 @@ export function mountGoodShepherdGame(container, options = {}) {
 
           <div class="gs-controls-grid">
             <div class="gs-control-badge">
-              <span class="gs-control-key">${escapeHtml(tr('welcome.key_move'))}</span>
+              <span class="gs-control-key">${escapeHtml(tr(isTouchOrMobileViewport() ? 'welcome.touch_key_move' : 'welcome.key_move'))}</span>
               <span class="gs-control-desc">${escapeHtml(tr('welcome.desc_move'))}</span>
             </div>
             <div class="gs-control-badge">
-              <span class="gs-control-key">${escapeHtml(tr('welcome.key_flute'))}</span>
+              <span class="gs-control-key">${escapeHtml(tr(isTouchOrMobileViewport() ? 'welcome.touch_key_flute' : 'welcome.key_flute'))}</span>
               <span class="gs-control-desc">${escapeHtml(tr('welcome.desc_flute'))}</span>
             </div>
           </div>

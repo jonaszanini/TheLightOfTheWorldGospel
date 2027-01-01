@@ -24,6 +24,24 @@ allprojects {
     }
 }
 
+subprojects {
+    // @capgo/capacitor-social-login declares androidx.browser:1.9.0 as compileOnly when Apple is
+    // disabled, while androidbrowserhelper:2.5.0 (from Google provider) pulls 1.4.0 on the runtime
+    // classpath. Align all subprojects on 1.9.0 to satisfy Gradle consistent resolution.
+    configurations.configureEach {
+        resolutionStrategy.force 'androidx.browser:browser:1.9.0'
+    }
+}
+
+subprojects {
+    // @capgo/capacitor-social-login declares androidx.browser:1.9.0 as compileOnly when Apple is
+    // disabled, while androidbrowserhelper:2.5.0 (from Google provider) pulls 1.4.0 on the runtime
+    // classpath. Align all subprojects on 1.9.0 to satisfy Gradle consistent resolution.
+    configurations.configureEach {
+        resolutionStrategy.force 'androidx.browser:browser:1.9.0'
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }

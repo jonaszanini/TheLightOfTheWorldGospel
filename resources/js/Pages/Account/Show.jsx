@@ -94,7 +94,7 @@ export default function AccountShow({
           </p>
           <p className="mt-1">
             {t('auth.account.membership_status')}{' '}
-            <strong className={subscriptionActive ? 'text-olive' : 'text-amberdeep'}>
+            <strong className={subscriptionActive ? 'text-olivedeep' : 'text-amberdeep'}>
               {subscriptionActive ? t('auth.account.status_active') : t('auth.account.status_inactive')}
             </strong>
           </p>

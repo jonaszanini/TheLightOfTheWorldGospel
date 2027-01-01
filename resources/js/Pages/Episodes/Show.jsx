@@ -72,7 +72,7 @@ export default function EpisodesShow({ episode, draftPreview = false }) {
               {t('web.episodes.tab_read')}
             </button>
           </div>
-          <span className="px-2 text-xs font-extrabold text-olive">
+          <span className="px-2 text-xs font-extrabold text-olivedeep">
             {t('web.episodes.zero_ads_calm_stop')}
           </span>
         </div>
@@ -87,7 +87,7 @@ export default function EpisodesShow({ episode, draftPreview = false }) {
         ) : (
           <StorybookCard className="bg-limestone/60 p-6 sm:p-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-sanddark pb-3">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-olive">
+              <span className="text-xs font-extrabold uppercase tracking-wider text-olivedeep">
                 {t('web.episodes.read_along_label')}
               </span>
               {episode.bibleReference ? (

@@ -29,7 +29,7 @@ export default function Terms() {
             </div>
           )}
 
-          <StorybookBadge tone="amber">{t('legal.terms.badge')}</StorybookBadge>
+          <StorybookBadge tone="amber" allowWrap>{t('legal.terms.badge')}</StorybookBadge>
           <h1>{t('legal.terms.title')}</h1>
           <p className="text-base text-bark sm:text-lg">{t('legal.terms.intro')}</p>
 

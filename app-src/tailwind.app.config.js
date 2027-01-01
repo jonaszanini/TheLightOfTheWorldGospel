@@ -20,6 +20,7 @@ export default {
         amberglow: '#FFF3D1',
         amberdeep: '#C68324',
         olive: '#6B8058',
+        olivedeep: '#4E6140',
         olivelight: '#E6EEDF',
         dusk: '#355570',
         duskdeep: '#243B4F',

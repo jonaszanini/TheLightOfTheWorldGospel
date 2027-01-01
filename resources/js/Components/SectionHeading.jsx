@@ -16,7 +16,7 @@ export default function SectionHeading({
           className={`inline-block w-fit rounded-full border px-3.5 py-1 text-xs font-extrabold uppercase tracking-widest ${
             isDark
               ? 'border-bark bg-amberglow text-bark'
-              : 'border-bark bg-olivelight text-olive'
+              : 'border-bark bg-olivelight text-olivedeep'
           }`}
         >
           {eyebrow}

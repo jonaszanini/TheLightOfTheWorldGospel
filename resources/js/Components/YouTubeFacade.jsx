@@ -28,7 +28,7 @@ export default function YouTubeFacade({ youtubeId, title, thumbnailUrl, summary 
             allowFullScreen
           />
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-extrabold text-olive">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-extrabold text-olivedeep">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
