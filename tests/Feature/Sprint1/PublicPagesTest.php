@@ -6,7 +6,7 @@ it('returns 200 for public sprint 1 pages', function (string $path) {
     $response = $this->get($path);
 
     $response->assertSuccessful();
-    $response->assertSee('<title>', false);
+    $response->assertSee('<title inertia>', false);
 })->with([
     'home' => '/',
     'privacy' => '/privacy',
