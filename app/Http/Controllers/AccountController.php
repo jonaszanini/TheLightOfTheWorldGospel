@@ -14,7 +14,7 @@ class AccountController extends Controller
         $user = $request->user();
 
         return Inertia::render('Account/Show', [
-            'subscriptionActive' => $user->subscribed(),
+            'subscriptionActive' => $user->hasActiveMembership(),
             'subscriptionName' => $user->subscriptions()->first()?->stripe_price,
             'billingPortalAvailable' => StripeBillingConfig::checkoutIsConfigured(),
             'canManageBilling' => $user->hasStripeId() && StripeBillingConfig::checkoutIsConfigured(),
