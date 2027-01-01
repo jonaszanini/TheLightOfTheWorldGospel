@@ -72,6 +72,7 @@
     "next_scene": "Siguiente Escena →",
     "sticker_book": "Álbum de Pegatinas",
     "look_again": "Ver de Nuevo",
+    "workspace_aria": "Modo de pantalla completa de Objetos Escondidos",
     "scenes": {
       "ho_01_bethlehem_stable": {
         "title": "El Establo de Belén",
@@ -300,6 +301,7 @@
     "try_another": "¡Intentemos otra respuesta juntos!",
     "finish_deck": "Terminar Tema",
     "next": "Siguiente",
+    "workspace_aria": "Modo de pantalla completa de Quiz en Familia",
     "decks": {
       "qz_01_birth_of_jesus": {
         "title": "El Nacimiento de Jesús",

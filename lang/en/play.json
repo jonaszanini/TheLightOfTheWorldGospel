@@ -72,6 +72,7 @@
     "next_scene": "Next Scene →",
     "sticker_book": "Sticker Book",
     "look_again": "Look Again",
+    "workspace_aria": "Hidden Objects full-screen play mode",
     "scenes": {
       "ho_01_bethlehem_stable": {
         "title": "Bethlehem Stable",
@@ -300,6 +301,7 @@
     "try_another": "Let’s try another answer together!",
     "finish_deck": "Finish Deck",
     "next": "Next",
+    "workspace_aria": "Family Quiz full-screen play mode",
     "decks": {
       "qz_01_birth_of_jesus": {
         "title": "Birth of Jesus",

@@ -72,6 +72,7 @@
     "next_scene": "Próxima Cena →",
     "sticker_book": "Álbum de Figurinhas",
     "look_again": "Ver Novamente",
+    "workspace_aria": "Modo de tela cheia de Objetos Escondidos",
     "scenes": {
       "ho_01_bethlehem_stable": {
         "title": "O Estábulo de Belém",
@@ -300,6 +301,7 @@
     "try_another": "Vamos tentar outra resposta juntos!",
     "finish_deck": "Concluir Tema",
     "next": "Próxima",
+    "workspace_aria": "Modo de tela cheia do Quiz em Família",
     "decks": {
       "qz_01_birth_of_jesus": {
         "title": "O Nascimento de Jesus",
