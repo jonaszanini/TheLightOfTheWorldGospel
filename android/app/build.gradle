@@ -8,6 +8,13 @@ if (keystorePropertiesFile.exists()) {
     }
 }
 
+def ciKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+def ciKeystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+def ciKeyAlias = System.getenv("ANDROID_KEY_ALIAS")
+def ciKeyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+def hasCiSigning = ciKeystorePath && ciKeystorePassword && ciKeyAlias && ciKeyPassword
+def hasLocalSigning = keystorePropertiesFile.exists()
+
 android {
     namespace "com.thelightoftheworldgospel.app"
     compileSdk rootProject.ext.compileSdkVersion
@@ -15,8 +22,8 @@ android {
         applicationId "com.thelightoftheworldgospel.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.0.2"
+        versionCode 4
+        versionName "1.0.3"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -26,7 +33,12 @@ android {
     }
     signingConfigs {
         release {
-            if (keystorePropertiesFile.exists()) {
+            if (hasCiSigning) {
+                storeFile file(ciKeystorePath)
+                storePassword ciKeystorePassword
+                keyAlias ciKeyAlias
+                keyPassword ciKeyPassword
+            } else if (hasLocalSigning) {
                 storeFile file(keystoreProperties['storeFile'])
                 storePassword keystoreProperties['storePassword']
                 keyAlias keystoreProperties['keyAlias']
@@ -38,7 +50,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (keystorePropertiesFile.exists()) {
+            if (hasCiSigning || hasLocalSigning) {
                 signingConfig signingConfigs.release
             }
         }
