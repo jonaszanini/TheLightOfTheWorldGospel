@@ -1100,20 +1100,14 @@ export default function PlayIndex() {
             }
           }}
         >
-          <div className="storybook-card relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-5 sm:p-8">
-            <button
-              type="button"
-              onClick={() => setStickerModalOpen(false)}
-              aria-label="Close Sticker Book"
-              className="storybook-btn sticky float-right right-0 top-0 z-10 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-limestone text-bark hover:bg-amberglow"
-            >
-              <X className="h-5 w-5" aria-hidden="true" />
-            </button>
+          <div className="storybook-card relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl bg-white">
+            <StickerBookModule
+              inModal
+              unlockedIds={stickerBook.unlocked}
+              onClose={() => setStickerModalOpen(false)}
+            />
 
-            <div id="sticker-book-title" className="sr-only">My Sticker Book</div>
-            <StickerBookModule unlockedIds={stickerBook.unlocked} />
-
-            <div className="mt-6 flex justify-end">
+            <div className="shrink-0 flex justify-end border-t-2 border-sanddark bg-parchment/85 px-5 py-3.5 sm:px-7">
               <button
                 type="button"
                 onClick={() => setStickerModalOpen(false)}

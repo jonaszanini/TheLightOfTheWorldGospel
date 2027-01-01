@@ -7,18 +7,43 @@ import {
   writeJsonStorage,
 } from '@shared/play-learn-catalog.js';
 import { ArrowLeft, Award, CheckCircle2, RotateCcw, Sparkles } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+function isSfxMuted() {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return false;
+  }
+  try {
+    return (
+      window.localStorage.getItem('lotw_audio_muted') === 'true' ||
+      window.localStorage.getItem('lotw_sfx_muted') === 'true'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function getSharedAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) {
+    return null;
+  }
+  const ctx = window.__LOTW_SHARED_AUDIO_CTX__ || new AudioCtx();
+  window.__LOTW_SHARED_AUDIO_CTX__ = ctx;
+  if (ctx.state === 'suspended') {
+    ctx.resume().catch(() => {});
+  }
+  return ctx;
+}
 
 function playSoftFindChime() {
+  if (isSfxMuted()) {
+    return;
+  }
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) {
+    const ctx = getSharedAudioContext();
+    if (!ctx) {
       return;
-    }
-    const ctx = window.__LOTW_SHARED_AUDIO_CTX__ || new AudioCtx();
-    window.__LOTW_SHARED_AUDIO_CTX__ = ctx;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
     }
     [523.25, 659.25].forEach((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -39,6 +64,91 @@ function playSoftFindChime() {
   }
 }
 
+function playGentleCompletionChord() {
+  if (isSfxMuted()) {
+    return;
+  }
+  try {
+    const ctx = getSharedAudioContext();
+    if (!ctx) {
+      return;
+    }
+    // Warm, calm C-major arpeggio (zero harsh harmonics)
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const t = ctx.currentTime + idx * 0.12;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(0.04, t + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 1.1);
+    });
+  } catch {
+    // Graceful no-op when audio is unavailable.
+  }
+}
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
+const COMPLETION_STYLES = `
+@keyframes hoCheckPop {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  60% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes hoRingRipple {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; }
+}
+@keyframes hoGoldenPulse {
+  0% { box-shadow: 0 0 0 0 rgba(224, 159, 62, 0.0); transform: scale(1); }
+  45% { box-shadow: 0 0 0 10px rgba(224, 159, 62, 0.35), 0 0 22px rgba(224, 159, 62, 0.55); transform: scale(1.08); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 159, 62, 0.0); transform: scale(1); }
+}
+@keyframes hoTrayWarmGlow {
+  0% { box-shadow: 0 0 0 0 rgba(224, 159, 62, 0); background-color: #E6EEDF; }
+  45% { box-shadow: 0 0 18px rgba(224, 159, 62, 0.45); background-color: #F7E8C3; }
+  100% { box-shadow: 0 1px 2px rgba(43, 29, 20, 0.08); background-color: #E6EEDF; }
+}
+.ho-check-pop {
+  animation: hoCheckPop 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ho-ring-ripple {
+  animation: hoRingRipple 680ms ease-out forwards;
+}
+.ho-golden-pulse {
+  animation: hoGoldenPulse 680ms ease-in-out both;
+}
+.ho-tray-warm-glow {
+  animation: hoTrayWarmGlow 680ms ease-in-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ho-check-pop,
+  .ho-ring-ripple,
+  .ho-golden-pulse,
+  .ho-tray-warm-glow {
+    animation: none !important;
+  }
+  .ho-ring-ripple {
+    display: none !important;
+  }
+}
+`;
+
 export default function HiddenObjectsModule({
   unlockSticker,
   onProgressChanged,
@@ -48,9 +158,65 @@ export default function HiddenObjectsModule({
   const [activeSceneId, setActiveSceneId] = useState(null);
   const [hintObjectId, setHintObjectId] = useState(null);
   const [justFoundLabel, setJustFoundLabel] = useState('');
+  const [completingScene, setCompletingScene] = useState(false);
+  const [finalObjectId, setFinalObjectId] = useState(null);
+  const [staggerWaveActive, setStaggerWaveActive] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
 
   const stageRef = useRef(null);
+  const timersRef = useRef([]);
+  const rafRef = useRef(null);
+
+  const clearAllTimers = useCallback(() => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+    if (rafRef.current !== null && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  }, []);
+
+  const scheduleTimeout = useCallback((fn, delayMs) => {
+    const id = window.setTimeout(() => {
+      timersRef.current = timersRef.current.filter((entry) => entry !== id);
+      fn();
+    }, delayMs);
+    timersRef.current.push(id);
+    return id;
+  }, []);
+
+  const resetCompletionState = useCallback(() => {
+    clearAllTimers();
+    setCompletingScene(false);
+    setFinalObjectId(null);
+    setStaggerWaveActive(false);
+    setShowCelebration(false);
+    setModalVisible(false);
+  }, [clearAllTimers]);
+
+  useEffect(() => {
+    return () => {
+      clearAllTimers();
+    };
+  }, [clearAllTimers]);
+
+  useEffect(() => {
+    if (!showCelebration) {
+      setModalVisible(false);
+      return undefined;
+    }
+    rafRef.current = window.requestAnimationFrame(() => {
+      setModalVisible(true);
+      rafRef.current = null;
+    });
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [showCelebration]);
 
   const debugHitboxes = useMemo(() => {
     if (typeof window === 'undefined' || !import.meta.env?.DEV) {
@@ -79,7 +245,7 @@ export default function HiddenObjectsModule({
   };
 
   const handleSceneTap = (event) => {
-    if (!activeScene || !stageRef.current || allFound) {
+    if (!activeScene || !stageRef.current || allFound || completingScene) {
       return;
     }
     const rect = stageRef.current.getBoundingClientRect();
@@ -114,18 +280,46 @@ export default function HiddenObjectsModule({
     }
 
     const nextFound = [...foundIds, matched.id];
-    playSoftFindChime();
+    const isFinalObject = nextFound.length >= activeScene.objects.length;
+
     setHintObjectId(null);
     setJustFoundLabel(matched.label);
     persistFound(activeScene.id, nextFound);
 
-    if (nextFound.length >= activeScene.objects.length) {
-      setShowCelebration(true);
+    if (!isFinalObject) {
+      playSoftFindChime();
+      return;
     }
+
+    // Final (5th) object: keep scene unblurred, play gentle celebration sequence, then fade modal in
+    clearAllTimers();
+    setCompletingScene(true);
+    setFinalObjectId(matched.id);
+
+    if (prefersReducedMotion()) {
+      playGentleCompletionChord();
+      scheduleTimeout(() => {
+        setShowCelebration(true);
+        setCompletingScene(false);
+      }, 800);
+      return;
+    }
+
+    playSoftFindChime();
+
+    scheduleTimeout(() => {
+      setStaggerWaveActive(true);
+      playGentleCompletionChord();
+    }, 350);
+
+    scheduleTimeout(() => {
+      setShowCelebration(true);
+      setCompletingScene(false);
+    }, 1800);
   };
 
   const handleHint = () => {
-    if (!activeScene) {
+    if (!activeScene || completingScene) {
       return;
     }
     const remaining = activeScene.objects.find((obj) => !foundIds.includes(obj.id));
@@ -138,9 +332,9 @@ export default function HiddenObjectsModule({
     if (!activeScene) {
       return;
     }
+    resetCompletionState();
     setHintObjectId(null);
     setJustFoundLabel('');
-    setShowCelebration(false);
     persistFound(activeScene.id, []);
   };
 
@@ -148,12 +342,26 @@ export default function HiddenObjectsModule({
     if (!activeScene) {
       return;
     }
+    resetCompletionState();
     const idx = HIDDEN_OBJECT_SCENES.findIndex((s) => s.id === activeScene.id);
     const next = HIDDEN_OBJECT_SCENES[(idx + 1) % HIDDEN_OBJECT_SCENES.length];
     setActiveSceneId(next.id);
     setHintObjectId(null);
     setJustFoundLabel('');
+  };
+
+  const handleBackToScenes = () => {
+    resetCompletionState();
+    setActiveSceneId(null);
+    setHintObjectId(null);
+    setJustFoundLabel('');
+  };
+
+  const handleLookAgain = () => {
+    clearAllTimers();
+    setCompletingScene(false);
     setShowCelebration(false);
+    setModalVisible(false);
   };
 
   if (!activeScene) {
@@ -180,10 +388,10 @@ export default function HiddenObjectsModule({
                 key={scene.id}
                 type="button"
                 onClick={() => {
+                  resetCompletionState();
                   setActiveSceneId(scene.id);
                   setHintObjectId(null);
                   setJustFoundLabel('');
-                  setShowCelebration(false);
                 }}
                 className={`storybook-card group flex flex-col gap-3 rounded-3xl p-4 text-left transition hover:-translate-y-0.5 ${
                   done ? 'bg-olivelight/60' : 'bg-parchment'
@@ -217,15 +425,14 @@ export default function HiddenObjectsModule({
 
   return (
     <div className="space-y-4">
+      <style>{COMPLETION_STYLES}</style>
+
       {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => {
-              setActiveSceneId(null);
-              setShowCelebration(false);
-            }}
+            onClick={handleBackToScenes}
             className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-limestone px-3.5 py-2 text-xs font-extrabold text-bark hover:bg-sanddark"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -264,7 +471,11 @@ export default function HiddenObjectsModule({
       </div>
 
       {justFoundLabel && !showCelebration ? (
-        <div className="rounded-2xl border-2 border-bark bg-olivelight px-4 py-2 text-center text-sm font-extrabold text-bark">
+        <div
+          className={`rounded-2xl border-2 px-4 py-2 text-center text-sm font-extrabold text-bark transition-colors duration-300 ${
+            allFound ? 'border-amberdeep bg-amberglow/85' : 'border-bark bg-olivelight'
+          }`}
+        >
           You found the {justFoundLabel}! Wonderful eye.
         </div>
       ) : null}
@@ -283,15 +494,17 @@ export default function HiddenObjectsModule({
           className="h-full w-full select-none object-cover"
         />
 
-        {/* Found markers */}
-        {activeScene.objects.map((obj) => {
+        {/* Found markers, expanding golden/sage ring ripple, and staggered pulse */}
+        {activeScene.objects.map((obj, idx) => {
           const isFound = foundIds.includes(obj.id);
           const isHint = hintObjectId === obj.id && !isFound;
+          const isFinal = finalObjectId === obj.id && isFound;
           if (!isFound && !isHint && !debugHitboxes) {
             return null;
           }
           const rx = (obj.rx ?? obj.r) * 200;
           const ry = (obj.ry ?? obj.r * (16 / 9)) * 200;
+          const staggerDelayMs = idx * 120;
 
           return (
             <div
@@ -299,8 +512,23 @@ export default function HiddenObjectsModule({
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
               style={{ left: `${obj.x * 100}%`, top: `${obj.y * 100}%` }}
             >
+              {isFinal ? (
+                <div
+                  className="ho-ring-ripple pointer-events-none absolute left-1/2 top-1/2 h-14 w-14 rounded-full border-4"
+                  style={{
+                    borderColor: '#E09F3E',
+                    background: 'radial-gradient(circle, rgba(224,159,62,0.28) 0%, rgba(107,128,88,0.16) 65%, transparent 100%)',
+                  }}
+                />
+              ) : null}
+
               {isFound ? (
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-parchment bg-olive/90 text-parchment shadow-md">
+                <div
+                  className={`flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-parchment bg-olive/90 text-parchment shadow-md ${
+                    isFinal && !staggerWaveActive ? 'ho-check-pop' : ''
+                  } ${staggerWaveActive ? 'ho-golden-pulse' : ''}`}
+                  style={staggerWaveActive ? { animationDelay: `${staggerDelayMs}ms` } : undefined}
+                >
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
               ) : null}
@@ -331,19 +559,29 @@ export default function HiddenObjectsModule({
           Find these 5 treasures:
         </p>
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-          {activeScene.objects.map((obj) => {
+          {activeScene.objects.map((obj, idx) => {
             const isFound = foundIds.includes(obj.id);
             const isHint = hintObjectId === obj.id && !isFound;
+            const isFinal = finalObjectId === obj.id && isFound;
+            const staggerDelayMs = idx * 120;
+
             return (
               <div
                 key={obj.id}
-                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition ${
+                className={`flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2.5 text-center transition-colors ${
                   isFound
-                    ? 'border-olive bg-olivelight shadow-sm'
+                    ? staggerWaveActive
+                      ? 'ho-tray-warm-glow border-amberdeep bg-olivelight shadow-sm'
+                      : 'border-olive bg-olivelight shadow-sm'
                     : isHint
                       ? 'border-amberdeep bg-amberglow/70'
                       : 'border-bark/25 bg-white'
                 }`}
+                style={
+                  isFound && staggerWaveActive
+                    ? { animationDelay: `${staggerDelayMs}ms` }
+                    : undefined
+                }
               >
                 <div className="relative">
                   <img
@@ -352,7 +590,11 @@ export default function HiddenObjectsModule({
                     className={`h-14 w-14 rounded-xl object-cover ${isFound ? 'opacity-65' : ''}`}
                   />
                   {isFound ? (
-                    <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-olive text-white">
+                    <span
+                      className={`absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-olive text-white ${
+                        isFinal ? 'ho-check-pop' : ''
+                      }`}
+                    >
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   ) : null}
@@ -364,15 +606,21 @@ export default function HiddenObjectsModule({
         </div>
       </div>
 
-      {/* Calm 5/5 Celebration Modal */}
+      {/* Calm 5/5 Celebration Modal with smooth fade-in transition */}
       {showCelebration ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-bark/70 p-4 backdrop-blur-sm"
+          className={`fixed inset-0 z-50 flex items-center justify-center bg-bark/70 p-4 backdrop-blur-sm transition-opacity duration-300 ease-out ${
+            modalVisible ? 'opacity-100' : 'opacity-0'
+          }`}
           role="dialog"
           aria-modal="true"
           aria-labelledby="hoCelebrationTitle"
         >
-          <div className="storybook-card w-full max-w-md space-y-4 rounded-3xl bg-parchment p-6 text-center sm:p-8">
+          <div
+            className={`storybook-card w-full max-w-md space-y-4 rounded-3xl bg-parchment p-6 text-center transition-all duration-300 ease-out sm:p-8 ${
+              modalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'
+            }`}
+          >
             <span className="storybook-badge bg-olivelight px-3 py-1 text-xs text-bark">
               All 5 Treasures Found!
             </span>
@@ -395,7 +643,7 @@ export default function HiddenObjectsModule({
                 <button
                   type="button"
                   onClick={() => {
-                    setShowCelebration(false);
+                    resetCompletionState();
                     onOpenStickerBook();
                   }}
                   className="storybook-btn inline-flex items-center gap-1.5 rounded-2xl bg-dusk px-4 py-2.5 text-sm font-extrabold text-parchment"
@@ -406,7 +654,7 @@ export default function HiddenObjectsModule({
               ) : null}
               <button
                 type="button"
-                onClick={() => setShowCelebration(false)}
+                onClick={handleLookAgain}
                 className="storybook-btn rounded-2xl bg-limestone px-4 py-2.5 text-sm font-extrabold text-bark"
               >
                 Look Again

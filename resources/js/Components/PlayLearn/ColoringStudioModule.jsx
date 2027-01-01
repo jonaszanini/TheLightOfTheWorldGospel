@@ -35,6 +35,11 @@ function hexToRgba(hex) {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
 }
 
+function hexToAlphaCss(hex, alpha) {
+  const [r, g, b] = hexToRgba(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 /**
  * Pre-computes a 1px-dilated binary ink barrier mask from the line-art sheet
  * so tap-to-fill stops cleanly at thin anti-aliased outlines without leaking.
@@ -90,6 +95,7 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
   const [historyLen, setHistoryLen] = useState(0);
   const [redoLen, setRedoLen] = useState(0);
   const [sheetReady, setSheetReady] = useState(false);
+  const [cursorState, setCursorState] = useState({ visible: false, x: 0, y: 0, scale: 1 });
 
   const paintCanvasRef = useRef(null);
   const inkCanvasRef = useRef(null);
@@ -184,6 +190,7 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
 
     let cancelled = false;
     setSheetReady(false);
+    setCursorState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
     setClearArmed(false);
     setStatusMessage('');
     undoStackRef.current = [];
@@ -311,9 +318,45 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
     saveArtworkToStorage(activeSheet.id);
   };
 
+  const updateCursorFromEvent = (event) => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') {
+      setCursorState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const canvas = paintCanvasRef.current;
+    if (!canvas) {
+      return;
+    }
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (x < 0 || y < 0 || x > rect.width || y > rect.height) {
+      setCursorState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    setCursorState({
+      visible: true,
+      x,
+      y,
+      scale: rect.width / WORK_SIZE,
+    });
+  };
+
+  const hideCursor = () => {
+    setCursorState((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+  };
+
   const handlePointerDown = (event) => {
     if (!sheetReady || !activeSheet) {
       return;
+    }
+    if (event.pointerType === 'touch') {
+      hideCursor();
+    } else {
+      updateCursorFromEvent(event);
     }
     setClearArmed(false);
     setStatusMessage('');
@@ -340,6 +383,7 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
   };
 
   const handlePointerMove = (event) => {
+    updateCursorFromEvent(event);
     if (!drawingRef.current || !lastPointRef.current) {
       return;
     }
@@ -368,6 +412,11 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
     if (activeSheet) {
       saveArtworkToStorage(activeSheet.id);
     }
+  };
+
+  const handlePointerLeaveOrCancel = () => {
+    hideCursor();
+    handlePointerUp();
   };
 
   const handleUndo = () => {
@@ -541,12 +590,19 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
             ref={paintCanvasRef}
             width={WORK_SIZE}
             height={WORK_SIZE}
+            onPointerEnter={updateCursorFromEvent}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerUp}
-            onPointerLeave={handlePointerUp}
-            className="h-full w-full cursor-crosshair"
+            onPointerCancel={handlePointerLeaveOrCancel}
+            onPointerLeave={handlePointerLeaveOrCancel}
+            className={`h-full w-full ${
+              cursorState.visible && sheetReady
+                ? 'cursor-none'
+                : tool === 'fill'
+                  ? 'cursor-pointer'
+                  : 'cursor-crosshair'
+            }`}
             style={{ touchAction: 'none' }}
           />
           <canvas
@@ -557,6 +613,80 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
             style={{ mixBlendMode: 'multiply' }}
             aria-hidden="true"
           />
+          {cursorState.visible && sheetReady ? (
+            <div
+              className="pointer-events-none absolute z-20"
+              style={{ left: `${cursorState.x}px`, top: `${cursorState.y}px` }}
+              aria-hidden="true"
+            >
+              {tool === 'fill' ? (
+                <svg
+                  width="32"
+                  height="32"
+                  viewBox="0 0 32 32"
+                  className="drop-shadow-[0_1px_2px_rgba(43,29,20,0.28)] transition-transform duration-100 motion-reduce:transition-none"
+                  style={{ transform: 'translate(-4px, -28px)' }}
+                >
+                  {/* Pouring paint droplet anchored at hotspot (4, 28) */}
+                  <path
+                    d="M4 28 C1.6 25.1 1.8 21.8 4 19.2 C6.2 21.8 6.4 25.1 4 28 Z"
+                    fill={color}
+                    stroke="#2B1D14"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  {/* Tilted storybook paint bucket */}
+                  <g transform="translate(17, 13) rotate(-32)">
+                    <path
+                      d="M-6 -6 H6 L5 7 C5 8.5 -5 8.5 -5 7 Z"
+                      fill="#FAF5EA"
+                      stroke="#2B1D14"
+                      strokeWidth="2"
+                      strokeLinejoin="round"
+                    />
+                    <path d="M-5.5 -2 H5.5" stroke="#2B1D14" strokeWidth="1.4" />
+                    <path
+                      d="M-6 -6 C-6 -10.5 6 -10.5 6 -6"
+                      fill="none"
+                      stroke="#2B1D14"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                    <ellipse cx="0" cy="-6" rx="5.6" ry="1.8" fill={color} stroke="#2B1D14" strokeWidth="1.4" />
+                  </g>
+                </svg>
+              ) : tool === 'eraser' ? (
+                <div
+                  className="rounded-full transition-[width,height] duration-100 motion-reduce:transition-none"
+                  style={{
+                    width: `${Math.max(6, brushSize * cursorState.scale)}px`,
+                    height: `${Math.max(6, brushSize * cursorState.scale)}px`,
+                    transform: 'translate(-50%, -50%)',
+                    backgroundColor: 'rgba(250, 245, 234, 0.55)',
+                    border: '2px dashed #2B1D14',
+                    boxShadow: '0 0 0 2px rgba(250, 245, 234, 0.9)',
+                  }}
+                />
+              ) : (
+                <div
+                  className="relative flex items-center justify-center rounded-full transition-[width,height,background-color] duration-100 motion-reduce:transition-none"
+                  style={{
+                    width: `${Math.max(6, brushSize * cursorState.scale)}px`,
+                    height: `${Math.max(6, brushSize * cursorState.scale)}px`,
+                    transform: 'translate(-50%, -50%)',
+                    backgroundColor: hexToAlphaCss(color, 0.3),
+                    border: '2px solid #2B1D14',
+                    boxShadow: 'inset 0 0 0 1.5px #FAF5EA',
+                  }}
+                >
+                  <span
+                    className="h-[3px] w-[3px] rounded-full"
+                    style={{ backgroundColor: '#2B1D14', boxShadow: '0 0 0 1px #FAF5EA' }}
+                  />
+                </div>
+              )}
+            </div>
+          ) : null}
           {!sheetReady ? (
             <div className="absolute inset-0 flex items-center justify-center bg-parchment/85 text-sm font-extrabold text-bark">
               Preparing crisp coloring sheet…
@@ -605,7 +735,7 @@ export default function ColoringStudioModule({ unlockSticker, onProgressChanged 
           {tool !== 'fill' ? (
             <div className="space-y-2">
               <p className="text-xs font-extrabold uppercase tracking-wider text-barksoft">
-                Brush Size
+                {tool === 'eraser' ? 'Eraser Size' : 'Brush Size'}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 {BRUSH_SIZES.map((b) => (
